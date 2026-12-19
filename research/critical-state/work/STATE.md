@@ -15,7 +15,10 @@
 
 ## 单分量
 
-[模型定义](../../../ONModel3D/Definition/Ising.lean) 已有球面与两个符号的等价、各符号的质量及内积公式。接入原 Ising 结果还需识别有限体积律、无限体积律及临界阈值。
+[模型定义](../../../ONModel3D/Definition/Ising.lean) 已有球面与两个符号的等价、各符号的质量及内积公式。
+
+* [Sign](../../../ONModel3D/StatisticalMechanics/Ising/Sign.lean) 的 `lawEquiv` 建立全构形概率律的双射。`mass_pattern` 与 `finiteExpectation_one` 将任意有限域上的积分商化为布尔构形的加权和之商。
+* [Gibbs](../../../ONModel3D/StatisticalMechanics/Ising/Gibbs.lean) 的 `resample_eq_gibbsAverage`、`gibbs_iff` 与 `translationInvariant_iff_boolean` 在任意逆温度识别原布尔模型的重采样、双向 DLR 和平移不变条件，包括允许依赖外部的任意局部测试。
 
 ## 接续
 
