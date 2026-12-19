@@ -1,6 +1,6 @@
 # 三维 $O(N)$ 模型的相图与红外极限
 
-[两条目标与数学来源](input/README.md) · [进度](work/STATE.md) · [临界态](../critical-state/ENTRY.md)
+[两条目标与数学来源](input/README.md) · [进度](work/STATE.md) · [临界态](../critical-state/ENTRY.md) · [检索与复用 Ising 定理](../../README.md#reusing-ising-proofs)
 
 ## 任务
 
