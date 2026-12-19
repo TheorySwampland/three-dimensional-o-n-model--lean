@@ -5,6 +5,8 @@
 ## 任意正整数维数
 
 * [Cylinder](../../../ONModel3D/StatisticalMechanics/Cylinder.lean) 的 `ext_of_observe` 用有限维投影的积分唯一性确定全律。`tendsto_iff_observe` 由紧性推出所有连续柱测试的收敛等价于全律弱收敛，允许任意滤子。`eventually_subset_box` 保证每个固定窗口最终位于盒内。`free_unique` 在任意实逆温度证明自由全列极限至多一个，因而 `CriticalState N` 是次单集。尚需证明存在性。
+* [FiniteVolume](../../../ONModel3D/StatisticalMechanics/FiniteVolume.lean) 的 `integral_patternLaw` 和 `integral_volumeLaw` 将题面中的积分商实现为概率律。边界向量可任意选取，盒外延拓自旋独立指定。`isFreeBoundaryState_iff_tendsto` 将全列自由极限等价为任意延拓下的弱收敛。
+* [Resampling](../../../ONModel3D/StatisticalMechanics/Resampling.lean) 的 `continuous_resample_joint` 证明重采样对逆温度及构形联合连续，`integral_centered` 证明固定外部后居中的被积函数积分为零。`isCompact_gibbs` 在任意实逆温度证明 Gibbs 态集合紧，尚不含非空性。
 
 ## 单分量
 
