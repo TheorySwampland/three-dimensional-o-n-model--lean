@@ -9,6 +9,7 @@
 * [Mixture](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Mixture.lean) 的 `phase_realization` 证明任一事件概率可测的平移不变 Gibbs 相族，按指定概率分布混合得到唯一的平移不变 Gibbs 态。`classify_of_decomposition` 将题面中的实现性与分解的逆向从其余条件推出。指定态的混合分布唯一性仍待证。
 * [Exterior](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Exterior.lean) 将平移不变可积函数在 $L^1$ 中用指定区域外的连续柱测试逼近。`integral_residual_invariant` 允许在 DLR 中插入任何这样的权重。[Conditioning](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Conditioning.lean) 证明按几乎处处平移不变的正概率事件条件化仍得平移不变 Gibbs 态。`ergodic_of_stationary_extreme` 与 `ergodic_of_pure` 给出平移不变 Gibbs 态的极端性到遍历性的推论。全体 Gibbs 中的极端性逆向另需研究稿中的尾平凡性。
 * [Extreme](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Extreme.lean) 用所有连续测试的积分嵌入实直积，在紧的最大化集合上取极端点。`exists_ergodic_max` 证明每个连续测试都能在遍历 Gibbs 态上达到平移不变最大值。`exists_ergodic_of_max` 保留指定的最大磁化向量，`exists_ergodic_maximizer` 对任意维数和实逆温度保证遍历最大化态存在。
+* [Orthogonal](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Orthogonal.lean) 从归一化球面积的原定义证明正交变换保持参考测度、Gibbs 性和平移不变性，磁化随之转动。`exists_ergodic_with_mean` 对任意磁化球面点给出恰有该均值的遍历 Gibbs 态。`rotate_free_limit` 证明每个自由局部子列极限都有全部内部正交对称性，不预设空间平移不变。`magnetization_free` 证明全列自由极限磁化为零。
 * 相图的输入是每个正逆温度的平移不变 Gibbs 态。纯相分类和自发磁化连续性已有研究稿。还需独立排除 $\beta>\beta_c$ 时再次出现零磁化。
 
 ## 红外极限
