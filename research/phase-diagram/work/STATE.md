@@ -7,6 +7,7 @@
 * [Magnetization](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Magnetization.lean) 从[临界态的平移平均](../../../ONModel3D/StatisticalMechanics/Averaging.lean)和 Gibbs 闭图出发，对任意正整数 $N$ 和实 $β$ 证明最大值取到、$0\le m_*\le1$、$m_*$ 上半连续及在所有零点连续。正磁化等价于存在磁化非零的平移不变 Gibbs 态，故临界逆温度非负，严格下侧的正逆温度上 $m_*=0$。
 * [OneComponent](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/OneComponent.lean) 用已有布尔模型的有限图耦合比较和低温有序性证明 $N=1$ 时正边界磁化对非负逆温度不减，正磁化区非空且恰好为 $(β_c,\infty)$。临界点严格为正，自发磁化在那里为零且连续。其余有序温度的连续性和相分类仍待证。
 * [Mixture](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Mixture.lean) 的 `phase_realization` 证明任一事件概率可测的平移不变 Gibbs 相族，按指定概率分布混合得到唯一的平移不变 Gibbs 态。`classify_of_decomposition` 将题面中的实现性与分解的逆向从其余条件推出。指定态的混合分布唯一性仍待证。
+* [Exterior](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Exterior.lean) 将平移不变可积函数在 $L^1$ 中用指定区域外的连续柱测试逼近。`integral_residual_invariant` 允许在 DLR 中插入任何这样的权重。[Conditioning](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Conditioning.lean) 证明按几乎处处平移不变的正概率事件条件化仍得平移不变 Gibbs 态。`ergodic_of_stationary_extreme` 与 `ergodic_of_pure` 给出平移不变 Gibbs 态的极端性到遍历性的推论。全体 Gibbs 中的极端性逆向另需研究稿中的尾平凡性。
 * 相图的输入是每个正逆温度的平移不变 Gibbs 态。纯相分类和自发磁化连续性已有研究稿。还需独立排除 $\beta>\beta_c$ 时再次出现零磁化。
 
 ## 红外极限
