@@ -19,6 +19,7 @@
 
 * [Sign](../../../ONModel3D/StatisticalMechanics/Ising/Sign.lean) 的 `lawEquiv` 建立全构形概率律的双射。`mass_pattern` 与 `finiteExpectation_one` 将任意有限域上的积分商化为布尔构形的加权和之商。
 * [Gibbs](../../../ONModel3D/StatisticalMechanics/Ising/Gibbs.lean) 的 `resample_eq_gibbsAverage`、`gibbs_iff` 与 `translationInvariant_iff_boolean` 在任意逆温度识别原布尔模型的重采样、双向 DLR 和平移不变条件，包括允许依赖外部的任意局部测试。
+* [Box](../../../ONModel3D/StatisticalMechanics/Ising/Box.lean) 用 `mem_plusBoxBonds` 和 `boxExteriorWeight_eq_bonds` 逐键核对正、自由和任意向量边界。`abs_integral_siteProbe_le_plus` 用原有 `abs_boxExteriorExpectation_spin_le_plus` 支配任意单分量 Gibbs 态的单点均值，未假定平移不变。`tendsto_plusLaw_origin` 使用正边界磁化的全列极限。
 
 ## 接续
 
