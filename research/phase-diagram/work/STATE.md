@@ -13,6 +13,7 @@
 * [Scalar](../../../ONModel3D/QuantumFieldTheory/SpinField/OrderedPhase/Scalar.lean) 的 `transverseFreeField_one_iff` 和 `transverseFreeField_zeroLaw` 识别单分量目标中的退化高斯律。`hasFieldLimit_zeroLaw_iff` 将零场极限分解为强对偶上的弱收敛、每个尺度的可积性和所有正阶混合矩消失。`goldstone_one_of_zero_limit` 在已得此收敛时取 $α=1/β$，由 $m\le1$ 补齐振幅界。研究稿 `e5f4a3f` 的 `work/continuity/scalar.md` 使用的单分量分类和有序纯相截断协方差指数衰减仍需 Lean 证明。
 * 红外极限取任意有磁化的平移遍历态。参考稿在 $N=2,3,4$ 得到完整的横向极限。$N\ge5$ 时已知的严格纵横振幅比较仍不足以排除纵向模式。$N=1$ 时目标为这个尺度上的零场。
 * [Sampling](../../../ONModel3D/QuantumFieldTheory/SpinField/OrderedPhase/Sampling.lean) 和 [Fluctuation](../../../ONModel3D/QuantumFieldTheory/SpinField/OrderedPhase/Fluctuation.lean) 以缩放格点上的四次幂衰减及一个连续 Schwartz 半范数控制所有构形。`tendstoUniformly_atom` 证明在强对偶中对构形一致收敛。`exists_unique_fluctuation` 对每个 $N$、每个中心向量和每个正实尺度构造唯一的题面映射，且该映射连续。`integrable_fluctuation_product` 与 `mixedMoment_fluctuation` 对任意自旋律证明每个有限尺度混合矩存在并给出计算公式。
+* [Centering](../../../ONModel3D/QuantumFieldTheory/SpinField/OrderedPhase/Centering.lean) 的 `integral_fluctuation_zero` 证明对平移不变自旋律以其磁化为中心时，每尺度一阶矩严格为零。`integral_limit_zero` 将此结论传至任一题面意义的场极限。`zero_limit_of_higher_moments` 将零场目标的剩余条件缩成弱收敛和二阶以上混合矩消失。
 
 ## 接续
 
