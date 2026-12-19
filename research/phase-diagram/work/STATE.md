@@ -11,6 +11,7 @@
 * [Extreme](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Extreme.lean) 用所有连续测试的积分嵌入实直积，在紧的最大化集合上取极端点。`exists_ergodic_max` 证明每个连续测试都能在遍历 Gibbs 态上达到平移不变最大值。`exists_ergodic_of_max` 保留指定的最大磁化向量，`exists_ergodic_maximizer` 对任意维数和实逆温度保证遍历最大化态存在。
 * [Orthogonal](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Orthogonal.lean) 从归一化球面积的原定义证明正交变换保持参考测度、Gibbs 性和平移不变性，磁化随之转动。`exists_ergodic_with_mean` 对任意磁化球面点给出恰有该均值的遍历 Gibbs 态。`rotate_free_limit` 证明每个自由局部子列极限都有全部内部正交对称性，不预设空间平移不变。`magnetization_free` 证明全列自由极限磁化为零。
 * [ZeroRadius](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/ZeroRadius.lean) 在平移不变 Gibbs 态唯一且该态纯时证明零半径相图的全部分类条款。`classify_of_unique` 只需全体 Gibbs 态至多一个，`classify_zero` 对任意 $N$ 无条件覆盖 $β=0$。
+* [Comparison](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Comparison.lean) 将单分量的有限体积边界比较推广到任意非负逆温度和任意两组有序边界。正边界聚点同时支配所有 Gibbs 态的递增柱测试。[Maximal](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Maximal.lean) 的 `maximal_unique` 由全部单点均值取上界得到唯一性。`unique_gibbs_one_of_le` 和 `classify_one_of_le` 在 $N=1$、$0\le β\le β_c$ 证明全体 Gibbs 态唯一以及完整的 `ClassifiesPhases`。
 * 相图的输入是每个正逆温度的平移不变 Gibbs 态。纯相分类和自发磁化连续性已有研究稿。还需独立排除 $\beta>\beta_c$ 时再次出现零磁化。
 
 ## 红外极限
