@@ -6,13 +6,14 @@
 
 * [Magnetization](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Magnetization.lean) 从[临界态的平移平均](../../../ONModel3D/StatisticalMechanics/Averaging.lean)和 Gibbs 闭图出发，对任意正整数 $N$ 和实 $β$ 证明最大值取到、$0\le m_*\le1$、$m_*$ 上半连续及在所有零点连续。正磁化等价于存在磁化非零的平移不变 Gibbs 态，故临界逆温度非负，严格下侧的正逆温度上 $m_*=0$。
 * [OneComponent](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/OneComponent.lean) 用已有布尔模型的有限图耦合比较和低温有序性证明 $N=1$ 时正边界磁化对非负逆温度不减，正磁化区非空且恰好为 $(β_c,\infty)$。临界点严格为正，自发磁化在那里为零且连续。其余有序温度的连续性和相分类仍待证。
-* [Mixture](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Mixture.lean) 的 `phase_realization` 证明任一事件概率可测的平移不变 Gibbs 相族，按指定概率分布混合得到唯一的平移不变 Gibbs 态。`classify_of_decomposition` 将题面中的实现性与分解的逆向从其余条件推出。指定态的混合分布唯一性仍待证。
+* [Mixture](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Mixture.lean) 的 `phase_realization` 证明任一事件概率可测的平移不变 Gibbs 相族，按指定概率分布混合得到唯一的平移不变 Gibbs 态。`classify_of_decomposition` 将题面中的实现性与分解的逆向从其余条件推出。指定态的混合分布唯一性见下。
 * [Exterior](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Exterior.lean) 将平移不变可积函数在 $L^1$ 中用指定区域外的连续柱测试逼近。`integral_residual_invariant` 允许在 DLR 中插入任何这样的权重。[Conditioning](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Conditioning.lean) 证明按几乎处处平移不变的正概率事件条件化仍得平移不变 Gibbs 态。`ergodic_of_stationary_extreme` 与 `ergodic_of_pure` 给出平移不变 Gibbs 态的极端性到遍历性的推论。全体 Gibbs 中的极端性逆向另需研究稿中的尾平凡性。
 * [Extreme](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Extreme.lean) 用所有连续测试的积分嵌入实直积，在紧的最大化集合上取极端点。`exists_ergodic_max` 证明每个连续测试都能在遍历 Gibbs 态上达到平移不变最大值。`exists_ergodic_of_max` 保留指定的最大磁化向量，`exists_ergodic_maximizer` 对任意维数和实逆温度保证遍历最大化态存在。
 * [Orthogonal](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Orthogonal.lean) 从归一化球面积的原定义证明正交变换保持参考测度、Gibbs 性和平移不变性，磁化随之转动。`exists_ergodic_with_mean` 对任意磁化球面点给出恰有该均值的遍历 Gibbs 态。`rotate_free_limit` 证明每个自由局部子列极限都有全部内部正交对称性，不预设空间平移不变。`magnetization_free` 证明全列自由极限磁化为零。
 * [ZeroRadius](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/ZeroRadius.lean) 在平移不变 Gibbs 态唯一且该态纯时证明零半径相图的全部分类条款。`classify_of_unique` 只需全体 Gibbs 态至多一个，`classify_zero` 对任意 $N$ 无条件覆盖 $β=0$。
 * [Comparison](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Comparison.lean) 将单分量的有限体积边界比较推广到任意非负逆温度和任意两组有序边界。正边界聚点同时支配所有 Gibbs 态的递增柱测试。[Maximal](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Maximal.lean) 的 `maximal_unique` 由全部单点均值取上界得到唯一性。`unique_gibbs_one_of_le` 和 `classify_one_of_le` 在 $N=1$、$0\le β\le β_c$ 证明全体 Gibbs 态唯一以及完整的 `ClassifiesPhases`。
 * [Endpoint](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Endpoint.lean) 的 `unique_stationary_at_endpoint`、`pure_of_maximal_one` 与 `ergodic_of_maximal_one` 在任意非负逆温度证明单分量每个端点的平移不变 Gibbs 态唯一、在全体 Gibbs 态中极端且平移遍历。尚需排除有序温区中磁化长度偏小的遍历 Gibbs 态。
+* [Mean](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Mean.lean) 在 $L^2$ 中取满足各平移不变态均值约束的有界连续测试集合的闭包，投影得到单个平移不变向量观测量。[Identification](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Identification.lean) 的 `map_invariant_mean` 在任意可测遍历相族的混合下证明该观测量的律正是磁化参数分布，因而 `mixingLaw_unique` 给出同一自旋律的混合分布唯一性。
 * 相图的输入是每个正逆温度的平移不变 Gibbs 态。纯相分类和自发磁化连续性已有研究稿。还需独立排除 $\beta>\beta_c$ 时再次出现零磁化。
 
 ## 红外极限
