@@ -12,6 +12,7 @@
 * [Projection](../../../ONModel3D/QuantumFieldTheory/SpinField/OrderedPhase/Projection.lean) 的 `transverseKernel_eq` 把原核写成两个投影测试的内积除以原分母。`longitudinal_ae_zero` 与 `eval_transverseTest_ae` 证明对已满足横向自由场条件的律，每个纵向测试几乎处处为零、每个测试与其横向投影读数几乎处处相等。$N=1$ 的核恒为零。
 * [Scalar](../../../ONModel3D/QuantumFieldTheory/SpinField/OrderedPhase/Scalar.lean) 的 `transverseFreeField_one_iff` 和 `transverseFreeField_zeroLaw` 识别单分量目标中的退化高斯律。`hasFieldLimit_zeroLaw_iff` 将零场极限分解为强对偶上的弱收敛、每个尺度的可积性和所有正阶混合矩消失。`goldstone_one_of_zero_limit` 在已得此收敛时取 $α=1/β$，由 $m\le1$ 补齐振幅界。研究稿 `e5f4a3f` 的 `work/continuity/scalar.md` 使用的单分量分类和有序纯相截断协方差指数衰减仍需 Lean 证明。
 * 红外极限取任意有磁化的平移遍历态。参考稿在 $N=2,3,4$ 得到完整的横向极限。$N\ge5$ 时已知的严格纵横振幅比较仍不足以排除纵向模式。$N=1$ 时目标为这个尺度上的零场。
+* [Sampling](../../../ONModel3D/QuantumFieldTheory/SpinField/OrderedPhase/Sampling.lean) 和 [Fluctuation](../../../ONModel3D/QuantumFieldTheory/SpinField/OrderedPhase/Fluctuation.lean) 以缩放格点上的四次幂衰减及一个连续 Schwartz 半范数控制所有构形。`tendstoUniformly_atom` 证明在强对偶中对构形一致收敛。`exists_unique_fluctuation` 对每个 $N$、每个中心向量和每个正实尺度构造唯一的题面映射，且该映射连续。`integrable_fluctuation_product` 与 `mixedMoment_fluctuation` 对任意自旋律证明每个有限尺度混合矩存在并给出计算公式。
 
 ## 接续
 
