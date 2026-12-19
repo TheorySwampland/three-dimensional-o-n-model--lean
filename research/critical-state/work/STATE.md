@@ -1,6 +1,6 @@
 # 证明进度
 
-[两条目标](../input/README.md)的完整证明均待完成。以下模块用仓根的 Lake 项目按模块严编，所列已核定理的公理仅为 `propext`、`Classical.choice`、`Quot.sound`。
+[两条目标](../input/README.md)在 $N=1$ 已证明，对任意正整数 $N$ 的完整证明均待完成。以下模块用仓根的 Lake 环境原生严编，所列已核定理的公理仅为 `propext`、`Classical.choice`、`Quot.sound`。
 
 ## 任意正整数维数
 
@@ -20,9 +20,10 @@
 * [Sign](../../../ONModel3D/StatisticalMechanics/Ising/Sign.lean) 的 `lawEquiv` 建立全构形概率律的双射。`mass_pattern` 与 `finiteExpectation_one` 将任意有限域上的积分商化为布尔构形的加权和之商。
 * [Gibbs](../../../ONModel3D/StatisticalMechanics/Ising/Gibbs.lean) 的 `resample_eq_gibbsAverage`、`gibbs_iff` 与 `translationInvariant_iff_boolean` 在任意逆温度识别原布尔模型的重采样、双向 DLR 和平移不变条件，包括允许依赖外部的任意局部测试。
 * [Box](../../../ONModel3D/StatisticalMechanics/Ising/Box.lean) 用 `mem_plusBoxBonds` 和 `boxExteriorWeight_eq_bonds` 逐键核对正、自由和任意向量边界。`abs_integral_siteProbe_le_plus` 用原有 `abs_boxExteriorExpectation_spin_le_plus` 支配任意单分量 Gibbs 态的单点均值，未假定平移不变。`tendsto_plusLaw_origin` 使用正边界磁化的全列极限。
+* [Critical](../../../ONModel3D/StatisticalMechanics/Ising/Critical.lean) 的 `spontaneousMagnetization_eq_plus` 证明每个非负逆温度的平移不变最大磁化等于正边界极限。正边界聚点逐点支配所有 Gibbs 态，再用其平移给出各点共同下界，平移平均保留下界。`criticalBeta_one` 由此识别两种定义的临界点，使用原有临界点正性排除 $β=0$。经 `gibbs_iff` 与 `IsingI.Gibbs.unique` 得 `critical_gibbs_unique`，继而得到两题的精确单分量特例 `exists_unique_critical_free_state_one` 和 `exists_unique_critical_gibbs_state_one`。两项均以原题代入 $N=1$ 的完整类型核过，来源为 `ONModel3D.StatisticalMechanics.Ising.Critical`，仅依赖三标准公理。固定的 Ising 证明为 `556d506`，布尔定义为 `ef23ff3`。
 
 ## 接续
 
 本单元只负责把已有数学证明译成 Lean、补充标准引理和原生核验。未解的数学问题交由研究端处理，按本机自有稿件的提交、路径、段落与适用范围接收新论证。证明中不得假定待证结论，保持题面和来源隔离。
 
-对 $N\ge2$，研究稿中的分类针对平移不变 Gibbs 态。平行层论证需要两轴平移不变。零场深内点比较覆盖 $N=2,3,4$。$N\ge5$ 的自由盒固定原点识别及任意 Gibbs 态唯一性仍缺数学论证。单分量阈值的识别可以复用上述平移平均和原 Ising 逐点正边界比较。
+对 $N\ge2$，研究稿中的分类针对平移不变 Gibbs 态。平行层论证需要两轴平移不变。零场深内点比较覆盖 $N=2,3,4$。$N\ge5$ 的自由盒固定原点识别及任意 Gibbs 态唯一性仍缺数学论证。单分量的正边界序不能直接用于一般球面自旋。
