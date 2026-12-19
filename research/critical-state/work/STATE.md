@@ -8,6 +8,7 @@
 * [FiniteVolume](../../../ONModel3D/StatisticalMechanics/FiniteVolume.lean) 的 `integral_patternLaw` 和 `integral_volumeLaw` 将题面中的积分商实现为概率律。边界向量可任意选取，盒外延拓自旋独立指定。`isFreeBoundaryState_iff_tendsto` 将全列自由极限等价为任意延拓下的弱收敛。
 * [Resampling](../../../ONModel3D/StatisticalMechanics/Resampling.lean) 的 `continuous_resample_joint` 证明重采样对逆温度及构形联合连续，`integral_centered` 证明固定外部后居中的被积函数积分为零。`isCompact_gibbs` 在任意实逆温度证明 Gibbs 态集合紧，尚不含非空性。
 * [FiniteDLR](../../../ONModel3D/StatisticalMechanics/FiniteDLR.lean) 的 `integral_resample_of_boundary` 对任意连续全构形测试证明有限体积重采样恒等式。用不交有限集上的乘积测度拆分积分，分离所有未接触重采样区域的键。`integral_resample_of_interior` 允许任意外部向量和独立延拓，条件是重采样区域及其邻点都位于大区域内。`integral_resample_of_subset` 对真实自旋边界允许重采样区域接触大区域的边缘。
+* [GibbsLimit](../../../ONModel3D/StatisticalMechanics/GibbsLimit.lean) 的 `isClosed_gibbs_graph` 证明逆温度与 Gibbs 态的图闭。`gibbs_of_volume_cluster` 和 `gibbs_of_local_limit` 覆盖任意耗尽、任意外部向量及延拓和趋于给定值的逆温度。`free_isGibbs`、`exists_gibbs_subseq` 与 `exists_gibbs` 分别证明全列自由极限满足 DLR、任意耗尽序列有 Gibbs 收敛子列、每个逆温度存在 Gibbs 态。`exists_critical_gibbs_subseq` 在原题临界点给出对所有连续柱测试同时成立的自由盒收敛子列。
 
 ## 单分量
 
@@ -17,4 +18,4 @@
 
 本单元只负责把已有数学证明译成 Lean、补充标准引理和原生核验。未解的数学问题交由研究端处理，按本机自有稿件的提交、路径、段落与适用范围接收新论证。证明中不得假定待证结论，保持题面和来源隔离。
 
-对 $N\ge2$，研究稿中的分类针对平移不变 Gibbs 态。平行层论证需要两轴平移不变。零场深内点比较覆盖 $N=2,3,4$。$N\ge5$ 的自由盒固定原点识别及任意 Gibbs 态唯一性仍缺数学论证。下一步做任意维的 Gibbs 聚点与极限识别。
+对 $N\ge2$，研究稿中的分类针对平移不变 Gibbs 态。平行层论证需要两轴平移不变。零场深内点比较覆盖 $N=2,3,4$。$N\ge5$ 的自由盒固定原点识别及任意 Gibbs 态唯一性仍缺数学论证。下一步做平移协变及从 Gibbs 唯一性到两题的归约。
