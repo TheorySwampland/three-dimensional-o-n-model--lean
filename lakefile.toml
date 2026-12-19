@@ -1,0 +1,22 @@
+name = "three_dimensional_o_n_model"
+version = "0.1.0"
+defaultTargets = ["QFTModel", "ONModel3D"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
+
+[[lean_lib]]
+name = "QFTModel"
+globs = ["QFTModel.+"]
+leanOptions.autoImplicit = false
+leanOptions.relaxedAutoImplicit = false
+leanOptions.warningAsError = true
+
+[[lean_lib]]
+name = "ONModel3D"
+globs = ["ONModel3D.+"]
+leanOptions.autoImplicit = false
+leanOptions.relaxedAutoImplicit = false
+leanOptions.warningAsError = true
