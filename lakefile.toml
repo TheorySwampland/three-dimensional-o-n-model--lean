@@ -1,18 +1,16 @@
 name = "three_dimensional_o_n_model"
 version = "0.1.0"
-defaultTargets = ["QFTModel", "ONModel3D"]
+defaultTargets = ["ONModel3D"]
 
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4.git"
 rev = "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
 
-[[lean_lib]]
-name = "QFTModel"
-globs = ["QFTModel.+"]
-leanOptions.autoImplicit = false
-leanOptions.relaxedAutoImplicit = false
-leanOptions.warningAsError = true
+[[require]]
+name = "three_dimensional_ising_model_lean"
+git = "https://github.com/TheoryLandscape/three-dimensional-ising-model-lean.git"
+rev = "556d5061f6ba8ddf87e684cc077620ae24f5ca06"
 
 [[lean_lib]]
 name = "ONModel3D"

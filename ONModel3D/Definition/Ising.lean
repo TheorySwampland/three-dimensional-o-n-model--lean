@@ -1,6 +1,6 @@
 module
 
-public import QFTModel.ONModel3D.Definition
+public import ONModel3D.Definition
 
 /-! The one-component model has exactly the Ising spins,
 their single-site probabilities and their interaction. -/

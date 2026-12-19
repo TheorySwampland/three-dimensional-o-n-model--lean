@@ -1,6 +1,6 @@
 # 三维 $O(N)$ 模型的临界态
 
-[目标与输入](input/README.md) · [证明进度](work/STATE.md) · [格点模型](../../QFTModel/ONModel3D/Definition.lean)
+[目标与输入](input/README.md) · [证明进度](work/STATE.md) · [格点模型](../../ONModel3D/Definition.lean)
 
 ## 目标
 

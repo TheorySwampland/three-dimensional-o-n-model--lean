@@ -1,6 +1,6 @@
 # Critical state
 
-The [model definitions](../../../QFTModel/ONModel3D/Definition.lean) and the [one-component identification](../../../QFTModel/ONModel3D/Definition/Ising.lean) come from statement revision `df122a5ea6f3588a7401d7cdcfb9c9239ad2175a`. The following are the targets in `QFTModel.ONModel3D.StatisticalMechanics`.
+The [model definitions](../../../ONModel3D/Definition.lean) and the [one-component identification](../../../ONModel3D/Definition/Ising.lean) come from statement revision `df122a5ea6f3588a7401d7cdcfb9c9239ad2175a`. The local module prefix is `ONModel3D` so that the Ising dependency can supply `QFTModel`. All declaration names are unchanged. The following are the targets in `QFTModel.ONModel3D.StatisticalMechanics`.
 
 ```lean
 theorem exists_unique_critical_free_state (N : ℕ+) :

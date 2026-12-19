@@ -3,6 +3,42 @@
   "packagesDir": ".lake/packages",
   "packages": [
     {
+      "url": "https://github.com/TheoryLandscape/three-dimensional-ising-model-lean.git",
+      "type": "git",
+      "subDir": null,
+      "scope": "",
+      "rev": "556d5061f6ba8ddf87e684cc077620ae24f5ca06",
+      "name": "three_dimensional_ising_model_lean",
+      "manifestFile": "lake-manifest.json",
+      "inputRev": "556d5061f6ba8ddf87e684cc077620ae24f5ca06",
+      "inherited": false,
+      "configFile": "lakefile.toml"
+    },
+    {
+      "url": "https://github.com/TheoryLandscape/three-dimensional-ising-model.git",
+      "type": "git",
+      "subDir": null,
+      "scope": "",
+      "rev": "ef23ff3da5ab5e87084a3d694f97f04a5c5c75c0",
+      "name": "three_dimensional_ising_model",
+      "manifestFile": "lake-manifest.json",
+      "inputRev": "ef23ff3da5ab5e87084a3d694f97f04a5c5c75c0",
+      "inherited": true,
+      "configFile": "lakefile.toml"
+    },
+    {
+      "url": "https://github.com/mrdouglasny/gaussian-field.git",
+      "type": "git",
+      "subDir": ".",
+      "scope": "",
+      "rev": "e28a381288f0c6cdd275f9fd84cfb1b20feea957",
+      "name": "GaussianField",
+      "manifestFile": "lake-manifest.json",
+      "inputRev": "e28a381288f0c6cdd275f9fd84cfb1b20feea957",
+      "inherited": true,
+      "configFile": "lakefile.lean"
+    },
+    {
       "url": "https://github.com/leanprover-community/mathlib4.git",
       "type": "git",
       "subDir": null,

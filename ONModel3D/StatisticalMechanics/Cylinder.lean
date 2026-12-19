@@ -1,6 +1,6 @@
 module
 
-public import QFTModel.ONModel3D.Definition
+public import ONModel3D.Definition
 public import Mathlib.MeasureTheory.Measure.Prokhorov
 public import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
 import Mathlib.MeasureTheory.Constructions.Projective
