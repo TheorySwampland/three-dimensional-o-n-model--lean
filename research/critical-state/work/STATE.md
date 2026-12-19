@@ -21,6 +21,7 @@
 * [Gibbs](../../../ONModel3D/StatisticalMechanics/Ising/Gibbs.lean) 的 `resample_eq_gibbsAverage`、`gibbs_iff` 与 `translationInvariant_iff_boolean` 在任意逆温度识别原布尔模型的重采样、双向 DLR 和平移不变条件，包括允许依赖外部的任意局部测试。
 * [Box](../../../ONModel3D/StatisticalMechanics/Ising/Box.lean) 用 `mem_plusBoxBonds` 和 `boxExteriorWeight_eq_bonds` 逐键核对正、自由和任意向量边界。`abs_integral_siteProbe_le_plus` 用原有 `abs_boxExteriorExpectation_spin_le_plus` 支配任意单分量 Gibbs 态的单点均值，未假定平移不变。`tendsto_plusLaw_origin` 使用正边界磁化的全列极限。
 * [Critical](../../../ONModel3D/StatisticalMechanics/Ising/Critical.lean) 的 `spontaneousMagnetization_eq_plus` 证明每个非负逆温度的平移不变最大磁化等于正边界极限。正边界聚点逐点支配所有 Gibbs 态，再用其平移给出各点共同下界，平移平均保留下界。`criticalBeta_one` 由此识别两种定义的临界点，使用原有临界点正性排除 $β=0$。经 `gibbs_iff` 与 `IsingI.Gibbs.unique` 得 `critical_gibbs_unique`，继而得到两题的精确单分量特例 `exists_unique_critical_free_state_one` 和 `exists_unique_critical_gibbs_state_one`。两项均以原题代入 $N=1$ 的完整类型核过，来源为 `ONModel3D.StatisticalMechanics.Ising.Critical`，仅依赖三标准公理。固定的 Ising 证明为 `556d506`，布尔定义为 `ef23ff3`。
+* [Free](../../../ONModel3D/StatisticalMechanics/Ising/Free.lean) 的 `encode_freeBoxLaw` 用固定负号延拓识别原有限盒概率律。`free_iff_boolean` 在任意实逆温度证明两种自由边界态定义双向等价。`exists_unique_free_one` 直接传递布尔模型的 `exists_freeBoundaryState_of_nonneg`，在整个非负逆温度区间证明第一题的单分量版本。
 
 ## 接续
 
