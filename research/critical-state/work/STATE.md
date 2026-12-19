@@ -11,6 +11,7 @@
 * [GibbsLimit](../../../ONModel3D/StatisticalMechanics/GibbsLimit.lean) 的 `isClosed_gibbs_graph` 证明逆温度与 Gibbs 态的图闭。`gibbs_of_volume_cluster` 和 `gibbs_of_local_limit` 覆盖任意耗尽、任意外部向量及延拓和趋于给定值的逆温度。`free_isGibbs`、`exists_gibbs_subseq` 与 `exists_gibbs` 分别证明全列自由极限满足 DLR、任意耗尽序列有 Gibbs 收敛子列、每个逆温度存在 Gibbs 态。`exists_critical_gibbs_subseq` 在原题临界点给出对所有连续柱测试同时成立的自由盒收敛子列。
 * [Translation](../../../ONModel3D/StatisticalMechanics/Translation.lean) 的 `resample_shift` 和 `gibbs_translate` 用重标号证明重采样与 Gibbs 态的平移协变。`isClosed_translationInvariant` 证明平移不变性在弱极限下保留。
 * [Reduction](../../../ONModel3D/StatisticalMechanics/Reduction.lean) 的 `exists_unique_free_iff_cauchy` 和 `exists_unique_free_iff_cluster` 把第一题分别等价为各固定柱读数的 Cauchy 性和自由盒聚点至多一个。`critical_gibbs_state_iff` 把第二题等价为全体临界 Gibbs 态两两相等。`gibbs_unique_iff_observe` 只需逐柱测试比较。`exists_unique_critical_free_state_of_gibbs_unique` 由同一条件推出第一题。`tendsto_volume_of_unique` 还给出任意耗尽、任意边界和收敛温度下的全列收敛。
+* [Averaging](../../../ONModel3D/StatisticalMechanics/Averaging.lean) 的 `exists_translationInvariant_gibbs` 对任意实逆温度给出平移不变 Gibbs 态。沿单个平移作平均后利用紧性同时施加所有平移。`exists_translationInvariant_gibbs_of_lower_bound` 保留一个连续测试在所有平移下的共同下界。
 
 ## 单分量
 
@@ -20,4 +21,4 @@
 
 本单元只负责把已有数学证明译成 Lean、补充标准引理和原生核验。未解的数学问题交由研究端处理，按本机自有稿件的提交、路径、段落与适用范围接收新论证。证明中不得假定待证结论，保持题面和来源隔离。
 
-对 $N\ge2$，研究稿中的分类针对平移不变 Gibbs 态。平行层论证需要两轴平移不变。零场深内点比较覆盖 $N=2,3,4$。$N\ge5$ 的自由盒固定原点识别及任意 Gibbs 态唯一性仍缺数学论证。下一步做平移平均及单分量阈值的识别。
+对 $N\ge2$，研究稿中的分类针对平移不变 Gibbs 态。平行层论证需要两轴平移不变。零场深内点比较覆盖 $N=2,3,4$。$N\ge5$ 的自由盒固定原点识别及任意 Gibbs 态唯一性仍缺数学论证。单分量阈值的识别可以复用上述平移平均和原 Ising 逐点正边界比较。
