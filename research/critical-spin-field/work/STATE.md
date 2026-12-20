@@ -166,6 +166,8 @@
 
 * [GridDecay](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/GridDecay.lean) 的 `grid_spinTwoPoint` 对任意正格距给出 $C(r^{-3}+r^{-1})a^6$ 的异点上界。[WindowCovariance](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/WindowCovariance.lean) 的 `windowPair_le` 取有限截断与网格两重极限，在同一极限场律上给出间隔至少 $r>0$ 的任意两个非负实 Schwartz 窗的二点上界，保留两个窗的质量因子。对应 `os/angular.md` 式 (4) 的涂抹形式，未对对角质量作假设。
 
+* [ChainWeight](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ChainWeight.lean) 将异槽有序对分为链内、交叉与端点三部分。[InsertionRow](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/InsertionRow.lean) 复用固定版的 `insertionRow_gap_le_dist` 和 `insertion_row_sum_add_one_le`。[InsertionChain](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/InsertionChain.lean) 的 `JointChargeMoments.insertion` 在上述格点和极限输入下，从 `os/angular.md` 式 (2) 同时推出 `JointSeparatedBound` 和 `JointInsertionChainBound`，常数对所有词长和标签共用。式 (2) 尚须接有限图的非负荷系数、混合矩比较及双荷源。
+
 * [Vacuum/Density](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Vacuum/Density.lean) 已将联合正性化至带标签乘积词，[Vacuum/Multiplet](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Vacuum/Multiplet.lean) 从乘积正性、乘积聚簇及其他 Wightman 字段组装同一真空表示和题面多重场。[Reconstruction/ComplexTime](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Reconstruction/ComplexTime.lean) 建立共同反射空间上的复时间半群，[Rotation/Mirrors](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Rotation/Mirrors.lean) 由同一联合极限取三种法向的反射空间。
 
 ## 接续
