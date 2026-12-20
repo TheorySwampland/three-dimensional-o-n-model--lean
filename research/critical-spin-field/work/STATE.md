@@ -58,6 +58,8 @@
 * [WickBound](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/WickBound.lean) 用反号对称和双曲余弦的级数，把非负系数的有限 Wick 界转成有符号系数压强界。
 * [OneComponent](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/OneComponent.lean) 的 `OneComponent.exists_state` 直接得到 $N=1$ 时同一律的 `IsCriticalSpinState`、自由盒识别、全部格点单项式非负及压强界。这里只在单分量使用已证明的临界 Gibbs 唯一性。`OneComponent.exists_nonzero_subseq` 无附加假设地构造统一的 $\nu,z,F$，在任意消失网格上取得共同严格子列，证明 `HasFieldLimit`、居中、平台方差至少为一及场律非零。尚未证明每个非零有符号窗的下界与本题的联合重构。
 
+* [IsingRecord](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/IsingRecord.lean) 将已有临界 Ising 二点核、坐标对称性及 $X_n\ge n/6$ 搬到 $N=1$ 的向量场记号。`OneComponent.exists_reflected_subseq` 无附加假设地取得一条消失网格、全混合矩极限和严格正的紧支正时间反射配对。
+
 ## 接续
 
 * 对 $N\ge2$ 在体磁化起点证明同一周期聚点的纯性及有限源压强上界。压强剩余输入是单轴倾斜下的纵横协方差比较，见研究稿 `os/vector/branch.md` 式 (2)、`ising-ii/signed.md` 式 (1) 与 `ising-ii/lorentz.md` 式 (6)。不预设不同临界阈值相等或全体 Gibbs 态唯一。
