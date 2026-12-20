@@ -1,6 +1,6 @@
 # 相图与红外极限的证明进度
 
-[两条主命题](../input/README.md)均待证。已核模块通过原生 Lean 增量构建，所列定理只用 `propext`、`Classical.choice`、`Quot.sound`。
+[两条主命题](../input/README.md)均待证。[原声明、四题覆盖与剩余输入](COVERAGE.md)分开登记。已核模块通过原生 Lean 增量构建，所列定理只用 `propext`、`Classical.choice`、`Quot.sound`。
 
 ## 相图
 
