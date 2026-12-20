@@ -1,6 +1,6 @@
 # 临界自旋场的证明进度
 
-主命题待证。对任意正整数 $N$，固定[自发磁化起点](../../../ONModel3D/Definition.lean)的同一个临界纯态、正归一化函数和向量场。任意给定的消失网格要有全部分量共用的严格子列，得到[非退化欧氏极限](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Definition/Moment.lean)、全混合矩及联合 OS 性质。另须至少一列在同一极限上给出二点非零的联合 Wightman 重构。
+主命题待证。对任意正整数 $N$，固定[自发磁化起点](../../../ONModel3D/Definition.lean)的同一个临界纯态、正归一化函数和向量场。任意给定的消失网格要有全部分量共用的严格子列，得到[非退化欧氏极限](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Definition/Moment.lean)、全混合矩、联合 OS 性质及同一极限上的联合 Wightman 重构。另须至少一列使各分量的 Wightman 二点分布均非零。
 
 ## 格点场
 
@@ -46,6 +46,8 @@
 * [Word](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Word.lean) 和 [Reflection](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Reflection.lean) 的 `JointConvergence.positive` 从格点的实值有限正时间读数反射正性及立方对称得到 `JointReflectionPositive`。单个多项式包含全部阶、所有分量词及空词，因而保留交叉项。
 
 * [Infinite](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Infinite.lean) 在固定格距对任意联合 Schwartz 测试去掉空间截断。[Motion](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Motion.lean) 允许网格变化时测试函数同时在 Schwartz 拓扑收敛，并证明全部有符号坐标置换不变。[Translation](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Translation.lean) 的 `JointConvergence.translation` 给出所有连续平移不变，`euclidean_of_rotation` 将题面欧氏不变性归约到正旋转。
+
+* [Tensor](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Tensor.lean) 抽取自有 `IsingI.Cluster` 的 Hermite 展开论证，得到包含空词的实张量稠密性。[Density](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Density.lean) 的 `RepresentsMoments.unique`、`exists_joint_limit` 与 `JointConvergence.full_lattice` 去掉超滤子选择。只要同一网格有场极限且格点律满足上述矩输入，整个网格上每个标签词的全格点和都收敛到由场律唯一确定的联合分布。
 
 ## 非零读数
 
