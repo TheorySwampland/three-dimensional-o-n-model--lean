@@ -7,6 +7,11 @@
 * [Lattice](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Lattice.lean) 的 `exists_unique_latticeField` 对任意正单位给出唯一的[题面场](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Definition/Lattice.lean)。取 $R=1/a$ 和零中心，对已有的强对偶格点和做标量乘法。每个格距下映射连续，求和恒等式逐构型、逐测试成立。
 * `IsLatticeField.integrable` 证明任意自旋律在每个格距下的任意连续实值场观测都可积。`integrable_product` 和 `mixedMoment_map` 给出全混合矩及其自旋积分公式。`integral_zero` 证明平移不变且磁化为零时所有向量测试的均值均为零。
 
+## 方差单位
+
+* [Mesh](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Mesh.lean) 取 $n=\max(1,\lfloor 1/a\rfloor)$，任意正格距都满足 $1/n\le 2a$。`card_tile_le` 与 `sub_mem_box_of_tile` 控制块的大小和块内位移。`abs_sample_le` 在所有格距用同一可和块权和同一连续实 Schwartz 半范数控制采样。
+* [Susceptibility](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Susceptibility.lean) 直接使用[自旋点积二点函数](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/TwoPoint.lean)，令 $X_n=\sum_{x\in Q_n}g(x)$。在 $g\ge0$ 时 $X_n\ge1$，`varianceUnit` 令 $a^3z(a)=(n^3X_n)^{-1/2}$，`hasSum_component` 给出同一个格点场逐分量的求和公式。$a\le1$ 时 $n=\lfloor 1/a\rfloor$，对粗网格的延拓不影响消失网格极限。
+
 ## 共同子列
 
 * [Component](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Component.lean) 将强对偶向量场连续拆成各分量并连续合成，`assemble_component` 与 `component_assemble` 证明两个方向互逆。
@@ -23,4 +28,4 @@
 
 ## 核验
 
-在仓根的同一 Lake 工程按模块增量构建。已核格点场存在唯一性、可积性、矩公式、中心化、分量互逆、编码、共同弱收敛子列、混合矩收敛及非退化欧氏抽取定理，仅用 `propext`、`Classical.choice`、`Quot.sound`。
+在仓根的同一 Lake 工程按模块增量构建。已核格点场存在唯一性、可积性、矩公式、中心化、分块采样、方差单位、分量互逆、编码、共同弱收敛子列、混合矩收敛及非退化欧氏抽取定理，仅用 `propext`、`Classical.choice`、`Quot.sound`。
