@@ -69,21 +69,28 @@ private theorem fixed_of_min_norm {H : Type*} [NormedAddCommGroup H] [InnerProdu
   rw [norm_sub_sq_real,he]
   linarith only [h]
 
-private theorem invariant_l2_mean (ht : IsTranslationInvariant ν) :
-    let L := ContinuousMap.toLp (E := SpinSpace N) 2 ν.toMeasure ℝ
-    ∃ g ∈ closure (L '' meanTests N),
+section Approximation
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+  {A : Set C(SpinConfiguration N,E)}
+
+private theorem invariant_l2_mean (ht : IsTranslationInvariant ν)
+    (hcA : Convex ℝ A) (hnA : A.Nonempty)
+    (hs : ∀ a, ∀ F ∈ A, F.comp ⟨_,continuous_shift a⟩ ∈ A) :
+    let L := ContinuousMap.toLp (E := E) 2 ν.toMeasure ℝ
+    ∃ g ∈ closure (L '' A),
       ∀ a : Site, ∀ᵐ σ ∂ν.toMeasure, g (shift a σ) = g σ := by
   intro L
-  let K := L '' meanTests N
-  have hc : Convex ℝ K := (meanTests_convex N).linear_image L.toLinearMap
-  have hn : K.Nonempty := (meanTests_nonempty N).image L
+  let K := L '' A
+  have hc : Convex ℝ K := hcA.linear_image L.toLinearMap
+  have hn : K.Nonempty := hnA.image L
   obtain ⟨g,hg,hmin⟩ := exists_norm_eq_iInf_of_complete_convex hn.closure
     isClosed_closure.isComplete hc.closure 0
   refine ⟨g,hg,fun a => ?_⟩
-  let U := Lp.compMeasurePreserving (E := SpinSpace N) (p := 2) (shift a) (ht a)
+  let U := Lp.compMeasurePreserving (E := E) (p := 2) (shift a) (ht a)
   have hu : Set.MapsTo U K K := by
     rintro _ ⟨F,hF,rfl⟩
-    refine ⟨_,shift_meanTest a hF,?_⟩
+    refine ⟨_,hs a F hF,?_⟩
     apply Lp.ext
     have h₁ : L (F.comp ⟨_,continuous_shift a⟩) =ᵐ[ν.toMeasure] F ∘ shift a :=
       ContinuousMap.coeFn_toLp _ _
@@ -98,14 +105,16 @@ private theorem invariant_l2_mean (ht : IsTranslationInvariant ν) :
   rw [hfix] at he
   exact he.symm
 
-/-- A single invariant vector observable is the almost-everywhere limit of
-bounded continuous tests with the correct stationary mean. -/
-theorem exists_invariant_mean (ht : IsTranslationInvariant ν) :
-    ∃ (g : SpinConfiguration N → SpinSpace N) (F : ℕ → C(SpinConfiguration N, SpinSpace N)),
-      Measurable g ∧ (∀ n, F n ∈ meanTests N) ∧
+/-- Invariant representatives for any convex shift-stable class of tests.
+This works for scalar observables as well as vector magnetization. -/
+theorem exists_invariant_approximation [MeasurableSpace E] [BorelSpace E]
+    (ht : IsTranslationInvariant ν) (hc : Convex ℝ A) (hn : A.Nonempty)
+    (hs : ∀ a, ∀ F ∈ A, F.comp ⟨_,continuous_shift a⟩ ∈ A) :
+    ∃ (g : SpinConfiguration N → E) (F : ℕ → C(SpinConfiguration N,E)),
+      Measurable g ∧ (∀ n, F n ∈ A) ∧
       (∀ a : Site, ∀ᵐ σ ∂ν.toMeasure, g (shift a σ) = g σ) ∧
       ∀ᵐ σ ∂ν.toMeasure, Tendsto (fun n => F n σ) atTop (𝓝 (g σ)) := by
-  obtain ⟨g,hg,hi⟩ := invariant_l2_mean ht
+  obtain ⟨g,hg,hi⟩ := invariant_l2_mean ht hc hn hs
   obtain ⟨u,hu,hlim⟩ := mem_closure_iff_seq_limit.mp hg
   choose F hF he using hu
   obtain ⟨φ,_,hφ⟩ := (tendstoInMeasure_of_tendsto_Lp hlim).exists_seq_tendsto_ae
@@ -115,6 +124,17 @@ theorem exists_invariant_mean (ht : IsTranslationInvariant ν) :
   refine ⟨g,F ∘ φ,(Lp.stronglyMeasurable g).measurable, fun n => hF (φ n),hi,?_⟩
   filter_upwards [hφ,ae_all_iff.mpr hu'] with σ hσ heq
   exact hσ.congr' (Eventually.of_forall fun n => heq (φ n))
+end Approximation
+
+/-- A single invariant vector observable is the almost-everywhere limit of
+bounded continuous tests with the correct stationary mean. -/
+theorem exists_invariant_mean (ht : IsTranslationInvariant ν) :
+    ∃ (g : SpinConfiguration N → SpinSpace N) (F : ℕ → C(SpinConfiguration N, SpinSpace N)),
+      Measurable g ∧ (∀ n, F n ∈ meanTests N) ∧
+      (∀ a : Site, ∀ᵐ σ ∂ν.toMeasure, g (shift a σ) = g σ) ∧
+      ∀ᵐ σ ∂ν.toMeasure, Tendsto (fun n => F n σ) atTop (𝓝 (g σ)) :=
+  exists_invariant_approximation ht (meanTests_convex N) (meanTests_nonempty N)
+    (fun a _ hF => shift_meanTest a hF)
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram
 end

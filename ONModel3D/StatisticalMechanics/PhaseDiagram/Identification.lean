@@ -18,8 +18,10 @@ open scoped Topology InnerProductSpace
 variable {N : ℕ+} {β : ℝ} {ν : ProbabilityMeasure (SpinConfiguration N)}
   {g : SpinConfiguration N → SpinSpace N}
 
-/-- A measurable invariant vector observable is constant in an ergodic state. -/
-theorem ae_constant_of_ergodic (he : IsErgodicGibbsState β ν) (hg : Measurable g)
+/-- A measurable invariant observable is constant in an ergodic state. -/
+theorem invariant_ae_constant {E : Type*} [Nonempty E] [MeasurableSpace E]
+    [MeasurableSpace.CountablySeparated E]
+    {g : SpinConfiguration N → E} (he : IsErgodicGibbsState β ν) (hg : Measurable g)
     (hi : ∀ a, ∀ᵐ σ ∂ν.toMeasure, g (shift a σ) = g σ) :
     ∃ c, ∀ᵐ σ ∂ν.toMeasure, g σ = c := by
   refine exists_eventuallyEq_const_of_forall_separating (f := g) MeasurableSet ?_
@@ -36,6 +38,11 @@ theorem ae_constant_of_ergodic (he : IsErgodicGibbsState β ν) (hg : Measurable
     apply ae_iff.mpr
     change ν.toMeasure (g ⁻¹' E)ᶜ = 0
     rw [prob_compl_eq_one_sub (hg hE),h1,tsub_self]
+
+theorem ae_constant_of_ergodic (he : IsErgodicGibbsState β ν) (hg : Measurable g)
+    (hi : ∀ a, ∀ᵐ σ ∂ν.toMeasure, g (shift a σ) = g σ) :
+    ∃ c, ∀ᵐ σ ∂ν.toMeasure, g σ = c :=
+  invariant_ae_constant he hg hi
 
 theorem invariant_mean_of_ergodic (he : IsErgodicGibbsState β ν)
     {F : ℕ → C(SpinConfiguration N, SpinSpace N)} (hg : Measurable g)
