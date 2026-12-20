@@ -37,6 +37,10 @@
 * [FreeTranslation](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/FreeTranslation.lean) 的 `XY.criticalState_spec` 给出两分量临界自由态的平移不变性、DLR 与内部正交不变性。[PlanarDiagram](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/PlanarDiagram.lean) 的 `XY.criticalState_pure` 证明该态在全体 Gibbs 态中极端，`XY.critical_stationary_unique` 证明每个平移不变的临界 Gibbs 态都等于它。`XY.stationary_eq_free_of_le` 覆盖整个 $0<β≤β_c(2)$。
 * 临界点处任意 Gibbs 态的唯一性仍待证。由 `zero_two_of_le` 与 `XY.isotropic_plus_of_zero` 已知临界对齐态内部正交不变，故 [BondAverage](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/BondAverage.lean) 的 `XY.gibbs_unique_iff_bonds` 适用。所缺的是对没有平移不变假设的每个 Gibbs 态逐键验证点积期望相等。
 
+## 最大磁化与临界分类
+
+[ZeroMagnetization](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/ZeroMagnetization.lean) 的 `stationary_unique_iff_zero` 和 `stationary_pure_of_zero` 适用于所有有限 $N$、$β>0$。[MaximalPhase](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/MaximalPhase.lean) 证明即使 $m_*>0$，最大长度的每个向量也各自确定唯一平移不变 Gibbs 态，且其在全体 Gibbs 态中纯。临界平移不变分类与 $m_*(β_c)=0$ 等价。对 $N\ge3$ 仍需该零点。对 $N\ge2$ 还须处理没有平移不变性的临界 Gibbs 态。
+
 ## 接续
 
 本单元只负责把已有数学证明译成 Lean、补充标准引理和原生核验。未解的数学问题交由研究端处理，按本机自有稿件的提交、路径、段落与适用范围接收新论证。证明中不得假定待证结论，保持题面和来源隔离。
