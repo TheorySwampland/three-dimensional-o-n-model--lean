@@ -168,6 +168,8 @@
 
 * [ChainWeight](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ChainWeight.lean) 将异槽有序对分为链内、交叉与端点三部分。[InsertionRow](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/InsertionRow.lean) 复用固定版的 `insertionRow_gap_le_dist` 和 `insertion_row_sum_add_one_le`。[InsertionChain](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/InsertionChain.lean) 的 `JointChargeMoments.insertion` 在上述格点和极限输入下，从 `os/angular.md` 式 (2) 同时推出 `JointSeparatedBound` 和 `JointInsertionChainBound`，常数对所有词长和标签共用。式 (2) 尚须接有限图的非负荷系数、混合矩比较及双荷源。
 
+* [ChargeTransfer](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ChargeTransfer.lean) 将 `FiniteSourceEstimate` 经周期投影与弱极限传至格点，允许任意重合。[ChargeLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ChargeLimit.lean) 的 `insertion_of_periodic` 再取共同有限截断与既有联合矩极限，直接得到两个插入估计，无需重抽。有限图的混合矩压轴按 t1jj 已确认的逐轴版，每次固定一对分量展开正负荷，保留其余实标签。
+
 * [Vacuum/Density](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Vacuum/Density.lean) 已将联合正性化至带标签乘积词，[Vacuum/Multiplet](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Vacuum/Multiplet.lean) 从乘积正性、乘积聚簇及其他 Wightman 字段组装同一真空表示和题面多重场。[Reconstruction/ComplexTime](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Reconstruction/ComplexTime.lean) 建立共同反射空间上的复时间半群，[Rotation/Mirrors](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Rotation/Mirrors.lean) 由同一联合极限取三种法向的反射空间。
 
 ## 接续
