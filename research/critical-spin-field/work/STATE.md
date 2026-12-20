@@ -224,6 +224,9 @@
 * [Activation/Unique](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Activation/Unique.lean) 已从带仿射权协方差、横向正性及零自发磁化推出平移不变态及受有限倍控制分量的投影同律。
 * [Amplitude/Saturation](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Saturation.lean) 定义单点读数取等。[Amplitude/Kernel](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Kernel.lean) 与 [Amplitude/Conditional](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Conditional.lean) 在原规格中固定有限投影后更新圆周方向，`integral_regenerate` 给出保持 Gibbs 期望的等式。[Amplitude/Law](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Law.lean) 和 [Amplitude/Readout](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Readout.lean) 给出全自旋空间上的有限对齐律，保持原投影，逐点平方均值恰等于对齐预测的均值。
 
+* [Amplitude/Infimum](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Infimum.lean) 取所有包含读数位置的有限区域上的对齐均值下确界。[Amplitude/Cluster](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Cluster.lean) 用圆周更新的平移、嵌套和表面界，选得所有平移均满足约束的聚点。[Amplitude/Stationary](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Stationary.lean) 将该聚点接到 [平移平均](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Average/Stationary.lean)，由横轴交换给单点下界取等，再用 [联合律恢复](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Recovery/Equal.lean) 给出投影同律的受控 Gibbs 分量等于原态。
+* [ZeroPhase](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ZeroPhase.lean) 中 `stationary_eq_of_zero` 和 `stationary_pure_of_zero` 对 $N\ge3$、正逆温度下自发磁化为零的情形同时给出平移不变态唯一性及全 Gibbs 极端性。结合 [Tail/Joining/Pure](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Tail/Joining/Pure.lean) 的 `IsLowerLimit.pure`，得到题面临界点的同一纯态。
+
 ## 接续
 
 * 对 $N\ge3$ 还需在严格下侧极限上完成同一临界态的纯性。不预设不同临界阈值相等或全体 Gibbs 态唯一。
