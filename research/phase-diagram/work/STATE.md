@@ -42,6 +42,7 @@
 * [IsotropicLimit](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/IsotropicLimit.lean) 在目标温度的 `UniqueIsotropic` 下证明任意局部最终单射的周期商趋于同一 `isotropicState`，允许变温，每个固定有限窗口在全变差意义下收敛。对普通自由盒，收敛到该态与所有固定中心聚点平移不变等价。[IsotropicPhase](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/IsotropicPhase.lean) 给出 `UniqueIsotropic.continuousAt_magnetization`、`critical_classification_iff_isotropic` 和 `phase_diagram_iff_isotropic`。临界齐次分类仍需对称态唯一和该态纯性，二者未推出任意 DLR 唯一。
 * [XY/Stabilizer](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/Stabilizer.lean) 将固定轴的正交不变性从有限对齐边界传到极限。两分量在 $β>β_c$ 时最大磁化非零，稳定子正好固定该轴。[PlanarReduction](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/PlanarReduction.lean) 的 `phase_diagram_two_iff_isotropic` 把相图两分量版本等价为 $β>1/1000$ 的 `UniqueIsotropic` 和 $1/1000<β≤β_c$ 时对齐边界极限的内部正交不变性。
 * [XY/FreeVolume](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/FreeVolume.lean) 和 [XY/Free](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/Free.lean) 对 $β≥0$ 的自由边界证明任意穷尽的极限存在及所有有限字符实部矩随逆温度单调，包括第一题的 $N=2$ 特例。详见[临界态记录](../../critical-state/work/STATE.md#两分量)。
+* [XY/FreeTranslation](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/FreeTranslation.lean) 从自由有限体积的平移协变性推出极限平移不变，`XY.criticalState_spec` 已有临界自由态并满足平移不变、DLR 和内部正交不变。[XY/Left](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/Left.lean) 用有限体积连续性及字符比较证明自由极限从较小逆温度逼近时左连续，允许温度与体积联合取极限，固定窗口在全变差意义下收敛。与对齐态的右连续性相配，仍需识别两种状态的正交不变读数。
 * 相图的输入是每个正逆温度的平移不变 Gibbs 态。纯相分类和自发磁化连续性已有研究稿。$N>2$ 时还需独立排除 $\beta>\beta_c$ 时再次出现零磁化。
 
 ## 红外极限
