@@ -110,6 +110,8 @@
 
 * [CommonReflection](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CommonReflection.lean) 用 `reflectionPositive_of_periodic` 将两种几何的同一平移不变纯 Gibbs 聚点接入最大相关库的 `IsReflectionPositiveState`。`isotropic_reflections` 用 `UniqueIsotropic.tendsto_torus` 给出识别两种极限的充分条件，此时所有反射不等式本身无需纯性。`reflectionPositive_of_isotropic` 再用纯性补齐混合性。
 
+* [CriticalState](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CriticalState.lean) 用相图端 `critical_classification_iff_isotropic` 接入临界分类。由 `criticalState_of_classification` 得到同一纯临界态、全阶非负单项式及全部反射。[PlanarState](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PlanarState.lean) 复用 `fd3b68d` 的 `phase_diagram_two` 和 `XY.critical_stationary_unique`，给出无额外假设的 `planar_critical_input`、`planar_lowFrequency` 和 `planar_field`。两分量已固定同一态、方差单位和场，任意网格可抽弱收敛子列。若另有全矩收敛，则有符号窗非退化。
+
 ## 单分量
 
 * [Tuple](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Tuple.lean) 展开有限加权自旋乘积，允许分量和格点重复。`HasPositiveSpinMoments.power_le_abs` 在自旋单项式积分非负时把有符号系数的矩控制归约到取绝对值后的系数。
@@ -144,7 +146,7 @@
 
 ## 接续
 
-* 对 $N\ge2$ 在体磁化起点证明同一周期聚点的纯性及有限源压强上界。压强剩余输入是单轴倾斜下的纵横协方差比较，见研究稿 `os/vector/branch.md` 式 (2)、`ising-ii/signed.md` 式 (1) 与 `ising-ii/lorentz.md` 式 (6)。不预设不同临界阈值相等或全体 Gibbs 态唯一。
+* 对 $N\ge3$ 在体磁化起点证明同一周期聚点的纯性。压强界可由单轴倾斜下的纵横协方差比较得到，见研究稿 `os/vector/branch.md` 式 (2)、`ising-ii/signed.md` 式 (1) 与 `ising-ii/lorentz.md` 式 (6)。两分量另有 `os/cluster.md` 的振幅比较和偶矩递推。不预设不同临界阈值相等或全体 Gibbs 态唯一。
 * 完成多标签 OS 到共用物理空间的 Wightman 重构。
 * `SeparatedRotations` 只要求避开所有碰撞面的紧支测试。自有稿 `continuity/endpoint.md` 在此引用外部结论，既有 `IsingI.UniversalOS` 的分离推导使用单分量专用输入。已向 t1jj 交接多标签分离旋转的数学来源缺口。`os/contact.md` 式 (1) 至 (4) 的推广已完成。
 
