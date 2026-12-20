@@ -143,6 +143,15 @@ $$
 
 本节 65 个模块的 196 条公开声明已核实际来源和公理。另用 $N=5$、周期 $(1,1,1)$ 与 $(2,-1,0)$ 及两套独立有限体积外界作原生实例检查。
 
+## 外部记录与条件梯度
+
+[Result](../../../ONModel3D/StatisticalMechanics/LayerBridge/Exterior/Result.lean) 在 `0d7d794` 接自有稿 `9ae63a7` 的 `work/os/vector/surface.md` 第 98–120 行。固定 $N\ge2$，取任意发散的缓冲宽度 $w_L$。[Information](../../../ONModel3D/StatisticalMechanics/LayerBridge/Exterior/Information.lean) 与 [Energy](../../../ONModel3D/StatisticalMechanics/LayerBridge/Exterior/Energy.lean) 分别使用同一个有限窗相对熵上界，见 [Envelope](../../../ONModel3D/StatisticalMechanics/LayerBridge/Exterior/Envelope.lean) 的 `entropy_le_worst`。
+
+* `LayerBridge.Exterior.critical_information` 证明临界点的内盒自旋与任意可测外部记录的互信息为 $o(L^2)$，对邻域有原核的律和外部记录取上确界。记录的值域可随 $L$ 改变。[Marginal](../../../ONModel3D/StatisticalMechanics/LayerBridge/Exterior/Marginal.lean) 将盒熵与 Mathlib 的 `InformationTheory.klDiv` 对齐，[Density](../../../ONModel3D/StatisticalMechanics/LayerBridge/Exterior/Density.lean) 以真实边缘律为乘积参考，[Record](../../../ONModel3D/StatisticalMechanics/LayerBridge/Exterior/Record.lean) 用数据处理不等式处理子记录。
+* `critical_gradient` 给每个固定单点实多项式一个确定的 $o(L^2)$ 上界，控制盒内各邻边的条件均值差平方和。一致于临界 Gibbs 态和任意外部子 $\sigma$ 代数，例外零测集可随态和记录改变。`gradient` 覆盖 $0<\beta\le\beta_c$，`gradient_of_zero` 只需正逆温度且 $m_*=0$。[Projection](../../../ONModel3D/StatisticalMechanics/LayerBridge/Exterior/Projection.lean) 把任意有向边权的代价控制为权平方和。[Gaussian](../../../ONModel3D/StatisticalMechanics/LayerBridge/Exterior/Gaussian.lean) 由周期多项式支配过极限，[Control](../../../ONModel3D/StatisticalMechanics/LayerBridge/Exterior/Control.lean) 用相对熵变分式，[Tower](../../../ONModel3D/StatisticalMechanics/LayerBridge/Exterior/Tower.lean) 与 [Reading](../../../ONModel3D/StatisticalMechanics/LayerBridge/Exterior/Reading.lean) 用重采样条件期望和条件方差。[Axis](../../../ONModel3D/StatisticalMechanics/LayerBridge/Exterior/Axis.lean) 的 `axis_estimate` 对一条坐标轴单位平移不变且不作条件化的均值给出正交截面 $o(L)$ 界。
+
+本节 23 个模块的 62 条公开声明已核来源与公理。另在 $N=5$ 核过外部全构形记录值域、单个坐标多项式及单轴平移的实例。以上控制空间总量，仍未消去任意指定点的偏差。
+
 ## 接续
 
 本单元只负责把已有数学证明译成 Lean、补充标准引理和原生核验。未解的数学问题交由研究端处理，按本机自有稿件的提交、路径、段落与适用范围接收新论证。证明中不得假定待证结论，保持题面和来源隔离。
