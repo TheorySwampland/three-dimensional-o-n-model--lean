@@ -21,22 +21,35 @@ open QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram
 variable {N : ℕ+} {β : ℝ} {ν : ProbabilityMeasure (SpinConfiguration N)}
   {v : SpinSpace N} {μ : FieldLaw N}
 
-theorem fluctuation_limit_iff_weak (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
+theorem fluctuation_limit_iff_weak_of_infrared (he : InfraredControl β ν) (hβ : 0 < β)
     (hv : magnetization ν = v) :
     HasFieldLimit atTop (fun R => ν.map (fluctuation v R)) μ ↔
       Tendsto (fun R => ν.map (fluctuation v R)) atTop (𝓝 μ) :=
   ⟨fun h => h.1,hasFieldLimit_of_weak
     (fun R _ f => integrable_fluctuation_product ν v R f)
-    (fun _ hR => exists_fluctuation_limit_subseq he hβ hv hR)⟩
+    (fun _ hR => exists_fluctuation_limit_subseq_of_infrared he hβ hv hR)⟩
 
-theorem fluctuation_limit_iff_unique (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
+theorem fluctuation_limit_iff_unique_of_infrared (he : InfraredControl β ν) (hβ : 0 < β)
     (hv : magnetization ν = v) :
     HasFieldLimit atTop (fun R => ν.map (fluctuation v R)) μ ↔
       ∀ R : ℕ → Scale, Tendsto R atTop atTop → ∀ ρ : FieldLaw N,
         HasFieldLimit atTop (fun j => ν.map (fluctuation v (R j))) ρ → ρ = μ :=
   hasFieldLimit_iff_unique_subseq
     (fun R _ f => integrable_fluctuation_product ν v R f)
-    (fun _ hR => exists_fluctuation_limit_subseq he hβ hv hR)
+    (fun _ hR => exists_fluctuation_limit_subseq_of_infrared he hβ hv hR)
+
+theorem fluctuation_limit_iff_weak (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
+    (hv : magnetization ν = v) :
+    HasFieldLimit atTop (fun R => ν.map (fluctuation v R)) μ ↔
+      Tendsto (fun R => ν.map (fluctuation v R)) atTop (𝓝 μ) :=
+  fluctuation_limit_iff_weak_of_infrared (InfraredControl.of_ergodic he hβ) hβ hv
+
+theorem fluctuation_limit_iff_unique (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
+    (hv : magnetization ν = v) :
+    HasFieldLimit atTop (fun R => ν.map (fluctuation v R)) μ ↔
+      ∀ R : ℕ → Scale, Tendsto R atTop atTop → ∀ ρ : FieldLaw N,
+        HasFieldLimit atTop (fun j => ν.map (fluctuation v (R j))) ρ → ρ = μ :=
+  fluctuation_limit_iff_unique_of_infrared (InfraredControl.of_ergodic he hβ) hβ hv
 
 theorem goldstone_limit_iff_subseq (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
     {m : ℝ} {e : Spin N} (hmag : magnetization ν = m • e.val) :
