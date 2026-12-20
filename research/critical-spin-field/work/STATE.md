@@ -164,7 +164,9 @@
 
 * [SpinTransfer](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/SpinTransfer.lean) 和 [SpinPath](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/SpinPath.lean) 复用 `Normal.pair_diff_le` 与 `exists_good_path`，对归一化单分量的反射配对求差。[ShiftedBox](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ShiftedBox.lean) 对任意远移的半径 $p$ 盒给出 $8X_{2p}$ 行和界。[PointDecay](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PointDecay.lean) 的 `spinTwoPoint_decay` 以 $p=\lfloor l/10^6\rfloor$ 在 $\lfloor l/8\rfloor$ 强归纳，得到任意 $|x|_\infty\ge l\ge1$ 时 $g(x)\le C X_l/l^3$，对应 t1jj 自有稿 `os/envelope.md` 式 (1) 和 (2)，提交 `6ac365e`。
 
-* [Vacuum/Density](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Vacuum/Density.lean) 已将联合正性化至带标签乘积词，[Vacuum/Reconstruction](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Vacuum/Reconstruction.lean) 从正规化、厄米性、联合正性与局域性构造同一真空表示。[Reconstruction/ComplexTime](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Reconstruction/ComplexTime.lean) 建立共同反射空间上的复时间半群，[Rotation/Mirrors](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Rotation/Mirrors.lean) 由同一联合极限取三种法向的反射空间。
+* [GridDecay](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/GridDecay.lean) 的 `grid_spinTwoPoint` 对任意正格距给出 $C(r^{-3}+r^{-1})a^6$ 的异点上界。[WindowCovariance](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/WindowCovariance.lean) 的 `windowPair_le` 取有限截断与网格两重极限，在同一极限场律上给出间隔至少 $r>0$ 的任意两个非负实 Schwartz 窗的二点上界，保留两个窗的质量因子。对应 `os/angular.md` 式 (4) 的涂抹形式，未对对角质量作假设。
+
+* [Vacuum/Density](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Vacuum/Density.lean) 已将联合正性化至带标签乘积词，[Vacuum/Multiplet](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Vacuum/Multiplet.lean) 从乘积正性、乘积聚簇及其他 Wightman 字段组装同一真空表示和题面多重场。[Reconstruction/ComplexTime](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Reconstruction/ComplexTime.lean) 建立共同反射空间上的复时间半群，[Rotation/Mirrors](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Rotation/Mirrors.lean) 由同一联合极限取三种法向的反射空间。
 
 ## 接续
 
