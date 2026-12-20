@@ -152,6 +152,17 @@ $$
 
 本节 23 个模块的 62 条公开声明已核来源与公理。另在 $N=5$ 核过外部全构形记录值域、单个坐标多项式及单轴平移的实例。以上控制空间总量，仍未消去任意指定点的偏差。
 
+## 自由柱的平方输运
+
+自有稿 `0c64c20` 的 `work/center-kernel/latent.md` 第 3–63 行取 $C_j=I,v=0$，配合 `durable.md` 第 3–30 行、`rigid.md` 第 12–26、85–90 行和 `work/center-plane/record.md` 第 58–79 行。[Slab](../../../ONModel3D/StatisticalMechanics/CenterKernel/Slab.lean) 的 `Mode.one` 把轴向区间 $[-L,L]$ 与 $[-L,L+1]$ 比较，`Mode.both` 与 $[1-L,L+1]$ 比较。横截面不变。第 $j$ 个内窗的轴向区间分别是 $[-L,j]$ 和 $[1-j,j]$。[Plan](../../../ONModel3D/StatisticalMechanics/CenterKernel/Plan.lean) 用每个格点的欧氏距离平方之和作代价，对两份真实条带边缘的全部耦合取下确界。
+
+* `feec085` 的 [Variation](../../../ONModel3D/StatisticalMechanics/CenterKernel/Variation.lean) 从事件差上确界 $\ge\delta>0$ 得到标签后验平方积分 $\ge2\delta^2$。积分参考律为两份概率律之和。[Affinity](../../../ONModel3D/StatisticalMechanics/CenterKernel/Affinity.lean) 与 [Overlap](../../../ONModel3D/StatisticalMechanics/CenterKernel/Overlap.lean) 复用固定 Ising `556d5061` 的 `UniqueCFT.Observation.Gaussian`，用两个高斯密度平方根的内积比较同一预测量的误差。
+* `51c3e7a` 的 [Observation](../../../ONModel3D/StatisticalMechanics/CenterKernel/Observation.lean) 与 [Label](../../../ONModel3D/StatisticalMechanics/CenterKernel/Label.lean) 在相邻层间加入信号 $\sqrt\beta(X_j+X_{j+1})$ 的标准高斯记录。[Increment](../../../ONModel3D/StatisticalMechanics/CenterKernel/Increment.lean) 使各步误差受后验平方积分增量控制。固定 $\beta>0$，假设某个固定 $j_0\ge1$ 的内窗总变差至少为 $\delta$。[Transport](../../../ONModel3D/StatisticalMechanics/CenterKernel/Transport.lean) 的 `transport_lower` 在所有充分大的 $L$ 给出 $[\lfloor L/8\rfloor,\lfloor L/4\rfloor]$ 条带平方输运代价下界 $\delta^4 L\log(2L)/(64\beta)$。另有 `transport_long` 覆盖任意充分长的内部区间。
+* `fe40d55` 的 [Anomaly](../../../ONModel3D/StatisticalMechanics/CenterKernel/Anomaly.lean) 从不平移不变的居中自由盒聚点取得相邻两层测试，在该聚点的某一邻域内两种比较均有 $j_0=1$ 的正总变差下界。[Limit](../../../ONModel3D/StatisticalMechanics/CenterKernel/Limit.lean) 的 `transport_of_limit` 给出相应子列的正归一化代价下界。[Result](../../../ONModel3D/StatisticalMechanics/CenterKernel/Result.lean) 的 `exists_unique_critical_free_state_of_transport` 对 $N\ge2$ 只需一个固定轴、一种比较的代价是 $o(L\log L)$，即可得到原题要求的全列临界自由极限。这个上界仍是输入。
+* `aaa12da` 的 [Good](../../../ONModel3D/StatisticalMechanics/CenterKernel/Good.lean) 合并起点差、鞅最大不等式和总误差的 Markov 界，保留概率至少 $\delta^2/8$ 的共同事件。[Simultaneous](../../../ONModel3D/StatisticalMechanics/CenterKernel/Simultaneous.lean) 的 `simultaneous` 和 `Comparison.full` 证明在相同总变差前提下，对每个 $0<\epsilon<1$ 存在 $d>0$，可在上述条带内预选长度至少 $dL$ 的确定性区间。任意条带耦合或全律耦合都有概率至少 $d$，在同一事件上对其中全部长度 $|I|\ge L^\epsilon$ 的整数子区间，平方距离至少为 $d|I|\log(2L)$。
+
+本节 66 个模块共 213 条公开声明已核来源与公理。另以原始自旋边缘检查任意耦合的两种比较和 $N=5$ 的临界单侧判据。
+
 ## 接续
 
 本单元只负责把已有数学证明译成 Lean、补充标准引理和原生核验。未解的数学问题交由研究端处理，按本机自有稿件的提交、路径、段落与适用范围接收新论证。证明中不得假定待证结论，保持题面和来源隔离。
