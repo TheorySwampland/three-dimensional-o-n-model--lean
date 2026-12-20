@@ -170,6 +170,8 @@
 
 * [ChargeTransfer](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ChargeTransfer.lean) 将 `FiniteSourceEstimate` 经周期投影与弱极限传至格点，允许任意重合。[ChargeLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ChargeLimit.lean) 的 `insertion_of_periodic` 再取共同有限截断与既有联合矩极限，直接得到两个插入估计，无需重抽。有限图的混合矩压轴按 t1jj 已确认的逐轴版，每次固定一对分量展开正负荷，保留其余实标签。
 
+* [ChargeAxis](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ChargeAxis.lean) 和 [ChargeTerm](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ChargeTerm.lean) 在两个角荷及其他实坐标上分别用独立旋转与符号翻转证明单项式积分非负，对应自有稿 `os/angular.md` 逐轴版 `77ebd43`。[ChargeSeries](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ChargeSeries.lean) 和 [ChargeTaylor](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ChargeTaylor.lean) 通过支配收敛逐标号取一次项。[ChargeEnergy](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ChargeEnergy.lean) 将正系数边展开接回周期 Gibbs 权，`AngularCharge.torus_prod_le_exp` 给出复数自然偏序下的取项界。
+
 * [Vacuum/Density](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Vacuum/Density.lean) 已将联合正性化至带标签乘积词，[Vacuum/Multiplet](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Vacuum/Multiplet.lean) 从乘积正性、乘积聚簇及其他 Wightman 字段组装同一真空表示和题面多重场。[Reconstruction/ComplexTime](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Reconstruction/ComplexTime.lean) 建立共同反射空间上的复时间半群，[Rotation/Mirrors](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Rotation/Mirrors.lean) 由同一联合极限取三种法向的反射空间。
 
 ## 接续
