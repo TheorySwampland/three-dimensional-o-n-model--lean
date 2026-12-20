@@ -1,12 +1,13 @@
 # Three-dimensional $O(N)$ model
 
-We study the phases and long-distance fluctuations of the nearest-neighbor ferromagnet on $\mathbb Z^3$ for every positive integer $N$. The four targets range from critical Gibbs states to the massless fields in an ordered phase.
+We study the phases and long-distance fluctuations of the nearest-neighbor ferromagnet on $\mathbb Z^3$ for every positive integer $N$. The five targets cover critical states, the phase diagram, the infrared limit in ordered phases and the critical spin field.
 
 The repository has one Lake project. The Ising proofs and statements are pinned in the Lake manifest.
 
 * [ONModel3D/Definition.lean](ONModel3D/Definition.lean) contains the fixed definitions of the spin system. The [one-component lemmas](ONModel3D/Definition/Ising.lean) identify the single-site law and bond interaction with those of the Ising model.
 * [Critical state](research/critical-state/ENTRY.md) asks whether centered free cubes converge and whether their limit is the only critical Gibbs state.
 * [Phase diagram and infrared limit](research/phase-diagram/ENTRY.md) asks which homogeneous phases occur and how they fluctuate at large distances.
+* [Critical spin field](research/critical-spin-field/ENTRY.md) asks for a joint vector limit and a nonzero Wightman reconstruction at the bulk threshold.
 
 ## Build
 
