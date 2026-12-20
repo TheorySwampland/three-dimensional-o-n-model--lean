@@ -2,7 +2,7 @@
 
 ## 相图原声明
 
-[题面](../input/README.md) 固定在 `d3cdaee229583306ac75e770a8e69e985bf5b0c7`。原命名空间为 `QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram`，声明指纹为 `f2f90959dd2fe451`。原名定理待证。第一项已由 [LowTemperature](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/LowTemperature.lean) 的 `criticalBeta_pos` 独立证明。[PhaseReduction](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/PhaseReduction.lean) 的 `phase_diagram_iff_ergodic` 左侧与原声明相同。其余条件只需在 $β>1/1000$ 证明遍历态等长、同磁化向量唯一、在全体 Gibbs 态中极端及正磁化集向上封闭。连续性已从等长推出。
+[题面](../input/README.md) 固定在 `d3cdaee229583306ac75e770a8e69e985bf5b0c7`。原命名空间为 `QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram`，声明指纹为 `f2f90959dd2fe451`。原名定理待证。第一项已由 [LowTemperature](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/LowTemperature.lean) 的 `criticalBeta_pos` 独立证明。[PhaseReduction](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/PhaseReduction.lean) 的 `phase_diagram_iff_ergodic` 左侧与原声明相同。其余条件只需在 $β>1/1000$ 证明遍历态等长、同磁化向量唯一、在全体 Gibbs 态中极端及正磁化集向上封闭。连续性已从等长推出。[IsotropicPhase](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/IsotropicPhase.lean) 的 `phase_diagram_iff_isotropic` 给出另一组等价条件。分类相当于平移且内部正交不变的 Gibbs 态唯一，并存在一个平移不变纯态在磁化向量稳定子下不变。
 
 ```lean
 theorem phase_diagram (N : ℕ+) :
@@ -21,7 +21,7 @@ theorem phase_diagram (N : ℕ+) :
 | --- | --- | --- |
 | `exists_unique_critical_free_state` | $N=1$ 完整。任意 $N$ 的自由全列极限至多一个，至少一条子列收敛到 Gibbs 态。 | $N\ge2$ 时固定原点全部整数半径的存在性。 |
 | `exists_unique_critical_gibbs_state` | $N=1$ 完整。任意 $N$ 都有临界周期聚点同时满足平移不变、内部正交不变与 DLR。正逆温度下任意相邻两坐标层联合律确定整个 Gibbs 态。 | $N\ge2$ 时任意 Gibbs 态的唯一性，不能预设对称。 |
-| `phase_diagram` | 任意 $N$ 的 $1/1000\le β_c(N)\le CN$、充分低温有序及 $β\to\infty$ 时 $m_*\to1$。在 $-1/1000\le β\le 1/1000$ 有全体 Gibbs 态唯一、零磁化、连续性及完整分类。任意温度下有磁化上界、最大值、上半连续性、所有零点的连续性、严格下侧零磁化，及分类的三项逐遍历态等价条件。单分量有完整正磁化温区、临界及下侧分类、各端点态唯一且纯。两分量在非负逆温度上磁化不减且右连续，严格上侧有序。对齐边界参考态沿任意穷尽区域收敛，平移遍历且纯，达到最大磁化。 | 单分量只缺有序区遍历态达到端点。$N\ge2$ 仍需逐遍历态三项条件。$N>2$ 还需排除重入。 |
+| `phase_diagram` | 任意 $N$ 的 $1/1000\le β_c(N)\le CN$、充分低温有序及 $β\to\infty$ 时 $m_*\to1$。在 $-1/1000\le β\le 1/1000$ 有全体 Gibbs 态唯一、零磁化、连续性及完整分类。任意温度下有磁化上界、最大值、上半连续性、所有零点的连续性、严格下侧零磁化，及分类的三项逐遍历态等价条件。单分量有完整正磁化温区、临界及下侧分类、各端点态唯一且纯。两分量在非负逆温度上磁化不减且右连续，严格上侧有序。对齐边界参考态沿任意穷尽区域收敛，平移遍历且纯，达到最大磁化。 | 单分量只缺有序区遍历态达到端点。两分量还需在 $β>1/1000$ 证明平移且内部正交不变 Gibbs 态唯一，并在其中的 $β\le β_c$ 证明对齐态正交不变。$N>2$ 还需排除重入。 |
 | `goldstone_limit` | 任意 $N$、任意正实尺度的题面涨落映射存在唯一、连续，所有有限阶混合矩可积，按磁化居中时均值为零。单分量横向核恒零。 | 对每个有磁化遍历态构造同一个全尺度弱极限及全部混合矩极限，证明高斯、振幅界及纵向零。 |
 
 [临界态证明](../../critical-state/work/STATE.md) 与 [相图及有序场证明](STATE.md) 分别列出模块、适用量词及依赖。全称命题均不因特例、条件推论或等价改写而列为完成。
