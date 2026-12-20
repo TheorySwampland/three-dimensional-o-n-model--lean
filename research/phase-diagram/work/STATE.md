@@ -15,6 +15,7 @@
 * [Endpoint](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Endpoint.lean) 的 `unique_stationary_at_endpoint`、`pure_of_maximal_one` 与 `ergodic_of_maximal_one` 在任意非负逆温度证明单分量每个端点的平移不变 Gibbs 态唯一、在全体 Gibbs 态中极端且平移遍历。尚需排除有序温区中磁化长度偏小的遍历 Gibbs 态。
 * [Mean](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Mean.lean) 在 $L^2$ 中取满足各平移不变态均值约束的有界连续测试集合的闭包，投影得到单个平移不变向量观测量。[Identification](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Identification.lean) 的 `map_invariant_mean` 在任意可测遍历相族的混合下证明该观测量的律正是磁化参数分布，因而 `mixingLaw_unique` 给出同一自旋律的混合分布唯一性。
 * [Barycenter](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Barycenter.lean) 的 `phaseMixture_exists` 从相族的弱连续性和覆盖遍历态推出每个平移不变 Gibbs 态的混合表示。证明将 Krein–Milman 定理用于期望坐标，利用混合像的紧性和凸性。`classify_of_continuous_family` 将事件可测、混合分布存在唯一性及实现性完整接入题面。
+* [Classification](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Classification.lean) 的 `classification_iff` 将题面的完整分类等价为三项逐遍历态结论，即磁化长度皆为最大值、给定磁化向量的遍历态唯一、遍历态在全体 Gibbs 态中极端。固定最大向量的平移不变态构成暴露面，从而遍历唯一性推出该面仅有一个态，闭图给出相族的弱连续性。
 * 相图的输入是每个正逆温度的平移不变 Gibbs 态。纯相分类和自发磁化连续性已有研究稿。还需独立排除 $\beta>\beta_c$ 时再次出现零磁化。
 
 ## 红外极限
