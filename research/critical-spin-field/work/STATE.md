@@ -68,6 +68,8 @@
 
 * [ModeOrder](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ModeOrder.lean) 和 [ModeTest](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ModeTest.lean) 用两有限测度之和上的 $L^2$ 稠密性消去横向三角多项式测试。[HankelTest](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/HankelTest.lean) 的 `hankel_ae_of_mode_tests` 先对每个矩阵大小取可数稠密系数，再把全部实权的正性放在同一个满测集上。
 
+* [FrequencyFrame](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/FrequencyFrame.lean) 给出任意两切一法坐标上的字符矩推前公式，允许面对角的二重覆盖。[FrameReflection](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/FrameReflection.lean) 与 [FramePolynomial](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/FramePolynomial.lean) 将任意横向复三角多项式的平方模加权矩化为两份实层关联。[ConditionalMode](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ConditionalMode.lean) 和 [ConditionalDensity](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ConditionalDensity.lean) 由此对几乎每个横向频率证明法向条件字符矩为实且 Hankel 正。混合性使这些条件矩的非负极限几乎处处为零，故其矩由一维 Poisson 混合密度表示。
+
 ## 非接触与实时间
 
 * [Record](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Record.lean) 的 `exists_half_drop` 取 $X_n^2/n$ 的纪录。仅有 $X_n\ge cn$ 即可令 $X_{\lfloor n/2\rfloor}\le 3X_n/4$ 沿严格增列成立。若二点有立方对称，正时间外半盒薄层就至少含 $X_n/24$。
