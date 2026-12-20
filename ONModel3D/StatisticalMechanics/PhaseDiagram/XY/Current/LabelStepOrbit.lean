@@ -88,7 +88,7 @@ theorem sameOrbit_eq_range (h : Valid ω) (hp : IsAt ω false p) :
   · rintro ⟨n,rfl⟩
     exact sameOrbit_zpow h hp n
 
-private theorem finite_range_of_not_injective (f : Equiv.Perm Address) (p : Address)
+theorem finite_range_of_not_injective (f : Equiv.Perm Address) (p : Address)
     (h : ¬Function.Injective (fun n : ℤ => (f ^ n) p)) :
     (Set.range (fun n : ℤ => (f ^ n) p)).Finite := by
   let d : ℤ := MulAction.period f p
