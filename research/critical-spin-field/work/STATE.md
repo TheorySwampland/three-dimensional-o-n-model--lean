@@ -73,6 +73,8 @@
 
 * [LocalReflection](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/LocalReflection.lean) 从边缘律上的连续函数稠密性把反射不等式延拓到给定有限支撑上的全部实 $L^2$ 读数。[ReflectShift](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ReflectShift.lean) 的 `axis_all_offsets` 与 `diagonal_all_offsets` 处理全部平行反射面，坐标方向只须验证过点与过键两种位置。
 
+* [WholePlane](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/WholePlane.lean) 保留整面上的读数。[BondPlane](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/BondPlane.lean) 用两道切口的指数核和零位移周期权重恒等式。`axis_of_dyadic` 对平移不变的 dyadic 周期弱极限给出全部坐标反射的有限支撑 $L^2$ 不等式，近似逆温只需最终非负。
+
 ## 单分量
 
 * [Tuple](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Tuple.lean) 展开有限加权自旋乘积，允许分量和格点重复。`HasPositiveSpinMoments.power_le_abs` 在自旋单项式积分非负时把有符号系数的矩控制归约到取绝对值后的系数。
