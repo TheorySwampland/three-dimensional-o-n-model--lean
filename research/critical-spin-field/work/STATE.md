@@ -35,11 +35,17 @@
 * [Internal](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Internal.lean) 用内部正交群的换位及坐标平方和，证明每个分量的有限加权和二阶矩恰等于点积二次型除以 $N$。
 * [Probe](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Probe.lean) 的 `plateau_limit_lower` 对任意满足题面临界态条件且 $g\ge0$ 的律，证明每个方差单位场极限在同一个紧支光滑平台探针上的各分量方差至少为 $1/N$。关键是保留 $x,d\in Q_n$ 对应的全部 $(x,x+d)$。`limit_ne_dirac` 排除零场。该探针不保证全部有符号测试正方差，也不排除纯接触二点项。
 
+## 单分量
+
+* [Tuple](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Tuple.lean) 展开有限加权自旋乘积，允许分量和格点重复。`HasPositiveSpinMoments.power_le_abs` 在自旋单项式积分非负时把有符号系数的矩控制归约到取绝对值后的系数。
+* [WickBound](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/WickBound.lean) 用反号对称和双曲余弦的级数，把非负系数的有限 Wick 界转成有符号系数压强界。
+* [OneComponent](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/OneComponent.lean) 的 `OneComponent.exists_state` 直接得到 $N=1$ 时同一律的 `IsCriticalSpinState`、自由盒识别、全部格点单项式非负及压强界。这里只在单分量使用已证明的临界 Gibbs 唯一性。`OneComponent.exists_nonzero_subseq` 无附加假设地构造统一的 $\nu,z,F$，在任意消失网格上取得共同严格子列，证明 `HasFieldLimit`、居中、平台方差至少为一及场律非零。尚未证明每个非零有符号窗的下界与本题的联合重构。
+
 ## 接续
 
-* 在同一临界态上证明有限源的 `HasComponentPressure`，并对每个非零有符号实窗在足够小的格距上给出一致严格正的方差下界。
-* 临界纯态的构造、格点压强上界、低频下界、联合 OS 性质和多标签重构仍待证。推导临界态时取体磁化起点，不预设不同临界阈值相等或全体 Gibbs 态唯一。
+* 对 $N\ge2$ 在体磁化起点取得同一临界纯态的非负二点和有限源压强上界，不预设不同临界阈值相等或全体 Gibbs 态唯一。
+* 对每个非零有符号实窗证明方差下界。继续处理联合矩分布、OS 性质和多标签重构。
 
 ## 核验
 
-在仓根的同一 Lake 工程按模块增量构建。已核格点场存在唯一性、可积性、矩公式、中心化、分块采样及二阶矩界、去截断、方差单位、分量互逆、编码、共同弱收敛子列、由压强界推出的高阶矩控制、混合矩收敛、平台探针下界及非退化欧氏抽取定理，仅用 `propext`、`Classical.choice`、`Quot.sound`。
+在仓根的同一 Lake 工程按模块增量构建。已核格点场、分块估计、去截断、方差单位、编码和共同抽取、矩与压强、平台下界及单分量无条件非零极限定理，仅用 `propext`、`Classical.choice`、`Quot.sound`。
