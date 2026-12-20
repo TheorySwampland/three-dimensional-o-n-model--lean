@@ -78,6 +78,8 @@
 
 * [OffAxis](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/OffAxis.lean) 和 [RegularSpectrum](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/RegularSpectrum.lean) 按 `infrared/sharpness/extension.md` 的离轴延拓，在满测集上固定比较，再取比值上界的下确界。得到离坐标平面连续且唯一的密度代表、逐点比值界与绝对角度单调性。
 
+* [HalfTurn](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/HalfTurn.lean)、[DiagonalFrame](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/DiagonalFrame.lean) 与 [DoubleCover](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/DoubleCover.lean) 构造斜子格频率同态的可测截面，证明保 Haar 概率和双原像公式。[DiagonalDensity](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/DiagonalDensity.lean) 的 `RegularSpectrum.diagonal_density` 将推前密度识别为两个相差半周期的原像密度的算术平均。
+
 ## 非接触与实时间
 
 * [Record](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Record.lean) 的 `exists_half_drop` 取 $X_n^2/n$ 的纪录。仅有 $X_n\ge cn$ 即可令 $X_{\lfloor n/2\rfloor}\le 3X_n/4$ 沿严格增列成立。若二点有立方对称，正时间外半盒薄层就至少含 $X_n/24$。
