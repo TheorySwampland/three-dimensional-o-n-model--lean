@@ -17,21 +17,21 @@ variable {N : ℕ+} {β : ℝ} {μ ν : ProbabilityMeasure (SpinConfiguration N)
 
 theorem integral_exp_likelihood (β : ℝ) (B : Finset Site)
     (μ : ProbabilityMeasure (SpinConfiguration N)) {ν : ProbabilityMeasure (SpinConfiguration N)}
-    (hν : IsGibbsState β ν) (hμ : IsGibbsState β μ) :
+    (hν : ResamplesWindow β B ν) (hμ : ResamplesWindow β B μ) :
     (∫ σ, Real.exp (likelihood β B μ ν σ) ∂ν.toMeasure) = 1 := by
   have hl (ρ : ProbabilityMeasure (SpinConfiguration N)) :
       Continuous (fun η => Real.log (windowDensity N B (β,ρ) η)) :=
     (windowDensity N B (β,ρ)).continuous.log fun η => (windowDensity_pos β ρ η).ne'
-  refine (integral_window (resamplesWindow_of_gibbs hν B)
+  refine (integral_window hν
     ((hl μ).sub (hl ν)).rexp.measurable).trans ?_
-  refine Eq.trans ?_ (integral_windowDensity_one (resamplesWindow_of_gibbs hμ B))
+  refine Eq.trans ?_ (integral_windowDensity_one hμ)
   refine integral_congr_ae (ae_of_all _ fun η => ?_)
   dsimp only [Pi.sub_apply]
   rw [Real.exp_sub, Real.exp_log (windowDensity_pos _ _ _),
     Real.exp_log (windowDensity_pos _ _ _), div_mul_cancel₀ _ (windowDensity_pos _ _ _).ne']
 
-theorem entropy_le_of_approx (hμ : IsGibbsState β μ) (hν : IsGibbsState β ν)
-    (B : Finset Site) {F : SpinConfiguration N → ℝ} (hF : Continuous F) {C D : ℝ}
+theorem entropy_le_of_approx {B : Finset Site} (hμ : ResamplesWindow β B μ) (hν : ResamplesWindow β B ν)
+    {F : SpinConfiguration N → ℝ} (hF : Continuous F) {C D : ℝ}
     (hc : ∀ σ, |likelihood β B μ ν σ - F σ| ≤ C)
     (hd : (∫ σ, F σ ∂μ.toMeasure) ≤ Real.log (∫ σ, Real.exp (F σ) ∂ν.toMeasure) + D) :
     Lateral.entropy β B μ ν ≤ 2*C + D := by
