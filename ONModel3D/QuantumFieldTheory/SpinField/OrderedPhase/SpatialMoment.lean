@@ -30,7 +30,7 @@ theorem mixedMoment_shift_sample (ht : IsTranslationInvariant ν) (v : SpinSpace
   exact (integral_translate (-a) ν hc).symm.trans
     (by rw [(translationInvariant_iff _).mp ht])
 
-theorem mixedMoment_spatialShift (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
+theorem mixedMoment_spatialShift (he : InfraredControl β ν) (hβ : 0 < β)
     (hv : magnetization ν = v) (hR : Tendsto R atTop atTop)
     (hl : HasFieldLimit atTop (fun j => ν.map (fluctuation v (R j))) μ)
     (u : Point 2) {n : ℕ} (f : Fin n → SpinTest N) :
@@ -41,7 +41,7 @@ theorem mixedMoment_spatialShift (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
     (g := fun i => spatialShift u (f i))
     (fun i => ((continuous_spatialShift (f i)).tendsto u).comp ha)
   exact tendsto_nhds_unique_of_eventuallyEq hm (hl.2 n f).2.2
-    (Eventually.of_forall fun j => mixedMoment_shift_sample he.2.1 v (R j) (a j) f)
+    (Eventually.of_forall fun j => mixedMoment_shift_sample he.stationary v (R j) (a j) f)
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.OrderedPhase
 end

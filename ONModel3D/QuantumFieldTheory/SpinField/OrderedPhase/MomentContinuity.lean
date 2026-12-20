@@ -18,7 +18,7 @@ open QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram
 variable {N : ℕ+} {β : ℝ} {ν : ProbabilityMeasure (SpinConfiguration N)}
   {R : ℕ → Scale} {μ : FieldLaw N}
 
-theorem continuous_mixedMoment (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
+theorem continuous_mixedMoment (he : InfraredControl β ν) (hβ : 0 < β)
     (hR : Tendsto R atTop atTop)
     (hl : HasFieldLimit atTop (fun n => ν.map (fluctuation (magnetization ν) (R n))) μ)
     (n : ℕ) : Continuous (fun f : Fin n → SpinTest N => mixedMoment μ f) := by
@@ -41,7 +41,7 @@ theorem continuous_mixedMoment (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
   exact (dist_triangle_left _ _ (mixedMoment (ρ (k j)) (f j))).trans_lt
     ((add_lt_add (hd j) hj).trans_eq (add_halves ε))
 
-theorem continuous_field_pair (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
+theorem continuous_field_pair (he : InfraredControl β ν) (hβ : 0 < β)
     (hR : Tendsto R atTop atTop)
     (hl : HasFieldLimit atTop (fun n => ν.map (fluctuation (magnetization ν) (R n))) μ) :
     Continuous (fun p : SpinTest N × SpinTest N => ∫ ω, ω p.1 * ω p.2 ∂μ.toMeasure) := by

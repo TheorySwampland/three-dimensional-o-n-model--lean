@@ -27,7 +27,7 @@ open ConstructiveQFT.Model.Ising3D.ScalingLimit
 variable {N : ℕ+} {β : ℝ} {ν : ProbabilityMeasure (SpinConfiguration N)}
   {v : SpinSpace N} {R : ℕ → Scale} {μ : FieldLaw N}
 
-theorem stationary_of_limit (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
+theorem stationary_of_limit (he : InfraredControl β ν) (hβ : 0 < β)
     (hR : Tendsto R atTop atTop)
     (hl : HasFieldLimit atTop (fun n => ν.map (fluctuation (magnetization ν) (R n))) μ)
     (b : SpinSpace N) : Stationary (fieldPair μ b) := by

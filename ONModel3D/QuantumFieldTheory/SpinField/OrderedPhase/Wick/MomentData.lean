@@ -59,7 +59,7 @@ private theorem mirror_sample (w : Normal) (r : Scale) (x : Site) :
     samplePoint r (w.mirror.site x) = w.mirror.reflect (samplePoint r x) := by
   rw [samplePoint_eq_latticePoint,samplePoint_eq_latticePoint,w.mirror.reflect_grid]
 
-theorem momentData_of_limit (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
+theorem momentData_of_limit (he : InfraredControl β ν) (hβ : 0 < β)
     (hr : IsReflectionPositiveState ν.toMeasure) (hR : Tendsto R atTop atTop)
     (hl : HasFieldLimit atTop (fun n => ν.map (fluctuation (magnetization ν) (R n))) μ) :
     MomentData μ := by

@@ -35,27 +35,27 @@ def vectorPair (A : LinearMap.BilinForm ℝ (SpinSpace N)) (f g : SpinTest N) : 
   ∑ i : Fin N, ∑ j : Fin N, A (EuclideanSpace.single i 1) (EuclideanSpace.single j 1) *
     newtonPair (projectTest i f) (projectTest j g)
 
-theorem exists_centered_limit (he : IsErgodicGibbsState β ν) (hβ : 0 < β) :
+theorem exists_centered_limit_of_infrared (he : InfraredControl β ν) (hβ : 0 < β) :
     ∃ (R : ℕ → Scale) (μ : FieldLaw N), Tendsto R atTop atTop ∧
       HasFieldLimit atTop (fun n => ν.map (fluctuation (magnetization ν) (R n))) μ := by
   obtain ⟨r,hr⟩ := exists_seq_tendsto (atTop : Filter Scale)
-  obtain ⟨k,μ,hk,hl⟩ := exists_fluctuation_limit_subseq he hβ rfl hr
+  obtain ⟨k,μ,hk,hl⟩ := exists_fluctuation_limit_subseq_of_infrared he hβ rfl hr
   exact ⟨_,μ,hr.comp hk.tendsto_atTop,hl⟩
 
-theorem exists_commonAmplitude (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
+theorem exists_commonAmplitude_of_infrared (he : InfraredControl β ν) (hβ : 0 < β)
     (hr : IsReflectionPositiveState ν.toMeasure) :
     ∃ A, CommonAmplitude ν A := by
   obtain ⟨M,hM⟩ := exists_common_newtonPairs he hβ hr
-  obtain ⟨R,μ,hR,hl⟩ := exists_centered_limit he hβ
+  obtain ⟨R,μ,hR,hl⟩ := exists_centered_limit_of_infrared he hβ
   obtain ⟨A,hs,ha⟩ := exists_amplitudeForm (M := M) (μ := μ) (fun n f => (hl.2 n f).1)
     (fun b c f g _ _ => hM hR hl b c f g)
   refine ⟨A,hs,?_⟩
   intro R' μ' hR' hl' b c f g
   simpa only [ha] using hM hR' hl' b c f g
 
-theorem CommonAmplitude.unique (h : CommonAmplitude ν A) (h' : CommonAmplitude ν D)
-    (he : IsErgodicGibbsState β ν) (hβ : 0 < β) : A = D := by
-  obtain ⟨R,μ,hR,hl⟩ := exists_centered_limit he hβ
+theorem CommonAmplitude.unique_of_infrared (h : CommonAmplitude ν A) (h' : CommonAmplitude ν D)
+    (he : InfraredControl β ν) (hβ : 0 < β) : A = D := by
+  obtain ⟨R,μ,hR,hl⟩ := exists_centered_limit_of_infrared he hβ
   obtain ⟨f,hf,hp⟩ := exists_energy_probe
   ext b c
   have hz := (h.limit hR hl b c (negativeLaplace f) (negativeLaplace f)).symm.trans
@@ -69,11 +69,11 @@ theorem CommonAmplitude.vector (h : CommonAmplitude ν A) (hR : Tendsto R atTop 
     (∫ ω, ω f * ω g ∂μ.toMeasure) = vectorPair A f g :=
   integral_pair_of_direction (fun n u => (hl.2 n u).1) _ (h.limit hR hl) f g
 
-theorem CommonAmplitude.tendsto (h : CommonAmplitude ν A)
-    (he : IsErgodicGibbsState β ν) (hβ : 0 < β) (f g : SpinTest N) :
+theorem CommonAmplitude.tendsto_of_infrared (h : CommonAmplitude ν A)
+    (he : InfraredControl β ν) (hβ : 0 < β) (f g : SpinTest N) :
     Tendsto (fun r : Scale => ∫ σ, fluctuation (magnetization ν) r σ f *
       fluctuation (magnetization ν) r σ g ∂ν.toMeasure) atTop (𝓝 (vectorPair A f g)) :=
-  tendsto_pair_of_common he hβ f g _ fun hR hl => h.vector hR hl f g
+  tendsto_pair_of_common_of_infrared he hβ f g _ fun hR hl => h.vector hR hl f g
 
 theorem CommonAmplitude.energy (h : CommonAmplitude ν A) (hR : Tendsto R atTop atTop)
     (hl : HasFieldLimit atTop (fun n => ν.map (fluctuation (magnetization ν) (R n))) μ)
@@ -82,6 +82,26 @@ theorem CommonAmplitude.energy (h : CommonAmplitude ν A) (hR : Tendsto R atTop 
       A b b * gradientEnergy f := by
   simp only [sq]
   rw [h.limit hR hl,newtonPair,integral_negativeLaplace_newton_energy f hf]
+
+theorem exists_centered_limit (he : IsErgodicGibbsState β ν) (hβ : 0 < β) :
+    ∃ (R : ℕ → Scale) (μ : FieldLaw N), Tendsto R atTop atTop ∧
+      HasFieldLimit atTop (fun n => ν.map (fluctuation (magnetization ν) (R n))) μ :=
+  exists_centered_limit_of_infrared (InfraredControl.of_ergodic he hβ) hβ
+
+theorem exists_commonAmplitude (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
+    (hr : IsReflectionPositiveState ν.toMeasure) :
+    ∃ A, CommonAmplitude ν A :=
+  exists_commonAmplitude_of_infrared (InfraredControl.of_ergodic he hβ) hβ hr
+
+theorem CommonAmplitude.unique (h : CommonAmplitude ν A) (h' : CommonAmplitude ν D)
+    (he : IsErgodicGibbsState β ν) (hβ : 0 < β) : A = D :=
+  h.unique_of_infrared h' (InfraredControl.of_ergodic he hβ) hβ
+
+theorem CommonAmplitude.tendsto (h : CommonAmplitude ν A)
+    (he : IsErgodicGibbsState β ν) (hβ : 0 < β) (f g : SpinTest N) :
+    Tendsto (fun r : Scale => ∫ σ, fluctuation (magnetization ν) r σ f *
+      fluctuation (magnetization ν) r σ g ∂ν.toMeasure) atTop (𝓝 (vectorPair A f g)) :=
+  h.tendsto_of_infrared (InfraredControl.of_ergodic he hβ) hβ f g
 
 theorem CommonAmplitude.interval (h : CommonAmplitude ν A)
     (he : IsErgodicGibbsState β ν) (hβ : 0 < β) (hmag : magnetization ν = m • e.val)

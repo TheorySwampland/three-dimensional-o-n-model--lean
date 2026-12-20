@@ -29,7 +29,7 @@ theorem Realized.tendsto_block_update (h : Realized μ) (s : Finset (Fin n))
   have ht := spatial_cluster he hβ rfl hr hR hl (subword (s.erase i) f).test
     (fun _ : Fin 1 => f i) (fun _ => hf _) (fun _ => hf i)
   have hz : mixedMoment μ (fun _ : Fin 1 => f i) = 0 := by
-    simpa only [mixedMoment,Fin.prod_univ_one] using integral_subseq_zero he.2.1 rfl hl (f i)
+    simpa only [mixedMoment,Fin.prod_univ_one] using integral_subseq_zero he.stationary rfl hl (f i)
   rw [hz,mul_zero] at ht
   refine ht.congr fun u => ?_
   apply integral_congr_ae

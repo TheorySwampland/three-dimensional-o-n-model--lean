@@ -40,37 +40,61 @@ theorem IsNewtonField.map_eval (h : IsNewtonField A μ) (f : SpinTest N) :
 theorem IsNewtonField.unique (hμ : IsNewtonField A μ) (hρ : IsNewtonField A ρ) : μ = ρ :=
   fieldLaw_ext_of_map_eval fun f => (hμ.map_eval f).trans (hρ.map_eval f).symm
 
-theorem gaussianClusters (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
+theorem gaussianClusters_of_infrared (he : InfraredControl β ν) (hβ : 0 < β)
     (hr : IsReflectionPositiveState ν.toMeasure) : GaussianClusters ν := by
   intro R μ hR hl
   have h : Wick.Realized μ := ⟨β,ν,R,he,hβ,hr,hR,hl⟩
   exact h.isGaussian
+
+theorem CommonAmplitude.newtonField_of_infrared (h : CommonAmplitude ν A)
+    (he : InfraredControl β ν) (hβ : 0 < β) (hr : IsReflectionPositiveState ν.toMeasure)
+    {R : ℕ → Scale} (hR : Tendsto R atTop atTop)
+    (hl : HasFieldLimit atTop (fun n => ν.map (fluctuation (magnetization ν) (R n))) μ) :
+    IsNewtonField A μ :=
+  ⟨gaussianClusters_of_infrared he hβ hr hR hl,integral_subseq_zero he.stationary rfl hl,h.vector hR hl⟩
+
+theorem CommonAmplitude.full_limit_of_infrared (h : CommonAmplitude ν A)
+    (he : InfraredControl β ν) (hβ : 0 < β) (hr : IsReflectionPositiveState ν.toMeasure) :
+    ∃ μ : FieldLaw N, IsNewtonField A μ ∧
+      HasFieldLimit atTop (fun r => ν.map (fluctuation (magnetization ν) r)) μ := by
+  obtain ⟨R,μ,hR,hl⟩ := exists_centered_limit_of_infrared he hβ
+  have hμ := h.newtonField_of_infrared he hβ hr hR hl
+  refine ⟨μ,hμ,(fluctuation_limit_iff_unique_of_infrared he hβ rfl).mpr ?_⟩
+  intro S hS ρ hρ
+  exact (h.newtonField_of_infrared he hβ hr hS hρ).unique hμ
+
+theorem exists_gaussian_limit_of_infrared (he : InfraredControl β ν) (hβ : 0 < β)
+    (hr : IsReflectionPositiveState ν.toMeasure) :
+    ∃ (A : LinearMap.BilinForm ℝ (SpinSpace N)) (μ : FieldLaw N),
+      CommonAmplitude ν A ∧ IsNewtonField A μ ∧
+      HasFieldLimit atTop (fun r => ν.map (fluctuation (magnetization ν) r)) μ := by
+  obtain ⟨A,h⟩ := exists_commonAmplitude_of_infrared he hβ hr
+  obtain ⟨μ,hμ,hl⟩ := h.full_limit_of_infrared he hβ hr
+  exact ⟨A,μ,h,hμ,hl⟩
+
+theorem gaussianClusters (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
+    (hr : IsReflectionPositiveState ν.toMeasure) : GaussianClusters ν :=
+  gaussianClusters_of_infrared (InfraredControl.of_ergodic he hβ) hβ hr
 
 theorem CommonAmplitude.newtonField (h : CommonAmplitude ν A)
     (he : IsErgodicGibbsState β ν) (hβ : 0 < β) (hr : IsReflectionPositiveState ν.toMeasure)
     {R : ℕ → Scale} (hR : Tendsto R atTop atTop)
     (hl : HasFieldLimit atTop (fun n => ν.map (fluctuation (magnetization ν) (R n))) μ) :
     IsNewtonField A μ :=
-  ⟨gaussianClusters he hβ hr hR hl,integral_subseq_zero he.2.1 rfl hl,h.vector hR hl⟩
+  h.newtonField_of_infrared (InfraredControl.of_ergodic he hβ) hβ hr hR hl
 
 theorem CommonAmplitude.full_limit (h : CommonAmplitude ν A)
     (he : IsErgodicGibbsState β ν) (hβ : 0 < β) (hr : IsReflectionPositiveState ν.toMeasure) :
     ∃ μ : FieldLaw N, IsNewtonField A μ ∧
-      HasFieldLimit atTop (fun r => ν.map (fluctuation (magnetization ν) r)) μ := by
-  obtain ⟨R,μ,hR,hl⟩ := exists_centered_limit he hβ
-  have hμ := h.newtonField he hβ hr hR hl
-  refine ⟨μ,hμ,(fluctuation_limit_iff_unique he hβ rfl).mpr ?_⟩
-  intro S hS ρ hρ
-  exact (h.newtonField he hβ hr hS hρ).unique hμ
+      HasFieldLimit atTop (fun r => ν.map (fluctuation (magnetization ν) r)) μ :=
+  h.full_limit_of_infrared (InfraredControl.of_ergodic he hβ) hβ hr
 
 theorem exists_gaussian_limit (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
     (hr : IsReflectionPositiveState ν.toMeasure) :
     ∃ (A : LinearMap.BilinForm ℝ (SpinSpace N)) (μ : FieldLaw N),
       CommonAmplitude ν A ∧ IsNewtonField A μ ∧
-      HasFieldLimit atTop (fun r => ν.map (fluctuation (magnetization ν) r)) μ := by
-  obtain ⟨A,h⟩ := exists_commonAmplitude he hβ hr
-  obtain ⟨μ,hμ,hl⟩ := h.full_limit he hβ hr
-  exact ⟨A,μ,h,hμ,hl⟩
+      HasFieldLimit atTop (fun r => ν.map (fluctuation (magnetization ν) r)) μ :=
+  exists_gaussian_limit_of_infrared (InfraredControl.of_ergodic he hβ) hβ hr
 
 theorem exists_gaussian_limit_two {ν : ProbabilityMeasure (SpinConfiguration 2)}
     (he : IsErgodicGibbsState β ν) (hβ : 0 < β) :

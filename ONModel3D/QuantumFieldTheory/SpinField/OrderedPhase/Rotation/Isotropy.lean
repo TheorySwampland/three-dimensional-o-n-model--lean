@@ -62,7 +62,7 @@ theorem Represents.delayedSpectra (h : Represents μ b C)
   rw [he] at hle
   exact (Real.le_norm_self _).trans hle
 
-theorem exists_isotropic_kernel (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
+theorem exists_isotropic_kernel (he : InfraredControl β ν) (hβ : 0 < β)
     (hr : IsReflectionPositiveState ν.toMeasure) (hR : Tendsto R atTop atTop)
     (hl : HasFieldLimit atTop (fun n => ν.map (fluctuation (magnetization ν) (R n))) μ)
     (b : SpinSpace N) :
@@ -92,7 +92,7 @@ theorem exists_isotropic_kernel (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
   exact tendsto_nhds_unique_of_eventuallyEq (hlim _ hne) (hlim _ hx)
     (Eventually.of_forall fun n => smoothed_quarter hc _ (hp n) i j hij x)
 
-theorem rotationalVariance (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
+theorem rotationalVariance (he : InfraredControl β ν) (hβ : 0 < β)
     (hr : IsReflectionPositiveState ν.toMeasure) (hR : Tendsto R atTop atTop)
     (hl : HasFieldLimit atTop (fun n => ν.map (fluctuation (magnetization ν) (R n))) μ)
     (b : SpinSpace N) : Spectral.RotationalVariance μ b := by

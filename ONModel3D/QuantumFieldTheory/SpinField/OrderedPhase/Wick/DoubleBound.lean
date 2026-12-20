@@ -16,7 +16,7 @@ open QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram
 variable {N : ℕ+} {β : ℝ} {ν : ProbabilityMeasure (SpinConfiguration N)}
   {R : ℕ → Scale} {μ : FieldLaw N}
 
-theorem exists_local_double_bound (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
+theorem exists_local_double_bound (he : InfraredControl β ν) (hβ : 0 < β)
     (hR : Tendsto R atTop atTop)
     (hl : HasFieldLimit atTop (fun n => ν.map (fluctuation (magnetization ν) (R n))) μ) :
     ∃ D : ℝ, 0 < D ∧ ∀ (H₁ H₂ : Field N → ℝ),

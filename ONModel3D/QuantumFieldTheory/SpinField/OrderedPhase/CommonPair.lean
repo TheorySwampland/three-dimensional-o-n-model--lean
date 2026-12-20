@@ -63,7 +63,7 @@ theorem integral_pair_add
   rw [integral_add (by exact (h f g).add (h f g')) (by exact (h f' g).add (h f' g')),
     integral_add (h f g) (h f g'),integral_add (h f' g) (h f' g')]
 
-theorem exists_common_newtonPairs (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
+theorem exists_common_newtonPairs (he : InfraredControl β ν) (hβ : 0 < β)
     (hr : IsReflectionPositiveState ν.toMeasure) :
     ∃ M : SpinSpace N → SpinSpace N → ℝ, ∀ {R : ℕ → Scale} {μ : FieldLaw N},
       Tendsto R atTop atTop →
@@ -82,7 +82,7 @@ theorem exists_common_newtonPairs (he : IsErgodicGibbsState β ν) (hβ : 0 < β
     Rotation.field_pair_exchange hr hl c b f g hf hg] at hadd
   linarith only [hadd]
 
-theorem laplace_separated (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
+theorem laplace_separated (he : InfraredControl β ν) (hβ : 0 < β)
     (hr : IsReflectionPositiveState ν.toMeasure) (hR : Tendsto R atTop atTop)
     (hl : HasFieldLimit atTop (fun n => ν.map (fluctuation (magnetization ν) (R n))) μ)
     (b : SpinSpace N) (i : Fin 3) {n : ℕ} (f : RealTest) (g : Fin n → SpinTest N)

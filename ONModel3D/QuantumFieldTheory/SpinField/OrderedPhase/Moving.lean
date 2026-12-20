@@ -38,7 +38,7 @@ private theorem mixedMoment_sub_one (ν : ProbabilityMeasure (SpinConfiguration 
     ← Finset.mul_prod_erase _ (fun k => fluctuation v r σ (b k)) (Finset.mem_univ i),hp,
     map_sub,sub_mul]
 
-theorem tendsto_mixedMoment_moving (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
+theorem tendsto_mixedMoment_moving (he : InfraredControl β ν) (hβ : 0 < β)
     (hv : magnetization ν = v) (hR : Tendsto R atTop atTop) {μ : FieldLaw N}
     (hl : HasFieldLimit atTop (fun j => ν.map (fluctuation v (R j))) μ)
     {n : ℕ} {f : ℕ → Fin n → SpinTest N} {g : Fin n → SpinTest N}

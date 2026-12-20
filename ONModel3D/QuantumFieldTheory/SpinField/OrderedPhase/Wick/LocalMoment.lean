@@ -65,14 +65,14 @@ private theorem fluctuation_rescale (hε : 0 < ε) (v : SpinSpace N) (r : Scale)
       ⟪rescaleTest hε f (samplePoint (rescale hε r) x),(σ x).val - v⟫_ℝ)
   rw [rescaleTest_apply,hp,← mul_assoc,ha]
 
-theorem exists_local_even_bound (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
+theorem exists_local_even_bound (he : InfraredControl β ν) (hβ : 0 < β)
     (hR : Tendsto R atTop atTop)
     (hl : HasFieldLimit atTop (fun n => ν.map (fluctuation (magnetization ν) (R n))) μ)
     (m : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (x : Point 2) (ε M : ℝ), 0 < ε → 0 ≤ M → ∀ f : SpinTest N,
       (∀ y, ‖f y‖ ≤ M) → (∀ y, ε < ‖y-x‖ → f y = 0) →
       (∫ ω, (ω f)^(2*m) ∂μ.toMeasure) ≤ C * (ε^5 * M^2)^m := by
-  obtain ⟨D,hD,H⟩ := exists_fluctuation_even_bound hβ
+  obtain ⟨D,hD,H⟩ := exists_fluctuation_even_bound_of_infrared hβ
   let A := ((2*m).factorial : ℝ) * Real.exp (1/2) * D^m
   have hA : 0 < A := by unfold A; positivity
   refine ⟨A * 2^(2*m),by positivity,?_⟩

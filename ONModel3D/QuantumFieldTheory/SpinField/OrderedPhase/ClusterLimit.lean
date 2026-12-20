@@ -30,7 +30,7 @@ theorem spatialShift_append (u : Point 2) (f : Fin n → SpinTest N)
   · simp only [Fin.append_left]
   · simp only [Fin.append_right]
 
-theorem spatial_cluster_bound (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
+theorem spatial_cluster_bound (he : InfraredControl β ν) (hβ : 0 < β)
     (hv : magnetization ν = v) (hr : IsReflectionPositiveState ν.toMeasure)
     (hR : Tendsto R atTop atTop)
     (hl : HasFieldLimit atTop (fun j => ν.map (fluctuation v (R j))) μ)
@@ -46,7 +46,7 @@ theorem spatial_cluster_bound (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
     mixedMoment_spatialShift he hβ hv hR hl (-u) (Fin.append g g)] at h
   exact h
 
-theorem spatial_cluster (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
+theorem spatial_cluster (he : InfraredControl β ν) (hβ : 0 < β)
     (hv : magnetization ν = v) (hr : IsReflectionPositiveState ν.toMeasure)
     (hR : Tendsto R atTop atTop)
     (hl : HasFieldLimit atTop (fun j => ν.map (fluctuation v (R j))) μ)

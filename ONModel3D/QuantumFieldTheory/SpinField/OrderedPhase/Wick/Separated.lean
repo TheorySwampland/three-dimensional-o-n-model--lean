@@ -32,7 +32,7 @@ variable {N : ℕ+} {μ : FieldLaw N} {n : ℕ}
 /-- All data used here come from one and the same centered field limit. -/
 def Realized (μ : FieldLaw N) : Prop :=
   ∃ (β : ℝ) (ν : ProbabilityMeasure (SpinConfiguration N)) (R : ℕ → Scale),
-    IsErgodicGibbsState β ν ∧ 0 < β ∧ IsReflectionPositiveState ν.toMeasure ∧
+    InfraredControl β ν ∧ 0 < β ∧ IsReflectionPositiveState ν.toMeasure ∧
       Tendsto R atTop atTop ∧
       HasFieldLimit atTop (fun k => ν.map (fluctuation (magnetization ν) (R k))) μ
 

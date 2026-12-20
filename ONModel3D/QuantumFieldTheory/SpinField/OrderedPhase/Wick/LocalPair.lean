@@ -35,7 +35,7 @@ theorem abs_integral_mul_le_sqrt {X : Type*} [MeasurableSpace X] {ρ : Measure X
 variable {N : ℕ+} {β : ℝ} {ν : ProbabilityMeasure (SpinConfiguration N)}
   {R : ℕ → Scale} {μ : FieldLaw N}
 
-theorem exists_local_pair_bound (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
+theorem exists_local_pair_bound (he : InfraredControl β ν) (hβ : 0 < β)
     (hR : Tendsto R atTop atTop)
     (hl : HasFieldLimit atTop (fun n => ν.map (fluctuation (magnetization ν) (R n))) μ) :
     ∃ D : ℝ, 0 < D ∧ ∀ (H : Field N → ℝ), Integrable (fun ω => (H ω)^2) μ.toMeasure →
@@ -71,7 +71,7 @@ theorem exists_local_pair_bound (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
   rw [Real.sqrt_mul hC.le,Real.sqrt_sq (by positivity)]
   ring
 
-theorem exists_local_single_bound (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
+theorem exists_local_single_bound (he : InfraredControl β ν) (hβ : 0 < β)
     (hR : Tendsto R atTop atTop)
     (hl : HasFieldLimit atTop (fun n => ν.map (fluctuation (magnetization ν) (R n))) μ) :
     ∃ D : ℝ, 0 < D ∧ ∀ (H : Field N → ℝ), Integrable (fun ω => (H ω)^2) μ.toMeasure →

@@ -19,14 +19,14 @@ variable {N : ℕ+} {β : ℝ} {ν : ProbabilityMeasure (SpinConfiguration N)}
 
 open QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram
 
-private theorem eventually_fluctuation_even (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
+private theorem eventually_fluctuation_even (he : InfraredControl β ν) (hβ : 0 < β)
     (hv : magnetization ν = v) (hR : Tendsto R atTop atTop) (m : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ j in atTop, ∀ f : SpinTest N,
       (∫ σ, (fluctuation v (R j) σ f)^(2*m) ∂ν.toMeasure) ≤ C * (sampleSeminorm N f)^(2*m) := by
   let one : Scale := ⟨1,zero_lt_one⟩
   let T (j : ℕ) := max (R j) one
   have hb (j) : 1 ≤ (T j).val := le_max_right (R j) one
-  obtain ⟨C,hC,H⟩ := uniform_fluctuation_moments he hβ hv hb m
+  obtain ⟨C,hC,H⟩ := uniform_fluctuation_moments_of_infrared he hβ hv hb m
   refine ⟨C,hC,?_⟩
   filter_upwards [hR.eventually (eventually_ge_atTop one)] with j hj
   intro f
@@ -66,7 +66,7 @@ private theorem integral_sq_prod_bound {ι : Type*} (s : Finset ι)
 
 /-- In a finite product of convergent tests, a single test tending to
 zero makes the expectation tend to zero. The remaining family may be empty. -/
-theorem tendsto_fluctuation_mul_prod_zero (he : IsErgodicGibbsState β ν) (hβ : 0 < β)
+theorem tendsto_fluctuation_mul_prod_zero (he : InfraredControl β ν) (hβ : 0 < β)
     (hv : magnetization ν = v) (hR : Tendsto R atTop atTop) {ι : Type*}
     {d : ℕ → SpinTest N} (hd : Tendsto d atTop (𝓝 0))
     {f : ℕ → ι → SpinTest N} {g : ι → SpinTest N}
