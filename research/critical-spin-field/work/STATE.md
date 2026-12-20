@@ -45,6 +45,8 @@
 * [Symmetry](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Symmetry.lean) 的 `JointConvergence.symmetric` 同时置换标签与测试变量。`JointConvergence.reality` 从格点立方对称性得到同时反射时间与共轭的实性。
 * [Word](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Word.lean) 和 [Reflection](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Reflection.lean) 的 `JointConvergence.positive` 从格点的实值有限正时间读数反射正性及立方对称得到 `JointReflectionPositive`。单个多项式包含全部阶、所有分量词及空词，因而保留交叉项。
 
+* [Infinite](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Infinite.lean) 在固定格距对任意联合 Schwartz 测试去掉空间截断。[Motion](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Motion.lean) 允许网格变化时测试函数同时在 Schwartz 拓扑收敛，并证明全部有符号坐标置换不变。[Translation](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Translation.lean) 的 `JointConvergence.translation` 给出所有连续平移不变，`euclidean_of_rotation` 将题面欧氏不变性归约到正旋转。
+
 ## 非零读数
 
 * [Internal](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Internal.lean) 用内部正交群的换位及坐标平方和，证明每个分量的有限加权和二阶矩恰等于点积二次型除以 $N$。
