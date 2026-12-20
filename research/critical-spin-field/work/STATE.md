@@ -124,6 +124,8 @@
 
 * [PlanarLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PlanarLimit.lean) 的 `planar_pressure` 已将周期图振幅比较传到 `XY.criticalState.val`。无额外假设的 `exists_planar_joint_subseq` 固定两分量临界纯态、同一正单位与格点场，任意消失网格上可抽取共同严格子列，同时给出强对偶场律收敛、全部混合矩、所有非零实窗的分量正方差、联合矩分布及反射正性。其末项由分离旋转推出全部 OS 公理，尚未无条件消去分离旋转。
 
+* [Charge/Equator](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Charge/Equator.lean) 在有限图上给出两分量的双荷源界。[PlanarMesh](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PlanarMesh.lean) 的 `planar_reflected_input`、`planar_linear` 和 `planar_mesh` 在同一个 `XY.criticalState.val` 上同时给出 $X_r\ge 2r/(12e^2\beta_c)$ 及任意消失网格的联合抽取，包含全部插入估计和分离区域的可测密度。
+
 ## 单分量
 
 * [Tuple](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Tuple.lean) 展开有限加权自旋乘积，允许分量和格点重复。`HasPositiveSpinMoments.power_le_abs` 在自旋单项式积分非负时把有符号系数的矩控制归约到取绝对值后的系数。
@@ -191,8 +193,8 @@
 ## 接续
 
 * 对 $N\ge3$ 在体磁化起点证明同一周期聚点的纯性。压强界可由单轴倾斜下的纵横协方差比较得到，见研究稿 `os/vector/branch.md` 式 (2)、`ising-ii/signed.md` 式 (1) 与 `ising-ii/lorentz.md` 式 (6)。两分量已由 `os/cluster.md` 的振幅比较和偶矩递推闭合压强界。不预设不同临界阈值相等或全体 Gibbs 态唯一。
-* 多标签重构沿 `os/time.md` 提供的截断链和时间曲线进行。共同真空、全 Wick 延拓、正性、厄米性、聚簇、局域性和谱支撑已有向量接口。仍须核对同一极限给出连续有序点词、截断及旋转所需的全部输入。
-* 一般 $N\ge3$ 的零磁化投影唯一与受控分解按 `os/vector/activate.md`、`continuity/resample.md` 提交 `fd05cba` 分段进行。投影比较由 `Activation/` 接，平稳替换与单轴符号由 `Replacement/` 接，两隐藏方向的比较留在本端。临界选态还需证明零磁化或直接证明下侧极限的纯性。
+* 多标签重构沿 `os/time.md` 给出的截断链和时间曲线进行。[Reconstruction/SpinLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Reconstruction/SpinLimit.lean) 已由有序图上的连续密度、时间截断、联合 OS 和同一组场律及混合矩得到 `IsSpinLimit`。[Rotation/Insertion](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Rotation/Insertion.lean) 从共同点词、插入和时间间隔估计构造同一批自伴算子及时间截断。仍需连续有序密度和角带归纳。
+* 一般 $N\ge3$ 的零磁化投影唯一与受控分解按 `os/vector/activate.md`、`continuity/resample.md` 提交 `fd05cba` 分段进行。投影比较由 `Activation/` 接，平稳替换与单轴符号由 `Replacement/` 接，两隐藏方向的比较留在本端。临界纯性按 `4c2c3d2` 的 `continuity/tail.md` 从严格下侧取极限，尚须完成相邻层交换、尾配对和消层。
 * `SeparatedRotations` 只要求避开所有碰撞面的紧支测试。多标签分离旋转的自有论证已由 t1jj 补入 `os/angular.md`，提交 `f09420b`。`os/contact.md` 式 (1) 至 (4) 的推广已完成。
 
 ## 核验
