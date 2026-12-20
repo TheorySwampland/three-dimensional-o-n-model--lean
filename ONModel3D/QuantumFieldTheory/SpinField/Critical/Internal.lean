@@ -14,11 +14,22 @@ open scoped InnerProductSpace
 
 variable {N : ℕ+} {ν : ProbabilityMeasure (SpinConfiguration N)}
 
-theorem IsCriticalSpinState.integral_rotate (hν : IsCriticalSpinState ν)
+/-- Internal invariance can already be used before proving purity. -/
+def IsSpinSymmetric (ν : ProbabilityMeasure (SpinConfiguration N)) : Prop :=
+  ∀ U : SpinSpace N ≃ₗᵢ[ℝ] SpinSpace N, MeasurePreserving (rotate U) ν.toMeasure ν.toMeasure
+
+theorem IsCriticalSpinState.symmetric (hν : IsCriticalSpinState ν) : IsSpinSymmetric ν :=
+  hν.orthogonal
+
+theorem IsSpinSymmetric.integral_rotate (hs : IsSpinSymmetric ν)
     (U : SpinSpace N ≃ₗᵢ[ℝ] SpinSpace N) {g : SpinConfiguration N → ℝ} (hc : Continuous g) :
     (∫ σ, g (rotate U σ) ∂ν.toMeasure) = ∫ σ, g σ ∂ν.toMeasure := by
-  rw [← integral_map (hν.orthogonal U).aemeasurable hc.aestronglyMeasurable,
-    (hν.orthogonal U).map_eq]
+  rw [← integral_map (hs U).aemeasurable hc.aestronglyMeasurable, (hs U).map_eq]
+
+theorem IsCriticalSpinState.integral_rotate (hν : IsCriticalSpinState ν)
+    (U : SpinSpace N ≃ₗᵢ[ℝ] SpinSpace N) {g : SpinConfiguration N → ℝ} (hc : Continuous g) :
+    (∫ σ, g (rotate U σ) ∂ν.toMeasure) = ∫ σ, g σ ∂ν.toMeasure :=
+  hν.symmetric.integral_rotate U hc
 
 theorem weightedSpin_rotate (U : SpinSpace N ≃ₗᵢ[ℝ] SpinSpace N)
     (S : Finset Site) (c : Site → ℝ) (σ : SpinConfiguration N) :
@@ -38,7 +49,7 @@ theorem continuous_weightedSpin_apply (N : ℕ+) (S : Finset Site) (c : Site →
 
 /-- Component labels may be interchanged without changing any scalar
 observable of a weighted spin. -/
-theorem IsCriticalSpinState.swap_integral (hν : IsCriticalSpinState ν)
+theorem IsSpinSymmetric.swap_integral (hs : IsSpinSymmetric ν)
     (S : Finset Site) (c : Site → ℝ) (i j : Fin N) {g : ℝ → ℝ} (hc : Continuous g) :
     (∫ σ, g (weightedSpin S c σ i) ∂ν.toMeasure) =
       ∫ σ, g (weightedSpin S c σ j) ∂ν.toMeasure := by
@@ -47,10 +58,11 @@ theorem IsCriticalSpinState.swap_integral (hν : IsCriticalSpinState ν)
     change v (Equiv.swap i j j) = v i
     rw [Equiv.swap_apply_right]
   simpa only [Function.comp_apply, weightedSpin_rotate, h] using
-    hν.integral_rotate U (hc.comp (continuous_weightedSpin_apply N S c j))
+    hs.integral_rotate U (hc.comp (continuous_weightedSpin_apply N S c j))
 
 /-- No off-diagonal estimate is used in this identity. -/
-theorem IsCriticalSpinState.integral_weightedSpin_sq (hν : IsCriticalSpinState ν)
+theorem IsSpinSymmetric.integral_weightedSpin_sq (hs : IsSpinSymmetric ν)
+    (ht : IsTranslationInvariant ν)
     (S : Finset Site) (c : Site → ℝ) (i : Fin N) :
     (∫ σ, (weightedSpin S c σ i)^2 ∂ν.toMeasure) = spinForm ν S c / (N : ℝ) := by
   have hi (j : Fin N) :
@@ -59,14 +71,19 @@ theorem IsCriticalSpinState.integral_weightedSpin_sq (hν : IsCriticalSpinState 
       (.of_compactSpace _)
   have he (j : Fin N) : (∫ σ, (weightedSpin S c σ j)^2 ∂ν.toMeasure) =
       ∫ σ, (weightedSpin S c σ i)^2 ∂ν.toMeasure :=
-    hν.swap_integral S c j i (continuous_id.pow 2)
+    hs.swap_integral S c j i (continuous_id.pow 2)
   have hsum : (∫ σ, ‖weightedSpin S c σ‖^2 ∂ν.toMeasure) = spinForm ν S c :=
-    integral_norm_sq_spin_sum hν.stationary S c
+    integral_norm_sq_spin_sum ht S c
   simp only [EuclideanSpace.norm_sq_eq, Real.norm_eq_abs, sq_abs] at hsum
   rw [integral_finsetSum _ (fun j _ => hi j)] at hsum
   simp only [he, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
   rw [eq_div_iff (by positivity : (N : ℝ) ≠ 0), mul_comm]
   exact hsum
+
+theorem IsCriticalSpinState.integral_weightedSpin_sq (hν : IsCriticalSpinState ν)
+    (S : Finset Site) (c : Site → ℝ) (i : Fin N) :
+    (∫ σ, (weightedSpin S c σ i)^2 ∂ν.toMeasure) = spinForm ν S c / (N : ℝ) :=
+  hν.symmetric.integral_weightedSpin_sq hν.stationary S c i
 
 theorem IsCriticalSpinState.integral_cutoff_sq (hν : IsCriticalSpinState ν)
     (a : Spacing) (i : Fin N) (f : RealTest) (S : Finset Site) :

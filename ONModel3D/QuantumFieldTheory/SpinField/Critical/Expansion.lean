@@ -16,7 +16,7 @@ open scoped Topology InnerProductSpace
 
 variable {N : ℕ+} {T : Type} [Fintype T] {n : ℕ}
 
-private theorem exp_series (r : ℝ) :
+theorem exp_series (r : ℝ) :
     HasSum (fun k : ℕ => r^k / (k.factorial : ℝ)) (Real.exp r) := by
   rw [Real.exp_eq_exp_ℝ]
   exact NormedSpace.expSeries_div_hasSum_exp r

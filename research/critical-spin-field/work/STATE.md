@@ -30,6 +30,12 @@
 * [Pressure](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Pressure.lean) 的 `HasComponentPressure` 是对每个有限集和任意有符号系数的同一分量压强上界。向量源上界可推出它。由分块估计和去截断，`integral_exp_le` 保留了 $1/(2N)$ 的指数系数。
 * [Even](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Even.lean) 和 [Extraction](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Extraction.lean) 在上述压强上界、平移不变及 $g\ge0$ 下证明 $\mathbb E|\Phi_a^i(f)|^{2m}\le 2(4em)^m(Cp(f))^{2m}$。常数不依赖分量和格距，并且同一界传到极限。`HasComponentPressure.exists_fieldLimit_subseq` 取得全混合矩。`HasComponentPressure.exists_euclidean_subseq` 对临界纯态另需逐窗方差下界。
 
+## 单轴压强
+
+* [Plane](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Plane.lean) 构造两分量旋转。[Ward](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Ward.lean) 的 `IsSpinSymmetric.ward` 在旋转不变积分中对角度求导。任意有限实权的两个分量和 $X,Y$ 满足 $\nu(Xe^{tX})=t\nu(Y^2e^{tX})$，无须先得纯性。
+* [Slope](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Slope.lean) 和 [Transverse](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Transverse.lean) 对同一正同轴倾斜律，将纵向协方差逐项不超过横向二点的比较相加，得到对数矩母函数 $F$ 的不等式 $tF''(t)\le F'(t)$。由 $F'(t)/t$ 不增和零点导数得精确的 $F(1)\le F''(0)/2$。
+* [Source](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Source.lean) 用单项式非负性处理有符号系数。`componentPressure_of_periodic_limit` 允许温度沿周期逼近而变。尚需证明有限周期上 `HasTransverseComparison` 中的逐点不等式。
+
 ## 非零读数
 
 * [Internal](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Internal.lean) 用内部正交群的换位及坐标平方和，证明每个分量的有限加权和二阶矩恰等于点积二次型除以 $N$。
@@ -48,9 +54,9 @@
 
 ## 接续
 
-* 对 $N\ge2$ 在体磁化起点取得同一临界纯态的非负二点和有限源压强上界，不预设不同临界阈值相等或全体 Gibbs 态唯一。周期逼近已保留非负二点。
+* 对 $N\ge2$ 在体磁化起点证明同一周期聚点的纯性及有限源压强上界。压强剩余输入是单轴倾斜下的纵横协方差比较，见研究稿 `os/vector/branch.md` 式 (2)、`ising-ii/signed.md` 式 (1) 与 `ising-ii/lorentz.md` 式 (6)。不预设不同临界阈值相等或全体 Gibbs 态唯一。
 * 对每个非零有符号实窗证明方差下界。继续处理联合矩分布、OS 性质和多标签重构。
 
 ## 核验
 
-在仓根的同一 Lake 工程按模块增量构建。已核格点场、分块估计、去截断、方差单位、编码和共同抽取、矩与压强、平台下界、一般周期选态和弱抽取及单分量无条件非零极限定理，仅用 `propext`、`Classical.choice`、`Quot.sound`。
+在仓根的同一 Lake 工程按模块增量构建。已核格点场、分块估计、去截断、方差单位、编码和共同抽取、矩与压强、Ward 恒等式及单轴归约、平台下界、一般周期选态和弱抽取及单分量无条件非零极限定理，仅用 `propext`、`Classical.choice`、`Quot.sound`。
