@@ -87,7 +87,7 @@ $$
 自有稿 `229f800` 的 `work/ising-ii/lateral.md` 和 `work/os/vector/surface.md` 给出平行层论证。已核 `b20d2cd` 的 [Result](../../../ONModel3D/StatisticalMechanics/Lateral/Result.lean)。若 $N\ge2$，临界 Gibbs 态 $\mu$ 具有两条在同一个坐标面内且整线性无关的平移周期，则 `critical_normal_limit` 给出沿该面法向趋于正、负无穷时的平移弱极限，二者都等于平移不变参考态 $\pi$。这里的周期不必是单位向量。任意正逆温度若 $m_*=0$，用 `normal_limit_of_zero`。
 
 * [Rayleigh](../../../ONModel3D/StatisticalMechanics/Lateral/Rayleigh.lean)、[Buffer](../../../ONModel3D/StatisticalMechanics/Lateral/Buffer.lean) 和 [Root](../../../ONModel3D/StatisticalMechanics/Lateral/Root.lean) 在固定截面上用长柱的两端配分函数比控制局部插入，先送两端到无穷远，再作空间平均。[Operator](../../../ONModel3D/StatisticalMechanics/Lateral/Operator.lean) 和 [Packing](../../../ONModel3D/StatisticalMechanics/Lateral/Packing.lean) 控制反对称插入。[Bound](../../../ONModel3D/StatisticalMechanics/Lateral/Bound.lean) 的 `probe_bound` 用窗口相对熵控制平移响应的平方和。普通面积上界已够推出法向平方可和。[Detection](../../../ONModel3D/StatisticalMechanics/Lateral/Detection.lean) 与 [Limit](../../../ONModel3D/StatisticalMechanics/Lateral/Limit.lean) 把响应消失转为聚点的平移不变性。
-* 对任意两条整线性无关的周期，若另有中心盒内 $D(\mu\Vert\pi)=o(L^2)$，则 `critical_eq_of_subarea` 给出 $\mu=\pi$。该额外输入仍须证明。以上 37 个模块的 156 个声明已核来源与公理。
+* 对任意两条整线性无关的周期，若另有中心盒内 $D(\mu\Vert\pi)=o(L^2)$，则 `critical_eq_of_subarea` 给出 $\mu=\pi$。该输入已由下文的六面估计给出。以上 37 个模块的 156 个声明已核来源与公理。
 
 ## 反向熵判据
 
@@ -130,8 +130,21 @@ $$
 
 [Average](../../../ONModel3D/StatisticalMechanics/LayerBridge/Marginal/Average.lean) 先对角度和窗外先验取平均。[Focus](../../../ONModel3D/StatisticalMechanics/LayerBridge/Marginal/Focus.lean)、[Positive](../../../ONModel3D/StatisticalMechanics/LayerBridge/Marginal/Positive.lean) 将非负高斯测试传给全部非负连续投影测试。[Chart](../../../ONModel3D/StatisticalMechanics/LayerBridge/Marginal/Chart.lean) 的 `compare_all` 逐片比较，[Rate](../../../ONModel3D/StatisticalMechanics/LayerBridge/Marginal/Rate.lean) 中的 `projectionRate` 因而不需要额外假设。[Result](../../../ONModel3D/StatisticalMechanics/LayerBridge/Marginal/Result.lean) 在 `e81cf46` 给出 `LayerBridge.Marginal.eq_of_two_axes_of_zero`、`eq_of_two_axes`、`critical_eq_of_two_axes` 和 `reverseRate`。对任意有限 $N\ge2$ 和 $0<\beta\le\beta_c$，沿两条坐标轴单位平移不变的 Gibbs 态等于各向同性参考态。另核过 $N=5$ 与坐标轴 $0,1$ 的临界实例。两壳与投影合计 40 个模块、170 条公开声明，已核来源和公理。
 
+## 六面相对熵与任意两条周期
+
+自有稿 `9ae63a7` 的 `work/os/vector/surface.md` 第 3–96 行。[Result](../../../ONModel3D/StatisticalMechanics/LayerBridge/Surface/Result.lean) 在 `b7f976c` 给出 `LayerBridge.Surface.critical_eq_of_periods`。对 $N\ge2$，临界 Gibbs 态只要具有任意两条整线性无关的平移周期，就等于各向同性参考态 $\pi$。周期可为斜向或非原始向量。`eq_of_periods` 覆盖 $0<\beta\le\beta_c$，`eq_of_periods_of_zero` 覆盖任意固定正逆温度下的 $m_*=0$ 情形。
+
+* [Stationary](../../../ONModel3D/StatisticalMechanics/LayerBridge/Surface/Stationary.lean) 的 `stationary_charge` 用同一个层间距控制反向相对熵和两层的乘积比较。[Kernel](../../../ONModel3D/StatisticalMechanics/LayerBridge/Surface/Kernel.lean) 在两项边际相同的期望中消去归一化分母，只对分子使用对称性。
+* [Empirical](../../../ONModel3D/StatisticalMechanics/LayerBridge/Surface/Empirical.lean)、[Cluster](../../../ONModel3D/StatisticalMechanics/LayerBridge/Surface/Cluster.lean) 和 [Convergence](../../../ONModel3D/StatisticalMechanics/LayerBridge/Surface/Convergence.lean) 在两份 Gibbs 态组成的紧空间上作共同平移平均。每一坐标的重心都满足切向的两个单位周期，因而等于 $\pi$。分别使用 $\pi$ 在全体 Gibbs 态中的极端性，得到聚点为 $(\pi,\pi)$ 处的点质量。[Uniform](../../../ONModel3D/StatisticalMechanics/LayerBridge/Surface/Uniform.lean) 把比较传给任意两份整格 Gibbs 态和任意层高。
+* [Region](../../../ONModel3D/StatisticalMechanics/LayerBridge/Surface/Region.lean) 的 `InRegion` 只要求指定区域内各有限子集的原 DLR 核保持全律。[LocalLimit](../../../ONModel3D/StatisticalMechanics/LayerBridge/Surface/LocalLimit.lean)、[Double](../../../ONModel3D/StatisticalMechanics/LayerBridge/Surface/Double.lean) 和 [LocalAverage](../../../ONModel3D/StatisticalMechanics/LayerBridge/Surface/LocalAverage.lean) 先固定小面平均，用充分大邻域的紧性比较，再对大面平均。[ChargeBorder](../../../ONModel3D/StatisticalMechanics/LayerBridge/Surface/ChargeBorder.lean) 与 [LocalCharge](../../../ONModel3D/StatisticalMechanics/LayerBridge/Surface/LocalCharge.lean) 用小方片的全部偏移控制铺片缝和边带。
+* [Clip](../../../ONModel3D/StatisticalMechanics/LayerBridge/Surface/Clip.lean) 从对数似然中固定丢弃的边界点。[Replace](../../../ONModel3D/StatisticalMechanics/LayerBridge/Surface/Replace.lean)、[Step](../../../ONModel3D/StatisticalMechanics/LayerBridge/Surface/Step.lean) 在两份独立外部数据下逐面转移带损失的指数测试。测试只依赖六片中心，已经换过的柱与新柱互不相交。[Six](../../../ONModel3D/StatisticalMechanics/LayerBridge/Surface/Six.lean) 由 Jensen 不等式得六面费用上界，[Subarea](../../../ONModel3D/StatisticalMechanics/LayerBridge/Surface/Subarea.lean) 先固定三个方向的厚度，再送边长趋于无穷。
+* `critical_entropy` 对任意 $w_L\to\infty$ 给出 $Q_{L+w_L}$ 内有原核的任意两律在 $Q_L$ 上相对熵的上确界为 $o(L^2)$。两个外界可以不同。[Volume](../../../ONModel3D/StatisticalMechanics/LayerBridge/Surface/Volume.lean) 的 `inRegion_volume` 覆盖含一层额外邻点的任意有限体积、边界向量与延拓。
+* [Count](../../../ONModel3D/StatisticalMechanics/LayerBridge/Surface/Count.lean) 的 `Subarea.sparse` 给出反对称响应平方和的一致 $o(L^2)$ 上界。`critical_rare` 证明任意连续测试的固定正偏差在立方盒内出现于 $o(L^2)$ 个平移点，一致于临界 Gibbs 态。[Perpendicular](../../../ONModel3D/StatisticalMechanics/LayerBridge/Surface/Perpendicular.lean) 对具有单个坐标轴单位周期的态给出正交截面内的 $o(L)$ 计数。这些计数允许固定原点仍有偏差。
+
+本节 65 个模块的 196 条公开声明已核实际来源和公理。另用 $N=5$、周期 $(1,1,1)$ 与 $(2,-1,0)$ 及两套独立有限体积外界作原生实例检查。
+
 ## 接续
 
 本单元只负责把已有数学证明译成 Lean、补充标准引理和原生核验。未解的数学问题交由研究端处理，按本机自有稿件的提交、路径、段落与适用范围接收新论证。证明中不得假定待证结论，保持题面和来源隔离。
 
-对 $N\ge2$，研究稿中的分类针对平移不变 Gibbs 态。平行层论证已给出两轴单位平移不变下的唯一性，任意两条独立格周期还需自有稿 `9ae63a7` 的 `work/os/vector/surface.md` 前三节。零场深内点比较覆盖 $N=2,3,4$。$N\ge5$ 的自由盒固定原点识别和 $N\ge2$ 的任意临界 Gibbs 态唯一性仍缺数学论证。单分量的正边界序不能直接用于一般球面自旋。单面判据尚缺 $N\ge5$ 的平面收敛。自由柱自有稿 `229f800` 的 `work/ising-ii/prism/bridge.md` 第 (1) 式仍需指定中心熵差趋零，`sampling.md` 末节仍需上述压强割线的界。
+对 $N\ge2$，研究稿中的分类针对平移不变 Gibbs 态。六面估计已将临界唯一性扩展到具有任意两条独立格周期的 Gibbs 态。零场深内点比较覆盖 $N=2,3,4$。$N\ge5$ 的自由盒固定原点识别和 $N\ge2$ 的任意临界 Gibbs 态唯一性仍缺数学论证。单分量的正边界序不能直接用于一般球面自旋。单面判据尚缺 $N\ge5$ 的平面收敛。自由柱自有稿 `229f800` 的 `work/ising-ii/prism/bridge.md` 第 (1) 式仍需指定中心熵差趋零，`sampling.md` 末节仍需上述压强割线的界。
