@@ -2,6 +2,12 @@
 
 主命题待证。对任意正整数 $N$，固定[自发磁化起点](../../../ONModel3D/Definition.lean)的同一个临界纯态、正归一化函数和向量场。任意给定的消失网格要有全部分量共用的严格子列，得到[非退化欧氏极限](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Definition/Moment.lean)、全混合矩、联合 OS 性质及同一极限上的联合 Wightman 重构。另须至少一列使各分量的 Wightman 二点分布均非零。
 
+## 两分量结论
+
+[PlanarQFT](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PlanarQFT.lean) 的 `exists_nonzero_qft_limit_two` 已无条件证明题面在 $N=2$ 的完整实例。以 `XY.criticalState.val` 为同一临界纯 Gibbs 态，任意消失格距列共用严格子列、场律、混合矩、OS、Wick 与 Wightman 表示，另有一列的两个分量 Wightman 二点均非零。原生单文件直接导入后已用题面函数在 $2$ 的实例核型，公理仅标准三项。
+
+[JointQFT](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/JointQFT.lean) 的 `JointMeshLimit.spinLimit` 在每个已抽出的联合极限上闭合重构。`ReflectedSpinInput.qft` 对一般 $N$ 只需格点态输入和易感性线性增长，使用相同的正单位与格点场。
+
 ## 格点场
 
 * [Lattice](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Lattice.lean) 的 `exists_unique_latticeField` 对任意正单位给出唯一的[题面场](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Definition/Lattice.lean)。取 $R=1/a$ 和零中心，对已有的强对偶格点和做标量乘法。每个格距下映射连续，求和恒等式逐构型、逐测试成立。
@@ -124,7 +130,7 @@
 
 * [CriticalState](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CriticalState.lean) 用相图端 `critical_classification_iff_isotropic` 接入临界分类。由 `criticalState_of_classification` 得到同一纯临界态、全阶非负单项式及全部反射。[PlanarState](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PlanarState.lean) 复用 `fd3b68d` 的 `phase_diagram_two` 和 `XY.critical_stationary_unique`，给出无额外假设的 `planar_critical_input`、`planar_lowFrequency` 和 `planar_field`。两分量已固定同一态、方差单位和场，任意网格可抽弱收敛子列。若另有全矩收敛，则有符号窗非退化。
 
-* [PlanarLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PlanarLimit.lean) 的 `planar_pressure` 已将周期图振幅比较传到 `XY.criticalState.val`。无额外假设的 `exists_planar_joint_subseq` 固定两分量临界纯态、同一正单位与格点场，任意消失网格上可抽取共同严格子列，同时给出强对偶场律收敛、全部混合矩、所有非零实窗的分量正方差、联合矩分布及反射正性。其末项由分离旋转推出全部 OS 公理，尚未无条件消去分离旋转。
+* [PlanarLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PlanarLimit.lean) 的 `planar_pressure` 已将周期图振幅比较传到 `XY.criticalState.val`。无额外假设的 `exists_planar_joint_subseq` 固定两分量临界纯态、同一正单位与格点场，任意消失网格上可抽取共同严格子列，同时给出强对偶场律收敛、全部混合矩、所有非零实窗的分量正方差、联合矩分布及反射正性。其末项由分离旋转推出全部 OS 公理。分离旋转现已由 `JointQFT` 接入。
 
 * [Charge/Equator](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Charge/Equator.lean) 在有限图上给出两分量的双荷源界。[PlanarMesh](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PlanarMesh.lean) 的 `planar_reflected_input`、`planar_linear` 和 `planar_mesh` 在同一个 `XY.criticalState.val` 上同时给出 $X_r\ge 2r/(12e^2\beta_c)$ 及任意消失网格的联合抽取，包含全部插入估计和分离区域的可测密度。
 
@@ -199,7 +205,7 @@
 * [MixingLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/MixingLimit.lean) 复用相图端的 `cylinder_correlation_bound` 和 `exists_cylinder_L2`，在弱极限上传递全部实平方可积函数的平移混合、立方对称、坐标及斜面反射正性。`ae_constant_of_reflected_limit` 对任意单个非零格移适用，尤其包括两步格移。
 * [LowerLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/LowerLimit.lean) 的 `exists_lowerLimit` 从严格下侧取同一临界平移不变、内部不变 Gibbs 态。`ZeroPhase` 只陈述零自发磁化时不变扇区的唯一性及其代表在全体 Gibbs 态中的纯性。[LowerCharge](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/LowerCharge.lean) 的 `IsLowerLimit.growth` 从 `ZeroPhase` 和单对周期荷源界得所选聚点二点不可和及显式线性下界。`IsLowerLimit.input` 另需该聚点纯。此处未假定临界磁化为零。
 
-* `4c2c3d2` 单侧消层的最后两层存在支撑增厚，已向 t1jj 核实。改按修订论证先在两副本得到相邻两层交换，再用指数核稠密性向外增加两层，直至任意有限窗。最后对两种相对位移的尾配对使用交换。
+* `4c2c3d2` 单侧消层的最后两层存在支撑增厚，已向 t1jj 核实。改按 `aba5d12` 的 `continuity/tail.md` 修订论证先在两副本得到相邻两层交换，再用指数核稠密性向外增加两层，直至任意有限窗。最后对两种相对位移的尾配对使用交换。
 
 ## 隐藏坐标
 
@@ -213,8 +219,8 @@
 ## 接续
 
 * 对 $N\ge3$ 还需在严格下侧极限上完成同一临界态的纯性。不预设不同临界阈值相等或全体 Gibbs 态唯一。
-* 多标签重构沿 `os/time.md` 给出的截断链和时间曲线进行。[Reconstruction/SpinLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Reconstruction/SpinLimit.lean) 已由有序图上的连续密度、时间截断、联合 OS 和同一组场律及混合矩得到 `IsSpinLimit`。[Rotation/Insertion](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Rotation/Insertion.lean) 从共同点词、插入和时间间隔估计构造同一批自伴算子及时间截断。[Rotation/ChartDensity](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Rotation/ChartDensity.lean) 已从同一分离密度和反射空间给出连续有序密度。[Rotation/AngleExtension](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Rotation/AngleExtension.lean) 已给出向量值 Hankel 曲线的带延拓，尚须完成角带归纳。
-* 一般 $N\ge3$ 的零磁化投影唯一与受控分解按 `os/vector/activate.md`、`continuity/resample.md` 提交 `fd05cba` 分段进行。投影比较由 `Activation/` 接，平稳替换与单轴符号由 `Replacement/` 接，两隐藏方向的比较留在本端。临界纯性按 `4c2c3d2` 的 `continuity/tail.md` 从严格下侧取极限，尚须完成相邻层交换、尾配对和消层。
+* 多标签重构沿 `os/time.md` 给出的截断链和时间曲线进行。[Reconstruction/SpinLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Reconstruction/SpinLimit.lean) 已由有序图上的连续密度、时间截断、联合 OS 和同一组场律及混合矩得到 `IsSpinLimit`。[Rotation/Insertion](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Rotation/Insertion.lean) 从共同点词、插入和时间间隔估计构造同一批自伴算子及时间截断。[Rotation/ChartDensity](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Rotation/ChartDensity.lean) 已从同一分离密度和反射空间给出连续有序密度。[Rotation/AngleExtension](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Rotation/AngleExtension.lean) 已给出向量值 Hankel 曲线的带延拓，[Rotation/AngularStep](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Rotation/AngularStep.lean) 已闭合角带归纳。
+* 一般 $N\ge3$ 的零磁化投影唯一与受控分解按 `os/vector/activate.md`、`continuity/resample.md` 提交 `fd05cba` 分段进行。投影比较由 `Activation/` 接，平稳替换与单轴符号由 `Replacement/` 接，两隐藏方向的比较留在本端。临界纯性按 `aba5d12` 的 `continuity/tail.md` 从严格下侧取极限，尚须完成相邻层交换、尾配对和消层。
 * `SeparatedRotations` 只要求避开所有碰撞面的紧支测试。多标签分离旋转的自有论证已由 t1jj 补入 `os/angular.md`，提交 `f09420b`。`os/contact.md` 式 (1) 至 (4) 的推广已完成。
 
 ## 核验
