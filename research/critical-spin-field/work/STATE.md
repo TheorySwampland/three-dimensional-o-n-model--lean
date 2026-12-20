@@ -180,6 +180,10 @@
 
 * [Vacuum/Density](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Vacuum/Density.lean) 已将联合正性化至带标签乘积词，[Vacuum/Multiplet](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Vacuum/Multiplet.lean) 从乘积正性、乘积聚簇及其他 Wightman 字段组装同一真空表示和题面多重场。[Reconstruction/ComplexTime](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Reconstruction/ComplexTime.lean) 建立共同反射空间上的复时间半群，[Rotation/Mirrors](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Rotation/Mirrors.lean) 由同一联合极限取三种法向的反射空间。
 
+## 切面
+
+* [CutCharge](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CutCharge.lean) 在两枚正荷、两枚负荷上逐槽取项。[CutLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CutLimit.lean) 保留两个独立负权，优化后消去正则化参数，并将 $N^2$ 倍的四点实部界沿周期弱极限传递。[CutRotation](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CutRotation.lean) 和 [CutCross](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CutCross.lean) 经共同 $\pi/4$ 旋转和坐标交换，将两个交叉矩之差的绝对值控制在四点荷实部的四分之一内。对应自有稿 `continuity/cut.md` 式 (6) 至 (8) 的四点输入，提交 `8fa400d`。
+
 ## 接续
 
 * 对 $N\ge3$ 在体磁化起点证明同一周期聚点的纯性。压强界可由单轴倾斜下的纵横协方差比较得到，见研究稿 `os/vector/branch.md` 式 (2)、`ising-ii/signed.md` 式 (1) 与 `ising-ii/lorentz.md` 式 (6)。两分量已由 `os/cluster.md` 的振幅比较和偶矩递推闭合压强界。不预设不同临界阈值相等或全体 Gibbs 态唯一。
