@@ -176,6 +176,8 @@
 
 * [JointRadon](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/JointRadon.lean) 的 `JointConvergence.exists_jointMeasure` 在所有紧支测试上给出同一标签词的正则测度，保留对角质量。[JointCell](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/JointCell.lean) 以每槽格点单点源和 $a^{-3}$ 权重直接给出异槽格点质量 $C_{n,r}a^{3n}$。[JointRegion](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/JointRegion.lean) 和 [JointDensity](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/JointDensity.lean) 沿原始公共滤子取极限。`JointConvergence.exists_separatedDensity` 复用固定版多重黎曼和与 Radon–Nikodym 接口，所得 `Rotation.Represents M K` 同时覆盖所有混合标签且分离区域本质有界。
 
+* [GapOrder](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/GapOrder.lean) 按单个坐标重排整词。[GapBound](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/GapBound.lean) 的 `JointChargeMoments.gap_of_limit` 按 `os/time.md` 式 (2) 同时控制全部实点词，常数与词长、标签、空间位置无关。[ChargeInput](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ChargeInput.lean) 从同一周期聚点及双荷源取得单项式非负、实压强和异槽源界。[MeshLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/MeshLimit.lean) 的 `ReflectedSpinInput.arbitrary_mesh` 在固定态、固定正单位和格点场下，给任意网格的共同严格子列，保留实窗非退化、混合矩、反射、分离密度和全部插入界。这里的 `ReflectedSpinInput` 是解答内的中间命题。
+
 * [Vacuum/Density](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Vacuum/Density.lean) 已将联合正性化至带标签乘积词，[Vacuum/Multiplet](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Vacuum/Multiplet.lean) 从乘积正性、乘积聚簇及其他 Wightman 字段组装同一真空表示和题面多重场。[Reconstruction/ComplexTime](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Reconstruction/ComplexTime.lean) 建立共同反射空间上的复时间半群，[Rotation/Mirrors](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Rotation/Mirrors.lean) 由同一联合极限取三种法向的反射空间。
 
 ## 接续
