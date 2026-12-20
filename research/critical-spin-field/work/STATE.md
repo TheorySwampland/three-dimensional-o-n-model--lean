@@ -12,6 +12,10 @@
 * [Mesh](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Mesh.lean) 取 $n=\max(1,\lfloor 1/a\rfloor)$，任意正格距都满足 $1/n\le 2a$。`card_tile_le` 与 `sub_mem_box_of_tile` 控制块的大小和块内位移。`abs_sample_le` 在所有格距用同一可和块权和同一连续实 Schwartz 半范数控制采样。
 * [Susceptibility](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Susceptibility.lean) 直接使用[自旋点积二点函数](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/TwoPoint.lean)，令 $X_n=\sum_{x\in Q_n}g(x)$。在 $g\ge0$ 时 $X_n\ge1$，`varianceUnit` 令 $a^3z(a)=(n^3X_n)^{-1/2}$，`hasSum_component` 给出同一个格点场逐分量的求和公式。$a\le1$ 时 $n=\lfloor 1/a\rfloor$，对粗网格的延拓不影响消失网格极限。
 
+* [Block](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Block.lean) 从平移不变性和 $g\ge0$ 得到 `spinForm_sample_le`。每块的行和至多为 $X_n$，故归一化后块内二阶矩由最大系数控制，块间用向量值 $L^2$ 三角不等式。
+* [Cutoff](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Cutoff.lean) 对固定格距逐构型去掉空间截断，`tendsto_integral_cutoff` 允许对单个分量读数取任意连续实函数。
+* [Covariance](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Covariance.lean) 的 `integral_component_sq_le` 在所有正格距给出统一二阶矩界。`exists_weak_subseq_of_nonneg` 只需平移不变和点积二点非负，即可对上述单位和任意格距列取得向量场共同弱收敛子列。
+
 ## 共同子列
 
 * [Component](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Component.lean) 将强对偶向量场连续拆成各分量并连续合成，`assemble_component` 与 `component_assemble` 证明两个方向互逆。
@@ -24,8 +28,8 @@
 ## 接续
 
 * 补齐 `exists_euclidean_subseq` 所用的格点估计。上界需对每个分量和每阶偶矩用连续半范数控制，下界需对每个非零有符号实窗在足够小的格距上一致严格为正。
-* 临界纯态的构造、与网格无关的方差单位及其一致估计、联合 OS 性质和多标签重构仍待证。推导临界态时取体磁化起点，不预设不同临界阈值相等或全体 Gibbs 态唯一。
+* 临界纯态的构造、格点压强上界、低频下界、联合 OS 性质和多标签重构仍待证。推导临界态时取体磁化起点，不预设不同临界阈值相等或全体 Gibbs 态唯一。
 
 ## 核验
 
-在仓根的同一 Lake 工程按模块增量构建。已核格点场存在唯一性、可积性、矩公式、中心化、分块采样、方差单位、分量互逆、编码、共同弱收敛子列、混合矩收敛及非退化欧氏抽取定理，仅用 `propext`、`Classical.choice`、`Quot.sound`。
+在仓根的同一 Lake 工程按模块增量构建。已核格点场存在唯一性、可积性、矩公式、中心化、分块采样及二阶矩界、去截断、方差单位、分量互逆、编码、共同弱收敛子列、混合矩收敛及非退化欧氏抽取定理，仅用 `propext`、`Classical.choice`、`Quot.sound`。
