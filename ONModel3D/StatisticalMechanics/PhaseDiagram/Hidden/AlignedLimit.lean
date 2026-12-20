@@ -25,6 +25,11 @@ def Retains (hij : i ≠ j) (β : ℝ) (μ ν : ProbabilityMeasure (SpinConfigur
 
 variable {hij : i ≠ j}
 
+theorem Retains.lower (h : Retains hij β μ ν) (F : SpinConfiguration N → ℝ)
+    (hf : Continuous F) (a : ℝ)
+    (ha : ∀ᶠ D : Finset Site in atTop, a ≤ ∫ σ, F σ ∂(alignedUpdate hij β D μ).toMeasure) :
+    a ≤ ∫ σ, F σ ∂ν.toMeasure := h F hf a ha
+
 theorem Retains.upper (h : Retains hij β μ ν) (F : SpinConfiguration N → ℝ)
     (hf : Continuous F) (a : ℝ)
     (ha : ∀ᶠ D : Finset Site in atTop, (∫ σ, F σ ∂(alignedUpdate hij β D μ).toMeasure) ≤ a) :
