@@ -57,6 +57,14 @@
 * [Rigidity](../../../ONModel3D/StatisticalMechanics/CenterPlane/Rigidity.lean) 用球内极小值、向内展开和奇偶平均证明球面指数核的法向取等。[Diagonal](../../../ONModel3D/StatisticalMechanics/CenterPlane/Diagonal.lean) 用单点旋转读出斜边两条未读键的合力切向分量。[Backward](../../../ONModel3D/StatisticalMechanics/CenterPlane/Backward.lean) 在每个已给平面构形上补齐横向自旋，[Completion](../../../ONModel3D/StatisticalMechanics/CenterPlane/Completion.lean) 由归一化截面测试把取等传回整面。[Diamond](../../../ONModel3D/StatisticalMechanics/CenterPlane/Diamond.lean) 的 `CenterPlane.eq_of_perpendicular` 只要求两张互相垂直的中心面各自同律，比较态关于两面都反射不变且反射正。
 * [Result](../../../ONModel3D/StatisticalMechanics/CenterPlane/Result.lean) 的 `CenterPlane.convergesOn_iff_plane` 允许任意趋于无穷的整数半径序列。对 $N\ge2$，`CenterPlane.critical_free_iff_plane` 把临界自由盒全列收敛到 `isotropicState` 等价为一张指定中心坐标面上全部固定有限窗的收敛。`CenterPlane.exists_unique_critical_free_state_of_plane` 保留单面前提。提交 `766026b` 已覆盖两个目录共 86 个模块的 411 个具名声明，逐项核验类型、来源和公理。另用 $N\ge5$ 原题加单面输入、$2\le N\le4$ 从既有全列极限反推单面输入作严格类型检查。
 
+## 自由柱的中心熵差
+
+自有稿 `229f800` 的 `work/ising-ii/prism/bridge.md` 给出另一条充分条件。横截面取半径 $n+1$ 的自由正方形，柱端距为 $2n+2$。以下均在 `QFTModel.ONModel3D.StatisticalMechanics.Prism` 下。
+
+* [Spin](../../../ONModel3D/StatisticalMechanics/Prism/Spin.lean) 把层内权重均分到转移核两端。[Bonds](../../../ONModel3D/StatisticalMechanics/Prism/Bonds.lean) 与 [Ends](../../../ONModel3D/StatisticalMechanics/Prism/Ends.lean) 从普通自由边界的逐键配分直接识别任意切口的相邻片律。[Likelihood](../../../ONModel3D/StatisticalMechanics/Prism/Likelihood.lean) 的 `Transfer.gain` 是延长左端一层的似然，`Transfer.loss` 是相邻两位置的相对熵之差。[Budget](../../../ONModel3D/StatisticalMechanics/Prism/Budget.lean) 的 `spin_sum_loss_le` 给出全部差的和至多 $2β|B|$，其中 $B$ 为横截面。
+* [Bridge](../../../ONModel3D/StatisticalMechanics/Prism/Bridge.lean) 的 `Transfer.bridge` 与 `Transfer.variation` 使用正性和可逆性。[Center](../../../ONModel3D/StatisticalMechanics/Prism/Center.lean) 的 `center_test_bound` 控制 $(-1,0)$ 与 $(0,1)$ 两对中心片的读数差。若测试绝对值不超过 $M$，差的平方至多 $8M^2$ 乘 `middle N hβ k n`。[Stationary](../../../ONModel3D/StatisticalMechanics/Prism/Stationary.lean) 用相邻两层恢复和立方对称，沿任何趋于无穷的半径序列只需一个轴的中心熵差趋零。
+* [Criterion](../../../ONModel3D/StatisticalMechanics/Prism/Criterion.lean) 的 `exists_unique_critical_free_state_of_middle` 已在 `2d6f299` 核对临界参数、原题存在唯一量词及公理，并复查在 $N\ge5$ 直接写出 $D_n-D_{n+1}$ 的类型，以及从该输入到单面判据的连接。这里需要指定位置的熵差趋零。总和界不能代替这个输入。
+
 ## 接续
 
 本单元只负责把已有数学证明译成 Lean、补充标准引理和原生核验。未解的数学问题交由研究端处理，按本机自有稿件的提交、路径、段落与适用范围接收新论证。证明中不得假定待证结论，保持题面和来源隔离。
