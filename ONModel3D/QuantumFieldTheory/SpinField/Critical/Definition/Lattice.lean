@@ -15,7 +15,7 @@ open scoped InnerProductSpace Topology
 variable {N : ℕ+}
 
 /-- Positive lattice spacings and positive scalar normalization factors. -/
-abbrev Spacing := ↥(Set.Ioi (0 : ℝ))
+abbrev Spacing : Type := ↥(Set.Ioi (0 : ℝ))
 
 /-- The meshes can be prescribed before extracting a subsequence. -/
 def Vanishing (a : ℕ → Spacing) : Prop :=

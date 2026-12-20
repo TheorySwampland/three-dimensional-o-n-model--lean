@@ -13,7 +13,7 @@ open MeasureTheory QFTInfra.Foundation
 variable {N : ℕ+}
 
 /-- A real scalar spacetime test. -/
-abbrev RealTest := SchwartzMap (Point 2) ℝ
+abbrev RealTest : Type := SchwartzMap (Point 2) ℝ
 
 /-- Couple a scalar test to just the indicated spin component. -/
 def componentTest (i : Fin N) (f : RealTest) : SpinTest N :=
@@ -25,7 +25,7 @@ def componentTest (i : Fin N) (f : RealTest) : SpinTest N :=
 
 /-- Full moments, including the coincidence diagonals, for each ordered
 list of internal components. -/
-abbrev MomentFamily (N : ℕ+) :=
+abbrev MomentFamily (N : ℕ+) : Type :=
   (n : ℕ) → (Fin n → Fin N) → Test 2 n →L[ℂ] ℂ
 
 /-- Product tests recover the mixed moments of a single vector-valued law. -/
