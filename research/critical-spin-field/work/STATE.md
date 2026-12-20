@@ -197,6 +197,11 @@
 * [MixingLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/MixingLimit.lean) 复用相图端的 `cylinder_correlation_bound` 和 `exists_cylinder_L2`，在弱极限上传递全部实平方可积函数的平移混合、立方对称、坐标及斜面反射正性。`ae_constant_of_reflected_limit` 对任意单个非零格移适用，尤其包括两步格移。
 * [LowerLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/LowerLimit.lean) 的 `exists_lowerLimit` 从严格下侧取同一临界平移不变、内部不变 Gibbs 态。`ZeroPhase` 只陈述零自发磁化时不变扇区的唯一性及其代表在全体 Gibbs 态中的纯性。[LowerCharge](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/LowerCharge.lean) 的 `IsLowerLimit.growth` 从 `ZeroPhase` 和单对周期荷源界得所选聚点二点不可和及显式线性下界。`IsLowerLimit.input` 另需该聚点纯。此处未假定临界磁化为零。
 
+## 隐藏坐标
+
+* [DominatedPhase](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/DominatedPhase.lean) 的 `pure_of_dominated` 把纯性归结为受有限倍控制的 Gibbs 分量等于原态。`zeroPhase_of_projection` 将 [Activation/Stability](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Activation/Stability.lean) 的仿射激活压强接口与投影同律后的恢复接到 `ZeroPhase` 所需的两个结论，不假定分量平移不变。
+* 依据 `060043e` 的 `continuity/resample.md` 式 (1)、(5)，[Amplitude/Response](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Response.lean) 复用固定版 `FiniteSpin.abs_expectation_le_of_abs_coupling_le`、对数配分导数和连续振幅 FKG。[Amplitude/Bond](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Bond.lean) 将带符号外界放入逐键耦合。[Amplitude/Profile](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Profile.lean) 和 [Amplitude/Change](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Change.lean) 分别证明格条件、第一轴对齐外界和第二轴删去外部耦合的配分增量比较。
+
 ## 接续
 
 * 对 $N\ge3$ 在体磁化起点证明同一周期聚点的纯性。压强界可由单轴倾斜下的纵横协方差比较得到，见研究稿 `os/vector/branch.md` 式 (2)、`ising-ii/signed.md` 式 (1) 与 `ising-ii/lorentz.md` 式 (6)。两分量已由 `os/cluster.md` 的振幅比较和偶矩递推闭合压强界。不预设不同临界阈值相等或全体 Gibbs 态唯一。
