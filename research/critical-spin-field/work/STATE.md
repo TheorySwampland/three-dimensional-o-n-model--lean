@@ -64,6 +64,8 @@
 
 * [Poisson](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Poisson.lean) 用圆均值公式识别核的全部非负整数 Fourier 系数。[PoissonComparison](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PoissonComparison.lean) 与 [PoissonMixture](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PoissonMixture.lean) 得到混合密度的可积性、偶性、递减及乘频率平方递增。[AngularMeasure](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/AngularMeasure.lean) 的 `axis_density`、`diagonal_density` 适用于每个有限横向读数。
 
+* [TorusMode](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/TorusMode.lean) 以全部字符矩唯一确定有限环面测度。[Overlap](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Overlap.lean)、[Periodogram](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Periodogram.lean) 和 [Bochner](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Bochner.lean) 按自有稿 `infrared/sharpness/extension.md` 的谱概率测度盒构造（`2aa4983`），对任意平移不变格点态得到 `exists_unique_spin_spectral_measure`。此步不要求二点可和、谱绝对连续或无原子。
+
 ## 非接触与实时间
 
 * [Record](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Record.lean) 的 `exists_half_drop` 取 $X_n^2/n$ 的纪录。仅有 $X_n\ge cn$ 即可令 $X_{\lfloor n/2\rfloor}\le 3X_n/4$ 沿严格增列成立。若二点有立方对称，正时间外半盒薄层就至少含 $X_n/24$。
