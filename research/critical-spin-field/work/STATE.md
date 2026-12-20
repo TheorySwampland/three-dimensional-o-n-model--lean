@@ -38,6 +38,8 @@
 
 * [AmplitudeGrid](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/AmplitudeGrid.lean) 把任意单点振幅先验的有限乘积离散化。[AmplitudeFKG](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/AmplitudeFKG.lean) 复用 `NonzeroQFT.SelectionAssociationFinite` 的有限格 FKG，沿网格积分收敛给出连续振幅的正关联及方向相反时的负关联。
 
+* [CouplingOrder](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CouplingOrder.lean) 沿两条耦合路径比较对数配分函数的导数。[SignResponse](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/SignResponse.lean) 复用 `NonzeroQFT.Griffiths` 的有限符号系统二阶不等式。[AmplitudeCoupling](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/AmplitudeCoupling.lean) 证明逐键振幅耦合的增量比较。[SignBlock](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/SignBlock.lean) 给出符号系统配分函数的格条件与任意重数单项式条件读数的单调性。
+
 ## 联合矩分布
 
 * [Weight](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Weight.lean) 和 [Factorial](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Factorial.lean) 用压强界控制两种符号的衰减权读数。`integral_decay_product_le` 给所有阶数、分量词及截断共用的 $A(n!)^2$ 上界。
