@@ -75,6 +75,8 @@
 
 * [WholePlane](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/WholePlane.lean) 保留整面上的读数。[BondPlane](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/BondPlane.lean) 用两道切口的指数核和零位移周期权重恒等式。`axis_of_dyadic` 对平移不变的 dyadic 周期弱极限给出全部坐标反射的有限支撑 $L^2$ 不等式，近似逆温只需最终非负。
 
+* [Skew](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Skew.lean) 与 [Diagonal](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Diagonal.lean) 按自有稿 `continuity/periodic.md` 末节编码斜周期商。$t=x_i+\varepsilon x_j$ 取模 $2L$，除 $x_j$ 外另两坐标取模 $L$。`eventually_injOn_skew` 证明局部最终单射。`diagonal_of_skew` 验证两层逐点固定、保键及镜像条件分解，把面对角整面反射正性传给相应弱极限。
+
 ## 单分量
 
 * [Tuple](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Tuple.lean) 展开有限加权自旋乘积，允许分量和格点重复。`HasPositiveSpinMoments.power_le_abs` 在自旋单项式积分非负时把有符号系数的矩控制归约到取绝对值后的系数。
