@@ -79,6 +79,12 @@
 
 * [IsingRecord](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/IsingRecord.lean) 将已有临界 Ising 二点核、坐标对称性及 $X_n\ge n/6$ 搬到 $N=1$ 的向量场记号。`OneComponent.exists_reflected_subseq` 无附加假设地取得一条消失网格、全混合矩极限和严格正的紧支正时间反射配对。
 
+* [OneJoint](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/OneJoint.lean) 的 `OneComponent.exists_joint_subseq` 对 $N=1$ 无附加假设，用同一临界纯态、方差单位与场给出任意网格上的全混合矩、联合分布收敛、联合反射正性及非零场律，另有一条网格同时取得严格正的非接触反射配对。
+
+## 联合抽取
+
+* [JointLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/JointLimit.lean) 的 `exists_joint_subseq` 适用任意 $N$，输入为同一临界纯态、非负单项式、压强界、立方对称与时间反射正性。它保留同一场律、同一标签矩族及全网格收敛。`JointConvergence.os_of_rotation_cluster` 将剩余两条 OS 要求明确为正旋转不变性和全 Schwartz 聚簇。
+
 ## 接续
 
 * 对 $N\ge2$ 在体磁化起点证明同一周期聚点的纯性及有限源压强上界。压强剩余输入是单轴倾斜下的纵横协方差比较，见研究稿 `os/vector/branch.md` 式 (2)、`ising-ii/signed.md` 式 (1) 与 `ising-ii/lorentz.md` 式 (6)。不预设不同临界阈值相等或全体 Gibbs 态唯一。
