@@ -1,6 +1,6 @@
 # 证明进度
 
-[两条目标](../input/README.md)在 $N=1$ 已证明，对任意正整数 $N$ 的完整证明均待完成。以下模块用仓根的 Lake 环境原生严编，所列已核定理的公理仅为 `propext`、`Classical.choice`、`Quot.sound`。
+[两条目标](../input/README.md)在 $N=1$ 已证明，第一题另在 $N=2$ 已证明，对任意正整数 $N$ 的完整证明均待完成。以下模块用仓根的 Lake 环境原生严编，所列已核定理的公理仅为 `propext`、`Classical.choice`、`Quot.sound`。
 
 ## 任意正整数维数
 
@@ -29,6 +29,11 @@
 * [Box](../../../ONModel3D/StatisticalMechanics/Ising/Box.lean) 用 `mem_plusBoxBonds` 和 `boxExteriorWeight_eq_bonds` 逐键核对正、自由和任意向量边界。`abs_integral_siteProbe_le_plus` 用原有 `abs_boxExteriorExpectation_spin_le_plus` 支配任意单分量 Gibbs 态的单点均值，未假定平移不变。`tendsto_plusLaw_origin` 使用正边界磁化的全列极限。
 * [Critical](../../../ONModel3D/StatisticalMechanics/Ising/Critical.lean) 的 `spontaneousMagnetization_eq_plus` 证明每个非负逆温度的平移不变最大磁化等于正边界极限。正边界聚点逐点支配所有 Gibbs 态，再用其平移给出各点共同下界，平移平均保留下界。`criticalBeta_one` 由此识别两种定义的临界点，使用原有临界点正性排除 $β=0$。经 `gibbs_iff` 与 `IsingI.Gibbs.unique` 得 `critical_gibbs_unique`，继而得到两题的精确单分量特例 `exists_unique_critical_free_state_one` 和 `exists_unique_critical_gibbs_state_one`。两项均以原题代入 $N=1$ 的完整类型核过，来源为 `ONModel3D.StatisticalMechanics.Ising.Critical`，仅依赖三标准公理。固定的 Ising 证明为 `556d506`，布尔定义为 `ef23ff3`。
 * [Free](../../../ONModel3D/StatisticalMechanics/Ising/Free.lean) 的 `encode_freeBoxLaw` 用固定负号延拓识别原有限盒概率律。`free_iff_boolean` 在任意实逆温度证明两种自由边界态定义双向等价。`exists_unique_free_one` 直接传递布尔模型的 `exists_freeBoundaryState_of_nonneg`，在整个非负逆温度区间证明第一题的单分量版本。
+
+## 两分量
+
+* [FreeVolume](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/FreeVolume.lean) 将小区域自由边界能量放到任意包含它的大区域，只保留两端都在小区域内的键。以积测度的投影一致性保持配分函数和观测分子，用 `readings_free_le` 比较任意有限字符在不同体积和耦合下的期望。参考自有稿 `5b5c1ac` 的 `work/infrared/scale.md` 第 36–44 行。
+* [Free](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/Free.lean) 的 `XY.free_cluster_eq` 证明任意两种穷尽的自由聚点相同，`XY.tendsto_freeLaw` 得所有非负逆温度的全列极限。由 `XY.unique_free` 和原定义阈值非负性得到第一题 $N=2$ 的完整特例 `XY.exists_unique_critical_free_state_two`。已核对题面类型、声明来源和三标准公理。这里不用平移不变 Gibbs 态分类及任意 Gibbs 态唯一性。
 
 ## 接续
 
