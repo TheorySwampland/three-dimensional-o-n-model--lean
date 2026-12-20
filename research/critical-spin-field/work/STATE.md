@@ -134,6 +134,8 @@
 
 * [BlockFourth](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/BlockFourth.lean) 由原尺度行和与单轴压强估计给出任意小块的四阶矩界。[PositiveSquare](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PositiveSquare.lean) 和 [PairPolynomial](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PairPolynomial.lean) 由四点单项式非负，将任意复系数双标签二次和的二阶矩控制归约到两个单分量四阶矩，允许重合格点。对应 `os/contact.md` 式 (1) 的单块步骤。
 
+* [ContactShell](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ContactShell.lean) 用三维立方壳求和。[ContactTile](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ContactTile.lean) 核对负坐标分块、中心距离及扩大块体积。[ComplexVariance](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ComplexVariance.lean) 和 [ContactCorrelation](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ContactCorrelation.lean) 给出 `readVariance_tiles`，在每块读数二阶矩不超过 $B$ 时，半径 $r$ 的块索引盒内总读数方差不超过 $7200B\cdot26(2r+1)^5$。
+
 ## 接续
 
 * 对 $N\ge2$ 在体磁化起点证明同一周期聚点的纯性及有限源压强上界。压强剩余输入是单轴倾斜下的纵横协方差比较，见研究稿 `os/vector/branch.md` 式 (2)、`ising-ii/signed.md` 式 (1) 与 `ising-ii/lorentz.md` 式 (6)。不预设不同临界阈值相等或全体 Gibbs 态唯一。
