@@ -163,6 +163,28 @@ $$
 
 本节 66 个模块共 213 条公开声明已核来源与公理。另以原始自旋边缘检查任意耦合的两种比较和 $N=5$ 的临界单侧判据。
 
+## 有限方向观测与整格恢复
+
+自有稿 `0c64c20` 的 `work/ising-ii/random.md` 第 3–114 行。[Result](../../../ONModel3D/StatisticalMechanics/Directional/Result.lean) 的 `Directional.recovery_of_le_critical` 在 `998b48d` 证明，对每个固定 $N\ge2$ 和 $0<\beta\le\beta_c$，存在同一有限字母观测 $L$ 和同一个可测恢复核 $K$。给定整格自旋后逐点独立观测，每个字母的条件概率在整张球面上有严格正下界。任意原 Gibbs 态 $\mu$ 都满足 $(\mu L)K=\mu$。任意两个原 Gibbs 态的整格相对熵和总变差在观测前后相等，包含相对熵为无穷的情形。对任意初始自旋律产生的几乎每个记录，带该记录权的后验 DLR 态唯一。这里的初始律可以没有 Gibbs 性。
+
+* `fcb97c8` 的 [Direction](../../../ONModel3D/StatisticalMechanics/Directional/Direction.lean) 将带符号坐标向量和立方体顶点混合。[Moment](../../../ONModel3D/StatisticalMechanics/Directional/Moment.lean) 与 [Edge](../../../ONModel3D/StatisticalMechanics/Directional/Edge.lean) 给出二阶、四阶矩和原稿式 (5) 的平方核积分。[Cover](../../../ONModel3D/StatisticalMechanics/Directional/Cover.lean) 对方向与单点自旋的乘积紧空间取有限子覆盖，产生所有方向共用的投影分箱。[Spread](../../../ONModel3D/StatisticalMechanics/Directional/Spread.lean) 将密度比振幅转换成双曲正切界。
+* `a6afa8a` 的 [Letter](../../../ONModel3D/StatisticalMechanics/Directional/Letter.lean) 只报告方向和分箱，均匀报错分支保持隐藏。[Estimate](../../../ONModel3D/StatisticalMechanics/Directional/Estimate.lean) 先固定分箱宽度，再按最小先验质量选报错率。[Temperature](../../../ONModel3D/StatisticalMechanics/Directional/Temperature.lean) 使用 `PhaseDiagram.Walk.strict_contraction`，使实际单边系数的加权 $L^2$ 范数小于 $1/5$。
+* `e7d0e07` 的 [Response](../../../ONModel3D/StatisticalMechanics/Directional/Response.lean) 和 [Iteration](../../../ONModel3D/StatisticalMechanics/Directional/Iteration.lean) 在删去当前点前保留该点的字母，按边逐次施加算子。相邻两条边共用中间点的记录。[Count](../../../ONModel3D/StatisticalMechanics/Directional/Count.lean) 从终点反向计数，长 $n+1$ 的自避路至多 $6\cdot5^n$ 条。[Influence](../../../ONModel3D/StatisticalMechanics/Directional/Influence.lean) 将所有首个内点的路径和乘以 $18$，涵盖每点至多六条外边及任意外值的首步。
+* `ac446ef` 的 [Interaction](../../../ONModel3D/StatisticalMechanics/Directional/Interaction.lean) 允许每条截断键各自指定外端自旋。[Deletion](../../../ONModel3D/StatisticalMechanics/Directional/Deletion.lean) 给出后验律的单点分解。[Exception](../../../ONModel3D/StatisticalMechanics/Directional/Exception.lean) 把坏集概率界传给已对邻点积分的边缘。[Quotient](../../../ONModel3D/StatisticalMechanics/Directional/Quotient.lean) 改动单个边端后写出归一化密度比，分子和分母保留各自的配分函数。
+* `e19d1cc` 的 [Recursion](../../../ONModel3D/StatisticalMechanics/Directional/Recursion.lean) 与 [Stability](../../../ONModel3D/StatisticalMechanics/Directional/Stability.lean) 同时控制好集内和全体自旋值的振荡，允许两边共有一批已固定自旋。[Charge](../../../ONModel3D/StatisticalMechanics/Directional/Charge.lean) 的 `log_reading` 逐点固定前面读出的共同值，累加对数密度差。[Window](../../../ONModel3D/StatisticalMechanics/Directional/Window.lean) 的 `mean_reading` 证明所用读数是实际窗口边缘的密度。
+* `c10b5af` 的 [Finite](../../../ONModel3D/StatisticalMechanics/Directional/Finite.lean) 中，`Channel.log_comparison` 允许看见记录后再选取外端数据和测试点。`Channel.comparison` 对任意两个原 Gibbs 态 $\mu,\nu$ 及有限集 $S\subseteq B$ 给出
+  $$
+  \begin{aligned}
+  D(\mu_S\Vert\nu_S)&\le D((\mu L)_B\Vert(\nu L)_B)+E(B,S),\\
+  \|\mu_S-\nu_S\|_{\rm TV}&\le \|(\mu L)_B-(\nu L)_B\|_{\rm TV}+E(B,S),\\
+  E(B,S)&=C\sum_{i\in S}e^{-c\,d(i,B^c)} .
+  \end{aligned}
+  $$
+  $C,c>0$ 与窗口无关。有限窗总变差为事件差上确界，等于 Mathlib 的 `tvDist` 除以二。[DataEntropy](../../../ONModel3D/StatisticalMechanics/Directional/DataEntropy.lean) 与 [DataTV](../../../ONModel3D/StatisticalMechanics/Directional/DataTV.lean) 证明同窗反向界无误差。`comparison_buffer` 只需深度至少为 $\log |S|/c+t$ 即将误差控制为 $Ce^{-ct}$。
+* `998b48d` 的 [Observe](../../../ONModel3D/StatisticalMechanics/Directional/Observe.lean) 和 [Report](../../../ONModel3D/StatisticalMechanics/Directional/Report.lean) 给出整格记录核及其有限窗分布。[Specification](../../../ONModel3D/StatisticalMechanics/Directional/Specification.lean) 与 [Cluster](../../../ONModel3D/StatisticalMechanics/Directional/Cluster.lean) 对固定记录使用紧性和连续的有限区域更新。[Typical](../../../ONModel3D/StatisticalMechanics/Directional/Typical.lean) 对任意初始自旋律给出几乎处处的指数界，[Unique](../../../ONModel3D/StatisticalMechanics/Directional/Unique.lean) 将其用于后验 DLR 唯一性。[Decoder](../../../ONModel3D/StatisticalMechanics/Directional/Decoder.lean) 的 `Channel.decoder` 取固定外界后验列，在不收敛的记录上给一个固定默认律。任意原 Gibbs 态的后验列几乎处处收敛到相同的核。逐个原态使用有限全期望与支配收敛，得到共同恢复，允许例外零集随原态改变。
+
+本节 109 个模块、457 条公开声明已核来源和公理，另核 $N=5$ 的临界实例。[Result](../../../ONModel3D/StatisticalMechanics/Directional/Result.lean) 中 `critical_gibbs_iff_reports` 与 `critical_gibbs_iff_box_variation` 的左侧均为原第二题。仍需证明各临界 Gibbs 态的未条件化记录与参考态同律，等价地，两份盒记录的事件总变差趋零。
+
 ## 接续
 
 本单元只负责把已有数学证明译成 Lean、补充标准引理和原生核验。未解的数学问题交由研究端处理，按本机自有稿件的提交、路径、段落与适用范围接收新论证。证明中不得假定待证结论，保持题面和来源隔离。
