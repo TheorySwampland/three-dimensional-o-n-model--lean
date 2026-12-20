@@ -15,6 +15,7 @@
 * [Window](../../../ONModel3D/StatisticalMechanics/Window.lean) 的 `marginal_eq_withDensity` 与 `marginal_equivalent_reference` 由窗口自身的重采样等式得到边缘律相对于独立球面测度的严格正连续密度。密度在逆温度和构形律的弱拓扑下按一致范数连续。`eventually_forall_volume_window` 对任意耗尽、边界、延拓及收敛逆温度，将弱收敛升级为各固定窗口内的全变差收敛，允许在一致有界的 Borel 测试族上同时取极限。
 * [Specification](../../../ONModel3D/StatisticalMechanics/Specification.lean) 的 `gibbs_iff_specification` 将题面 DLR 等价为各有限体积概率核作用后全律不变。`integral_update_of_gibbs` 对任意可积的全构形测试成立。`norm_sub_le_of_update` 用确定外界读数的振幅控制任意两 Gibbs 态的期望差。
 * [Boundary](../../../ONModel3D/StatisticalMechanics/Boundary.lean) 的 `common_mean_iff_oscillation` 对每个固定有界 Borel 柱测试证明所有 Gibbs 期望相等恰好等价于逐盒对所有确定边界的振幅趋零。`critical_iff_boundary_oscillation` 无附加条件地等价改写第二题。`uniform_window_of_unique` 在唯一时允许任意边界向量、延拓和窗口内单位有界测试同时变化。`gibbs_unique_iff_oscillation` 及 `free_iff_windowMean` 允许改用能在 Gibbs 态中识别一个给定律的有界 Borel 测试族，分别对应任意边界和固定原点自由立方盒，所需识别性是显式前提。
+* [Axis](../../../ONModel3D/StatisticalMechanics/Axis.lean) 的 `axisMoment` 是固定轴平方的联合幂，可在每个点乘同一个 Borel 纬带指示函数，取全集时恰为原联合矩。`gibbs_unique_iff_axis` 和 `free_iff_axis` 对固定站点集（可取 `slab k a m`）保留任意支撑、任意次数逐项取极限。[Approximation](../../../ONModel3D/StatisticalMechanics/Approximation.lean) 的 `AxisMomentsAgree.integral_eq` 从联合矩相等及一次条件平均后的一致多项式逼近推出该读数期望相同。参见自有研究稿 `96786be` 的 `work/continuity/cap.md` 式 (3) 和末节。板层上的矩识别全律及所需的逼近存在性尚未证明。
 
 ## 单分量
 
