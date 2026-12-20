@@ -27,7 +27,11 @@ theorem continuous_blockPair (W : JointDistribution d Label) (l : Fin n → Labe
     OSReconstruction.conjTensorProduct_continuous_closure
 
 /-- All cross terms converge together, also between different degrees. -/
-theorem WordPositive.joint (hp : WordPositive W) : JointPositiveDefinite W := by
+theorem joint_of_dense (s : (n : ℕ) → Set (Test d n)) (hd : ∀ n, Dense (s n))
+    (hp : ∀ (k : ℕ) (n : Fin k → ℕ) (l : (i : Fin k) → Fin (n i) → Label)
+      (f : (i : Fin k) → Test d (n i)), (∀ i, f i ∈ s (n i)) →
+      let q := ∑ i, ∑ j, blockPair W (l i) (l j) (f i) (f j)
+      q.im = 0 ∧ 0 ≤ q.re) : JointPositiveDefinite W := by
   intro k n l f h ht
   have hh : h = fun i j => (f i).conjTensorProduct (f j) :=
     funext fun i => funext fun j => SchwartzMap.ext (ht i j)
@@ -45,10 +49,13 @@ theorem WordPositive.joint (hp : WordPositive W) : JointPositiveDefinite W := by
   have hclosed : IsClosed {g : E | (q g).im = 0 ∧ 0 ≤ (q g).re} :=
     (isClosed_eq (Complex.continuous_im.comp hc) continuous_const).inter
       (isClosed_le continuous_const (Complex.continuous_re.comp hc))
-  let s : Set E := Set.pi Set.univ (fun i => (tensorSpan d (n i) : Set (Test d (n i))))
-  have hd : Dense s := dense_pi Set.univ (fun i _ => dense_tensorSpan d (n i))
-  exact (hclosed.closure_subset_iff (s := s)).mpr
-    (fun g hg => hp.on_span k n l g (fun i => hg i (Set.mem_univ i))) (hd f)
+  let A : Set E := Set.pi Set.univ (fun i => s (n i))
+  have ha : Dense A := dense_pi Set.univ (fun i _ => hd (n i))
+  exact (hclosed.closure_subset_iff (s := A)).mpr
+    (fun g hg => hp k n l g (fun i => hg i (Set.mem_univ i))) (ha f)
+
+theorem WordPositive.joint (hp : WordPositive W) : JointPositiveDefinite W :=
+  joint_of_dense (fun n => tensorSpan d n) (dense_tensorSpan d) hp.on_span
 
 theorem ProductPositive.joint (hp : ProductPositive W) : JointPositiveDefinite W :=
   hp.words.joint

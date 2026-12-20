@@ -28,7 +28,9 @@ theorem WordPositive.reverse (hp : WordPositive W) (u : Word d Label) :
     moment W (reverseAdjoint u) = conj (moment W u) := by
   simpa [pairing,reverseAdjoint] using (hp.conj_pair u []).symm
 
-theorem WordPositive.hermitian (hp : WordPositive W) : Hermitian W := by
+theorem hermitian_of_reverse
+    (hr : ∀ u : Word d Label, moment W (reverseAdjoint u) = conj (moment W u)) :
+    Hermitian W := by
   intro n l f g hg
   have hgf : g = f.borchersConj := SchwartzMap.ext hg
   subst g
@@ -47,11 +49,14 @@ theorem WordPositive.hermitian (hp : WordPositive W) : Hermitian W := by
     have he : (SchwartzMap.productTensor u).borchersConj =
         SchwartzMap.productTensor (reverseTests u) :=
       SchwartzMap.ext fun y => (reverseTests_tensor u y).symm
-    rw [he,← moment_make,← moment_make,← reverseAdjoint_make,hp.reverse]
+    rw [he,← moment_make,← moment_make,← reverseAdjoint_make,hr]
   | zero => simp
   | add _ _ _ _ h₁ h₂ => rw [SchwartzMap.borchersConj_add,map_add,h₁,h₂,map_add,map_add]
   | smul c _ _ h => rw [SchwartzMap.borchersConj_smul,map_smul,h,map_smul,smul_eq_mul,
       smul_eq_mul,map_mul]
+
+theorem WordPositive.hermitian (hp : WordPositive W) : Hermitian W :=
+  hermitian_of_reverse hp.reverse
 
 theorem ProductPositive.hermitian (hp : ProductPositive W) : Hermitian W :=
   hp.words.hermitian
