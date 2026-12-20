@@ -216,6 +216,9 @@
 
 * [Amplitude/Ratio](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Ratio.lean)、[Amplitude/Variation](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Variation.lean) 与 [Amplitude/Boundary](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Boundary.lean) 在原振幅处重加权，指数比只读内盒及一层外邻。[Amplitude/Error](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Error.lean) 的 `compare_base` 以同一原振幅下的两份磁化控制误差。[Amplitude/Signs](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Signs.lean) 通过归一化消去投影能量，识别真实和自由符号概率，接入 [Replacement/LocalError](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Replacement/LocalError.lean)。
 
+* [Amplitude/Direction](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Direction.lean) 复用平面场的两符号平均。[Amplitude/Coordinate](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Coordinate.lean)、[Amplitude/Sample](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Sample.lean) 和 [Amplitude/Factor](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Factor.lean) 按投影和圆周分解原 Gibbs 更新。观察实际分量平方 $q_x=\rho_x^2t_x$ 以保证零半径处连续，见 `e3ced59`。
+* [Amplitude/Magnetic](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Magnetic.lean) 给出两轴正边界磁化误差在受控 Gibbs 分量下均值趋零。[Amplitude/Prediction](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Prediction.lean)、[Amplitude/Update](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Update.lean) 和 [Amplitude/Domination](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Domination.lean) 给出式 (5) 的 `Amplitude.dominated`，对任意非负连续投影权、任意有限区域、取值于 $[0,1]$ 的连续递增平方读数成立。接续采用 `b9b2b44` 的一阶量平移平均。
+
 ## 接续
 
 * 对 $N\ge3$ 还需在严格下侧极限上完成同一临界态的纯性。不预设不同临界阈值相等或全体 Gibbs 态唯一。
