@@ -16,6 +16,7 @@
 * [Specification](../../../ONModel3D/StatisticalMechanics/Specification.lean) 的 `gibbs_iff_specification` 将题面 DLR 等价为各有限体积概率核作用后全律不变。`integral_update_of_gibbs` 对任意可积的全构形测试成立。`norm_sub_le_of_update` 用确定外界读数的振幅控制任意两 Gibbs 态的期望差。
 * [Boundary](../../../ONModel3D/StatisticalMechanics/Boundary.lean) 的 `common_mean_iff_oscillation` 对每个固定有界 Borel 柱测试证明所有 Gibbs 期望相等恰好等价于逐盒对所有确定边界的振幅趋零。`critical_iff_boundary_oscillation` 无附加条件地等价改写第二题。`uniform_window_of_unique` 在唯一时允许任意边界向量、延拓和窗口内单位有界测试同时变化。`gibbs_unique_iff_oscillation` 及 `free_iff_windowMean` 允许改用能在 Gibbs 态中识别一个给定律的有界 Borel 测试族，分别对应任意边界和固定原点自由立方盒，所需识别性是显式前提。
 * [Axis](../../../ONModel3D/StatisticalMechanics/Axis.lean) 的 `axisMoment` 是固定轴平方的联合幂，可在每个点乘同一个 Borel 纬带指示函数，取全集时恰为原联合矩。`gibbs_unique_iff_axis` 和 `free_iff_axis` 对固定站点集（可取 `slab k a m`）保留任意支撑、任意次数逐项取极限。[Approximation](../../../ONModel3D/StatisticalMechanics/Approximation.lean) 的 `AxisMomentsAgree.integral_eq` 从联合矩相等及一次条件平均后的一致多项式逼近推出该读数期望相同。参见自有研究稿 `96786be` 的 `work/continuity/cap.md` 式 (3) 和末节。板层上的矩识别全律及所需的逼近存在性尚未证明。
+* [DotKernel](../../../ONModel3D/StatisticalMechanics/DotKernel.lean) 的 `DotKernel.eq_zero_of_exp` 以指数展开、各阶非负二次型和 Stone–Weierstrass 定理证明紧空间分点坐标的指数点积核确定所有连续线性泛函。[BondTransform](../../../ONModel3D/StatisticalMechanics/BondTransform.lean) 的 `denseRange_bondTransform` 用 Hahn–Banach 分离及球面测度满支撑，对任意 $N$、$β>0$ 证明单根键积分算子在连续函数的一致范数下像稠密，对应自有稿 `work/ising-ii/prism/layer.md` 的逐层恢复步骤。
 
 ## 单分量
 
