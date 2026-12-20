@@ -48,8 +48,17 @@
 * [Squeeze](../../../ONModel3D/StatisticalMechanics/FixedCenter/Squeeze.lean) 和 [Limit](../../../ONModel3D/StatisticalMechanics/FixedCenter/Limit.lean) 对任一自由盒聚点的任一固定平移，先固定内盒送外半径趋于无穷，再沿正边界的同一子列扩大内盒。上下界相等。[Equality](../../../ONModel3D/StatisticalMechanics/FixedCenter/Equality.lean) 将两测试相减，经两次反射和复多项式稠密性识别整格概率律。由此取得自由聚点的平移不变性。
 * [Result](../../../ONModel3D/StatisticalMechanics/FixedCenter/Result.lean) 的 `exists_unique_critical_free_state_of_le_four` 是第一题加 $N\le4$。更一般地，`free_of_zero_of_le_four` 只需 $β>0$ 和 $m_*=0$。第二题的 `critical_stationary_unique` 仍需比较态平移不变。`00889db` 在原生 Lean 中核过原题加维数界及 $N=3,4$ 两个实例，24 个模块的 115 个声明来源与公理均已核验。
 
+## 中心平面
+
+自有稿 `65ca409` 的 `work/center-plane/diamond.md` 第 (1) 式和 `dafc055` 的 `short.md` 已在平移不变 Gibbs 态唯一时接通。以下两个目录都在 `QFTModel.ONModel3D.StatisticalMechanics` 下。
+
+* [Law](../../../ONModel3D/StatisticalMechanics/LayerChain/Law.lean) 的有限层链准确保留一片和相邻两片的分布。[Logarithm](../../../ONModel3D/StatisticalMechanics/LayerChain/Logarithm.lean) 与 [Comparison](../../../ONModel3D/StatisticalMechanics/LayerChain/Comparison.lean) 对数密度比较只损失表面项。[Classes](../../../ONModel3D/StatisticalMechanics/LayerChain/Classes.lean) 以固定有限商给窗口着色，[Approximation](../../../ONModel3D/StatisticalMechanics/LayerChain/Approximation.lean) 由 DLR 残差和唯一性证明内半盒均匀取根的全列收敛。[Formula](../../../ONModel3D/StatisticalMechanics/LayerChain/Formula.lean) 与 [Uniform](../../../ONModel3D/StatisticalMechanics/LayerChain/Uniform.lean) 以条件期望的 $L^1$ 收敛控制随根变化的横片。[Markov](../../../ONModel3D/StatisticalMechanics/LayerChain/Markov.lean) 的 `LayerChain.three_layer_markov` 在任意固定实数 $β$ 证明给定中间整面后上下相邻两层条件独立，两侧连续测试都可再读中间面。取根只用于参考态的这个性质。
+* [Reflection](../../../ONModel3D/StatisticalMechanics/CenterPlane/Reflection.lean) 把包含镜面的反射正性传给任意居中自由盒聚点。[GramEquality](../../../ONModel3D/StatisticalMechanics/CenterPlane/GramEquality.lean) 和 [Comparison](../../../ONModel3D/StatisticalMechanics/CenterPlane/Comparison.lean) 给出法向权重的条件均值比较与取等。[Cancel](../../../ONModel3D/StatisticalMechanics/CenterPlane/Cancel.lean) 用反向旋转抵消下侧权。[Transfer](../../../ONModel3D/StatisticalMechanics/CenterPlane/Transfer.lean) 和 [Advance](../../../ONModel3D/StatisticalMechanics/CenterPlane/Advance.lean) 在恢复楔形区域时保留同一个平面可测比值。这里没有要求比较态本身平移不变或满足整面 Markov 性。
+* [Rigidity](../../../ONModel3D/StatisticalMechanics/CenterPlane/Rigidity.lean) 用球内极小值、向内展开和奇偶平均证明球面指数核的法向取等。[Diagonal](../../../ONModel3D/StatisticalMechanics/CenterPlane/Diagonal.lean) 用单点旋转读出斜边两条未读键的合力切向分量。[Backward](../../../ONModel3D/StatisticalMechanics/CenterPlane/Backward.lean) 在每个已给平面构形上补齐横向自旋，[Completion](../../../ONModel3D/StatisticalMechanics/CenterPlane/Completion.lean) 由归一化截面测试把取等传回整面。[Diamond](../../../ONModel3D/StatisticalMechanics/CenterPlane/Diamond.lean) 的 `CenterPlane.eq_of_perpendicular` 只要求两张互相垂直的中心面各自同律，比较态关于两面都反射不变且反射正。
+* [Result](../../../ONModel3D/StatisticalMechanics/CenterPlane/Result.lean) 的 `CenterPlane.convergesOn_iff_plane` 允许任意趋于无穷的整数半径序列。对 $N\ge2$，`CenterPlane.critical_free_iff_plane` 把临界自由盒全列收敛到 `isotropicState` 等价为一张指定中心坐标面上全部固定有限窗的收敛。`CenterPlane.exists_unique_critical_free_state_of_plane` 保留单面前提。提交 `766026b` 已覆盖两个目录共 86 个模块的 411 个具名声明，逐项核验类型、来源和公理。另用 $N\ge5$ 原题加单面输入、$2\le N\le4$ 从既有全列极限反推单面输入作严格类型检查。
+
 ## 接续
 
 本单元只负责把已有数学证明译成 Lean、补充标准引理和原生核验。未解的数学问题交由研究端处理，按本机自有稿件的提交、路径、段落与适用范围接收新论证。证明中不得假定待证结论，保持题面和来源隔离。
 
-对 $N\ge2$，研究稿中的分类针对平移不变 Gibbs 态。平行层论证需要两轴平移不变。零场深内点比较覆盖 $N=2,3,4$。$N\ge5$ 的自由盒固定原点识别和 $N\ge2$ 的任意临界 Gibbs 态唯一性仍缺数学论证。单分量的正边界序不能直接用于一般球面自旋。 自有稿 `65ca409` 的 `work/center-plane/diamond.md` 第 (1) 式把普通自由盒极限识别归约为固定中心平面的有限窗比较，尚缺 $N\ge5$ 的平面收敛。
+对 $N\ge2$，研究稿中的分类针对平移不变 Gibbs 态。平行层论证需要两轴平移不变。零场深内点比较覆盖 $N=2,3,4$。$N\ge5$ 的自由盒固定原点识别和 $N\ge2$ 的任意临界 Gibbs 态唯一性仍缺数学论证。单分量的正边界序不能直接用于一般球面自旋。 单面判据尚缺 $N\ge5$ 的平面收敛。自由柱自有稿 `229f800` 的 `work/ising-ii/prism/bridge.md` 第 (1) 式仍需指定中心熵差趋零，`sampling.md` 末节仍需压强割线的界。
