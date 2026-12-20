@@ -39,10 +39,10 @@
 
 ## 最大磁化与临界分类
 
-[ZeroMagnetization](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/ZeroMagnetization.lean) 的 `stationary_unique_iff_zero` 和 `stationary_pure_of_zero` 适用于所有有限 $N$、$β>0$。[MaximalPhase](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/MaximalPhase.lean) 证明即使 $m_*>0$，最大长度的每个向量也各自确定唯一平移不变 Gibbs 态，且其在全体 Gibbs 态中纯。临界平移不变分类与 $m_*(β_c)=0$ 等价。[VectorDiagram](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/VectorDiagram.lean) 的 `zero_at_critical_of_four_le`、`stationary_eq_of_le_critical_of_four_le` 和 `critical_pure_of_four_le` 已覆盖 $N\ge4$。临界零点只余 $N=3$。其 `tendsto_periodic_of_four_le` 给出局部最终单射的有限周期商在逆温度同时趋于任一正值时的全列极限。普通自由盒的边界不同，仍须另证固定中心比较。对 $N\ge2$ 还须处理没有平移不变性的临界 Gibbs 态。
+[ZeroMagnetization](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/ZeroMagnetization.lean) 的 `stationary_unique_iff_zero` 和 `stationary_pure_of_zero` 适用于所有有限 $N$、$β>0$。[MaximalPhase](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/MaximalPhase.lean) 证明即使 $m_*>0$，最大长度的每个向量也各自确定唯一平移不变 Gibbs 态，且其在全体 Gibbs 态中纯。临界平移不变分类与 $m_*(β_c)=0$ 等价。[ContinuousDiagram](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/ContinuousDiagram.lean) 的 `zero_at_critical_of_two_le`、`stationary_eq_of_le_critical_of_two_le` 和 `critical_pure_of_two_le` 覆盖全部 $N\ge2$。其中三分量使用 [Three/Classification](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Three/Classification.lean)。同一入口的 `tendsto_periodic_of_two_le` 给出局部最终单射的有限周期商在逆温度同时趋于任一正值时的全列极限。普通自由盒仍须另证固定中心比较。对 $N\ge2$ 还须处理没有平移不变性的临界 Gibbs 态。
 
 ## 接续
 
 本单元只负责把已有数学证明译成 Lean、补充标准引理和原生核验。未解的数学问题交由研究端处理，按本机自有稿件的提交、路径、段落与适用范围接收新论证。证明中不得假定待证结论，保持题面和来源隔离。
 
-对 $N\ge2$，研究稿中的分类针对平移不变 Gibbs 态。平行层论证需要两轴平移不变。零场深内点比较覆盖 $N=2,3,4$。$N\ge5$ 的自由盒固定原点识别及任意 Gibbs 态唯一性仍缺数学论证。单分量的正边界序不能直接用于一般球面自旋。
+对 $N\ge2$，研究稿中的分类针对平移不变 Gibbs 态。平行层论证需要两轴平移不变。零场深内点比较覆盖 $N=2,3,4$。$N\ge5$ 的自由盒固定原点识别及任意 Gibbs 态唯一性仍缺数学论证。单分量的正边界序不能直接用于一般球面自旋。 自有稿 `65ca409` 的 `work/center-plane/diamond.md` 第 (1) 式把普通自由盒极限识别归约为固定中心平面的有限窗比较，尚缺 $N\ge5$ 的平面收敛。
