@@ -1,0 +1,20 @@
+PDEAtlas
+Copyright 2026 PDEAtlas Team
+
+The three-dimensional Newton kernel proof in OrderedPhase adapts parts of
+the following Apache-2.0 modules from lean-dojo/PDEAtlas at commit
+31093401370ba22116568624ad96f6999631386e.
+
+PDE/Analysis/Geometry/EuclideanBall.lean
+PDE/Analysis/Integration/Polar.lean
+PDE/Analysis/Integration/EuclideanBall.lean
+PDE/Analysis/Calculus/EuclideanBall.lean
+PDE/Analysis/Calculus/SphericalMean.lean
+PDE/Elliptic/PotentialTheory/FundamentalSolution/NewtonianDistribution.lean
+PDE/Elliptic/Classical/Poisson/FundamentalSolution.lean
+
+The adaptation uses three real coordinates, the unnormalized angular
+measure, and the existing lattice field tests. It does not import the
+PDEAtlas package. The license is included in the adjacent LICENSE file.
+
+https://github.com/lean-dojo/PDEAtlas/tree/31093401370ba22116568624ad96f6999631386e
