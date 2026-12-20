@@ -54,6 +54,8 @@
 * [Internal](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Internal.lean) 用内部正交群的换位及坐标平方和，证明每个分量的有限加权和二阶矩恰等于点积二次型除以 $N$。
 * [Probe](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Probe.lean) 的 `plateau_limit_lower` 对任意满足题面临界态条件且 $g\ge0$ 的律，证明每个方差单位场极限在同一个紧支光滑平台探针上的各分量方差至少为 $1/N$。关键是保留 $x,d\in Q_n$ 对应的全部 $(x,x+d)$。`limit_ne_dirac` 排除零场。该探针不保证全部有符号测试正方差，也不排除纯接触二点项。
 
+* [Riemann](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Riemann.lean) 对受任意实 Schwartz 窗绝对值支配的连续复函数证明网格积分收敛。[Wave](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Wave.lean) 将角频率变换接入保体积坐标转换及 Fourier 反演。[WindowMass](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/WindowMass.lean) 的 `exists_windowMass_pos` 给出非零有符号窗的正频率球质量，`windowMass_le_of_tendsto` 给出两次极限所需的 Fatou 界。
+
 ## 非接触与实时间
 
 * [Record](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Record.lean) 的 `exists_half_drop` 取 $X_n^2/n$ 的纪录。仅有 $X_n\ge cn$ 即可令 $X_{\lfloor n/2\rfloor}\le 3X_n/4$ 沿严格增列成立。若二点有立方对称，正时间外半盒薄层就至少含 $X_n/24$。
@@ -103,7 +105,7 @@
 
 * 对 $N\ge2$ 在体磁化起点证明同一周期聚点的纯性及有限源压强上界。压强剩余输入是单轴倾斜下的纵横协方差比较，见研究稿 `os/vector/branch.md` 式 (2)、`ising-ii/signed.md` 式 (1) 与 `ising-ii/lorentz.md` 式 (6)。不预设不同临界阈值相等或全体 Gibbs 态唯一。
 * 对每个非零有符号实窗证明方差下界，并完成多标签重构。
-* 旋转输入待核。研究稿 `continuity/endpoint.md` 和 `os/field.md` 对全欧氏不变性引用 Qiu 定理。任意给定网格允许接触质量，不能直接使用要求无对角质量的标量收尾。已请 t1jj 定位适用于一般标签、含接触项的自有数学论证。
+* 旋转输入分两步。需给出分离支撑的正旋转不变性。任意给定网格允许接触质量，从分离支撑扩展到全部 Schwartz 测试的论证已由 t1jj 补入自有稿 `os/contact.md` 式 (1) 至 (4)，提交 `bf75668`。
 
 ## 核验
 
