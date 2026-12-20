@@ -34,7 +34,8 @@
 
 * [FreeVolume](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/FreeVolume.lean) 将小区域自由边界能量放到任意包含它的大区域，只保留两端都在小区域内的键。以积测度的投影一致性保持配分函数和观测分子，用 `readings_free_le` 比较任意有限字符在不同体积和耦合下的期望。参考自有稿 `5b5c1ac` 的 `work/infrared/scale.md` 第 36–44 行。
 * [Free](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/Free.lean) 的 `XY.free_cluster_eq` 证明任意两种穷尽的自由聚点相同，`XY.tendsto_freeLaw` 得所有非负逆温度的全列极限。由 `XY.unique_free` 和原定义阈值非负性得到第一题 $N=2$ 的完整特例 `XY.exists_unique_critical_free_state_two`。已核对题面类型、声明来源和三标准公理。这里不用平移不变 Gibbs 态分类及任意 Gibbs 态唯一性。
-* [FreeTranslation](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/FreeTranslation.lean) 的 `XY.criticalState_spec` 给出第二题中 $N=2$ 的临界自由态、平移不变性、DLR 与内部正交不变性。剩余量词是任意临界 Gibbs 态与该态相等。[BondAverage](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/BondAverage.lean) 的 `XY.gibbs_unique_iff_bonds` 在对齐态内部正交不变时要求所有 Gibbs 态逐键的点积期望相同，齐次的每点能量比较不能代替这一条件。
+* [FreeTranslation](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/FreeTranslation.lean) 的 `XY.criticalState_spec` 给出两分量临界自由态的平移不变性、DLR 与内部正交不变性。[PlanarDiagram](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/PlanarDiagram.lean) 的 `XY.criticalState_pure` 证明该态在全体 Gibbs 态中极端，`XY.critical_stationary_unique` 证明每个平移不变的临界 Gibbs 态都等于它。`XY.stationary_eq_free_of_le` 覆盖整个 $0<β≤β_c(2)$。
+* 临界点处任意 Gibbs 态的唯一性仍待证。由 `zero_two_of_le` 与 `XY.isotropic_plus_of_zero` 已知临界对齐态内部正交不变，故 [BondAverage](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/BondAverage.lean) 的 `XY.gibbs_unique_iff_bonds` 适用。所缺的是对没有平移不变假设的每个 Gibbs 态逐键验证点积期望相等。
 
 ## 接续
 
