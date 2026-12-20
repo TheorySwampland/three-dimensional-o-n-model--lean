@@ -39,7 +39,7 @@
 
 ## 最大磁化与临界分类
 
-[ZeroMagnetization](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/ZeroMagnetization.lean) 的 `stationary_unique_iff_zero` 和 `stationary_pure_of_zero` 适用于所有有限 $N$、$β>0$。[MaximalPhase](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/MaximalPhase.lean) 证明即使 $m_*>0$，最大长度的每个向量也各自确定唯一平移不变 Gibbs 态，且其在全体 Gibbs 态中纯。临界平移不变分类与 $m_*(β_c)=0$ 等价。对 $N\ge3$ 仍需该零点。对 $N\ge2$ 还须处理没有平移不变性的临界 Gibbs 态。
+[ZeroMagnetization](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/ZeroMagnetization.lean) 的 `stationary_unique_iff_zero` 和 `stationary_pure_of_zero` 适用于所有有限 $N$、$β>0$。[MaximalPhase](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/MaximalPhase.lean) 证明即使 $m_*>0$，最大长度的每个向量也各自确定唯一平移不变 Gibbs 态，且其在全体 Gibbs 态中纯。临界平移不变分类与 $m_*(β_c)=0$ 等价。[VectorDiagram](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/VectorDiagram.lean) 的 `zero_at_critical_of_four_le`、`stationary_eq_of_le_critical_of_four_le` 和 `critical_pure_of_four_le` 已覆盖 $N\ge4$。临界零点只余 $N=3$。其 `tendsto_periodic_of_four_le` 给出局部最终单射的有限周期商在逆温度同时趋于任一正值时的全列极限。普通自由盒的边界不同，仍须另证固定中心比较。对 $N\ge2$ 还须处理没有平移不变性的临界 Gibbs 态。
 
 ## 接续
 
