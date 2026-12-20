@@ -70,6 +70,8 @@
 
 * [FrequencyFrame](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/FrequencyFrame.lean) 给出任意两切一法坐标上的字符矩推前公式，允许面对角的二重覆盖。[FrameReflection](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/FrameReflection.lean) 与 [FramePolynomial](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/FramePolynomial.lean) 将任意横向复三角多项式的平方模加权矩化为两份实层关联。[ConditionalMode](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ConditionalMode.lean) 和 [ConditionalDensity](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ConditionalDensity.lean) 由此对几乎每个横向频率证明法向条件字符矩为实且 Hankel 正。混合性使这些条件矩的非负极限几乎处处为零，故其矩由一维 Poisson 混合密度表示。
 
+* [Angle](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Angle.lean) 核对角频率与概率 Haar 归一化。[PhaseLaw](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PhaseLaw.lean) 用字符矩识别原条件律，推出法向绝对连续。[TorusDensity](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/TorusDensity.lean) 的 `RepresentsSpinCorrelation.absolutelyContinuous` 依次投影三个坐标，证明三维谱测度相对于整个对偶环面的 Haar 测度绝对连续。输入是同一格点态的 `IsReflectionPositiveState` 和 `IsSpinSymmetric`。
+
 ## 非接触与实时间
 
 * [Record](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Record.lean) 的 `exists_half_drop` 取 $X_n^2/n$ 的纪录。仅有 $X_n\ge cn$ 即可令 $X_{\lfloor n/2\rfloor}\le 3X_n/4$ 沿严格增列成立。若二点有立方对称，正时间外半盒薄层就至少含 $X_n/24$。
