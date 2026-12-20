@@ -174,6 +174,8 @@
 
 * [ChargeCompare](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ChargeCompare.lean) 和 [ChargeMerge](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ChargeMerge.lean) 的 `AngularCharge.torus_mixed_le_axis` 将任意实系数、任意标签逐轴压到给定第一轴。[ChargeCross](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ChargeCross.lean) 和 [ChargeEstimate](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ChargeEstimate.lean) 的 `Charge.HasPairBound.finiteSourceEstimate` 由单对异轴的双非负源 (3) 得到 (2) 的有限图版本，分派的正负交叉项只用异槽有序对。双荷源 (3) 本身仍在 `Charge/` 接入。
 
+* [JointRadon](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/JointRadon.lean) 的 `JointConvergence.exists_jointMeasure` 在所有紧支测试上给出同一标签词的正则测度，保留对角质量。[JointCell](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/JointCell.lean) 以每槽格点单点源和 $a^{-3}$ 权重直接给出异槽格点质量 $C_{n,r}a^{3n}$。[JointRegion](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/JointRegion.lean) 和 [JointDensity](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/JointDensity.lean) 沿原始公共滤子取极限。`JointConvergence.exists_separatedDensity` 复用固定版多重黎曼和与 Radon–Nikodym 接口，所得 `Rotation.Represents M K` 同时覆盖所有混合标签且分离区域本质有界。
+
 * [Vacuum/Density](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Vacuum/Density.lean) 已将联合正性化至带标签乘积词，[Vacuum/Multiplet](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Vacuum/Multiplet.lean) 从乘积正性、乘积聚簇及其他 Wightman 字段组装同一真空表示和题面多重场。[Reconstruction/ComplexTime](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Reconstruction/ComplexTime.lean) 建立共同反射空间上的复时间半群，[Rotation/Mirrors](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Rotation/Mirrors.lean) 由同一联合极限取三种法向的反射空间。
 
 ## 接续
