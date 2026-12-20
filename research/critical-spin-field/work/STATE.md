@@ -36,6 +36,8 @@
 * [Slope](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Slope.lean) 和 [Transverse](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Transverse.lean) 对同一正同轴倾斜律，将纵向协方差逐项不超过横向二点的比较相加，得到对数矩母函数 $F$ 的不等式 $tF''(t)\le F'(t)$。由 $F'(t)/t$ 不增和零点导数得精确的 $F(1)\le F''(0)/2$。
 * [Source](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Source.lean) 用单项式非负性处理有符号系数。`componentPressure_of_periodic_limit` 允许温度沿周期逼近而变。尚需证明有限周期上 `HasTransverseComparison` 中的逐点不等式。
 
+* [AmplitudeGrid](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/AmplitudeGrid.lean) 把任意单点振幅先验的有限乘积离散化。[AmplitudeFKG](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/AmplitudeFKG.lean) 复用 `NonzeroQFT.SelectionAssociationFinite` 的有限格 FKG，沿网格积分收敛给出连续振幅的正关联及方向相反时的负关联。
+
 ## 联合矩分布
 
 * [Weight](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Weight.lean) 和 [Factorial](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Factorial.lean) 用压强界控制两种符号的衰减权读数。`integral_decay_product_le` 给所有阶数、分量词及截断共用的 $A(n!)^2$ 上界。
