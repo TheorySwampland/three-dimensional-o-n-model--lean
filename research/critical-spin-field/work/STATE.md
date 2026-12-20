@@ -42,6 +42,8 @@
 
 * [PlanarAmplitude](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PlanarAmplitude.lean) 和 [PlanarAverage](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PlanarAverage.lean) 由各点独立的坐标反射平均得到振幅乘积先验，不需球面密度公式。[PlanarMoment](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PlanarMoment.lean) 和 [PlanarComparison](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PlanarComparison.lean) 分解给定振幅的符号积分，由 `AmplitudeGrid.opposite` 得任意有限非负耦合图上的两轴乘积负相关，允许自环和重复标号。
 
+* [OppositeAxes](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/OppositeAxes.lean) 将两分量比较传到周期商及弱极限。[AxisPowers](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/AxisPowers.lean) 处理有限非负系数的卷积幂。[Ward](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Ward.lean) 的 `ward_function` 同时给出指数型和幂函数恒等式。[AxisWick](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/AxisWick.lean) 从任意一对正交轴的乘积比较得到精确偶矩递推，经 `componentPressure_of_wick` 得全分量压强界。
+
 ## 联合矩分布
 
 * [Weight](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Weight.lean) 和 [Factorial](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Factorial.lean) 用压强界控制两种符号的衰减权读数。`integral_decay_product_le` 给所有阶数、分量词及截断共用的 $A(n!)^2$ 上界。
