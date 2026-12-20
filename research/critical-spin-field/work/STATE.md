@@ -192,6 +192,11 @@
 
 * [BulkPressure](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/BulkPressure.lean) 复用任意两个 Gibbs 窗的密度比较和已有平铺，由可和参考态的单轴压强上界得同温一切平移不变态磁化为零。[CutThreshold](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CutThreshold.lean) 在单对荷源可用的每个有序温度选取周期聚点，沿有序温度列逼近题面下确界。若该点的各向同性平移态唯一，`Cut.critical_linear` 得到上述显式线性下界。`Cut.critical_not_summable` 只在磁化为零的分支用各向同性唯一性。对应 `os/vector/fixed.md` 式 (2) 和 `continuity/boundary.md`。
 
+## 下侧极限
+
+* [MixingLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/MixingLimit.lean) 复用相图端的 `cylinder_correlation_bound` 和 `exists_cylinder_L2`，在弱极限上传递全部实平方可积函数的平移混合、立方对称、坐标及斜面反射正性。`ae_constant_of_reflected_limit` 对任意单个非零格移适用，尤其包括两步格移。
+* [LowerLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/LowerLimit.lean) 的 `exists_lowerLimit` 从严格下侧取同一临界平移不变、内部不变 Gibbs 态。`ZeroPhase` 只陈述零自发磁化时不变扇区的唯一性及其代表在全体 Gibbs 态中的纯性。[LowerCharge](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/LowerCharge.lean) 的 `IsLowerLimit.growth` 从 `ZeroPhase` 和单对周期荷源界得所选聚点二点不可和及显式线性下界。`IsLowerLimit.input` 另需该聚点纯。此处未假定临界磁化为零。
+
 ## 接续
 
 * 对 $N\ge3$ 在体磁化起点证明同一周期聚点的纯性。压强界可由单轴倾斜下的纵横协方差比较得到，见研究稿 `os/vector/branch.md` 式 (2)、`ising-ii/signed.md` 式 (1) 与 `ising-ii/lorentz.md` 式 (6)。两分量已由 `os/cluster.md` 的振幅比较和偶矩递推闭合压强界。不预设不同临界阈值相等或全体 Gibbs 态唯一。
