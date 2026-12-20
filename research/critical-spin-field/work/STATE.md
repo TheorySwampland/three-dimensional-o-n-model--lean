@@ -62,6 +62,8 @@
 
 * [Layer](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Layer.lean) 和 [Direction](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Direction.lean) 用任意横向实系数，证明坐标和面对角子格的全部平移 Hankel 形式非负。[LayerMixing](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/LayerMixing.lean) 将自有 `HankelPositive.exists_hausdorff_measure` 接到这些序列，并由零场混合性排除 $t=1$ 原子。这里尚未对横向频率作测度分解。
 
+* [Poisson](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Poisson.lean) 用圆均值公式识别核的全部非负整数 Fourier 系数。[PoissonComparison](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PoissonComparison.lean) 与 [PoissonMixture](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PoissonMixture.lean) 得到混合密度的可积性、偶性、递减及乘频率平方递增。[AngularMeasure](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/AngularMeasure.lean) 的 `axis_density`、`diagonal_density` 适用于每个有限横向读数。
+
 ## 非接触与实时间
 
 * [Record](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Record.lean) 的 `exists_half_drop` 取 $X_n^2/n$ 的纪录。仅有 $X_n\ge cn$ 即可令 $X_{\lfloor n/2\rfloor}\le 3X_n/4$ 沿严格增列成立。若二点有立方对称，正时间外半盒薄层就至少含 $X_n/24$。
