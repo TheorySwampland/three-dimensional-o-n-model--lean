@@ -202,6 +202,8 @@
 * [DominatedPhase](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/DominatedPhase.lean) 的 `pure_of_dominated` 把纯性归结为受有限倍控制的 Gibbs 分量等于原态。`zeroPhase_of_projection` 将 [Activation/Stability](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Activation/Stability.lean) 的仿射激活压强接口与投影同律后的恢复接到 `ZeroPhase` 所需的两个结论，不假定分量平移不变。
 * 依据 `060043e` 的 `continuity/resample.md` 式 (1)、(5)，[Amplitude/Response](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Response.lean) 复用固定版 `FiniteSpin.abs_expectation_le_of_abs_coupling_le`、对数配分导数和连续振幅 FKG。[Amplitude/Bond](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Bond.lean) 将带符号外界放入逐键耦合。[Amplitude/Profile](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Profile.lean) 和 [Amplitude/Change](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Change.lean) 分别证明格条件、第一轴对齐外界和第二轴删去外部耦合的配分增量比较。
 
+* [Amplitude/Local](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Local.lean) 和 [Amplitude/Aligned](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Aligned.lean) 对外部符号求和，得到固定外部振幅下两色密度的比较。[Amplitude/Split](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Split.lean) 和 [Amplitude/Volume](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Volume.lean) 分解有限乘积先验，得 `mean_volume` 和 `aligned_antitone`。任意嵌套区域和连续递增读数均可用，允许任意非负半径。真实外界改为自由边界的估计尚需接上。
+
 ## 接续
 
 * 对 $N\ge3$ 在体磁化起点证明同一周期聚点的纯性。压强界可由单轴倾斜下的纵横协方差比较得到，见研究稿 `os/vector/branch.md` 式 (2)、`ising-ii/signed.md` 式 (1) 与 `ising-ii/lorentz.md` 式 (6)。两分量已由 `os/cluster.md` 的振幅比较和偶矩递推闭合压强界。不预设不同临界阈值相等或全体 Gibbs 态唯一。
