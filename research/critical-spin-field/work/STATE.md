@@ -60,6 +60,8 @@
 
 * [Spectrum](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Spectrum.lean) 为点积谱密度证明有限 Parseval 等式。[AxialProfile](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/AxialProfile.lean) 使用 `infrared/scale.md` 式 (4) 的轴向上下比较及 $F$ 递减、$t^2F$ 递增。[Fejer](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Fejer.lean)、[InverseSquare](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/InverseSquare.lean) 与 [FejerBound](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/FejerBound.lean) 证明 $X_n\le C F(1/n)$ 及 `AxialProfile.lowFrequency`。常数统一，输入为点积核非负、单周期支撑的谱密度及轴向比较。格点反射正性到这一谱输入仍待接。
 
+* [Layer](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Layer.lean) 和 [Direction](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Direction.lean) 用任意横向实系数，证明坐标和面对角子格的全部平移 Hankel 形式非负。[LayerMixing](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/LayerMixing.lean) 将自有 `HankelPositive.exists_hausdorff_measure` 接到这些序列，并由零场混合性排除 $t=1$ 原子。这里尚未对横向频率作测度分解。
+
 ## 非接触与实时间
 
 * [Record](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Record.lean) 的 `exists_half_drop` 取 $X_n^2/n$ 的纪录。仅有 $X_n\ge cn$ 即可令 $X_{\lfloor n/2\rfloor}\le 3X_n/4$ 沿严格增列成立。若二点有立方对称，正时间外半盒薄层就至少含 $X_n/24$。
