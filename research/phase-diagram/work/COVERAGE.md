@@ -20,7 +20,7 @@ theorem phase_diagram (N : ℕ+) :
 | 原声明 | 已核覆盖 | 尚未覆盖 |
 | --- | --- | --- |
 | `exists_unique_critical_free_state` | $N=1,2$ 完整，两者均覆盖所有非负逆温度。任意 $N$ 的自由全列极限至多一个，至少一条子列收敛到 Gibbs 态。 | $N\ge3$ 时固定原点全部整数半径的存在性。 |
-| `exists_unique_critical_gibbs_state` | $N=1$ 完整。任意 $N$ 都有临界周期聚点同时满足平移不变、内部正交不变与 DLR。正逆温度下任意相邻两坐标层联合律确定整个 Gibbs 态。 | $N\ge2$ 时任意 Gibbs 态的唯一性，不能预设对称。 |
+| `exists_unique_critical_gibbs_state` | $N=1$ 完整。$N=2$ 的临界自由态已构造，已证平移不变、内部正交不变及 DLR。任意 $N$ 都有临界周期聚点同时满足平移不变、内部正交不变与 DLR。正逆温度下任意相邻两坐标层联合律确定整个 Gibbs 态。 | $N\ge2$ 时任意 Gibbs 态的唯一性，不能预设对称。 |
 | `phase_diagram` | 任意 $N$ 的 $1/1000\le β_c(N)\le CN$、充分低温有序及 $β\to\infty$ 时 $m_*\to1$。在 $-1/1000\le β\le 1/1000$ 有全体 Gibbs 态唯一、零磁化、连续性及完整分类。任意温度下有磁化上界、最大值、上半连续性、所有零点的连续性、严格下侧零磁化，及分类的三项逐遍历态等价条件。单分量有完整正磁化温区、临界及下侧分类、各端点态唯一且纯。两分量在非负逆温度上磁化不减且右连续，严格上侧有序。对齐边界参考态沿任意穷尽区域收敛，平移遍历且纯，达到最大磁化。正逆温度上至多可数例外集外已证两分量相图全部逐温度条款。 | 单分量只缺有序区遍历态达到端点。两分量只缺在 $β>1/1000$ 排除自由与对齐两端每点三键期望和不等。$N\ge3$ 的一般分类仍待证。$N>2$ 还需排除重入。 |
 | `goldstone_limit` | 任意 $N$、任意正实尺度的题面涨落映射存在唯一、连续，所有有限阶混合矩可积，按磁化居中时均值为零。单分量横向核恒零。 | 对每个有磁化遍历态构造同一个全尺度弱极限及全部混合矩极限，证明高斯、振幅界及纵向零。 |
 
@@ -36,8 +36,7 @@ theorem phase_diagram (N : ℕ+) :
 
 ## 现有论证的形式化缺口
 
-* [PlanarClassification](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/PlanarClassification.lean) 给出两分量的 `phase_diagram_two_iff_equal_energy` 和 `phase_diagram_two_off_countable`。由自有稿 `35142982` 已接入零磁化时对齐态的内部正交不变性，未接入 `work/continuity/current.md`、`order.md` 对能量跳跃的排除。例外集至多可数并未排除某一特定临界点。
-
-* 任意 $N\ge2$ 的齐次分类及连续性有自有研究稿。高温区间和低温有序性已证明。仍需接入同磁化向量唯一、等长、纯性和反射正性等证明。$N=3,4$ 的固定中心比较与 $N=2,3,4$ 的横向极限也有数学路径。
+* [PlanarClassification](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/PlanarClassification.lean) 给出两分量的 `phase_diagram_two_iff_equal_energy` 和 `phase_diagram_two_off_countable`。由自有稿 `35142982` 已接入零磁化时对齐态的内部正交不变性，已证有限红蓝流各自的概率律、阶乘矩、指数矩界、固定窗口逐项概率极限及有序分支四单位荷严格正性。`work/continuity/current.md`、`order.md` 的全格双流、配对轨道及能量等式尚未完成。例外集至多可数并未排除某一特定临界点。
+* 任意 $N\ge3$ 的齐次分类及连续性有自有研究稿。高温区间和低温有序性已证明。仍需接入同磁化向量唯一、等长、纯性和反射正性等证明。$N=3,4$ 的固定中心比较与 $N=2,3,4$ 的横向极限也有数学路径。
 * [EndpointLength](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/EndpointLength.lean) 的 `phase_diagram_one_iff_ordered_length` 将相图单分量特例等价为 $β>β_c$ 时遍历态均达最大磁化长度。单分量稿 `e5f4a3f` 的 `work/continuity/scalar.md` 使用有序温区平移遍历相分类和纯相截断相关指数衰减。两项缺本机 Lean 证明。既有 Ising 临界唯一性不含这两个结论。
 * 临界态和有序场继续使用同一证明仓。临界向量场的非零子列与重构由另一独立工作区负责，底层抽样、混合矩及相关估计可直接复用。

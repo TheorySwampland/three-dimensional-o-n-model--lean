@@ -54,6 +54,8 @@
 * [KernelSchwarz](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/KernelSchwarz.lean) 给出指数核的 Cauchy–Schwarz 不等式。[XY/Gram](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/Gram.lean)、[XY/Power](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/Power.lean) 和 [XY/Fourth](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/Fourth.lean) 按自有稿 `5b5c1ac` 的 `work/embedding/charge-axis.md` 式 (2) 证明有限铁磁图的 $C_n\ge C_1^{n^2}$，传给两种边界及其极限。特别地，任意观察点的四单位荷实部矩在对齐态下至少为 $m_*^{16}$，在有序区的有限对齐盒中最终严格大于 $m_*^{16}/2$。这给出 `work/continuity/order.md` 式 (3) 的输入。
 * [XY/Current/Product](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/Current/Product.lean)、[Monomial](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/Current/Monomial.lean)、[Series](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/Current/Series.lean) 和 [Arrow](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/Current/Arrow.lean) 实现自有稿 `5b5c1ac` 的 `work/continuity/current.md` 第 15–34 行中的单份有向流展开。在任意有限图上，每键两个方向各用自然数重数。由连续函数空间的绝对收敛指数展开及 Haar 正交性选出插入给定字符的扇区。无源质量的和为一，非负耦合下逐项非负。[Factorial](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/Current/Factorial.lean) 的 `XY.Current.hasSum_falling`、`hasSum_count` 给出混合下降阶乘矩和单箭头重数的精确 Fourier 表达式。
 * [Exponential](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/Current/Exponential.lean)、[Law](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/Current/Law.lean) 给出归一化无源流的概率测度，有限组箭头重数任意阶指数矩的界只依赖相应耦合。[Box](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/Current/Box.lean) 给出定义所用格边上的红流、蓝流。每条内边的总重数期望等于 $β$ 乘对应的点积期望。[Embed](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/Current/Embed.lean) 和 [Local](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/Current/Local.lean) 的 `XY.Current.tendsto_falling` 给出每份流任意固定组互异箭头的全部混合下降阶乘矩极限，允许任意穷尽，极限由相应的自旋字符矩确定。
+* [XY/Current/Inversion](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/Current/Inversion.lean) 给出单点和有限组重数的下降阶乘反演。`hasSum_inverseKernel` 恢复指定重数的指示函数，`abs_inverseKernel_mul` 给可和上界。[XY/Current/Probability](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/XY/Current/Probability.lean) 的 `probability_series` 将反演传到各有限体积，`tendsto_probability` 对 $β≥0$、任一颜色、任意穷尽、任意固定的有限组互异有向键及指定重数，证明其概率趋于 `localMass`。这里只得到逐项极限，未构造全格编号、配对或轨道律。
+* [PureTwoPoint](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/PureTwoPoint.lean) 的 `tendsto_spinTwoPoint_of_pure` 对任意分量数的平移不变纯 Gibbs 态证明点积二点函数沿余有限滤子趋于磁化长度平方。接入对齐态时可用 `XY.plus_stationary`、`XY.plus_pure`、`XY.plus_gibbs`、`XY.plus_length`，对应自有稿 `work/continuity/environment.md` 的零磁化分支。
 * 相图的输入是每个正逆温度的平移不变 Gibbs 态。纯相分类和自发磁化连续性已有研究稿。$N>2$ 时还需独立排除 $\beta>\beta_c$ 时再次出现零磁化。
 
 ## 红外极限
@@ -66,4 +68,12 @@
 
 ## 接续
 
-本单元负责形式化自有论证、标准引理和原生核验。未解数学输入按精确条件交研究端，收到本机自有稿件版本、路径及适用范围后再接入。
+本单元只做已有论证的 Lean 翻译、定义转换、标准引理和原生核验。实质数学缺口按最小式、量词、上下文和出处直接交研究端处理，收到本机自有稿件版本、路径及适用范围后再接入。单分量先从本机索引和固定证明树核对 Ising I、II 的最强已证结果。保持文献隔离，沿用仓根 Lake 和既有依赖。临界自旋场目录由独立工作区维护。
+
+下一步从 `ONModel3D.StatisticalMechanics.PhaseDiagram.XY.Current.Probability` 开始。所有相图声明都在 `QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram` 下，流的子命名空间是 `XY.Current`。总目标的最近入口是 [PlanarClassification](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/PlanarClassification.lean) 的 `phase_diagram_two_iff_equal_energy`。以下分段对应本机自有稿 `5b5c1ac`，均未完成。
+
+* `work/continuity/current.md` 第 15–34 行。由固定窗口概率极限、`summable_weight` 和阶乘界补齐局部律归一化、一致性、全格存在及平移不变性。再组合两份独立流，随机编号和均匀配对。当前用字符乘积等于单位字符筛选扇区，仍需与逐点整数散度互译。
+* `current.md` 第 36–54 行及 `work/continuity/order.md` 第 48–70 行。可分别核有限连通段反向的权重、双层拆点后的二项式计数。零磁化时已有二点衰减输入，有序时已有 `XY.eventually_plus_fourth`。这些输入本身不证明单条或多条无限轨道的概率结论。
+* `current.md` 第 55–128 行与 `order.md` 第 71–101 行。仍需翻转后局部条件律的熵论证、以箭头为根的双向平均、有限圈反向及正概率事件上的红蓝计数比较。最终把红蓝期望差为零接到两端每点三键期望和相等。
+
+最近一次原生核验包括 `PureTwoPoint`、`XY.Current.Inversion` 和 `XY.Current.Probability` 的完整类型、公理和模块来源，以及 `PureTwoPoint`、`XY.Current.Probability`、`PlanarClassification` 的 Lake 无重编检查。
