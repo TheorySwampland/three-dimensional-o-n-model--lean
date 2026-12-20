@@ -1,11 +1,14 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Critical.JointLimit
-public import ONModel3D.QuantumFieldTheory.SpinField.Critical.IsingRecord
+public import ONModel3D.QuantumFieldTheory.SpinField.Critical.IsingInput
+public import ONModel3D.QuantumFieldTheory.SpinField.Critical.IsingLimit
+import ONModel3D.QuantumFieldTheory.SpinField.Critical.Record
+import ConstructiveQFT.Model.Ising3D.ScalingLimit.Foundation.ContinuumField
 import ONModel3D.StatisticalMechanics.Ising.Critical
 
 /-! A single one-component law and one fixed normalization for all mesh
-subsequences and the noncontact Euclidean witness. -/
+subsequences. Ising I supplies the positive reflected pairing in those units. -/
 
 @[expose] public section
 noncomputable section
@@ -53,14 +56,11 @@ theorem exists_joint_subseq :
   refine ⟨ν,hp,_,hν,he,hc,hr,hF,fun a ha => ?_,?_⟩
   · obtain ⟨k,μ,M,hk,hak,hl,hm,hj,hpos,hcen,hpl,hne⟩ := hall a ha
     exact ⟨k,μ,M,hk,hak,hl,hm,hj,hpos,hcen,by simpa using hpl 0,hne⟩
-  · have hu := unbounded_sq_ratio (χ := susceptibility ν) (c := 1/6) (by norm_num)
-      (fun n _ => by simpa only [one_div, inv_mul_eq_div] using linear_growth hf n)
-    obtain ⟨r,hinc,hp',hd⟩ := exists_half_drop _ (susceptibility_pos hp.twoPoint_nonneg) hu
-    let a (j : ℕ) := reciprocal (r j) (hp' j)
-    obtain ⟨k,μ,M,hk,hak,hl,hm,hj,hpos,_⟩ := hall a (vanishing_reciprocal hinc hp')
-    exact ⟨a ∘ k,μ,M,hak,hl,hm,hj,hpos,
-      positive_reflected_limit hν.symmetric hν.stationary hF hc.twoPoint
-        (hinc.comp hk) (fun j => hp' (k j)) (fun j => hd (k j)) hl⟩
+  · let a : ℕ → Spacing := fun j => reciprocal (j + 1) (Nat.succ_pos _)
+    have ha : Vanishing a := vanishing_reciprocal (r := Nat.succ)
+      (strictMono_id.add_const 1) (fun j => Nat.succ_pos j)
+    obtain ⟨k,μ,M,_,hak,hl,hm,hj,hpos,_,_,hne⟩ := hall a ha
+    exact ⟨a ∘ k,μ,M,hak,hl,hm,hj,hpos,reflected_of_scalar hf hF hak hl.1 hne⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Critical.OneComponent
 end

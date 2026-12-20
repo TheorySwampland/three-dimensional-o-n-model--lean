@@ -1,14 +1,14 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Critical.OneComponent
-public import ONModel3D.QuantumFieldTheory.SpinField.Critical.Reflected
+public import ONModel3D.QuantumFieldTheory.SpinField.Critical.Record
 import ONModel3D.StatisticalMechanics.Ising.Critical
 import ONModel3D.StatisticalMechanics.Ising.Free
 import NonzeroQFT.BalancedLowerActual
 import NonzeroQFT.SelectionSymmetry
 
-/-! A positive separated-time pairing in the one-dimensional spin model,
-using the linear growth theorem at the identified bulk threshold. -/
+/-! The scalar correlation bounds at the identified threshold. The positive
+reflected pairing is a projection of the joint result using Ising I. -/
 
 @[expose] public section
 noncomputable section
@@ -21,14 +21,8 @@ open ConstructiveQFT.Model.Ising3D.ScalingLimit
 
 variable {ν : ProbabilityMeasure (SpinConfiguration 1)}
 
-/-- Transport the same law, including the exact convention for the
-critical inverse temperature. -/
-private def asIsing (hf : IsFreeBoundaryState (criticalBeta 1) ν) :
-    ConstructiveQFT.Model.Ising3D.ScalingLimit.CriticalState :=
-  ⟨lawEquiv ν, by rw [criticalBeta_one] at hf; exact boolean_of_free hf⟩
-
 private theorem spinCorrelation_eq (hf : IsFreeBoundaryState (criticalBeta 1) ν) (x : Site) :
-    spinCorrelation (asIsing hf) x = spinTwoPoint ν x := by
+    spinCorrelation (scalarState hf) x = spinTwoPoint ν x := by
   have hc (y : Site) : Continuous fun σ : Site → Bool => spinValue σ y :=
     (continuous_of_discreteTopology (f := fun b : Bool => if b then (1 : ℝ) else -1)).comp
       (continuous_apply y)
@@ -42,14 +36,14 @@ theorem cubic (hf : IsFreeBoundaryState (criticalBeta 1) ν) : HasCubicTwoPoint 
   constructor
   · intro x i
     rw [← spinCorrelation_eq hf, ← spinCorrelation_eq hf]
-    exact (asIsing hf).spinCorrelation_swap x i
+    exact ConstructiveQFT.Model.Ising3D.ScalingLimit.CriticalState.spinCorrelation_swap (scalarState hf) x i
   · intro x i
     rw [← spinCorrelation_eq hf, ← spinCorrelation_eq hf]
-    exact (asIsing hf).spinCorrelation_reflect x i
+    exact ConstructiveQFT.Model.Ising3D.ScalingLimit.CriticalState.spinCorrelation_reflect (scalarState hf) x i
 
 theorem linear_growth (hf : IsFreeBoundaryState (criticalBeta 1) ν) (n : ℕ) :
     (n : ℝ) / 6 ≤ susceptibility ν n := by
-  have he := boxSusceptibility_linear_lower_critical (asIsing hf) n
+  have he := boxSusceptibility_linear_lower_critical (scalarState hf) n
   unfold boxSusceptibility at he
   simp only [spinCorrelation_eq hf] at he
   exact he
@@ -65,17 +59,8 @@ theorem exists_reflected_subseq :
         tsupport (f : Point 2 → ℝ) ⊆ {x | 0 < x 0} ∧
         ∀ i : Fin (1 : ℕ+), 0 < ∫ ω, ω (componentTest i (reflectTest f)) *
           ω (componentTest i f) ∂μ.toMeasure := by
-  obtain ⟨ν,hν,hf,hpos,hpr⟩ := exists_state
-  let z := varianceUnit ν hpos.twoPoint_nonneg
-  have hF := isLatticeField (N := 1) z
-  have hu := unbounded_sq_ratio (χ := susceptibility ν) (c := 1/6) (by norm_num)
-    (fun n _ => by simpa only [one_div, inv_mul_eq_div] using linear_growth hf n)
-  obtain ⟨r,hr,hp,hd⟩ := exists_half_drop _ (susceptibility_pos hpos.twoPoint_nonneg) hu
-  let a (j : ℕ) := reciprocal (r j) (hp j)
-  obtain ⟨k,μ,hk,hl⟩ := hpr.exists_fieldLimit_subseq hν.stationary hF a
-  exact ⟨ν,z,_,a ∘ k,μ,hν,hF,(vanishing_reciprocal hr hp).subseq hk,hl,
-    positive_reflected_limit hν.symmetric hν.stationary hF (cubic hf)
-      (hr.comp hk) (fun j => hp (k j)) (fun j => hd (k j)) hl⟩
+  obtain ⟨ν,hp,F,hν,_,_,_,hF,_,a,μ,_,ha,hl,_,_,_,hpair⟩ := exists_joint_subseq
+  exact ⟨ν,varianceUnit ν hp.twoPoint_nonneg,F,a,μ,hν,hF,ha,hl,hpair⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Critical.OneComponent
 end
