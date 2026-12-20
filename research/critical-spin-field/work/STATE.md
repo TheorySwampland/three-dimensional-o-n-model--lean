@@ -25,11 +25,16 @@
 * [Moment](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Moment.lean) 的 `hasFieldLimit_of_even_moments` 将各分量逐测试的偶矩上界转为任意阶向量测试乘积的二阶矩上界，由截断得到原弱收敛序列上的全混合矩收敛。
 * [Euclidean](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Euclidean.lean) 的 `exists_euclidean_subseq` 固定临界纯态和格点场，在下述矩估计下对每条给定消失网格取得共同严格子列、`HasFieldLimit` 与 `IsNondegenerate`。内部正交不变性蕴含零磁化。方差下界在抽取后逐窗使用，因此不需要为测试另选子列。这里尚未构造 `IsSpinLimit` 中的联合矩分布、OS 及 Wightman 数据。
 
+## 高阶矩
+
+* [Pressure](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Pressure.lean) 的 `HasComponentPressure` 是对每个有限集和任意有符号系数的同一分量压强上界。向量源上界可推出它。由分块估计和去截断，`integral_exp_le` 保留了 $1/(2N)$ 的指数系数。
+* [Even](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Even.lean) 和 [Extraction](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Extraction.lean) 在上述压强上界、平移不变及 $g\ge0$ 下证明 $\mathbb E|\Phi_a^i(f)|^{2m}\le 2(4em)^m(Cp(f))^{2m}$。常数不依赖分量和格距，并且同一界传到极限。`HasComponentPressure.exists_fieldLimit_subseq` 取得全混合矩。`HasComponentPressure.exists_euclidean_subseq` 对临界纯态另需逐窗方差下界。
+
 ## 接续
 
-* 补齐 `exists_euclidean_subseq` 所用的格点估计。上界需对每个分量和每阶偶矩用连续半范数控制，下界需对每个非零有符号实窗在足够小的格距上一致严格为正。
+* 在同一临界态上证明有限源的 `HasComponentPressure`，并对每个非零有符号实窗在足够小的格距上给出一致严格正的方差下界。
 * 临界纯态的构造、格点压强上界、低频下界、联合 OS 性质和多标签重构仍待证。推导临界态时取体磁化起点，不预设不同临界阈值相等或全体 Gibbs 态唯一。
 
 ## 核验
 
-在仓根的同一 Lake 工程按模块增量构建。已核格点场存在唯一性、可积性、矩公式、中心化、分块采样及二阶矩界、去截断、方差单位、分量互逆、编码、共同弱收敛子列、混合矩收敛及非退化欧氏抽取定理，仅用 `propext`、`Classical.choice`、`Quot.sound`。
+在仓根的同一 Lake 工程按模块增量构建。已核格点场存在唯一性、可积性、矩公式、中心化、分块采样及二阶矩界、去截断、方差单位、分量互逆、编码、共同弱收敛子列、由压强界推出的高阶矩控制、混合矩收敛及非退化欧氏抽取定理，仅用 `propext`、`Classical.choice`、`Quot.sound`。
