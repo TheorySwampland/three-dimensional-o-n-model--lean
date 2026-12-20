@@ -1,6 +1,6 @@
 module
 
-public import ONModel3D.QuantumFieldTheory.SpinField.Critical.Wave
+public import ONModel3D.QuantumFieldTheory.SpinField.OrderedPhase.Spectral.Translate
 import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 import Mathlib.MeasureTheory.Function.AEEqOfLIntegral
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
@@ -20,11 +20,6 @@ open scoped ComplexConjugate
 
 variable {h k : Point 2 → ℝ}
 
-theorem planeWave_neg_left (q x : Point 2) :
-    planeWave (-q) x = conj (planeWave q x) := by
-  simp only [planeWave,Pi.neg_apply,neg_mul,Finset.sum_neg_distrib,Complex.ofReal_neg,
-    ← Complex.exp_conj,map_mul,Complex.conj_ofReal,Complex.conj_I,mul_neg]
-
 theorem integral_even_planeWave (hh : Integrable h) (he : ∀ᵐ q ∂volume, h (-q) = h q)
     (x : Point 2) :
     (∫ q, h q • planeWave q x) = ((∫ q, h q * (planeWave q x).re : ℝ) : ℂ) := by
@@ -38,7 +33,7 @@ theorem integral_even_planeWave (hh : Integrable h) (he : ∀ᵐ q ∂volume, h 
     rw [← integral_conj]
     refine (integral_congr_ae ?_).trans (integral_neg_eq_self F volume)
     filter_upwards [he] with q hq
-    simp only [F,hq,planeWave_neg_left,RCLike.conj_smul]
+    simp only [F,hq,planeWave_neg,RCLike.conj_smul]
   refine (Complex.conj_eq_iff_re.mp hr).symm.trans (congrArg Complex.ofReal ?_)
   simpa only [F,Complex.reCLM_apply,Complex.smul_re,smul_eq_mul] using
     (Complex.reCLM.integral_comp_comm hI).symm
