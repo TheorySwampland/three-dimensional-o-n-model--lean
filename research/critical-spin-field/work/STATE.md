@@ -30,6 +30,11 @@
 * [Pressure](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Pressure.lean) 的 `HasComponentPressure` 是对每个有限集和任意有符号系数的同一分量压强上界。向量源上界可推出它。由分块估计和去截断，`integral_exp_le` 保留了 $1/(2N)$ 的指数系数。
 * [Even](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Even.lean) 和 [Extraction](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Extraction.lean) 在上述压强上界、平移不变及 $g\ge0$ 下证明 $\mathbb E|\Phi_a^i(f)|^{2m}\le 2(4em)^m(Cp(f))^{2m}$。常数不依赖分量和格距，并且同一界传到极限。`HasComponentPressure.exists_fieldLimit_subseq` 取得全混合矩。`HasComponentPressure.exists_euclidean_subseq` 对临界纯态另需逐窗方差下界。
 
+## 非零读数
+
+* [Internal](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Internal.lean) 用内部正交群的换位及坐标平方和，证明每个分量的有限加权和二阶矩恰等于点积二次型除以 $N$。
+* [Probe](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Probe.lean) 的 `plateau_limit_lower` 对任意满足题面临界态条件且 $g\ge0$ 的律，证明每个方差单位场极限在同一个紧支光滑平台探针上的各分量方差至少为 $1/N$。关键是保留 $x,d\in Q_n$ 对应的全部 $(x,x+d)$。`limit_ne_dirac` 排除零场。该探针不保证全部有符号测试正方差，也不排除纯接触二点项。
+
 ## 接续
 
 * 在同一临界态上证明有限源的 `HasComponentPressure`，并对每个非零有符号实窗在足够小的格距上给出一致严格正的方差下界。
@@ -37,4 +42,4 @@
 
 ## 核验
 
-在仓根的同一 Lake 工程按模块增量构建。已核格点场存在唯一性、可积性、矩公式、中心化、分块采样及二阶矩界、去截断、方差单位、分量互逆、编码、共同弱收敛子列、由压强界推出的高阶矩控制、混合矩收敛及非退化欧氏抽取定理，仅用 `propext`、`Classical.choice`、`Quot.sound`。
+在仓根的同一 Lake 工程按模块增量构建。已核格点场存在唯一性、可积性、矩公式、中心化、分块采样及二阶矩界、去截断、方差单位、分量互逆、编码、共同弱收敛子列、由压强界推出的高阶矩控制、混合矩收敛、平台探针下界及非退化欧氏抽取定理，仅用 `propext`、`Classical.choice`、`Quot.sound`。
