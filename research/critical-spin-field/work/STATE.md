@@ -41,6 +41,12 @@
 * [Internal](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Internal.lean) 用内部正交群的换位及坐标平方和，证明每个分量的有限加权和二阶矩恰等于点积二次型除以 $N$。
 * [Probe](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Probe.lean) 的 `plateau_limit_lower` 对任意满足题面临界态条件且 $g\ge0$ 的律，证明每个方差单位场极限在同一个紧支光滑平台探针上的各分量方差至少为 $1/N$。关键是保留 $x,d\in Q_n$ 对应的全部 $(x,x+d)$。`limit_ne_dirac` 排除零场。该探针不保证全部有符号测试正方差，也不排除纯接触二点项。
 
+## 非接触与实时间
+
+* [Record](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Record.lean) 的 `exists_half_drop` 取 $X_n^2/n$ 的纪录。仅有 $X_n\ge cn$ 即可令 $X_{\lfloor n/2\rfloor}\le 3X_n/4$ 沿严格增列成立。若二点有立方对称，正时间外半盒薄层就至少含 $X_n/24$。
+* [Mixed](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Mixed.lean) 对混合乘积同时去掉空间截断，给出单分量二点积分的精确点积核公式。[Reflected](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Reflected.lean) 的 `positive_reflected_limit` 将该薄层的贡献传到所有分量共用的同一个紧支正时间探针与其时间反射的配对。
+* [Nonzero](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Nonzero.lean) 的 `wick_two_ne_zero` 按分量词使用同一个联合 Wick 关系。把非零配对平移到严格有序正时间区域后，正向管域边界唯一性排除对应的零二点分布。`exists_nonzero_of_meshes` 从题面第一支、方差单位、二点非负与立方对称、磁化率线性下界推出第二支。该归约不提供第一支的重构。
+
 ## 周期选态
 
 * [Monomial](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Monomial.lean) 用各格点各坐标的反射证明球面乘积先验下任意坐标单项式积分非负。[Expansion](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Expansion.lean) 对任意非负有限边耦合展开指数权，每条边插入两个坐标，保留全部混合矩的非负性。
@@ -59,4 +65,4 @@
 
 ## 核验
 
-在仓根的同一 Lake 工程按模块增量构建。已核格点场、分块估计、去截断、方差单位、编码和共同抽取、矩与压强、Ward 恒等式及单轴归约、平台下界、一般周期选态和弱抽取及单分量无条件非零极限定理，仅用 `propext`、`Classical.choice`、`Quot.sound`。
+在仓根的同一 Lake 工程按模块增量构建。`Nonzero` 使用已装配的边界唯一性依赖，经 `lake --packages=.lake/package-overrides.json env lean -j1 --stdin` 检查整份源码、类型和公理，未重建 OS 依赖图。已核上述阶段定理仅用 `propext`、`Classical.choice`、`Quot.sound`。
