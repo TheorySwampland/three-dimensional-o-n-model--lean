@@ -58,6 +58,8 @@
 
 * [Frequency](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Frequency.lean) 的 `windowMass_finiteTransform` 给出 $p=a\xi$ 换元后的精确因子 $(na)^3X_n$。[LowFrequency](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/LowFrequency.lean) 的 `LowFrequencyBound.nondegenerate` 从有限格点三角多项式的局部 Parseval 下界推出同一场极限满足 `IsNondegenerate`。先去掉空间截断，再送网格趋零。该低频界沿格点律的弱收敛闭合，尚须对选定态证明。
 
+* [Spectrum](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Spectrum.lean) 为点积谱密度证明有限 Parseval 等式。[AxialProfile](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/AxialProfile.lean) 使用 `infrared/scale.md` 式 (4) 的轴向上下比较及 $F$ 递减、$t^2F$ 递增。[Fejer](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Fejer.lean)、[InverseSquare](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/InverseSquare.lean) 与 [FejerBound](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/FejerBound.lean) 证明 $X_n\le C F(1/n)$ 及 `AxialProfile.lowFrequency`。常数统一，输入为点积核非负、单周期支撑的谱密度及轴向比较。格点反射正性到这一谱输入仍待接。
+
 ## 非接触与实时间
 
 * [Record](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Record.lean) 的 `exists_half_drop` 取 $X_n^2/n$ 的纪录。仅有 $X_n\ge cn$ 即可令 $X_{\lfloor n/2\rfloor}\le 3X_n/4$ 沿严格增列成立。若二点有立方对称，正时间外半盒薄层就至少含 $X_n/24$。
