@@ -1,6 +1,6 @@
 module
 
-public import ONModel3D.StatisticalMechanics.PhaseDiagram.Length.Family
+public import ONModel3D.StatisticalMechanics.PhaseDiagram.Length.PointInterval
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Length.TwoRoots
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Length.HeightLaw
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Length.LastGap
@@ -47,7 +47,7 @@ theorem HighReadings.gap (hh : HighReadings β j) (hij : i ≠ j) {c : ℝ} (hc 
   obtain ⟨z,w,hz,hw,hw₁,he,_,ht⟩ := exists_last_gap h₁ hk hi (hL P hP hk ho)
   exact ⟨P,z,w,hr,h₁,hz,hw,hw₁,he,ht⟩
 
-variable [CompactSpace (Family N β)]
+variable [CompactMarginals N β]
 
 theorem HasMarks.no_interval (hm : HasMarks β i j) (hij : i ≠ j)
     (hh : HighReadings β j) (hpos : 0 < spontaneousMagnetization N β)
@@ -71,7 +71,7 @@ theorem HasMarks.no_interval (hm : HasMarks β i j) (hij : i ≠ j)
   have hmax (ν : Family N β) (hν : coord j ν = b) (hrν : radius ν = m) : reading j P ν = 0 := by
     obtain ⟨u,_,hu⟩ := hP ν (hm₀.trans_eq hrν.symm)
     rw [hu,hν,hrν,show b/m = z from mul_div_cancel_right₀ z hm₀.ne',he,mul_zero]
-  obtain ⟨D,hD,hI⟩ := hm.interval hij hb₀.le hq (ha.trans_eq haq.symm) hmax
+  obtain ⟨D,hD,hI⟩ := hm.point_interval hij hb₀.le hq (ha.trans_eq haq.symm) hmax
   have hbw : b/w < m := (div_lt_iff₀ hw₀).mpr (by
     rw [mul_comm m w]; exact mul_lt_mul_of_pos_right hzw hm₀)
   obtain ⟨l,hl,hlm⟩ := exists_between (max_lt hD hbw)
@@ -85,8 +85,7 @@ theorem HasMarks.no_interval (hm : HasMarks β i j) (hij : i ≠ j)
   rw [hν,hrν] at he'
   have hneg : reading j P ν < 0 := he'.trans_lt (mul_neg_of_pos_of_neg ha' (ht _ ⟨hzl,hlw'⟩))
   obtain ⟨σ,hσ,hxσ,hrσ⟩ := endpoint hij hb₀.le hb.le
-  have hle := le_constrained (coord_continuous i) (coord_continuous j)
-    (reading_continuous j P) hσ x
+  have hle := point_le_constrained i j P hσ x
   rw [← hopt,hxσ,hmax σ hσ hrσ,add_zero,hxν,hrν] at hle
   have hsqrt : Real.sqrt (l^2-b^2) ≤ Real.sqrt (m^2-b^2) :=
     Real.sqrt_le_sqrt (sub_le_sub_right (pow_le_pow_left₀ hl₀.le hlm.le 2) _)

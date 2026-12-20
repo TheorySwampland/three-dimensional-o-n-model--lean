@@ -43,7 +43,7 @@ def SecondReading (β : ℝ) (j : Fin N) : Prop :=
   ∃ P : Polynomial ℝ, (∀ t ∈ Icc (-1 : ℝ) 1, P.eval t = second N t) ∧
     PositiveReading β j P ∧ ∀ ν : Family N β, radius ν = 0 → reading j P ν = 0
 
-variable [CompactSpace (Family N β)]
+variable [CompactMarginals N β]
 
 theorem HasMarks.shorter (hm : HasMarks β i j) (hij : i ≠ j)
     (hN : 1 < N.val) (hβ : 0 < β) (hs : SecondReading β j) (ν : Family N β)
@@ -78,7 +78,7 @@ theorem HasMarks.shorter (hm : HasMarks β i j) (hij : i ≠ j)
     have hsq := pow_lt_one₀ (div_nonneg hr hm₀.le) ((div_lt_one hm₀).mpr hlt) two_ne_zero
     rw [he,hp,hrp,hP _ hmem,second_scale]
     exact mul_neg_of_pos_of_neg ha' (div_neg_of_neg_of_pos (sub_neg.mpr hsq) (sub_pos.mpr hn))
-  obtain ⟨d,hd,hI⟩ := hm.interval hij hb hq (hneg.trans_eq hzero.symm)
+  obtain ⟨d,hd,hI⟩ := hm.point_interval hij hb hq (hneg.trans_eq hzero.symm)
     (fun ρ hρ hrρ => reading_eq_of_maximum hβ P hrρ hrp (hρ.trans hp.symm))
   refine ⟨d,hd,fun l hl => ?_⟩
   obtain ⟨_,_,ρ,_,_,_,he⟩ := hI l hl

@@ -87,7 +87,7 @@ theorem CircleMoments.second_reading (hc : CircleMoments β i j) (hij : i ≠ j)
   rw [reading_zonal hij]
   simp only [harmonic_two_zero (hz ν hr),integral_zero]
 
-theorem classifies_of_circleMoments [CompactSpace (Family N β)] (hij : i ≠ j)
+theorem classifies_of_circleMoments [CompactMarginals N β] (hij : i ≠ j)
     (hn : 1 < N.val) (hβ : 0 < β) (hm : HasMarks β i j)
     (hc : CircleMoments β j i) (hz : ∀ ν : Family N β, radius ν = 0 → IsIsotropic ν.val) :
     ClassifiesPhases β (maximalPhase (N := N) hβ) :=

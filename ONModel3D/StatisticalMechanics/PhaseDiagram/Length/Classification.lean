@@ -20,13 +20,13 @@ open QFTInfra.LatticeMaximalCorrelation (IsReflectionPositiveState)
 
 variable {N : ℕ+} {i j : Fin N} {β : ℝ}
 
-theorem HasMarks.radius_eq [CompactSpace (Family N β)] (h : HasMarks β i j)
+theorem HasMarks.radius_eq [CompactMarginals N β] (h : HasMarks β i j)
     (hij : i ≠ j) (hN : 3 ≤ N.val) (hβ : 0 < β) (ν : Family N β) :
     radius ν = spontaneousMagnetization N β :=
   h.equal_length hij (by omega) hβ (secondReading hij.symm hN hβ)
     (highReadings hij.symm hN hβ) ν
 
-theorem HasMarks.classification [CompactSpace (Family N β)] (h : HasMarks β i j)
+theorem HasMarks.classification [CompactMarginals N β] (h : HasMarks β i j)
     (hij : i ≠ j) (hN : 3 ≤ N.val) (hβ : 0 < β) :
     ClassifiesPhases β (maximalPhase (N := N) hβ) :=
   (maximalPhase_classifies_iff N hβ).mpr fun ν hν => h.radius_eq hij hN hβ ⟨ν,hν⟩
