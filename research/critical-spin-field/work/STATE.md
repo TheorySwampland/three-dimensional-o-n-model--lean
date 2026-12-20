@@ -13,11 +13,14 @@
 * [Hermite](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Hermite.lean) 的 `exists_hermite_encoding` 从实测试的连续半范数协方差上界获得紧的编码律族和一个连续解码映射。对序列中每个律，解码复合编码几乎处处为恒等映射。
 * [Compactness](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Compactness.lean) 的 `exists_weak_subseq` 允许每个分量有各自的连续半范数和统一于序列的二阶矩上界。将原联合律推到编码空间的有限乘积，应用一次 Prokhorov 定理，再连续合成，得到整个向量场共用的严格子列及强对偶上的弱极限。没有假定各分量独立。
 
+* [Moment](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Moment.lean) 的 `hasFieldLimit_of_even_moments` 将各分量逐测试的偶矩上界转为任意阶向量测试乘积的二阶矩上界，由截断得到原弱收敛序列上的全混合矩收敛。
+* [Euclidean](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Euclidean.lean) 的 `exists_euclidean_subseq` 固定临界纯态和格点场，在下述矩估计下对每条给定消失网格取得共同严格子列、`HasFieldLimit` 与 `IsNondegenerate`。内部正交不变性蕴含零磁化。方差下界在抽取后逐窗使用，因此不需要为测试另选子列。这里尚未构造 `IsSpinLimit` 中的联合矩分布、OS 及 Wightman 数据。
+
 ## 接续
 
-* 还需将高阶矩界传到混合矩，并逐非零实窗证明方差严格为正。
+* 补齐 `exists_euclidean_subseq` 所用的格点估计。上界需对每个分量和每阶偶矩用连续半范数控制，下界需对每个非零有符号实窗在足够小的格距上一致严格为正。
 * 临界纯态的构造、与网格无关的方差单位及其一致估计、联合 OS 性质和多标签重构仍待证。推导临界态时取体磁化起点，不预设不同临界阈值相等或全体 Gibbs 态唯一。
 
 ## 核验
 
-在仓根的同一 Lake 工程按模块增量构建。已核格点场存在唯一性、可积性、矩公式、中心化、分量互逆、编码及共同弱收敛子列定理，仅用 `propext`、`Classical.choice`、`Quot.sound`。
+在仓根的同一 Lake 工程按模块增量构建。已核格点场存在唯一性、可积性、矩公式、中心化、分量互逆、编码、共同弱收敛子列、混合矩收敛及非退化欧氏抽取定理，仅用 `propext`、`Classical.choice`、`Quot.sound`。
