@@ -36,6 +36,12 @@
 * [Slope](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Slope.lean) 和 [Transverse](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Transverse.lean) 对同一正同轴倾斜律，将纵向协方差逐项不超过横向二点的比较相加，得到对数矩母函数 $F$ 的不等式 $tF''(t)\le F'(t)$。由 $F'(t)/t$ 不增和零点导数得精确的 $F(1)\le F''(0)/2$。
 * [Source](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Source.lean) 用单项式非负性处理有符号系数。`componentPressure_of_periodic_limit` 允许温度沿周期逼近而变。尚需证明有限周期上 `HasTransverseComparison` 中的逐点不等式。
 
+## 联合矩分布
+
+* [Weight](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Weight.lean) 和 [Factorial](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Factorial.lean) 用压强界控制两种符号的衰减权读数。`integral_decay_product_le` 给所有阶数、分量词及截断共用的 $A(n!)^2$ 上界。
+* [Joint](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Joint.lean) 在每个有限空间截断上展开带标签的联合测试，保留重合点。先在每个格距送中心立方盒至无穷，再沿既定网格取极限。`tendsto_jointSum_tensor` 在乘积测试上恢复原场律的混合矩。
+* [Growth](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Growth.lean) 和 [Distribution](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Distribution.lean) 在平移不变、格点单项式非负和有限源压强上界下构造 `MomentFamily`。一条共同的超滤子用于全部阶和标签，`JointConvergence.represents` 将其接入同一个 `HasFieldLimit`。`RepresentsMoments.normalized` 与 `JointConvergence.growth` 给出题面零阶归一化及 OS II 增长界，参数 $s=4,\gamma=2$，在未限制到对角平坦测试前已有同一上界。
+
 ## 非零读数
 
 * [Internal](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Internal.lean) 用内部正交群的换位及坐标平方和，证明每个分量的有限加权和二阶矩恰等于点积二次型除以 $N$。
@@ -65,7 +71,7 @@
 ## 接续
 
 * 对 $N\ge2$ 在体磁化起点证明同一周期聚点的纯性及有限源压强上界。压强剩余输入是单轴倾斜下的纵横协方差比较，见研究稿 `os/vector/branch.md` 式 (2)、`ising-ii/signed.md` 式 (1) 与 `ising-ii/lorentz.md` 式 (6)。不预设不同临界阈值相等或全体 Gibbs 态唯一。
-* 对每个非零有符号实窗证明方差下界。继续处理联合矩分布、OS 性质和多标签重构。
+* 对每个非零有符号实窗证明方差下界。继续处理联合矩分布的 OS 性质和多标签重构。
 
 ## 核验
 
