@@ -140,11 +140,13 @@
 
 * [PairKernel](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PairKernel.lean) 和 [PairTrace](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PairTrace.lean) 将 $H(x)\psi(y-x)$ 的二点读数按位移分解。位移和模长不超过 $8a^3$，故 $\int H=0$ 时极限读数为零。[RadialWindow](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/RadialWindow.lean) 给出与旋转交换的光滑近点截断。[CompactControl](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CompactControl.lean) 和 [TraceCutoff](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/TraceCutoff.lean) 控制冻结第二变量的误差。[PairRotation](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PairRotation.lean) 的 `JointConvergence.pair_rotation` 由此给出任意紧支二点测试的近点旋转差趋零，对应 `os/contact.md` 式 (3)，保留接触项。
 
+* [ContactTensor](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ContactTensor.lean)、[ContactControl](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ContactControl.lean) 和 [ContactDensity](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ContactDensity.lean) 先分离词首两点和余词，再用统一衰减权及张量稠密性处理任意联合测试。[ContactPermutation](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ContactPermutation.lean) 同时置换标签和变量，得到式 (4)。[RemoveContact](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/RemoveContact.lean) 逐对去掉限制。[JointRotation](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/JointRotation.lean) 的 `JointConvergence.rotation_of_separated` 完成按词长归纳。[JointOS](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/JointOS.lean) 的 `JointConvergence.os_of_separated` 给出题面联合 OS，`exists_joint_os_subseq_of_separated` 组合任意网格上的非退化联合抽取。仍需在同一态上给出格点输入和分离正旋转。
+
 ## 接续
 
 * 对 $N\ge2$ 在体磁化起点证明同一周期聚点的纯性及有限源压强上界。压强剩余输入是单轴倾斜下的纵横协方差比较，见研究稿 `os/vector/branch.md` 式 (2)、`ising-ii/signed.md` 式 (1) 与 `ising-ii/lorentz.md` 式 (6)。不预设不同临界阈值相等或全体 Gibbs 态唯一。
 * 完成多标签 OS 到共用物理空间的 Wightman 重构。
-* 旋转输入分两步。需给出分离支撑的正旋转不变性。任意给定网格允许接触质量，从分离支撑扩展到全部 Schwartz 测试的论证已由 t1jj 补入自有稿 `os/contact.md` 式 (1) 至 (4)，提交 `bf75668`。
+* `SeparatedRotations` 只要求避开所有碰撞面的紧支测试。自有稿 `continuity/endpoint.md` 在此引用外部结论，既有 `IsingI.UniversalOS` 的分离推导使用单分量专用输入。已向 t1jj 交接多标签分离旋转的数学来源缺口。`os/contact.md` 式 (1) 至 (4) 的推广已完成。
 
 ## 核验
 
