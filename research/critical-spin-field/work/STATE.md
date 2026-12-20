@@ -56,6 +56,8 @@
 
 * [Riemann](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Riemann.lean) 对受任意实 Schwartz 窗绝对值支配的连续复函数证明网格积分收敛。[Wave](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Wave.lean) 将角频率变换接入保体积坐标转换及 Fourier 反演。[WindowMass](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/WindowMass.lean) 的 `exists_windowMass_pos` 给出非零有符号窗的正频率球质量，`windowMass_le_of_tendsto` 给出两次极限所需的 Fatou 界。
 
+* [Frequency](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Frequency.lean) 的 `windowMass_finiteTransform` 给出 $p=a\xi$ 换元后的精确因子 $(na)^3X_n$。[LowFrequency](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/LowFrequency.lean) 的 `LowFrequencyBound.nondegenerate` 从有限格点三角多项式的局部 Parseval 下界推出同一场极限满足 `IsNondegenerate`。先去掉空间截断，再送网格趋零。该低频界沿格点律的弱收敛闭合，尚须对选定态证明。
+
 ## 非接触与实时间
 
 * [Record](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Record.lean) 的 `exists_half_drop` 取 $X_n^2/n$ 的纪录。仅有 $X_n\ge cn$ 即可令 $X_{\lfloor n/2\rfloor}\le 3X_n/4$ 沿严格增列成立。若二点有立方对称，正时间外半盒薄层就至少含 $X_n/24$。
