@@ -52,6 +52,8 @@
 * [Monomial](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Monomial.lean) 用各格点各坐标的反射证明球面乘积先验下任意坐标单项式积分非负。[Expansion](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Expansion.lean) 对任意非负有限边耦合展开指数权，每条边插入两个坐标，保留全部混合矩的非负性。
 * [Periodic](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Periodic.lean) 将非负性传给周期 Gibbs 律及局部弱极限。`exists_positive_periodic_limit` 和 `exists_critical_weak_subseq` 对每个正整数 $N$ 无条件给出体磁化起点一个平移不变、内部正交不变的 Gibbs 态，所有坐标单项式积分非负，同一方差单位下任意消失网格都有共同严格弱收敛子列。尚未从这里得到纯性、混合矩收敛或非退化性。
 
+* [Bond](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Bond.lean) 的 `torusEnergy_affine` 与 `integral_torusLaw_affine` 允许平移后施加任意保持无向坐标步集合的群自同构。[Cubic](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Cubic.lean) 的 `cubic_torus`、`cubic_of_tendsto` 将有符号坐标置换的测度不变性传到任意周期聚点，`HasCubicSymmetry.twoPoint` 给出薄层估计所需的全部对称性。
+
 ## 单分量
 
 * [Tuple](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Tuple.lean) 展开有限加权自旋乘积，允许分量和格点重复。`HasPositiveSpinMoments.power_le_abs` 在自旋单项式积分非负时把有符号系数的矩控制归约到取绝对值后的系数。
