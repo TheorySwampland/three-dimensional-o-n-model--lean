@@ -71,6 +71,8 @@
 
 * [Axis](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Axis.lean) 对三个坐标方向验证整面几何，包含跨周期边界的键。[TimePlane](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/TimePlane.lean) 的 `timeReflection_of_dyadic` 允许逆温变化。`exists_reflection_state` 对每个 $N$ 在 $\beta_c$ 给出同一平移不变、内部正交不变、格点立方对称、单项式非负且有时间反射正性的 Gibbs 态。纯性仍须另证。
 
+* [LocalReflection](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/LocalReflection.lean) 从边缘律上的连续函数稠密性把反射不等式延拓到给定有限支撑上的全部实 $L^2$ 读数。[ReflectShift](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ReflectShift.lean) 的 `axis_all_offsets` 与 `diagonal_all_offsets` 处理全部平行反射面，坐标方向只须验证过点与过键两种位置。
+
 ## 单分量
 
 * [Tuple](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Tuple.lean) 展开有限加权自旋乘积，允许分量和格点重复。`HasPositiveSpinMoments.power_le_abs` 在自旋单项式积分非负时把有符号系数的矩控制归约到取绝对值后的系数。
