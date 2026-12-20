@@ -35,6 +35,11 @@
 * [Internal](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Internal.lean) 用内部正交群的换位及坐标平方和，证明每个分量的有限加权和二阶矩恰等于点积二次型除以 $N$。
 * [Probe](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Probe.lean) 的 `plateau_limit_lower` 对任意满足题面临界态条件且 $g\ge0$ 的律，证明每个方差单位场极限在同一个紧支光滑平台探针上的各分量方差至少为 $1/N$。关键是保留 $x,d\in Q_n$ 对应的全部 $(x,x+d)$。`limit_ne_dirac` 排除零场。该探针不保证全部有符号测试正方差，也不排除纯接触二点项。
 
+## 周期选态
+
+* [Monomial](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Monomial.lean) 用各格点各坐标的反射证明球面乘积先验下任意坐标单项式积分非负。[Expansion](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Expansion.lean) 对任意非负有限边耦合展开指数权，每条边插入两个坐标，保留全部混合矩的非负性。
+* [Periodic](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Periodic.lean) 将非负性传给周期 Gibbs 律及局部弱极限。`exists_positive_periodic_limit` 和 `exists_critical_weak_subseq` 对每个正整数 $N$ 无条件给出体磁化起点一个平移不变、内部正交不变的 Gibbs 态，所有坐标单项式积分非负，同一方差单位下任意消失网格都有共同严格弱收敛子列。尚未从这里得到纯性、混合矩收敛或非退化性。
+
 ## 单分量
 
 * [Tuple](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Tuple.lean) 展开有限加权自旋乘积，允许分量和格点重复。`HasPositiveSpinMoments.power_le_abs` 在自旋单项式积分非负时把有符号系数的矩控制归约到取绝对值后的系数。
@@ -43,9 +48,9 @@
 
 ## 接续
 
-* 对 $N\ge2$ 在体磁化起点取得同一临界纯态的非负二点和有限源压强上界，不预设不同临界阈值相等或全体 Gibbs 态唯一。
+* 对 $N\ge2$ 在体磁化起点取得同一临界纯态的非负二点和有限源压强上界，不预设不同临界阈值相等或全体 Gibbs 态唯一。周期逼近已保留非负二点。
 * 对每个非零有符号实窗证明方差下界。继续处理联合矩分布、OS 性质和多标签重构。
 
 ## 核验
 
-在仓根的同一 Lake 工程按模块增量构建。已核格点场、分块估计、去截断、方差单位、编码和共同抽取、矩与压强、平台下界及单分量无条件非零极限定理，仅用 `propext`、`Classical.choice`、`Quot.sound`。
+在仓根的同一 Lake 工程按模块增量构建。已核格点场、分块估计、去截断、方差单位、编码和共同抽取、矩与压强、平台下界、一般周期选态和弱抽取及单分量无条件非零极限定理，仅用 `propext`、`Classical.choice`、`Quot.sound`。
