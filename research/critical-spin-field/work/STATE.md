@@ -117,7 +117,7 @@
 * [IsingInput](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/IsingInput.lean) 的 `OneComponent.exists_state` 通过已有临界 Ising 唯一性、自由盒非负矩和 Wick 界，给出同一临界纯态的格点输入。
 * [IsingLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/IsingLimit.lean) 的 `scalar_reconstruction` 直接使用 `IsingI.every_subsequential_limit_is_qft`，保留给定格距列、归一化与非零弱极限。`reflected_of_scalar` 取同一标量重构已有的正时间反射配对。
 * [OneJoint](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/OneJoint.lean) 的 `OneComponent.exists_joint_subseq` 组合通用抽取与上述标量接口。对 $N=1$ 无附加假设，用同一临界纯态、方差单位与场给出任意网格上的全混合矩、联合分布收敛、联合反射正性及非零场律，另有一条网格同时取得严格正的非接触反射配对。
-* [OneComponent](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/OneComponent.lean) 的 `exists_nonzero_subseq` 和 [IsingRecord](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/IsingRecord.lean) 的 `exists_reflected_subseq` 是 `OneComponent.exists_joint_subseq` 的直接推论。有符号窗通用入口见 `SignedWindow`，一标签接口识别由 t1hv 维护。
+* [OneComponent](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/OneComponent.lean) 的 `exists_nonzero_subseq` 和 [IsingRecord](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/IsingRecord.lean) 的 `exists_reflected_subseq` 是 `OneComponent.exists_joint_subseq` 的直接推论。有符号窗通用入口见 `SignedWindow`。按 t1hv 交接，一标签后续只衔接旧定理。
 
 ## 联合抽取
 
@@ -129,6 +129,10 @@
 * [Cross](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Cross.lean) 将实最大相关界用于两个复读数的四对实坐标。[ClusterForm](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ClusterForm.lean) 将有限格点协方差传到题面聚簇差，给出任意平移下一致的二阶矩控制。
 
 * [ReadingRadius](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ReadingRadius.lean) 将支撑半径和任意平移换算到格点距离。[CompactCluster](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CompactCluster.lean) 对紧支撑联合测试用任意块最大相关界得到 $O(1/\|v\|)$ 聚簇。[Cluster](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Cluster.lean) 分别去掉两块的紧支撑条件。给定 `IsReflectionPositiveState`、单项式非负、压强界和上述联合收敛，`JointConvergence.cluster` 给出全部标签、全部阶及重复点在内的题面聚簇。`JointConvergence.os_of_rotation` 只再需正旋转不变性及同一场律的矩识别，即得 `IsOSMultiplet`。
+
+## 接触项
+
+* [BlockFourth](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/BlockFourth.lean) 由原尺度行和与单轴压强估计给出任意小块的四阶矩界。[PositiveSquare](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PositiveSquare.lean) 和 [PairPolynomial](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PairPolynomial.lean) 由四点单项式非负，将任意复系数双标签二次和的二阶矩控制归约到两个单分量四阶矩，允许重合格点。对应 `os/contact.md` 式 (1) 的单块步骤。
 
 ## 接续
 
