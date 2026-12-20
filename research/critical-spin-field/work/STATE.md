@@ -76,6 +76,8 @@
 
 * [AngleNorm](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/AngleNorm.lean) 和 [FrameDerivative](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/FrameDerivative.lean) 将条件角密度与横向边缘密度相乘，识别同一个 Radon–Nikodym 导数。由 [Slice](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Slice.lean) 和 [FrequencyRatio](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/FrequencyRatio.lean) 的保测坐标交换，`RepresentsSpinCorrelation.compare_ae` 给出几乎所有频率对的三坐标比值界，包含角度的绝对值。
 
+* [OffAxis](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/OffAxis.lean) 和 [RegularSpectrum](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/RegularSpectrum.lean) 按 `infrared/sharpness/extension.md` 的离轴延拓，在满测集上固定比较，再取比值上界的下确界。得到离坐标平面连续且唯一的密度代表、逐点比值界与绝对角度单调性。
+
 ## 非接触与实时间
 
 * [Record](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Record.lean) 的 `exists_half_drop` 取 $X_n^2/n$ 的纪录。仅有 $X_n\ge cn$ 即可令 $X_{\lfloor n/2\rfloor}\le 3X_n/4$ 沿严格增列成立。若二点有立方对称，正时间外半盒薄层就至少含 $X_n/24$。
