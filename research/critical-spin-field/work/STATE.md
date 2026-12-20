@@ -148,11 +148,15 @@
 
 * [ContactTensor](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ContactTensor.lean)、[ContactControl](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ContactControl.lean) 和 [ContactDensity](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ContactDensity.lean) 先分离词首两点和余词，再用统一衰减权及张量稠密性处理任意联合测试。[ContactPermutation](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ContactPermutation.lean) 同时置换标签和变量，得到式 (4)。[RemoveContact](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/RemoveContact.lean) 逐对去掉限制。[JointRotation](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/JointRotation.lean) 的 `JointConvergence.rotation_of_separated` 完成按词长归纳。[JointOS](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/JointOS.lean) 的 `JointConvergence.os_of_separated` 给出题面联合 OS，`exists_joint_os_subseq_of_separated` 组合任意网格上的非退化联合抽取。仍需在同一态上给出格点输入和分离正旋转。
 
+## 分离旋转
+
+* [InsertionInput](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/InsertionInput.lean) 的 `JointSeparatedBound` 与 `JointInsertionChainBound` 固定自有稿 `os/angular.md` 式 (2) 至 (5) 在同一极限场律上的待证接口。双荷源、分离旋转、联合重构和共同真空分别由 `Charge/`、`Rotation/`、`Reconstruction/` 和 `Vacuum/` 维护。球内定位与多项式闭包所需的有限版本已交 t1jj 补自有论证。
+
 ## 接续
 
 * 对 $N\ge3$ 在体磁化起点证明同一周期聚点的纯性。压强界可由单轴倾斜下的纵横协方差比较得到，见研究稿 `os/vector/branch.md` 式 (2)、`ising-ii/signed.md` 式 (1) 与 `ising-ii/lorentz.md` 式 (6)。两分量另有 `os/cluster.md` 的振幅比较和偶矩递推。不预设不同临界阈值相等或全体 Gibbs 态唯一。
 * 完成多标签 OS 到共用物理空间的 Wightman 重构。
-* `SeparatedRotations` 只要求避开所有碰撞面的紧支测试。自有稿 `continuity/endpoint.md` 在此引用外部结论，既有 `IsingI.UniversalOS` 的分离推导使用单分量专用输入。已向 t1jj 交接多标签分离旋转的数学来源缺口。`os/contact.md` 式 (1) 至 (4) 的推广已完成。
+* `SeparatedRotations` 只要求避开所有碰撞面的紧支测试。多标签分离旋转的自有论证已由 t1jj 补入 `os/angular.md`，提交 `f09420b`。`os/contact.md` 式 (1) 至 (4) 的推广已完成。
 
 ## 核验
 
