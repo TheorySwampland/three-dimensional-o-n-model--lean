@@ -63,6 +63,8 @@
 
 * [Bond](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Bond.lean) 的 `torusEnergy_affine` 与 `integral_torusLaw_affine` 允许平移后施加任意保持无向坐标步集合的群自同构。[Cubic](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Cubic.lean) 的 `cubic_torus`、`cubic_of_tendsto` 将有符号坐标置换的测度不变性传到任意周期聚点，`HasCubicSymmetry.twoPoint` 给出薄层估计所需的全部对称性。
 
+* [Mirror](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Mirror.lean) 和 [Separation](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Separation.lean) 处理整面反射。给定固定层的自旋，`Mirror.integral_factor` 将两侧任意闭半边读数的非归一化积分分成两个同权积分。`Mirror.splits_of_bonds` 只要求能量反射不变、没有键直接连接两个开半边。`Mirror.integral_torusLaw_nonneg` 得到周期律上的实值反射正性。
+
 ## 单分量
 
 * [Tuple](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Tuple.lean) 展开有限加权自旋乘积，允许分量和格点重复。`HasPositiveSpinMoments.power_le_abs` 在自旋单项式积分非负时把有符号系数的矩控制归约到取绝对值后的系数。
