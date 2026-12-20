@@ -2,7 +2,9 @@
 
 主命题待证。对任意正整数 $N$，固定[自发磁化起点](../../../ONModel3D/Definition.lean)的同一个临界纯态、正归一化函数和向量场。任意给定的消失网格要有全部分量共用的严格子列，得到[非退化欧氏极限](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Definition/Moment.lean)、全混合矩、联合 OS 性质及同一极限上的联合 Wightman 重构。另须至少一列使各分量的 Wightman 二点分布均非零。
 
-## 两分量结论
+## 已闭合实例
+
+[Scalar/Result](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Scalar/Result.lean) 的 `exists_nonzero_qft_limit_one` 已无条件证明 $N=1$。它沿用给定格距、正单位与非零弱极限的旧标量重构，再由同一矩族和核唯一性识别一标签字段。已与两分量模块共同导入并按题面在 $1$ 的实例核型。
 
 [PlanarQFT](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PlanarQFT.lean) 的 `exists_nonzero_qft_limit_two` 已无条件证明题面在 $N=2$ 的完整实例。以 `XY.criticalState.val` 为同一临界纯 Gibbs 态，任意消失格距列共用严格子列、场律、混合矩、OS、Wick 与 Wightman 表示，另有一列的两个分量 Wightman 二点均非零。原生单文件直接导入后已用题面函数在 $2$ 的实例核型，公理仅标准三项。
 
@@ -205,7 +207,7 @@
 * [MixingLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/MixingLimit.lean) 复用相图端的 `cylinder_correlation_bound` 和 `exists_cylinder_L2`，在弱极限上传递全部实平方可积函数的平移混合、立方对称、坐标及斜面反射正性。`ae_constant_of_reflected_limit` 对任意单个非零格移适用，尤其包括两步格移。
 * [LowerLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/LowerLimit.lean) 的 `exists_lowerLimit` 从严格下侧取同一临界平移不变、内部不变 Gibbs 态。`ZeroPhase` 只陈述零自发磁化时不变扇区的唯一性及其代表在全体 Gibbs 态中的纯性。[LowerCharge](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/LowerCharge.lean) 的 `IsLowerLimit.growth` 从 `ZeroPhase` 和单对周期荷源界得所选聚点二点不可和及显式线性下界。`IsLowerLimit.input` 另需该聚点纯。此处未假定临界磁化为零。
 
-* `4c2c3d2` 单侧消层的最后两层存在支撑增厚，已向 t1jj 核实。改按 `aba5d12` 的 `continuity/tail.md` 修订论证先在两副本得到相邻两层交换，再用指数核稠密性向外增加两层，直至任意有限窗。最后对两种相对位移的尾配对使用交换。
+* `4c2c3d2` 单侧消层的最后两层存在支撑增厚，已向 t1jj 核实。改按 `aba5d12` 的 `continuity/tail.md` 修订论证先在两副本得到相邻两层交换，再用指数核稠密性向外增加两层，直至任意有限窗。最后对两种相对位移的尾配对使用交换。[Tail/Layer/Exchange](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Tail/Layer/Exchange.lean) 通过双份周期比较给出相邻层交换，[Tail/Removal/Reflection](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Tail/Removal/Reflection.lean) 复用相图端两层决定全律的定理，[Tail/Joining/Purity](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Tail/Joining/Purity.lean) 以两份尾条件配对给出 `IsLowerLimit.pure_of_exchange`。
 
 ## 隐藏坐标
 
@@ -218,6 +220,9 @@
 
 * [Amplitude/Direction](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Direction.lean) 复用平面场的两符号平均。[Amplitude/Coordinate](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Coordinate.lean)、[Amplitude/Sample](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Sample.lean) 和 [Amplitude/Factor](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Factor.lean) 按投影和圆周分解原 Gibbs 更新。观察实际分量平方 $q_x=\rho_x^2t_x$ 以保证零半径处连续，见 `e3ced59`。
 * [Amplitude/Magnetic](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Magnetic.lean) 给出两轴正边界磁化误差在受控 Gibbs 分量下均值趋零。[Amplitude/Prediction](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Prediction.lean)、[Amplitude/Update](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Update.lean) 和 [Amplitude/Domination](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Domination.lean) 给出式 (5) 的 `Amplitude.dominated`，对任意非负连续投影权、任意有限区域、取值于 $[0,1]$ 的连续递增平方读数成立。接续采用 `b9b2b44` 的一阶量平移平均。
+
+* [Activation/Unique](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Activation/Unique.lean) 已从带仿射权协方差、横向正性及零自发磁化推出平移不变态及受有限倍控制分量的投影同律。
+* [Amplitude/Saturation](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Saturation.lean) 定义单点读数取等。[Amplitude/Kernel](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Kernel.lean) 与 [Amplitude/Conditional](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Conditional.lean) 在原规格中固定有限投影后更新圆周方向，`integral_regenerate` 给出保持 Gibbs 期望的等式。[Amplitude/Law](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Law.lean) 和 [Amplitude/Readout](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Readout.lean) 给出全自旋空间上的有限对齐律，保持原投影，逐点平方均值恰等于对齐预测的均值。
 
 ## 接续
 
