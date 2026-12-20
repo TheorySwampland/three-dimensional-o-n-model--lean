@@ -204,6 +204,8 @@
 
 * [Amplitude/Local](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Local.lean) 和 [Amplitude/Aligned](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Aligned.lean) 对外部符号求和，得到固定外部振幅下两色密度的比较。[Amplitude/Split](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Split.lean) 和 [Amplitude/Volume](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Volume.lean) 分解有限乘积先验，得 `mean_volume` 和 `aligned_antitone`。任意嵌套区域和连续递增读数均可用，允许任意非负半径。真实外界改为自由边界的估计尚需接上。
 
+* [Amplitude/Ratio](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Ratio.lean)、[Amplitude/Variation](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Variation.lean) 与 [Amplitude/Boundary](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Boundary.lean) 在原振幅处重加权，指数比只读内盒及一层外邻。[Amplitude/Error](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Error.lean) 的 `compare_base` 以同一原振幅下的两份磁化控制误差。[Amplitude/Signs](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Signs.lean) 通过归一化消去投影能量，识别真实和自由符号概率，接入 [Replacement/LocalError](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Replacement/LocalError.lean)。
+
 ## 接续
 
 * 对 $N\ge3$ 在体磁化起点证明同一周期聚点的纯性。压强界可由单轴倾斜下的纵横协方差比较得到，见研究稿 `os/vector/branch.md` 式 (2)、`ising-ii/signed.md` 式 (1) 与 `ising-ii/lorentz.md` 式 (6)。两分量已由 `os/cluster.md` 的振幅比较和偶矩递推闭合压强界。不预设不同临界阈值相等或全体 Gibbs 态唯一。
