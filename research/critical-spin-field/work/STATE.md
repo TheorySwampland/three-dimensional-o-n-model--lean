@@ -77,15 +77,16 @@
 
 * [Skew](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Skew.lean) 与 [Diagonal](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Diagonal.lean) 按自有稿 `continuity/periodic.md` 末节编码斜周期商。$t=x_i+\varepsilon x_j$ 取模 $2L$，除 $x_j$ 外另两坐标取模 $L$。`eventually_injOn_skew` 证明局部最终单射。`diagonal_of_skew` 验证两层逐点固定、保键及镜像条件分解，把面对角整面反射正性传给相应弱极限。
 
+* [CommonReflection](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CommonReflection.lean) 用 `reflectionPositive_of_periodic` 将两种几何的同一平移不变纯 Gibbs 聚点接入最大相关库的 `IsReflectionPositiveState`。`isotropic_reflections` 用 `UniqueIsotropic.tendsto_torus` 给出识别两种极限的充分条件，此时所有反射不等式本身无需纯性。`reflectionPositive_of_isotropic` 再用纯性补齐混合性。
+
 ## 单分量
 
 * [Tuple](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Tuple.lean) 展开有限加权自旋乘积，允许分量和格点重复。`HasPositiveSpinMoments.power_le_abs` 在自旋单项式积分非负时把有符号系数的矩控制归约到取绝对值后的系数。
 * [WickBound](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/WickBound.lean) 用反号对称和双曲余弦的级数，把非负系数的有限 Wick 界转成有符号系数压强界。
-* [OneComponent](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/OneComponent.lean) 的 `OneComponent.exists_state` 直接得到 $N=1$ 时同一律的 `IsCriticalSpinState`、自由盒识别、全部格点单项式非负及压强界。这里只在单分量使用已证明的临界 Gibbs 唯一性。`OneComponent.exists_nonzero_subseq` 无附加假设地构造统一的 $\nu,z,F$，在任意消失网格上取得共同严格子列，证明 `HasFieldLimit`、居中、平台方差至少为一及场律非零。尚未证明每个非零有符号窗的下界与本题的联合重构。
-
-* [IsingRecord](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/IsingRecord.lean) 将已有临界 Ising 二点核、坐标对称性及 $X_n\ge n/6$ 搬到 $N=1$ 的向量场记号。`OneComponent.exists_reflected_subseq` 无附加假设地取得一条消失网格、全混合矩极限和严格正的紧支正时间反射配对。
-
-* [OneJoint](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/OneJoint.lean) 的 `OneComponent.exists_joint_subseq` 对 $N=1$ 无附加假设，用同一临界纯态、方差单位与场给出任意网格上的全混合矩、联合分布收敛、联合反射正性及非零场律，另有一条网格同时取得严格正的非接触反射配对。
+* [IsingInput](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/IsingInput.lean) 的 `OneComponent.exists_state` 通过已有临界 Ising 唯一性、自由盒非负矩和 Wick 界，给出同一临界纯态的格点输入。
+* [IsingLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/IsingLimit.lean) 的 `scalar_reconstruction` 直接使用 `IsingI.every_subsequential_limit_is_qft`，保留给定格距列、归一化与非零弱极限。`reflected_of_scalar` 取同一标量重构已有的正时间反射配对。
+* [OneJoint](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/OneJoint.lean) 的 `OneComponent.exists_joint_subseq` 组合通用抽取与上述标量接口。对 $N=1$ 无附加假设，用同一临界纯态、方差单位与场给出任意网格上的全混合矩、联合分布收敛、联合反射正性及非零场律，另有一条网格同时取得严格正的非接触反射配对。
+* [OneComponent](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/OneComponent.lean) 的 `exists_nonzero_subseq` 和 [IsingRecord](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/IsingRecord.lean) 的 `exists_reflected_subseq` 是 `OneComponent.exists_joint_subseq` 的直接推论。尚须处理任意非零有符号窗正方差及一标签联合题面各字段的识别。
 
 ## 联合抽取
 
