@@ -92,6 +92,11 @@
 
 * [JointLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/JointLimit.lean) 的 `exists_joint_subseq` 适用任意 $N$，输入为同一临界纯态、非负单项式、压强界、立方对称与时间反射正性。它保留同一场律、同一标签矩族及全网格收敛。`JointConvergence.os_of_rotation_cluster` 将剩余两条 OS 要求明确为正旋转不变性和全 Schwartz 聚簇。
 
+## 聚簇
+
+* [WordProduct](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/WordProduct.lean) 将两个带标签多项式的乘积精确写成联合测试，平方模对应双倍词。[WordControl](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/WordControl.lean) 从统一衰减权证明测试在 Schwartz 拓扑趋零时，读数的极限二阶矩也趋零。该矩在整块平移下不变。
+* [Cross](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Cross.lean) 将实最大相关界用于两个复读数的四对实坐标。[ClusterForm](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ClusterForm.lean) 将有限格点协方差传到题面聚簇差，给出任意平移下一致的二阶矩控制。
+
 ## 接续
 
 * 对 $N\ge2$ 在体磁化起点证明同一周期聚点的纯性及有限源压强上界。压强剩余输入是单轴倾斜下的纵横协方差比较，见研究稿 `os/vector/branch.md` 式 (2)、`ising-ii/signed.md` 式 (1) 与 `ising-ii/lorentz.md` 式 (6)。不预设不同临界阈值相等或全体 Gibbs 态唯一。
