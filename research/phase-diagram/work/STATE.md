@@ -25,6 +25,7 @@
 * [Influence](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Influence.lean)、[Oscillation](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Oscillation.lean) 与 [Dobrushin](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Dobrushin.lean) 按自有稿 `5b5c1ac` 的 `work/ising-ii/annulus/temperature.md` 中逐点影响估计，对原格作单点更新。在 $|β|\le 1/1000$ 时每次更新消去被更新点的原振幅，给邻域每点的新增上界至多为该振幅的 $1/32$。对原支撑逐点更新一轮，总上界至少减半。`unique_gibbs_high_temperature` 对所有 $N$ 证明此区间内全体 Gibbs 态唯一。
 * [HighTemperature](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/HighTemperature.lean) 的 `classify_high_temperature`、`zero_high_temperature`、`continuousAt_high_temperature` 和 `exists_unique_free_high_temperature` 给出同区间的全部分类条款、零磁化、连续性和全列自由极限存在唯一。`criticalBeta_pos_iff_ordered` 将临界点严格正性等价为有序点存在，有序点一旦存在即得 $β_c\ge 1/1000$。`phase_diagram_iff_above` 只需在此区间以上证明有序点存在、连续性、正磁化向上封闭及全部分类。
 * [TwoPoint](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/TwoPoint.lean) 的 `spinTwoPoint ν x` 取原点和 $x$ 的自旋点积期望，不除以 $N$。任意自旋律下对律弱连续、绝对值至多一、对角为一。在平移不变时是偶函数，`integral_norm_sq_spin_sum` 给出任意有限支撑实系数向量自旋和的二阶矩公式。
+* [MeanBound](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/MeanBound.lean) 的 `realizes_invariant_mean` 证明每个平移不变平均自旋的支撑值都被某个平移不变 Gibbs 态实现。`sq_spontaneousMagnetization_ge_of_tendsto` 从各连续平均测试的二阶矩下界导出题面最大磁化平方下界。[Period](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Period.lean) 以有限周期构形的均匀平移轨道和 Jensen 不等式证明 `integral_torusMean_le_test`，将全周期平均自旋平方的下界传给每个这样的测试，无需事先假定相分类。
 * 相图的输入是每个正逆温度的平移不变 Gibbs 态。纯相分类和自发磁化连续性已有研究稿。还需独立排除 $\beta>\beta_c$ 时再次出现零磁化。
 
 ## 红外极限
