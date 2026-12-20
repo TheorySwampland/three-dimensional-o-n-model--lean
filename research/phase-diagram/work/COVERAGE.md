@@ -21,7 +21,7 @@ theorem phase_diagram (N : ℕ+) :
 | --- | --- | --- |
 | `exists_unique_critical_free_state` | $1\le N\le4$ 完整。[Result](../../../ONModel3D/StatisticalMechanics/FixedCenter/Result.lean) 证明固定原点的普通自由立方盒沿全部整数半径收敛到平移及内部正交不变的参考律。$N=1,2$ 另有全体非负逆温度的自由极限。任意 $N$ 的自由全列极限至多一个，至少一条子列收敛到 Gibbs 态。[中心面判据](../../../ONModel3D/StatisticalMechanics/CenterPlane/Result.lean)把临界参考律的识别归约到一张固定中心坐标面。[自由柱平方输运](../../critical-state/work/STATE.md#自由柱的平方输运)给出另一项充分判据，所需上界待证。 | $N\ge5$ 时固定原点全部整数半径的存在性。 |
 | `exists_unique_critical_gibbs_state` | $N=1$ 完整。任意 $N$ 都有平移及内部正交不变的临界 Gibbs 态。$N\ge2$ 的临界平移不变 Gibbs 态唯一且在全体 Gibbs 态中纯。$N\le4$ 的 `FixedCenter.critical_stationary_unique` 以已取得的自由极限为比较态。[六面估计](../../critical-state/work/STATE.md#六面相对熵与任意两条周期) 已将临界唯一性扩展到任意两条独立格周期。任意两临界 Gibbs 态的盒相对熵一致为 $o(L^2)$。正逆温度下两相邻层的联合律确定全律。[有限方向观测](../../critical-state/work/STATE.md#有限方向观测与整格恢复) 有对所有原态通用的整格恢复核。 | $N\ge2$ 时仍需覆盖没有平移不变假设的所有临界 Gibbs 态。 |
-| `phase_diagram` | 任意 $N$ 有 $1/1000\le β_c(N)\le (1.517281/6) N<0.2529N$，见 [Result](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Walk/Result.lean)。充分低温下有序，且 $β\to\infty$ 时 $m_*\to1$。正逆温度下最大长度的每个磁化向量各有唯一平移不变 Gibbs 态，态族连续且逐点纯。零磁化区完整分类。$N=2$ 全题已证。$N\ge2$ 的分类、连续性和临界零磁化已证。$N=1$ 正磁化区及临界分类已证。 | $N=1$ 有序遍历态达到最大长度。$N\ge3$ 排除重入。 |
+| `phase_diagram` | 任意 $N$ 有 $1/1000\le β_c(N)\le (1.517281/6) N<0.2529N$，见 [Result](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Walk/Result.lean)。$N\ge2$ 有 $N/(6-N/(N+2))<\beta_*\le β_c(N)$，$N=2$ 有 $4/11<\beta_\chi=\beta_*$，见[周期磁化率与有序集边界](STATE.md#周期磁化率与有序集边界)。充分低温下有序，且 $β\to\infty$ 时 $m_*\to1$。正逆温度下最大长度的每个磁化向量各有唯一平移不变 Gibbs 态，态族连续且逐点纯。零磁化区完整分类。$N=2$ 全题已证。$N\ge2$ 的分类、连续性和临界零磁化已证。$N=1$ 正磁化区及临界分类已证。 | $N=1$ 有序遍历态达到最大长度。$N\ge3$ 排除重入。 |
 | `goldstone_limit` | [TransverseLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/OrderedPhase/TransverseLimit.lean) 的 `goldstone_limit_of_two_le` 对 $N\ge2$ 给出原题完整结论。任意正逆温度、正磁化的平移遍历 Gibbs 态有全正实尺度的横向自由场极限，含全部混合矩及 $m^2\le βα\le1$。单分量截断二点可和时已有零场全极限。 | $N=1$ 仅余正磁化平移遍历态所有测试的涨落二阶矩趋零，见 `goldstone_limit_iff_scalar_second`。 |
 
 [临界态证明](../../critical-state/work/STATE.md) 与 [相图及有序场证明](STATE.md) 分别列出模块、适用量词及依赖。全称命题均不因特例、条件推论或等价改写而列为完成。
@@ -32,6 +32,7 @@ theorem phase_diagram (N : ℕ+) :
 
 * 对 $N\ge2$ 的任意临界 DLR 态，无对称假设地与参考律比较。对 $N\ge5$ 的普通自由立方盒，另需固定原点的极限识别。自有稿 `96786be` 的 `work/continuity/cap.md`、`7d5f9db` 的 `work/switch/hub.md` 与 `spoke.md` 提供判据，仍缺相应比较不等式或矩收敛。 `65ca409` 和 `dafc055` 的固定平面归约已在 `766026b` 证明，见[临界态进度](../../critical-state/work/STATE.md#中心平面)。仍需 $N\ge5$ 的单面有限窗收敛。`998b48d` 已由 [Directional/Result](../../../ONModel3D/StatisticalMechanics/Directional/Result.lean) 将原第二题等价为未条件化记录同律。带记录的后验唯一性已证，原态的记录同律待证。
 * 对每个 $N>2$、所有 $0<γ<δ$，从 $m_*(γ)>0$ 推出 $m_*(δ)>0$。连续性和低温有序性本身不足以推出该蕴含。
+* 周期磁化率阈值 $\beta_*$ 与有序起点 $\beta_{\rm ord}$ 的比较已得 $\beta_*\le\beta_{\rm ord}$。反向不等式仍缺数学证明，未作为相图的前提。
 
 ## 现有论证的形式化缺口
 

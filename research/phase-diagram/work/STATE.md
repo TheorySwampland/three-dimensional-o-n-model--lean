@@ -59,6 +59,25 @@
 * [PureTwoPoint](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/PureTwoPoint.lean) 的 `tendsto_spinTwoPoint_of_pure` 对任意分量数的平移不变纯 Gibbs 态证明点积二点函数沿余有限滤子趋于磁化长度平方。接入对齐态时可用 `XY.plus_stationary`、`XY.plus_pure`、`XY.plus_gibbs`、`XY.plus_length`，对应自有稿 `work/continuity/environment.md` 的零磁化分支。
 * 相图的输入是每个正逆温度的平移不变 Gibbs 态。纯相分类和自发磁化连续性已有研究稿。$N>2$ 时还需独立排除 $\beta>\beta_c$ 时再次出现零磁化。
 
+## 周期磁化率与有序集边界
+
+[Threshold/Result](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Threshold/Result.lean) 汇总自有稿 `200e1a4` 的 `work/continuity/{star,cut,endpoint,boundary}.md`、`work/os/vector/{fixed,endpoint}.md` 与 `work/infrared/scale.md`。以下声明均在 `QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Threshold`。
+
+[Side](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Threshold/Side.lean) 和 [Definition](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Threshold/Definition.lean) 对每个偶边长 $L\ge4$ 取立方环面，$\chi_L(\beta)$ 对全环面的 $\langle s_0\cdot s_y\rangle$ 求和，含原点，无体积或分量归一。$\beta_*$ 是使 $\sup_L\chi_L(\beta)$ 无界的正逆温度下确界。$X_R$ 则是无限格态的盒和 `Critical.susceptibility`。$\beta_{\rm ord}$ 对应题面的 `criticalBeta`。对全部 $N\ge2$，`threshold_chain` 给出
+
+$$
+\frac N6<\frac{N}{6-N/(N+2)}<\beta_*\le\beta_{\rm ord}\le\frac{1.517281}{6}N.
+$$
+
+* `0e0e1f5` 的 [Eliminate](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Threshold/Eliminate.lean) 用球面矩先积分原点。[Power](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Threshold/Power.lean) 展开 $|H|^2-6\beta^2$ 后逐阶给非负权。[Gain](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Threshold/Gain.lean) 用递减权的协方差控制各阶系数，严格比较保留正逆温度下一次项。[High](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Threshold/High.lean) 的 `chi_contraction` 由六个方向求和，`cutoff_lt_betaStar` 将严格收缩延至显式分界右侧。
+* `6ab9cf4` 的 [Boundary](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Threshold/Boundary.lean) 复用 `Critical.Cut.ordered_state`、`Critical.dyadicPairBound` 与各向同性态唯一性。对有序集闭包内任一正点，`stationary_closure` 给每个平移不变 Gibbs 态的二点不可和与 $X_R\ge NR/(12e^2\beta)$。[Exhaustion](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Threshold/Exhaustion.lean) 先固定窗口才扩大边长，`tendsto_chi_of_closure` 允许任意逆温度列趋于该点，偶边长以任意方式趋于无穷。
+* `4ba8a0c` 的 [Twist](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Threshold/Twist.lean) 与 [Ward](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Threshold/Ward.lean) 只要求割邻域及测试点投影单射。[Representative](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Threshold/Representative.lean) 为同一有限环面的任意外点选择代表。[Sum](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Threshold/Sum.lean) 对双端切面式逐点求和，[Finite](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Threshold/Finite.lean) 将严格收缩转成整和收敛。[Stable](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Threshold/Stable.lean) 对充分大的全部环面给出共同的几何衰减因子。
+* `7763eaf` 的 [Endpoint](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Threshold/Endpoint.lean) 证明无界集合闭且有最小元 $\beta_*$。对任一正逆温度，`unbounded_iff_stationary` 给出该点属于无界集合当且仅当任一指定平移不变 Gibbs 态的二点不可和。趋于 $\beta_*$ 时 `tendsto_chi_star` 给 $\chi_L\to\infty$，趋于严格下侧任意正点时 `tendsto_chi_of_lt` 给整和趋于无限格总和。均对任意滤子、变温和全体偶边长成立。[Common](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Threshold/Common.lean) 将 $2\le N\le4$ 的固定中心普通自由极限接至同一态。
+* `975197d` 的 [Free](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Threshold/Free.lean) 按零场 XY 自由态独立定义 $\beta_\chi$，旧集合保留 $\beta=0$。[Zero](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Threshold/Zero.lean) 证明零逆温度二点可和，[Planar](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Threshold/Planar.lean) 的 `freeDivergence_eq` 识别两集合，`betaStar_eq_betaChi` 给 $4/11<\beta_\chi=\beta_*\le\beta_{\rm ord}$ 中的等式。偶极矩单调性给两集合均为 $[\beta_\chi,\infty)$。[Left](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Threshold/Left.lean) 复用 `XY.leftContinuous_freeState` 与 `XY.freeState_eq_isotropic`，得到从左逼近的态极限及磁化率发散。
+* `810a9c6` 的 `state_at_star` 和 `state_at_frontier` 覆盖 $\beta_*$ 及有序集的每个边界点。平移不变 Gibbs 态唯一，在全 Gibbs 集中纯且内部正交不变。同一态满足上述线性下界、[Point](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Threshold/Point.lean) 的 $0\le g(x)\le375/(1+\operatorname{dist}(x,0))$ 及 [Window](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Threshold/Window.lean) 的 $X_R/R^2\le C X_r/r^2$，其中 $1\le r\le R$。结论未使用有序集为区间的假设。
+
+本批 51 个模块的 212 条公开声明及结构投影经原生严格导入、`#check @`、`#print axioms` 与实际来源核验。另按两个下确界的展开式、$\beta=0$、$N=4$ 普通自由极限、$N=5$ 变温偶周期极限和任意有序集边界点作实例核验。仍无 $\beta_{\rm ord}\le\beta_*$ 的一般证明。两分量的自由与周期阈值等式不包含该反向不等式。
+
 ## 零磁化与最大磁化
 
 * [ZeroMagnetization](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/ZeroMagnetization.lean) 复用临界场的 `Critical.zeroPhase_of_three` 和一、两分量结果。对所有 $N$ 和 $β>0$，`stationary_unique_iff_zero` 证明平移不变 Gibbs 态唯一当且仅当 $m_*=0$。此时唯一态在全 Gibbs 集中纯，内部正交不变。严格下侧已有完整分类。临界处分类等价于 $m_*=0$，也等价于磁化在临界点连续。
