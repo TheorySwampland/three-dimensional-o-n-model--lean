@@ -13,6 +13,8 @@
 * [Reduction](../../../ONModel3D/StatisticalMechanics/Reduction.lean) 的 `exists_unique_free_iff_cauchy` 和 `exists_unique_free_iff_cluster` 把第一题分别等价为各固定柱读数的 Cauchy 性和自由盒聚点至多一个。`critical_gibbs_state_iff` 把第二题等价为全体临界 Gibbs 态两两相等。`gibbs_unique_iff_observe` 只需逐柱测试比较。`exists_unique_critical_free_state_of_gibbs_unique` 由同一条件推出第一题。`tendsto_volume_of_unique` 还给出任意耗尽、任意边界和收敛温度下的全列收敛。
 * [Averaging](../../../ONModel3D/StatisticalMechanics/Averaging.lean) 的 `exists_translationInvariant_gibbs` 对任意实逆温度给出平移不变 Gibbs 态。沿单个平移作平均后利用紧性同时施加所有平移。`exists_translationInvariant_gibbs_of_lower_bound` 保留一个连续测试在所有平移下的共同下界。
 * [Window](../../../ONModel3D/StatisticalMechanics/Window.lean) 的 `marginal_eq_withDensity` 与 `marginal_equivalent_reference` 由窗口自身的重采样等式得到边缘律相对于独立球面测度的严格正连续密度。密度在逆温度和构形律的弱拓扑下按一致范数连续。`eventually_forall_volume_window` 对任意耗尽、边界、延拓及收敛逆温度，将弱收敛升级为各固定窗口内的全变差收敛，允许在一致有界的 Borel 测试族上同时取极限。
+* [Specification](../../../ONModel3D/StatisticalMechanics/Specification.lean) 的 `gibbs_iff_specification` 将题面 DLR 等价为各有限体积概率核作用后全律不变。`integral_update_of_gibbs` 对任意可积的全构形测试成立。`norm_sub_le_of_update` 用确定外界读数的振幅控制任意两 Gibbs 态的期望差。
+* [Boundary](../../../ONModel3D/StatisticalMechanics/Boundary.lean) 的 `common_mean_iff_oscillation` 对每个固定有界 Borel 柱测试证明所有 Gibbs 期望相等恰好等价于逐盒对所有确定边界的振幅趋零。`critical_iff_boundary_oscillation` 无附加条件地等价改写第二题。`uniform_window_of_unique` 在唯一时允许任意边界向量、延拓和窗口内单位有界测试同时变化。`gibbs_unique_iff_oscillation` 及 `free_iff_windowMean` 允许改用能在 Gibbs 态中识别一个给定律的有界 Borel 测试族，分别对应任意边界和固定原点自由立方盒，所需识别性是显式前提。
 
 ## 单分量
 
