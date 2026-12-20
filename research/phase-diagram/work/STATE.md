@@ -17,6 +17,7 @@
 * [Barycenter](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Barycenter.lean) 的 `phaseMixture_exists` 从相族的弱连续性和覆盖遍历态推出每个平移不变 Gibbs 态的混合表示。证明将 Krein–Milman 定理用于期望坐标，利用混合像的紧性和凸性。`classify_of_continuous_family` 将事件可测、混合分布存在唯一性及实现性完整接入题面。
 * [Classification](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Classification.lean) 的 `classification_iff` 将题面的完整分类等价为三项逐遍历态结论，即磁化长度皆为最大值、给定磁化向量的遍历态唯一、遍历态在全体 Gibbs 态中极端。固定最大向量的平移不变态构成暴露面，从而遍历唯一性推出该面仅有一个态，闭图给出相族的弱连续性。
 * [Temperature](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Temperature.lean) 的 `phase_diagram_iff` 保留相图完整量词，将温度部分归约到小逆温度区间零磁化、至少一个正磁化点、正磁化集向上封闭、正逆温度上的遍历 Gibbs 态图闭。已证分类时，图闭与自发磁化连续等价。`ordered_interval` 不要求磁化值本身单调。
+* [Mixing](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Mixing.lean) 的 `ergodic_of_smallCovariance` 只需每对连续柱测试的协方差在某个位移上任意小。[Correlation](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Correlation.lean) 直接使用通用格点库 `e4b2ad52` 的 `maximal_correlation_bound_explicit`，以常数 $300$ 在取态的极限前一致选定位移。若所有遍历态满足原库的 `IsReflectionPositiveState`，则正逆温度上的遍历图闭；若它们还都达到最大磁化长度，则自发磁化连续。原库前提含平移混合、空间立方对称以及坐标和面对角反射正性。
 * 相图的输入是每个正逆温度的平移不变 Gibbs 态。纯相分类和自发磁化连续性已有研究稿。还需独立排除 $\beta>\beta_c$ 时再次出现零磁化。
 
 ## 红外极限
