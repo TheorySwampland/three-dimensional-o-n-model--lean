@@ -184,6 +184,8 @@
 
 * [CutCharge](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CutCharge.lean) 在两枚正荷、两枚负荷上逐槽取项。[CutLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CutLimit.lean) 保留两个独立负权，优化后消去正则化参数，并将 $N^2$ 倍的四点实部界沿周期弱极限传递。[CutRotation](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CutRotation.lean) 和 [CutCross](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CutCross.lean) 经共同 $\pi/4$ 旋转和坐标交换，将两个交叉矩之差的绝对值控制在四点荷实部的四分之一内。对应自有稿 `continuity/cut.md` 式 (6) 至 (8) 的四点输入，提交 `8fa400d`。
 
+* [CutWard](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CutWard.lean) 直接复用 `Infrared.gibbs_variation` 在无限格 Gibbs 态上以区域指示函数为角速度，得到切面电流等式。[CutBound](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CutBound.lean) 给出式 (7) 和 (8) 的单步估计。[CutCount](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CutCount.lean) 对连续半径的跨边分别按起点和终点计数，每点至多六次。[CutDecay](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CutDecay.lean) 给出严格收缩时的几何衰减和可和性，以及反向推论 `Cut.Bound.linear`，二点不可和时对所有 $R$ 有 $X_R\ge NR/(12 e^2\beta)$。
+
 ## 接续
 
 * 对 $N\ge3$ 在体磁化起点证明同一周期聚点的纯性。压强界可由单轴倾斜下的纵横协方差比较得到，见研究稿 `os/vector/branch.md` 式 (2)、`ising-ii/signed.md` 式 (1) 与 `ising-ii/lorentz.md` 式 (6)。两分量已由 `os/cluster.md` 的振幅比较和偶矩递推闭合压强界。不预设不同临界阈值相等或全体 Gibbs 态唯一。
