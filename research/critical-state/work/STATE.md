@@ -65,8 +65,25 @@
 * [Bridge](../../../ONModel3D/StatisticalMechanics/Prism/Bridge.lean) 的 `Transfer.bridge` 与 `Transfer.variation` 使用正性和可逆性。[Center](../../../ONModel3D/StatisticalMechanics/Prism/Center.lean) 的 `center_test_bound` 控制 $(-1,0)$ 与 $(0,1)$ 两对中心片的读数差。若测试绝对值不超过 $M$，差的平方至多 $8M^2$ 乘 `middle N hβ k n`。[Stationary](../../../ONModel3D/StatisticalMechanics/Prism/Stationary.lean) 用相邻两层恢复和立方对称，沿任何趋于无穷的半径序列只需一个轴的中心熵差趋零。
 * [Criterion](../../../ONModel3D/StatisticalMechanics/Prism/Criterion.lean) 的 `exists_unique_critical_free_state_of_middle` 已在 `2d6f299` 核对临界参数、原题存在唯一量词及公理，并复查在 $N\ge5$ 直接写出 $D_n-D_{n+1}$ 的类型，以及从该输入到单面判据的连接。这里需要指定位置的熵差趋零。总和界不能代替这个输入。
 
+## 自由柱的半整数采样
+
+自有稿 `229f800` 的 `work/ising-ii/prism/layer.md` 第 31–78 行及 `sampling.md` 已按普通自由端、长度计键的约定接入。固定坐标轴 $k$，令 $P_L(n)$ 为半径 $L$ 的横截面上 $n+1$ 层的对数配分。[Rate](../../../ONModel3D/StatisticalMechanics/Prism/Spectrum/Rate.lean) 的 `Spectrum.Rate` 只需有整数 $r_L\to\infty$ 最终满足 $r_L<L$，并且
+
+$$
+\frac{P_L(2L+2r_L)+P_L(2L-2r_L)-2P_L(2L)}{2r_L}
+ -2\log r_L\longrightarrow-\infty .
+$$
+
+* [Tensor](../../../ONModel3D/StatisticalMechanics/Prism/Spectrum/Tensor.lean) 和 [Local](../../../ONModel3D/StatisticalMechanics/Prism/Spectrum/Local.lean) 用核的 Cauchy 不等式及偏积分给出与总截面无关的插入界。[Cyclic](../../../ONModel3D/StatisticalMechanics/Prism/Spectrum/Cyclic.lean) 通过固定 Ising 依赖 `556d5061` 的 `HankelPositive.exists_hausdorff_measure` 表示缩放后的配分矩。[Representation](../../../ONModel3D/StatisticalMechanics/Prism/Spectrum/Representation.lean) 与 [Interpolation](../../../ONModel3D/StatisticalMechanics/Prism/Spectrum/Interpolation.lean) 在首尾向量生成的循环子空间延拓双线性型，[Pressure](../../../ONModel3D/StatisticalMechanics/Prism/Spectrum/Pressure.lean) 的实指数插值包含谱在零点有原子的情形。[Cube](../../../ONModel3D/StatisticalMechanics/Prism/Spectrum/Cube.lean) 精确识别半整数 $j+1/2$ 所读的两层是 $j,j+1$。
+* [Strip](../../../ONModel3D/StatisticalMechanics/Prism/Sampling/Strip.lean) 与 [Moments](../../../ONModel3D/StatisticalMechanics/Prism/Sampling/Moments.lean) 由移线和 Fourier 反演读出平滑后的矩。[Truncation](../../../ONModel3D/StatisticalMechanics/Prism/Sampling/Truncation.lean) 只在实轴截断正弦级数。[Quadrant](../../../ONModel3D/StatisticalMechanics/Prism/Quadrant.lean) 与 [Spectral](../../../ONModel3D/StatisticalMechanics/Prism/Sampling/Spectral.lean) 用四象限增长界和支撑避开的测试定位极限。[Limit](../../../ONModel3D/StatisticalMechanics/Prism/Sampling/Limit.lean) 在同一子列处理平移后的所有测试，[Point](../../../ONModel3D/StatisticalMechanics/Prism/Sampling/Point.lean) 与 [Localization](../../../ONModel3D/StatisticalMechanics/Prism/Sampling/Localization.lean) 用 Fourier 积分范数和缩放证明该泛函由原点取值决定。[Constant](../../../ONModel3D/StatisticalMechanics/Prism/Sampling/Constant.lean) 的 `Sampling.Samples.exists_constant` 证明两侧半整数样本全都收敛到同一常数，前提包括各固定样本已有极限。
+* `Spectrum.Rate.stationary` 对给定半径子列的每个自由聚点证明全平移不变。[Threshold](../../../ONModel3D/StatisticalMechanics/Prism/Spectrum/Threshold.lean) 中的 `rate_of_gap` 和 `rate_of_end_bound` 分别接入一阶差分和端部交比的上界。取 $r_L=\lfloor L/2\rfloor$ 时，只需一项有限交比
+  $$
+  \frac{P_L(L)+P_L(3L)-2P_L(2L)}{L}-2\log L\longrightarrow-\infty .
+  $$
+  [SamplingCriterion](../../../ONModel3D/StatisticalMechanics/Prism/SamplingCriterion.lean) 的 `exists_unique_critical_free_state_of_cross` 和 `exists_unique_critical_free_state_of_secant` 证明任一对应输入在临界温度、$N\ge2$ 下给出原题。已在 `ece0a78` 按 $N\ge5$ 展开 $L,2L,3L$ 三个长度核型。采样及谱表示共 66 个模块、253 个声明，均核过来源与公理。$O(L\log^2 L)$ 的交比上界还不足以推出此处所需的极限。
+
 ## 接续
 
 本单元只负责把已有数学证明译成 Lean、补充标准引理和原生核验。未解的数学问题交由研究端处理，按本机自有稿件的提交、路径、段落与适用范围接收新论证。证明中不得假定待证结论，保持题面和来源隔离。
 
-对 $N\ge2$，研究稿中的分类针对平移不变 Gibbs 态。平行层论证需要两轴平移不变。零场深内点比较覆盖 $N=2,3,4$。$N\ge5$ 的自由盒固定原点识别和 $N\ge2$ 的任意临界 Gibbs 态唯一性仍缺数学论证。单分量的正边界序不能直接用于一般球面自旋。 单面判据尚缺 $N\ge5$ 的平面收敛。自由柱自有稿 `229f800` 的 `work/ising-ii/prism/bridge.md` 第 (1) 式仍需指定中心熵差趋零，`sampling.md` 末节仍需压强割线的界。
+对 $N\ge2$，研究稿中的分类针对平移不变 Gibbs 态。平行层论证需要两轴平移不变。零场深内点比较覆盖 $N=2,3,4$。$N\ge5$ 的自由盒固定原点识别和 $N\ge2$ 的任意临界 Gibbs 态唯一性仍缺数学论证。单分量的正边界序不能直接用于一般球面自旋。单面判据尚缺 $N\ge5$ 的平面收敛。自由柱自有稿 `229f800` 的 `work/ising-ii/prism/bridge.md` 第 (1) 式仍需指定中心熵差趋零，`sampling.md` 末节仍需上述压强割线的界。
