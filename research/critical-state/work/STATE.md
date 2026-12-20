@@ -1,6 +1,6 @@
 # 证明进度
 
-[两条目标](../input/README.md)在 $N=1$ 已证明，第一题另在 $N=2$ 已证明，对任意正整数 $N$ 的完整证明均待完成。以下模块用仓根的 Lake 环境原生严编，所列已核定理的公理仅为 `propext`、`Classical.choice`、`Quot.sound`。
+[两条目标](../input/README.md)在 $N=1$ 已证明，第一题另在 $N=2,3,4$ 已证明，对任意正整数 $N$ 的完整证明均待完成。以下模块用仓根的 Lake 环境原生严编，所列已核定理的公理仅为 `propext`、`Classical.choice`、`Quot.sound`。
 
 ## 任意正整数维数
 
@@ -39,10 +39,17 @@
 
 ## 最大磁化与临界分类
 
-[ZeroMagnetization](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/ZeroMagnetization.lean) 的 `stationary_unique_iff_zero` 和 `stationary_pure_of_zero` 适用于所有有限 $N$、$β>0$。[MaximalPhase](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/MaximalPhase.lean) 证明即使 $m_*>0$，最大长度的每个向量也各自确定唯一平移不变 Gibbs 态，且其在全体 Gibbs 态中纯。临界平移不变分类与 $m_*(β_c)=0$ 等价。[ContinuousDiagram](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/ContinuousDiagram.lean) 的 `zero_at_critical_of_two_le`、`stationary_eq_of_le_critical_of_two_le` 和 `critical_pure_of_two_le` 覆盖全部 $N\ge2$。其中三分量使用 [Three/Classification](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Three/Classification.lean)。同一入口的 `tendsto_periodic_of_two_le` 给出局部最终单射的有限周期商在逆温度同时趋于任一正值时的全列极限。普通自由盒仍须另证固定中心比较。对 $N\ge2$ 还须处理没有平移不变性的临界 Gibbs 态。
+[ZeroMagnetization](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/ZeroMagnetization.lean) 的 `stationary_unique_iff_zero` 和 `stationary_pure_of_zero` 适用于所有有限 $N$、$β>0$。[MaximalPhase](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/MaximalPhase.lean) 证明即使 $m_*>0$，最大长度的每个向量也各自确定唯一平移不变 Gibbs 态，且其在全体 Gibbs 态中纯。临界平移不变分类与 $m_*(β_c)=0$ 等价。[ContinuousDiagram](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/ContinuousDiagram.lean) 的 `zero_at_critical_of_two_le`、`stationary_eq_of_le_critical_of_two_le` 和 `critical_pure_of_two_le` 覆盖全部 $N\ge2$。其中三分量使用 [Three/Classification](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Three/Classification.lean)。同一入口的 `tendsto_periodic_of_two_le` 给出局部最终单射的有限周期商在逆温度同时趋于任一正值时的全列极限。对 $N\le4$，普通自由盒的固定中心比较已完成。对 $N\ge2$ 还须处理没有平移不变性的临界 Gibbs 态。
+
+## 固定中心的自由盒
+
+* 自有稿 `27b535f` 的 `work/center-plane/twoblock.md` 用两组一维或二维方向。[Word](../../../ONModel3D/StatisticalMechanics/FixedCenter/Word.lean) 和 [Test](../../../ONModel3D/StatisticalMechanics/FixedCenter/Test.lean) 把两个角向单项式的实部 $F,H$ 组成 $F-H\pm FH$。[Response](../../../ONModel3D/StatisticalMechanics/FixedCenter/Response.lean) 先积分第二块方向，再对第一块用正关联。[Comparison](../../../ONModel3D/StatisticalMechanics/FixedCenter/Comparison.lean) 证明沿第一块实轴提高任意一组非负外场时，两个均值都不减。交换两块及符号即得反向不等式。
+* [Pin](../../../ONModel3D/StatisticalMechanics/FixedCenter/Pin.lean) 将小盒外的有限个自旋固定在同一方向。[Monotone](../../../ONModel3D/StatisticalMechanics/FixedCenter/Monotone.lean) 证明正边界单点磁化随区域扩大不增。[BoundaryLimit](../../../ONModel3D/StatisticalMechanics/FixedCenter/BoundaryLimit.lean) 用平移平均控制共同极限，再用单次反射证明自发磁化为零时每个正边界聚点都内部正交不变。空间平均只用于估计单点均值。
+* [Squeeze](../../../ONModel3D/StatisticalMechanics/FixedCenter/Squeeze.lean) 和 [Limit](../../../ONModel3D/StatisticalMechanics/FixedCenter/Limit.lean) 对任一自由盒聚点的任一固定平移，先固定内盒送外半径趋于无穷，再沿正边界的同一子列扩大内盒。上下界相等。[Equality](../../../ONModel3D/StatisticalMechanics/FixedCenter/Equality.lean) 将两测试相减，经两次反射和复多项式稠密性识别整格概率律。由此取得自由聚点的平移不变性。
+* [Result](../../../ONModel3D/StatisticalMechanics/FixedCenter/Result.lean) 的 `exists_unique_critical_free_state_of_le_four` 是第一题加 $N\le4$。更一般地，`free_of_zero_of_le_four` 只需 $β>0$ 和 $m_*=0$。第二题的 `critical_stationary_unique` 仍需比较态平移不变。`00889db` 在原生 Lean 中核过原题加维数界及 $N=3,4$ 两个实例，24 个模块的 115 个声明来源与公理均已核验。
 
 ## 接续
 
 本单元只负责把已有数学证明译成 Lean、补充标准引理和原生核验。未解的数学问题交由研究端处理，按本机自有稿件的提交、路径、段落与适用范围接收新论证。证明中不得假定待证结论，保持题面和来源隔离。
 
-对 $N\ge2$，研究稿中的分类针对平移不变 Gibbs 态。平行层论证需要两轴平移不变。零场深内点比较覆盖 $N=2,3,4$。$N\ge5$ 的自由盒固定原点识别及任意 Gibbs 态唯一性仍缺数学论证。单分量的正边界序不能直接用于一般球面自旋。 自有稿 `65ca409` 的 `work/center-plane/diamond.md` 第 (1) 式把普通自由盒极限识别归约为固定中心平面的有限窗比较，尚缺 $N\ge5$ 的平面收敛。
+对 $N\ge2$，研究稿中的分类针对平移不变 Gibbs 态。平行层论证需要两轴平移不变。零场深内点比较覆盖 $N=2,3,4$。$N\ge5$ 的自由盒固定原点识别和 $N\ge2$ 的任意临界 Gibbs 态唯一性仍缺数学论证。单分量的正边界序不能直接用于一般球面自旋。 自有稿 `65ca409` 的 `work/center-plane/diamond.md` 第 (1) 式把普通自由盒极限识别归约为固定中心平面的有限窗比较，尚缺 $N\ge5$ 的平面收敛。
