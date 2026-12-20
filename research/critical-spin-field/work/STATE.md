@@ -182,6 +182,8 @@
 
 * [Vacuum/Density](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Vacuum/Density.lean) 已将联合正性化至带标签乘积词，[Vacuum/Multiplet](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Vacuum/Multiplet.lean) 从乘积正性、乘积聚簇及其他 Wightman 字段组装同一真空表示和题面多重场。[Reconstruction/ComplexTime](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Reconstruction/ComplexTime.lean) 建立共同反射空间上的复时间半群，[Rotation/Mirrors](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Rotation/Mirrors.lean) 由同一联合极限取三种法向的反射空间。
 
+* [MeshReconstruction](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/MeshReconstruction.lean) 的 `JointMeshLimit.mirrors` 用同一矩族给出坐标和正负斜面反射空间。`JointMeshLimit.reconstruct` 在有序图连续密度和逐阶角带条件下，从实点词、自伴插入、时间截断、接触推广到联合 Wick 和 Wightman，保持原网格、场律和全部混合矩。`ReflectedSpinInput.qft_of_reconstruction` 用同一归一化将任意网格分支与记录尺度上的全分量非零二点分支合并。
+
 ## 切面
 
 * [CutCharge](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CutCharge.lean) 在两枚正荷、两枚负荷上逐槽取项。[CutLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CutLimit.lean) 保留两个独立负权，优化后消去正则化参数，并将 $N^2$ 倍的四点实部界沿周期弱极限传递。[CutRotation](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CutRotation.lean) 和 [CutCross](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CutCross.lean) 经共同 $\pi/4$ 旋转和坐标交换，将两个交叉矩之差的绝对值控制在四点荷实部的四分之一内。对应自有稿 `continuity/cut.md` 式 (6) 至 (8) 的四点输入，提交 `8fa400d`。
