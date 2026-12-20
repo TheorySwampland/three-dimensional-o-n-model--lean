@@ -20,6 +20,7 @@
 * [Mixing](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Mixing.lean) 的 `ergodic_of_smallCovariance` 只需每对连续柱测试的协方差在某个位移上任意小。[Correlation](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Correlation.lean) 直接使用通用格点库 `e4b2ad52` 的 `maximal_correlation_bound_explicit`，以常数 $300$ 在取态的极限前一致选定位移。若所有遍历态满足原库的 `IsReflectionPositiveState`，则正逆温度上的遍历图闭；若它们还都达到最大磁化长度，则自发磁化连续。原库前提含平移混合、空间立方对称以及坐标和面对角反射正性。
 * [Tilt](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Tilt.lean) 与 [Pure](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Pure.lean) 的 `tendsto_exterior_covariance` 用一对相反的有界密度扰动和极端性，证明固定连续测试与一致有界、支集逃向无穷的任意连续柱测试的协方差趋零，不要求纯态平移不变。
 * [StrongMixing](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/StrongMixing.lean) 的 `tendsto_covariance_of_pure` 把上述结论延拓至平移不变纯 Gibbs 态上的任意两个平方可积函数，给出沿余有限滤子的平移混合。`reflectionPositive_of_pure` 因而只需另外提供空间立方对称、坐标及面对角反射正性。
+* [PureMixture](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/PureMixture.lean) 的 `eq_of_pure_mixture` 将纯 Gibbs 混合律识别为满支撑混合分布下连续族的每个成员。[Haar](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Haar.lean) 构造内部实正交群的归一 Haar 概率以及连续测试的群平均。`eq_of_pure_average` 对任何 Gibbs 态证明，若它的正交平均是纯态，则原态等于该平均，不需要原态满足平移或转动不变。
 * 相图的输入是每个正逆温度的平移不变 Gibbs 态。纯相分类和自发磁化连续性已有研究稿。还需独立排除 $\beta>\beta_c$ 时再次出现零磁化。
 
 ## 红外极限
