@@ -44,6 +44,8 @@
 
 * [OppositeAxes](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/OppositeAxes.lean) 将两分量比较传到周期商及弱极限。[AxisPowers](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/AxisPowers.lean) 处理有限非负系数的卷积幂。[Ward](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Ward.lean) 的 `ward_function` 同时给出指数型和幂函数恒等式。[AxisWick](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/AxisWick.lean) 从任意一对正交轴的乘积比较得到精确偶矩递推，经 `componentPressure_of_wick` 得全分量压强界。
 
+* [SourceFold](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/SourceFold.lean) 按周期投影的纤维求和。给定任意一对分量的 `Charge.HasPairBound`，由等源特例推出全分量有符号压强界。`pressure_of_dyadic_pair` 沿变温弱收敛传递，不要求投影在源支撑上单射。
+
 ## 联合矩分布
 
 * [Weight](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Weight.lean) 和 [Factorial](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Factorial.lean) 用压强界控制两种符号的衰减权读数。`integral_decay_product_le` 给所有阶数、分量词及截断共用的 $A(n!)^2$ 上界。
@@ -157,6 +159,8 @@
 ## 分离旋转
 
 * [InsertionInput](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/InsertionInput.lean) 的 `JointSeparatedBound` 与 `JointInsertionChainBound` 固定自有稿 `os/angular.md` 式 (2) 至 (5) 在同一极限场律上的待证接口。双荷源、分离旋转、联合重构和共同真空分别由 `Charge/`、`Rotation/`、`Reconstruction/` 和 `Vacuum/` 维护。定位与有限核论证已由 t1jj 补入 `os/needle.md` 和 `os/contraction.md`，提交 `cd06bb9`。
+
+* `os/angular.md` 式 (4) 在一般 $N$ 所需的逐点比较 $g(x)\le C X_l/l^3$ 已请 t1jj 核对已有数学来源。任意块最大相关的单点推论单独只给出 $C/l$。
 
 ## 接续
 
