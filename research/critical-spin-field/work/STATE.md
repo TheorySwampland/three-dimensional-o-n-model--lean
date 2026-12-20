@@ -186,10 +186,13 @@
 
 * [CutWard](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CutWard.lean) 直接复用 `Infrared.gibbs_variation` 在无限格 Gibbs 态上以区域指示函数为角速度，得到切面电流等式。[CutBound](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CutBound.lean) 给出式 (7) 和 (8) 的单步估计。[CutCount](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CutCount.lean) 对连续半径的跨边分别按起点和终点计数，每点至多六次。[CutDecay](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CutDecay.lean) 给出严格收缩时的几何衰减和可和性，以及反向推论 `Cut.Bound.linear`，二点不可和时对所有 $R$ 有 $X_R\ge NR/(12 e^2\beta)$。
 
+* [BulkPressure](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/BulkPressure.lean) 复用任意两个 Gibbs 窗的密度比较和已有平铺，由可和参考态的单轴压强上界得同温一切平移不变态磁化为零。[CutThreshold](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CutThreshold.lean) 在单对荷源可用的每个有序温度选取周期聚点，沿有序温度列逼近题面下确界。若该点的各向同性平移态唯一，`Cut.critical_linear` 得到上述显式线性下界。`Cut.critical_not_summable` 只在磁化为零的分支用各向同性唯一性。对应 `os/vector/fixed.md` 式 (2) 和 `continuity/boundary.md`。
+
 ## 接续
 
 * 对 $N\ge3$ 在体磁化起点证明同一周期聚点的纯性。压强界可由单轴倾斜下的纵横协方差比较得到，见研究稿 `os/vector/branch.md` 式 (2)、`ising-ii/signed.md` 式 (1) 与 `ising-ii/lorentz.md` 式 (6)。两分量已由 `os/cluster.md` 的振幅比较和偶矩递推闭合压强界。不预设不同临界阈值相等或全体 Gibbs 态唯一。
-* 完成多标签 OS 到共用物理空间的 Wightman 重构。
+* 多标签重构沿 `os/time.md` 提供的截断链和时间曲线进行。共同真空、全 Wick 延拓、正性、厄米性、聚簇、局域性和谱支撑已有向量接口。仍须核对同一极限给出连续有序点词、截断及旋转所需的全部输入。
+* 一般 $N\ge3$ 的零磁化投影唯一与受控分解按 `os/vector/activate.md`、`continuity/resample.md` 提交 `fd05cba` 分段进行。投影比较由 `Activation/` 接，平稳替换与单轴符号由 `Replacement/` 接，两隐藏方向的比较留在本端。临界选态还需证明零磁化或直接证明下侧极限的纯性。
 * `SeparatedRotations` 只要求避开所有碰撞面的紧支测试。多标签分离旋转的自有论证已由 t1jj 补入 `os/angular.md`，提交 `f09420b`。`os/contact.md` 式 (1) 至 (4) 的推广已完成。
 
 ## 核验
