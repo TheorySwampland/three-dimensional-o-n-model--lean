@@ -196,7 +196,17 @@ $$
 
 本单元只做已有论证的 Lean 翻译、定义转换、标准引理和原生核验。实质数学缺口按最小式、量词、上下文和出处直接交研究端处理，收到本机自有稿件版本、路径及适用范围后再接入。单分量先从本机索引和固定证明树核对 Ising I、II 的最强已证结果。保持文献隔离，沿用仓根 Lake 和既有依赖。临界自旋场目录由独立工作区维护。
 
-相图仍缺 $N=1$ 有序遍历态的最大长度和 $N\ge3$ 排除重入。有序场余 $N=1$ 的二阶矩衰减。截断二点可和是已接入的充分条件。
+相图仍缺 $N\ge3$ 排除重入。单分量只剩下列两项输入。均取零外场、平移遍历的 Gibbs 态 $\nu$。自有稿 `e5f4a3f` 的 `work/continuity/scalar.md` 第 7 行及第 15–20 行引用外部结果，未给出这两项的证明。
+
+* [EndpointLength](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/EndpointLength.lean) 的 `phase_diagram_one_iff_ordered_length`（`a44f5ab`）需要对每个 $\beta>\beta_{\rm ord}(1)$ 和每个这样的 $\nu$ 证明 $\|\mathbb E_\nu \sigma_0\|=m_*(1,\beta)$。量词包括磁化尚未知的态。已达端点时的唯一性不能排除更短的磁化。
+* [TransverseLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/OrderedPhase/TransverseLimit.lean) 的 `goldstone_limit_iff_scalar_second`（`56fdaa9`）只需对每个 $\beta>0$、$m>0$、$e\in\{-1,1\}$、$\mathbb E_\nu\sigma_0=me$ 和每个实 Schwartz 测试 $f$ 证明
+  $$
+  \lim_{R\to\infty}\mathbb E_\nu\!\left[\left(R^{-5/2}\sum_{x\in\mathbb Z^3}
+  f(x/R)(\sigma_x-me)\right)^2\right]=0.
+  $$
+  $R$ 遍历所有正实数。[ScalarFluctuation](../../../ONModel3D/QuantumFieldTheory/SpinField/OrderedPhase/ScalarFluctuation.lean) 的 `tendsto_scalar_second` 已从截断二点绝对可和推出此式。这里的 $m>0$ 是自旋均值的长度，无正外场假设。
+
+在 `fe9d13f` 上已重新核对两条原等价式以及端点、二阶矩相关结论，共 12 条声明，实际来源和公理均通过。
 
 本地提交 `fd3b68d` 的 `phase_diagram_two` 已用原声明代入 $N=2$ 的完整类型作 `example` 核验，并核对本模块 13 个定理的实际来源和公理。`#print` 确认其直接使用原等价定理及两端能量等式。相图新增的 164 个模块及原 `PlanarClassification` 均通过仓根 Lake 的 `--no-build` 检查。本批额外按实际导入检查了 163 个流模块的 1,563 条具名声明，逐条核对来源，公理未超出上述三项。
 
