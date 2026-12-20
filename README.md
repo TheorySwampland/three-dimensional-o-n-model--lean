@@ -2,11 +2,24 @@
 
 We study the phases and long-distance fluctuations of the nearest-neighbor ferromagnet on $\mathbb Z^3$ for every positive integer $N$. The four targets range from critical Gibbs states to the massless fields in an ordered phase.
 
-The repository has one Lake project. The Ising proof dependency and its statement package are pinned in the Lake manifest. Run `lake build` at its root.
+The repository has one Lake project. The Ising proofs and statements are pinned in the Lake manifest.
 
 * [ONModel3D/Definition.lean](ONModel3D/Definition.lean) contains the fixed definitions of the spin system. The [one-component lemmas](ONModel3D/Definition/Ising.lean) identify the single-site law and bond interaction with those of the Ising model.
 * [Critical state](research/critical-state/ENTRY.md) asks whether centered free cubes converge and whether their limit is the only critical Gibbs state.
 * [Phase diagram and infrared limit](research/phase-diagram/ENTRY.md) asks which homogeneous phases occur and how they fluctuate at large distances.
+
+## Build
+
+The phase diagram uses the maximal correlation bound from the local `lattice-spin-system--lean` repository. With both checkouts in the same parent directory, run these commands at the root of this project.
+
+```sh
+uv run --no-project python script/prepare-maximal-correlation.py
+lake build
+```
+
+For a different checkout location, pass its path to the [preparation script](script/prepare-maximal-correlation.py). Run the script once per checkout and again if the pinned revision in [lakefile.toml](lakefile.toml) changes or the staged sources are removed.
+
+The script reads that Git revision into `.lake/input/`. It moves the lattice definition to the `MaximalCorrelation.Definition` module and adjusts its imports so the Ising package retains the `QFTInfra` module root. The declaration names and proofs are unchanged. Import `MaximalCorrelation.Bound` to use `QFTInfra.LatticeMaximalCorrelation.maximal_correlation_bound_explicit`.
 
 ## Reusing Ising proofs
 

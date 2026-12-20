@@ -13,6 +13,13 @@ git = "https://github.com/TheoryLandscape/three-dimensional-ising-model-lean.git
 rev = "556d5061f6ba8ddf87e684cc077620ae24f5ca06"
 
 [[lean_lib]]
+name = "MaximalCorrelation"
+srcDir = ".lake/input/e4b2ad527df4c95ac2687df623da6aed582ef0c7"
+globs = ["MaximalCorrelation.+"]
+leanOptions.autoImplicit = false
+leanOptions.relaxedAutoImplicit = false
+
+[[lean_lib]]
 name = "ONModel3D"
 globs = ["ONModel3D.+"]
 leanOptions.autoImplicit = false
