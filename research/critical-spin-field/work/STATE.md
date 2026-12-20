@@ -72,6 +72,8 @@
 
 * [Angle](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Angle.lean) 核对角频率与概率 Haar 归一化。[PhaseLaw](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PhaseLaw.lean) 用字符矩识别原条件律，推出法向绝对连续。[TorusDensity](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/TorusDensity.lean) 的 `RepresentsSpinCorrelation.absolutelyContinuous` 依次投影三个坐标，证明三维谱测度相对于整个对偶环面的 Haar 测度绝对连续。输入是同一格点态的 `IsReflectionPositiveState` 和 `IsSpinSymmetric`。
 
+* [CellSpectrum](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CellSpectrum.lean) 将环面密度拉回角频率胞，并按 $(2\pi)^{-3}$ 归一化。`RepresentsSpinCorrelation.spinSpectrum` 验证实密度的全部格点 Fourier 系数、非负性与可积性。`cellDensity_support` 给出胞外为零。接续任务是从条件频率比较得到对同一密度的 `AxialProfile`。
+
 ## 非接触与实时间
 
 * [Record](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Record.lean) 的 `exists_half_drop` 取 $X_n^2/n$ 的纪录。仅有 $X_n\ge cn$ 即可令 $X_{\lfloor n/2\rfloor}\le 3X_n/4$ 沿严格增列成立。若二点有立方对称，正时间外半盒薄层就至少含 $X_n/24$。
