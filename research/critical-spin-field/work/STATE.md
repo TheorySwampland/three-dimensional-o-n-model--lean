@@ -97,10 +97,13 @@
 * [WordProduct](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/WordProduct.lean) 将两个带标签多项式的乘积精确写成联合测试，平方模对应双倍词。[WordControl](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/WordControl.lean) 从统一衰减权证明测试在 Schwartz 拓扑趋零时，读数的极限二阶矩也趋零。该矩在整块平移下不变。
 * [Cross](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Cross.lean) 将实最大相关界用于两个复读数的四对实坐标。[ClusterForm](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ClusterForm.lean) 将有限格点协方差传到题面聚簇差，给出任意平移下一致的二阶矩控制。
 
+* [ReadingRadius](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ReadingRadius.lean) 将支撑半径和任意平移换算到格点距离。[CompactCluster](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/CompactCluster.lean) 对紧支撑联合测试用任意块最大相关界得到 $O(1/\|v\|)$ 聚簇。[Cluster](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Cluster.lean) 分别去掉两块的紧支撑条件。给定 `IsReflectionPositiveState`、单项式非负、压强界和上述联合收敛，`JointConvergence.cluster` 给出全部标签、全部阶及重复点在内的题面聚簇。`JointConvergence.os_of_rotation` 只再需正旋转不变性及同一场律的矩识别，即得 `IsOSMultiplet`。
+
 ## 接续
 
 * 对 $N\ge2$ 在体磁化起点证明同一周期聚点的纯性及有限源压强上界。压强剩余输入是单轴倾斜下的纵横协方差比较，见研究稿 `os/vector/branch.md` 式 (2)、`ising-ii/signed.md` 式 (1) 与 `ising-ii/lorentz.md` 式 (6)。不预设不同临界阈值相等或全体 Gibbs 态唯一。
-* 对每个非零有符号实窗证明方差下界。继续处理联合矩分布的 OS 性质和多标签重构。
+* 对每个非零有符号实窗证明方差下界，并完成多标签重构。
+* 旋转输入待核。研究稿 `continuity/endpoint.md` 和 `os/field.md` 对全欧氏不变性引用 Qiu 定理。任意给定网格允许接触质量，不能直接使用要求无对角质量的标量收尾。已请 t1jj 定位适用于一般标签、含接触项的自有数学论证。
 
 ## 核验
 
