@@ -136,6 +136,8 @@
 
 * [ContactShell](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ContactShell.lean) 用三维立方壳求和。[ContactTile](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ContactTile.lean) 核对负坐标分块、中心距离及扩大块体积。[ComplexVariance](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ComplexVariance.lean) 和 [ContactCorrelation](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ContactCorrelation.lean) 给出 `readVariance_tiles`，在每块读数二阶矩不超过 $B$ 时，半径 $r$ 的块索引盒内总读数方差不超过 $7200B\cdot26(2r+1)^5$。
 
+* [PairTile](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PairTile.lean) 按首个格点精确分块。[ContactScale](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ContactScale.lean) 取 $s\ge16$、$a\le1/s$、块边长 $\lceil 1/(sa)\rceil$。[ContactGap](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ContactGap.lean) 的 `NearPair.variance` 给出任意空间截断下 $C/s$ 方差界。对固定半径和上界、支撑在 $\|x-y\|_\infty\le1/s$ 的任意双标签联合测试族，`JointConvergence.contact_tendsto` 证明同任意余词的极限协方差趋零，覆盖 `os/contact.md` 式 (1) 和 (2)。
+
 ## 接续
 
 * 对 $N\ge2$ 在体磁化起点证明同一周期聚点的纯性及有限源压强上界。压强剩余输入是单轴倾斜下的纵横协方差比较，见研究稿 `os/vector/branch.md` 式 (2)、`ising-ii/signed.md` 式 (1) 与 `ising-ii/lorentz.md` 式 (6)。不预设不同临界阈值相等或全体 Gibbs 态唯一。
