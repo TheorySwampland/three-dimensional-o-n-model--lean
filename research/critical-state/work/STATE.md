@@ -82,6 +82,27 @@ $$
   $$
   [SamplingCriterion](../../../ONModel3D/StatisticalMechanics/Prism/SamplingCriterion.lean) 的 `exists_unique_critical_free_state_of_cross` 和 `exists_unique_critical_free_state_of_secant` 证明任一对应输入在临界温度、$N\ge2$ 下给出原题。已在 `ece0a78` 按 $N\ge5$ 展开 $L,2L,3L$ 三个长度核型。采样及谱表示共 66 个模块、253 个声明，均核过来源与公理。$O(L\log^2 L)$ 的交比上界还不足以推出此处所需的极限。
 
+## 平行层的法向极限
+
+自有稿 `229f800` 的 `work/ising-ii/lateral.md` 和 `work/os/vector/surface.md` 给出平行层论证。已核 `b20d2cd` 的 [Result](../../../ONModel3D/StatisticalMechanics/Lateral/Result.lean)。若 $N\ge2$，临界 Gibbs 态 $\mu$ 具有两条在同一个坐标面内且整线性无关的平移周期，则 `critical_normal_limit` 给出沿该面法向趋于正、负无穷时的平移弱极限，二者都等于平移不变参考态 $\pi$。这里的周期不必是单位向量。任意正逆温度若 $m_*=0$，用 `normal_limit_of_zero`。
+
+* [Rayleigh](../../../ONModel3D/StatisticalMechanics/Lateral/Rayleigh.lean)、[Buffer](../../../ONModel3D/StatisticalMechanics/Lateral/Buffer.lean) 和 [Root](../../../ONModel3D/StatisticalMechanics/Lateral/Root.lean) 在固定截面上用长柱的两端配分函数比控制局部插入，先送两端到无穷远，再作空间平均。[Operator](../../../ONModel3D/StatisticalMechanics/Lateral/Operator.lean) 和 [Packing](../../../ONModel3D/StatisticalMechanics/Lateral/Packing.lean) 控制反对称插入。[Bound](../../../ONModel3D/StatisticalMechanics/Lateral/Bound.lean) 的 `probe_bound` 用窗口相对熵控制平移响应的平方和。普通面积上界已够推出法向平方可和。[Detection](../../../ONModel3D/StatisticalMechanics/Lateral/Detection.lean) 与 [Limit](../../../ONModel3D/StatisticalMechanics/Lateral/Limit.lean) 把响应消失转为聚点的平移不变性。
+* 对任意两条整线性无关的周期，若另有中心盒内 $D(\mu\Vert\pi)=o(L^2)$，则 `critical_eq_of_subarea` 给出 $\mu=\pi$。该额外输入仍须证明。以上 37 个模块的 156 个声明已核来源与公理。
+
+## 反向熵判据
+
+* [Result](../../../ONModel3D/StatisticalMechanics/LayerBridge/Result.lean) 的 `critical_eq_of_reverseRate` 在 $N\ge2$ 临界点，给定 [Rate](../../../ONModel3D/StatisticalMechanics/LayerBridge/Rate.lean) 的 `ReverseRate` 后，证明任意对两条坐标轴单位平移不变的 Gibbs 态等于 $\pi$。设截面为 $B$，层转移为 $T$，间隔为 $r+1$ 条键。[Row](../../../ONModel3D/StatisticalMechanics/LayerBridge/Separation/Row.lean) 把输入精确写成先抽 $x\sim\pi_B$ 再取 $\pi_B$ 对密度 $T^{r+1}(x,y)^2/T^{2r+2}(x,x)$ 的相对熵。要求给定任意 $\epsilon>0$，存在一个 $r$ 使全部充分大的截面上，该平均熵至多 $\epsilon |B|$。
+* [Trial](../../../ONModel3D/StatisticalMechanics/LayerBridge/Trial.lean)、[Lower](../../../ONModel3D/StatisticalMechanics/LayerBridge/Lower.lean) 与 [Speed](../../../ONModel3D/StatisticalMechanics/LayerBridge/Speed.lean) 用平稳单步条件律作有限链试验，只在固定截面上送链长到无穷。原始有限片过程无需满足 Markov 性。[Comparison](../../../ONModel3D/StatisticalMechanics/LayerBridge/Comparison.lean) 和 [PressureTest](../../../ONModel3D/StatisticalMechanics/LayerBridge/PressureTest.lean) 用两端固定的传递核给上界，[Approximation](../../../ONModel3D/StatisticalMechanics/LayerBridge/Approximation.lean)、[Difference](../../../ONModel3D/StatisticalMechanics/LayerBridge/Difference.lean) 以平移网格和相互分离的方块控制边缘项。[Criterion](../../../ONModel3D/StatisticalMechanics/LayerBridge/Criterion.lean) 汇合两侧估计。至 `bc839a9` 共 42 个模块、144 个声明。
+* [Density](../../../ONModel3D/StatisticalMechanics/LayerBridge/Separation/Density.lean) 在侧壁内用 DLR 得到两层和三层连续密度的比较。[Diagonal](../../../ONModel3D/StatisticalMechanics/LayerBridge/Separation/Diagonal.lean) 在相同端点上取对数，两层的上界参考与三层的下界参考可以不同。[Rate](../../../ONModel3D/StatisticalMechanics/LayerBridge/Separation/Rate.lean) 的 `Products.reverseRate` 先固定间隔，再送边长到无穷。[Result](../../../ONModel3D/StatisticalMechanics/LayerBridge/Separation/Result.lean) 的 `critical_eq_of_products` 仍需乘积密度比较。至 `152ac578` 的分离层部分已核 13 个模块、38 个声明。
+
+## 齐向角的有限块比较
+
+自有稿 `9ae63a7` 的 `work/os/vector/patch.md` 第 7–56 行和 `bridge.md` 第 85–95 行。[Result](../../../ONModel3D/StatisticalMechanics/LayerBridge/Patch/Result.lean) 的 `aligned_entropy`、`common_entropy` 在 $\beta>0$、$m_*=0$ 的任意平移不变 Gibbs 态下，分别处理固定齐向外角和独立均匀公共外角。对任意 $\epsilon>0$，当边距 $w$ 充分大时，任意有限观测集 $B$ 与对每个 $x\in B$ 包含 $x+Q_w$ 的域 $D$ 都满足双向 [Transfer](../../../ONModel3D/StatisticalMechanics/LayerBridge/Patch/Transfer.lean) 中的 `TestBound`，误差为 $\epsilon |B|$。测试为只读 $B$ 的任意连续实函数。至 `ab1d440` 共 49 个模块、238 个声明，均核过来源与公理。
+
+* [Cover](../../../ONModel3D/StatisticalMechanics/LayerBridge/Patch/Cover.lean) 对所有偏移求平均，选出相互隔开的块。[Free](../../../ONModel3D/StatisticalMechanics/LayerBridge/Patch/Free.lean) 对两种符号分别施加正负边界夹逼。[Sensitivity](../../../ONModel3D/StatisticalMechanics/LayerBridge/Patch/Sensitivity.lean) 在单点变动时只计该点所在块的测试振幅。[Reading](../../../ONModel3D/StatisticalMechanics/LayerBridge/Patch/Reading.lean) 用平方幅度的随机序和 $b(t)=\sqrt t-\sqrt{1-t}$ 控制误差。[Delta](../../../ONModel3D/StatisticalMechanics/LayerBridge/Patch/Delta.lean) 直接取居中盒的平均读数减其下确界，不在零半径处作除法。
+* [Vanishing](../../../ONModel3D/StatisticalMechanics/LayerBridge/Patch/Vanishing.lean) 用真实外部振幅的正边界磁化支配缩小一层后的读数。[Estimate](../../../ONModel3D/StatisticalMechanics/LayerBridge/Patch/Estimate.lean) 把固定块的连续读数经 `Hidden.Retains` 传回平稳态。[Assembly](../../../ONModel3D/StatisticalMechanics/LayerBridge/Patch/Assembly.lean) 和 [Control](../../../ONModel3D/StatisticalMechanics/LayerBridge/Patch/Control.lean) 给出一致误差，先固定足够大的块长，再选边距。
+* [Chord](../../../ONModel3D/StatisticalMechanics/LayerBridge/Patch/Chord.lean) 与 [LogRatio](../../../ONModel3D/StatisticalMechanics/LayerBridge/Patch/LogRatio.lean) 证明边缘角密度的对数单点弦长常数至多 $6|\beta|$。[Ratio](../../../ONModel3D/StatisticalMechanics/LayerBridge/Patch/Ratio.lean) 对归一化对数比应用测试估计。[Jensen](../../../ONModel3D/StatisticalMechanics/LayerBridge/Patch/Jensen.lean) 先对投影取平均，[Transfer](../../../ONModel3D/StatisticalMechanics/LayerBridge/Patch/Transfer.lean) 用连续测试和其指数分别传递两个方向，[Common](../../../ONModel3D/StatisticalMechanics/LayerBridge/Patch/Common.lean) 对统一旋转取平均。此处只用了有限角积分。平行层的分离密度比较还需单独证明。
+
 ## 接续
 
 本单元只负责把已有数学证明译成 Lean、补充标准引理和原生核验。未解的数学问题交由研究端处理，按本机自有稿件的提交、路径、段落与适用范围接收新论证。证明中不得假定待证结论，保持题面和来源隔离。
