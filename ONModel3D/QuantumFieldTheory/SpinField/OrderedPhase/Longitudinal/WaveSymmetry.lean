@@ -40,6 +40,25 @@ theorem DegreeLE.rotate {d : ℕ} (h : DegreeLE d F)
   | add _ _ ih ig => exact ih.add ig
   | smul _ c ih => exact ih.smul c
 
+theorem maximal_axis_length (hν : Face.IsMaximal β x ν) :
+    ‖magnetization ν‖ = spontaneousMagnetization N β := by
+  rw [hν.mean, norm_smul, Real.norm_of_nonneg (spontaneousMagnetization_mem_Icc N β).1]
+  simp [EuclideanSpace.single, PiLp.norm_single]
+
+theorem maximal_axis_ergodic (hν : Face.IsMaximal β x ν) (hβ : 0 < β) :
+    IsErgodicGibbsState β ν :=
+  ergodic_of_pure hν.stationary
+    (maximal_phase hβ hν.stationary hν.gibbs (maximal_axis_length hν)).1
+
+theorem axis_stabilizer (hν : Face.IsMaximal β x ν) (hβ : 0 < β)
+    (U : SpinSpace N ≃ₗᵢ[ℝ] SpinSpace N) (hu : ∀ v, U v x = v x) :
+    rotateLaw U ν = ν := by
+  have hr : Face.IsMaximal β x (rotateLaw U ν) :=
+    ⟨stationary_rotate U hν.stationary, gibbs_rotate U hν.gibbs, by
+      rw [magnetization_rotate, hu, hν.coordinate]⟩
+  exact (maximal_phase hβ hν.stationary hν.gibbs (maximal_axis_length hν)).2 _
+    hr.stationary hr.gibbs (hr.mean.trans hν.mean.symm)
+
 theorem rotateLaw_eq_of_maximal (hν : Face.IsMaximal β x ν) (hN : 3 ≤ N.val)
     (hβ : 0 < β) (U : SpinSpace N ≃ₗᵢ[ℝ] SpinSpace N) (hu : ∀ v, U v x = v x) :
     rotateLaw U ν = ν := by
@@ -48,12 +67,12 @@ theorem rotateLaw_eq_of_maximal (hν : Face.IsMaximal β x ν) (hN : 3 ≤ N.val
 
 open Sparse (fullSample weightedSample tendsto_full_pair unitNewton_pos)
 
-theorem HasWave.inner_rotate (hw : HasWave (encode N) ν W) (hν : Face.IsMaximal β x ν)
-    (hN : 3 ≤ N.val) (hβ : 0 < β) (U : SpinSpace N ≃ₗᵢ[ℝ] SpinSpace N)
+theorem HasWave.inner_stabilizer (hw : HasWave (encode N) ν W) (hν : Face.IsMaximal β x ν)
+    (hβ : 0 < β) (U : SpinSpace N ≃ₗᵢ[ℝ] SpinSpace N)
     (hu : ∀ v, U v x = v x) (hF : DegreeLE 4 F) (hG : DegreeLE 4 G) :
     ⟪W (F ∘ rotateSpin U),W (G ∘ rotateSpin U)⟫_ℝ = ⟪W F,W G⟫_ℝ := by
   have hr := rotateConfig_measurePreserving U ν
-  rw [rotateLaw_eq_of_maximal hν hN hβ U hu] at hr
+  rw [axis_stabilizer hν hβ U hu] at hr
   have hm (P : Spin N → ℝ) :
       (∫ σ, (P ∘ rotateSpin U) (σ 0) ∂ν.toMeasure) = ∫ σ, P (σ 0) ∂ν.toMeasure :=
     hr.integral_comp (rotateConfig U).measurableEmbedding (fun σ => P (σ 0))
@@ -61,13 +80,19 @@ theorem HasWave.inner_rotate (hw : HasWave (encode N) ν W) (hν : Face.IsMaxima
       fullSample ν (P ∘ rotateSpin U) n σ = fullSample ν P n (rotateConfig U σ) := by
     simp only [fullSample, weightedSample, hm]
     rfl
-  have he := ergodic_of_pure hν.stationary (hν.pure hN hβ)
+  have he := maximal_axis_ergodic hν hβ
   refine mul_right_cancel₀ unitNewton_pos.ne' (tendsto_nhds_unique_of_eventuallyEq
     (tendsto_full_pair he hβ hw (hF.rotate U) (hG.rotate U))
     (tendsto_full_pair he hβ hw hF hG) (Eventually.of_forall fun n => ?_))
   simp only [hs]
   exact hr.integral_comp (rotateConfig U).measurableEmbedding
     (fun σ => fullSample ν F n σ * fullSample ν G n σ)
+
+theorem HasWave.inner_rotate (hw : HasWave (encode N) ν W) (hν : Face.IsMaximal β x ν)
+    (_hN : 3 ≤ N.val) (hβ : 0 < β) (U : SpinSpace N ≃ₗᵢ[ℝ] SpinSpace N)
+    (hu : ∀ v, U v x = v x) (hF : DegreeLE 4 F) (hG : DegreeLE 4 G) :
+    ⟪W (F ∘ rotateSpin U),W (G ∘ rotateSpin U)⟫_ℝ = ⟪W F,W G⟫_ℝ :=
+  hw.inner_stabilizer hν hβ U hu hF hG
 
 theorem HasWave.zero_rotate (hw : HasWave (encode N) ν W) (hν : Face.IsMaximal β x ν)
     (hN : 3 ≤ N.val) (hβ : 0 < β) (U : SpinSpace N ≃ₗᵢ[ℝ] SpinSpace N)

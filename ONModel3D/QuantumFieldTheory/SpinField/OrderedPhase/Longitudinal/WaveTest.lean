@@ -44,7 +44,7 @@ theorem continuous_scalarSample (ν : ProbabilityMeasure (SpinConfiguration N)) 
 
 namespace Sparse
 
-theorem tendsto_smooth_reading (hN : 4 ≤ N.val) (hβ : 0 < β) (he : IsErgodicGibbsState β ν)
+theorem tendsto_smooth_reading (hN : 2 ≤ N.val) (hβ : 0 < β) (he : IsErgodicGibbsState β ν)
     (hw : HasWave (encode N) ν W) (hQ : DegreeLE 4 Q) (hP : DegreeLE 4 P)
     (ho : ⟪W Q,W P⟫_ℝ = 0) {I : Type} [Fintype I]
     (f : RealTest) (g : I → RealTest) {H : EuclideanSpace ℝ I → ℝ}
@@ -52,7 +52,7 @@ theorem tendsto_smooth_reading (hN : 4 ≤ N.val) (hβ : 0 < β) (he : IsErgodic
     Tendsto (fun n => ∫ σ, scalarSample ν Q (dyadicScale n) f σ *
       H (WithLp.toLp 2 (fun i => scalarSample ν P (dyadicScale n) (g i) σ)) ∂ν.toMeasure)
       atTop (𝓝 0) := by
-  obtain ⟨W',A,ρ,hw',hA,hc,hρ,hl⟩ := exists_polynomial_wave hN hβ he
+  obtain ⟨W',A,ρ,hw',hA,hc,hρ,hl⟩ := exists_polynomial_wave_of_two_le hN hβ he
   have hz := (hw'.inner_eq hw hQ hP).trans ho
   obtain ⟨q,rfl⟩ := hQ.mem_range le_rfl
   obtain ⟨p,rfl⟩ := hP.mem_range le_rfl

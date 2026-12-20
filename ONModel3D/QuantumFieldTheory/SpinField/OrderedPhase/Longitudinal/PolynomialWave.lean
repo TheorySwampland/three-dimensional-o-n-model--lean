@@ -2,7 +2,7 @@ module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.OrderedPhase.Longitudinal.WaveLimit
 public import ONModel3D.QuantumFieldTheory.SpinField.OrderedPhase.Longitudinal.PolynomialDegree
-public import ONModel3D.QuantumFieldTheory.SpinField.OrderedPhase.PolynomialLimit
+public import ONModel3D.QuantumFieldTheory.SpinField.OrderedPhase.ContinuousLimit
 
 /-! Joint long waves through degree four (longitudinal-zero/short.md, line 9).
 The vector map is used on represented readings only. It identifies actual
@@ -58,7 +58,7 @@ theorem HasWave.const (h : HasWave (encode N) ν W) (c : ℝ) : W (fun _ => c) =
   apply (h.eq_zero_iff (DegreeLE.const c) hf hp).mpr
   simp [scalarSample]
 
-theorem exists_polynomial_wave (hN : 4 ≤ N.val) (hβ : 0 < β) (he : IsErgodicGibbsState β ν) :
+theorem exists_polynomial_wave_of_two_le (hN : 2 ≤ N.val) (hβ : 0 < β) (he : IsErgodicGibbsState β ν) :
     ∃ (W : (Spin N → ℝ) →ₗ[ℝ] SpinSpace (width N))
       (A : LinearMap.BilinForm ℝ (SpinSpace (width N))) (μ : FieldLaw (width N)),
       HasWave (encode N) ν W ∧
@@ -66,9 +66,18 @@ theorem exists_polynomial_wave (hN : 4 ≤ N.val) (hβ : 0 < β) (he : IsErgodic
       CommonAmplitude (imageLaw (encode N) ν) A ∧ IsNewtonField A μ ∧
       HasFieldLimit atTop (fun r => ν.map (polynomialField (encode N) ν r)) μ := by
   obtain ⟨δ,hδ,hc⟩ := exists_infraredControl_encode N hβ
-  obtain ⟨A,μ,h,hμ,hl⟩ := exists_encoded_limit_of_four_le hN hβ he
+  obtain ⟨A,μ,h,hμ,hl⟩ := exists_encoded_limit_of_two_le hN hβ he
   obtain ⟨W,hW,hA⟩ := exists_wave (continuous_encode N) (hc ν he) hδ h
   exact ⟨W,A,μ,hW,hA,h,hμ,hl⟩
+
+theorem exists_polynomial_wave (hN : 4 ≤ N.val) (hβ : 0 < β) (he : IsErgodicGibbsState β ν) :
+    ∃ (W : (Spin N → ℝ) →ₗ[ℝ] SpinSpace (width N))
+      (A : LinearMap.BilinForm ℝ (SpinSpace (width N))) (μ : FieldLaw (width N)),
+      HasWave (encode N) ν W ∧
+      (∀ p q, ⟪W (affineReading (encode N) p), W (affineReading (encode N) q)⟫_ℝ = A p.2 q.2) ∧
+      CommonAmplitude (imageLaw (encode N) ν) A ∧ IsNewtonField A μ ∧
+      HasFieldLimit atTop (fun r => ν.map (polynomialField (encode N) ν r)) μ :=
+  exists_polynomial_wave_of_two_le (by omega) hβ he
 
 end Longitudinal
 

@@ -80,7 +80,7 @@ theorem exists_approximate_coordinates (he : IsErgodicGibbsState β ν) (hβ : 0
   · rw [Finset.sum_const,Finset.card_univ,nsmul_eq_mul,← mul_assoc]
     exact mul_div_cancel₀ _ (by positivity)
 
-theorem tendsto_observed_test (hN : 4 ≤ N.val) (hβ : 0 < β) (he : IsErgodicGibbsState β ν)
+theorem tendsto_observed_test (hN : 2 ≤ N.val) (hβ : 0 < β) (he : IsErgodicGibbsState β ν)
     {W : (Spin N → ℝ) →ₗ[ℝ] SpinSpace (width N)} (hw : HasWave (encode N) ν W)
     (hQ : DegreeLE 4 Q) (hP : DegreeLE 4 P) (ho : ⟪W Q,W P⟫_ℝ = 0)
     {K : NNReal} {H : EuclideanSpace ℝ (Cell j) → ℝ} (hH : ∀ x, |H x| ≤ 1)

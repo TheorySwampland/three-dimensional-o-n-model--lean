@@ -33,7 +33,7 @@ theorem projected_signal_mem (h : ∀ s, P s ∈ Set.Icc η (1-η)) (a : ℝ) (j
     a + (2:ℝ)^n * cellProjection n j (cellSignal n P a σ) i ∈ Set.Icc η (1-η) :=
   cellProjection_mem j (by positivity) (fun k => by rw [recover_cellSignal]; exact h _) i
 
-theorem uniform_observed_test (hN : 4 ≤ N.val) (hβ : 0 < β) (he : IsErgodicGibbsState β ν)
+theorem uniform_observed_test (hN : 2 ≤ N.val) (hβ : 0 < β) (he : IsErgodicGibbsState β ν)
     (hw : HasWave (encode N) ν W) (hQ : DegreeLE 4 Q) (hP : DegreeLE 4 P)
     (ho : ⟪W Q,W P⟫_ℝ = 0) (j : ℕ) (K : NNReal) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n in atTop, ∀ H : EuclideanSpace ℝ (Cell j) → ℝ, (∀ x, |H x| ≤ 1) → LipschitzWith K H →
@@ -52,7 +52,7 @@ theorem uniform_observed_test (hN : 4 ≤ N.val) (hβ : 0 < β) (he : IsErgodicG
       ⟨((hb n).pow 2).integrable_of_hasCompactSupport (.of_compactSpace _),
         (hC n).1.trans (le_max_left C D)⟩
 
-theorem lowResponse_of_orthogonal (hN : 4 ≤ N.val) (hβ : 0 < β)
+theorem lowResponse_of_orthogonal (hN : 2 ≤ N.val) (hβ : 0 < β)
     (he : IsErgodicGibbsState β ν) (hw : HasWave (encode N) ν W)
     (hQ : DegreeLE 4 Q) (hP : DegreeLE 4 P) (ho : ⟪W Q,W P⟫_ℝ = 0)
     (hη : 0 < η) (h : ∀ s, P s ∈ Set.Icc η (1-η)) (ht : 0 < t)

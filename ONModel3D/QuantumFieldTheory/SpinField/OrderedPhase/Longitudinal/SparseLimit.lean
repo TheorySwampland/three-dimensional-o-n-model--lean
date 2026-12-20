@@ -32,7 +32,7 @@ theorem signal_mean_mem (ν : ProbabilityMeasure (SpinConfiguration N)) (hP : Co
   simp only [integral_const,probReal_univ,one_smul,Function.comp_apply] at hl hu
   exact ⟨hη.trans_le hl,hu.trans_lt (sub_lt_self _ hη)⟩
 
-theorem tendsto_cell_test (hN : 4 ≤ N.val) (hβ : 0 < β) (he : IsErgodicGibbsState β ν)
+theorem tendsto_cell_test (hN : 2 ≤ N.val) (hβ : 0 < β) (he : IsErgodicGibbsState β ν)
     (hw : HasWave (encode N) ν W) (hQ : DegreeLE 4 Q) (hP : DegreeLE 4 P)
     (ho : ⟪W Q,W P⟫_ℝ = 0) (hη : 0 < η) (h : ∀ s, P s ∈ Set.Icc η (1-η))
     (ht : 0 < t) (ε : ℝ) (hε : 0 < ε) :
@@ -67,7 +67,7 @@ theorem tendsto_cell_test (hN : 4 ≤ N.val) (hβ : 0 < β) (he : IsErgodicGibbs
   simp only [weightedResponse,response,recover_cellSignal] at hu'
   exact hu'
 
-theorem tendsto_cell_estimate_sq (hN : 4 ≤ N.val) (hβ : 0 < β)
+theorem tendsto_cell_estimate_sq_of_two_le (hN : 2 ≤ N.val) (hβ : 0 < β)
     (he : IsErgodicGibbsState β ν) (hw : HasWave (encode N) ν W)
     (hQ : DegreeLE 4 Q) (hP : DegreeLE 4 P) (ho : ⟪W Q,W P⟫_ℝ = 0)
     (hη : 0 < η) (h : ∀ s, P s ∈ Set.Icc η (1-η)) (ht : 0 < t) :
@@ -85,6 +85,14 @@ theorem tendsto_cell_estimate_sq (hN : 4 ≤ N.val) (hβ : 0 < β)
   exact (tendsto_dyadic_side.eventually (eventually_ge_atTop t)).mono fun _ hn =>
     cellWeight_nonneg ht hn fun s =>
       Set.Icc_subset_Icc hη.le (sub_le_self _ hη.le) (h s)
+
+theorem tendsto_cell_estimate_sq (hN : 4 ≤ N.val) (hβ : 0 < β)
+    (he : IsErgodicGibbsState β ν) (hw : HasWave (encode N) ν W)
+    (hQ : DegreeLE 4 Q) (hP : DegreeLE 4 P) (ho : ⟪W Q,W P⟫_ℝ = 0)
+    (hη : 0 < η) (h : ∀ s, P s ∈ Set.Icc η (1-η)) (ht : 0 < t) :
+    Tendsto (fun n => ∑ ω, mass ν.toMeasure (cellWeight P t n) ω *
+      (estimate ν.toMeasure (cellWeight P t n) (fullSample ν Q n) ω)^2) atTop (𝓝 0) :=
+  tendsto_cell_estimate_sq_of_two_le (by omega) hβ he hw hQ hP ho hη h ht
 
 end Longitudinal.Sparse
 
