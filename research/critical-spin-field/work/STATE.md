@@ -34,7 +34,7 @@
 
 * [Plane](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Plane.lean) 构造两分量旋转。[Ward](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Ward.lean) 的 `IsSpinSymmetric.ward` 在旋转不变积分中对角度求导。任意有限实权的两个分量和 $X,Y$ 满足 $\nu(Xe^{tX})=t\nu(Y^2e^{tX})$，无须先得纯性。
 * [Slope](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Slope.lean) 和 [Transverse](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Transverse.lean) 对同一正同轴倾斜律，将纵向协方差逐项不超过横向二点的比较相加，得到对数矩母函数 $F$ 的不等式 $tF''(t)\le F'(t)$。由 $F'(t)/t$ 不增和零点导数得精确的 $F(1)\le F''(0)/2$。
-* [Source](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Source.lean) 用单项式非负性处理有符号系数。`componentPressure_of_periodic_limit` 允许温度沿周期逼近而变。尚需证明有限周期上 `HasTransverseComparison` 中的逐点不等式。
+* [Source](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Source.lean) 用单项式非负性处理有符号系数。`componentPressure_of_periodic_limit` 允许温度沿周期逼近而变。主链现在从双荷源直接获得实方向的压强界。
 
 * [AmplitudeGrid](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/AmplitudeGrid.lean) 把任意单点振幅先验的有限乘积离散化。[AmplitudeFKG](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/AmplitudeFKG.lean) 复用 `NonzeroQFT.SelectionAssociationFinite` 的有限格 FKG，沿网格积分收敛给出连续振幅的正关联及方向相反时的负关联。
 
@@ -104,7 +104,9 @@
 ## 周期选态
 
 * [Monomial](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Monomial.lean) 用各格点各坐标的反射证明球面乘积先验下任意坐标单项式积分非负。[Expansion](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Expansion.lean) 对任意非负有限边耦合展开指数权，每条边插入两个坐标，保留全部混合矩的非负性。
-* [Periodic](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Periodic.lean) 将非负性传给周期 Gibbs 律及局部弱极限。`exists_positive_periodic_limit` 和 `exists_critical_weak_subseq` 对每个正整数 $N$ 无条件给出体磁化起点一个平移不变、内部正交不变的 Gibbs 态，所有坐标单项式积分非负，同一方差单位下任意消失网格都有共同严格弱收敛子列。尚未从这里得到纯性、混合矩收敛或非退化性。
+* [Periodic](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Periodic.lean) 将非负性传给周期 Gibbs 律及局部弱极限。`exists_positive_periodic_limit` 和 `exists_critical_weak_subseq` 对每个正整数 $N$ 无条件给出体磁化起点一个平移不变、内部正交不变的 Gibbs 态，所有坐标单项式积分非负，同一方差单位下任意消失网格都有共同严格弱收敛子列。
+
+* [Charge/PairBound](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Charge/PairBound.lean) 在任意有限交换群的周期商上给出两不同轴的双荷源界。定位使用 `c1b3915` 中按 Apache 2.0 许可适配的 [Prékopa–Leindler](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Charge/PrekopaLeindler.lean) 积分不等式，保留来源和归属。[PeriodicMesh](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/PeriodicMesh.lean) 的 `exists_periodic_mesh` 对 $N\ge2$ 无条件固定同一临界平移及正交不变 Gibbs 态、单位和场，沿每条消失网格再抽共同严格子列，给出居中场、全混合矩、联合时间反射正性、平台窗逐分量二阶矩不小于 $1/N$ 及非零场律。它不含纯性、任意非零有符号窗和全旋转。`IsLowerLimit.linear` 与 `IsLowerLimit.spinInput` 另给严格下侧路线消去荷源条件。
 
 * [Bond](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Bond.lean) 的 `torusEnergy_affine` 与 `integral_torusLaw_affine` 允许平移后施加任意保持无向坐标步集合的群自同构。[Cubic](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Cubic.lean) 的 `cubic_torus`、`cubic_of_tendsto` 将有符号坐标置换的测度不变性传到任意周期聚点，`HasCubicSymmetry.twoPoint` 给出薄层估计所需的全部对称性。
 
@@ -197,19 +199,21 @@
 * [MixingLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/MixingLimit.lean) 复用相图端的 `cylinder_correlation_bound` 和 `exists_cylinder_L2`，在弱极限上传递全部实平方可积函数的平移混合、立方对称、坐标及斜面反射正性。`ae_constant_of_reflected_limit` 对任意单个非零格移适用，尤其包括两步格移。
 * [LowerLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/LowerLimit.lean) 的 `exists_lowerLimit` 从严格下侧取同一临界平移不变、内部不变 Gibbs 态。`ZeroPhase` 只陈述零自发磁化时不变扇区的唯一性及其代表在全体 Gibbs 态中的纯性。[LowerCharge](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/LowerCharge.lean) 的 `IsLowerLimit.growth` 从 `ZeroPhase` 和单对周期荷源界得所选聚点二点不可和及显式线性下界。`IsLowerLimit.input` 另需该聚点纯。此处未假定临界磁化为零。
 
+* `4c2c3d2` 单侧消层的最后两层存在支撑增厚，已向 t1jj 核实。改按修订论证先在两副本得到相邻两层交换，再用指数核稠密性向外增加两层，直至任意有限窗。最后对两种相对位移的尾配对使用交换。
+
 ## 隐藏坐标
 
 * [DominatedPhase](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/DominatedPhase.lean) 的 `pure_of_dominated` 把纯性归结为受有限倍控制的 Gibbs 分量等于原态。`zeroPhase_of_projection` 将 [Activation/Stability](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Activation/Stability.lean) 的仿射激活压强接口与投影同律后的恢复接到 `ZeroPhase` 所需的两个结论，不假定分量平移不变。
 * 依据 `060043e` 的 `continuity/resample.md` 式 (1)、(5)，[Amplitude/Response](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Response.lean) 复用固定版 `FiniteSpin.abs_expectation_le_of_abs_coupling_le`、对数配分导数和连续振幅 FKG。[Amplitude/Bond](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Bond.lean) 将带符号外界放入逐键耦合。[Amplitude/Profile](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Profile.lean) 和 [Amplitude/Change](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Change.lean) 分别证明格条件、第一轴对齐外界和第二轴删去外部耦合的配分增量比较。
 
-* [Amplitude/Local](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Local.lean) 和 [Amplitude/Aligned](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Aligned.lean) 对外部符号求和，得到固定外部振幅下两色密度的比较。[Amplitude/Split](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Split.lean) 和 [Amplitude/Volume](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Volume.lean) 分解有限乘积先验，得 `mean_volume` 和 `aligned_antitone`。任意嵌套区域和连续递增读数均可用，允许任意非负半径。真实外界改为自由边界的估计尚需接上。
+* [Amplitude/Local](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Local.lean) 和 [Amplitude/Aligned](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Aligned.lean) 对外部符号求和，得到固定外部振幅下两色密度的比较。[Amplitude/Split](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Split.lean) 和 [Amplitude/Volume](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Volume.lean) 分解有限乘积先验，得 `mean_volume` 和 `aligned_antitone`。任意嵌套区域和连续递增读数均可用，允许任意非负半径。
 
 * [Amplitude/Ratio](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Ratio.lean)、[Amplitude/Variation](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Variation.lean) 与 [Amplitude/Boundary](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Boundary.lean) 在原振幅处重加权，指数比只读内盒及一层外邻。[Amplitude/Error](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Error.lean) 的 `compare_base` 以同一原振幅下的两份磁化控制误差。[Amplitude/Signs](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Amplitude/Signs.lean) 通过归一化消去投影能量，识别真实和自由符号概率，接入 [Replacement/LocalError](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Replacement/LocalError.lean)。
 
 ## 接续
 
-* 对 $N\ge3$ 在体磁化起点证明同一周期聚点的纯性。压强界可由单轴倾斜下的纵横协方差比较得到，见研究稿 `os/vector/branch.md` 式 (2)、`ising-ii/signed.md` 式 (1) 与 `ising-ii/lorentz.md` 式 (6)。两分量已由 `os/cluster.md` 的振幅比较和偶矩递推闭合压强界。不预设不同临界阈值相等或全体 Gibbs 态唯一。
-* 多标签重构沿 `os/time.md` 给出的截断链和时间曲线进行。[Reconstruction/SpinLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Reconstruction/SpinLimit.lean) 已由有序图上的连续密度、时间截断、联合 OS 和同一组场律及混合矩得到 `IsSpinLimit`。[Rotation/Insertion](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Rotation/Insertion.lean) 从共同点词、插入和时间间隔估计构造同一批自伴算子及时间截断。仍需连续有序密度和角带归纳。
+* 对 $N\ge3$ 还需在严格下侧极限上完成同一临界态的纯性。不预设不同临界阈值相等或全体 Gibbs 态唯一。
+* 多标签重构沿 `os/time.md` 给出的截断链和时间曲线进行。[Reconstruction/SpinLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Reconstruction/SpinLimit.lean) 已由有序图上的连续密度、时间截断、联合 OS 和同一组场律及混合矩得到 `IsSpinLimit`。[Rotation/Insertion](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Rotation/Insertion.lean) 从共同点词、插入和时间间隔估计构造同一批自伴算子及时间截断。[Rotation/ChartDensity](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Rotation/ChartDensity.lean) 已从同一分离密度和反射空间给出连续有序密度。[Rotation/AngleExtension](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Rotation/AngleExtension.lean) 已给出向量值 Hankel 曲线的带延拓，尚须完成角带归纳。
 * 一般 $N\ge3$ 的零磁化投影唯一与受控分解按 `os/vector/activate.md`、`continuity/resample.md` 提交 `fd05cba` 分段进行。投影比较由 `Activation/` 接，平稳替换与单轴符号由 `Replacement/` 接，两隐藏方向的比较留在本端。临界纯性按 `4c2c3d2` 的 `continuity/tail.md` 从严格下侧取极限，尚须完成相邻层交换、尾配对和消层。
 * `SeparatedRotations` 只要求避开所有碰撞面的紧支测试。多标签分离旋转的自有论证已由 t1jj 补入 `os/angular.md`，提交 `f09420b`。`os/contact.md` 式 (1) 至 (4) 的推广已完成。
 
