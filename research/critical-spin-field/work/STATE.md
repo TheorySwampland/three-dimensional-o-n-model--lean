@@ -42,6 +42,9 @@
 * [Joint](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Joint.lean) 在每个有限空间截断上展开带标签的联合测试，保留重合点。先在每个格距送中心立方盒至无穷，再沿既定网格取极限。`tendsto_jointSum_tensor` 在乘积测试上恢复原场律的混合矩。
 * [Growth](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Growth.lean) 和 [Distribution](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Distribution.lean) 在平移不变、格点单项式非负和有限源压强上界下构造 `MomentFamily`。一条共同的超滤子用于全部阶和标签，`JointConvergence.represents` 将其接入同一个 `HasFieldLimit`。`RepresentsMoments.normalized` 与 `JointConvergence.growth` 给出题面零阶归一化及 OS II 增长界，参数 $s=4,\gamma=2$，在未限制到对角平坦测试前已有同一上界。
 
+* [Symmetry](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Symmetry.lean) 的 `JointConvergence.symmetric` 同时置换标签与测试变量。`JointConvergence.reality` 从格点立方对称性得到同时反射时间与共轭的实性。
+* [Word](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Word.lean) 和 [Reflection](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Reflection.lean) 的 `JointConvergence.positive` 从格点的实值有限正时间读数反射正性及立方对称得到 `JointReflectionPositive`。单个多项式包含全部阶、所有分量词及空词，因而保留交叉项。
+
 ## 非零读数
 
 * [Internal](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Internal.lean) 用内部正交群的换位及坐标平方和，证明每个分量的有限加权和二阶矩恰等于点积二次型除以 $N$。
