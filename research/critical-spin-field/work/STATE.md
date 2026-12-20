@@ -160,7 +160,9 @@
 
 * [InsertionInput](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/InsertionInput.lean) 的 `JointSeparatedBound` 与 `JointInsertionChainBound` 固定自有稿 `os/angular.md` 式 (2) 至 (5) 在同一极限场律上的待证接口。双荷源、分离旋转、联合重构和共同真空分别由 `Charge/`、`Rotation/`、`Reconstruction/` 和 `Vacuum/` 维护。定位与有限核论证已由 t1jj 补入 `os/needle.md` 和 `os/contraction.md`，提交 `cd06bb9`。
 
-* `os/angular.md` 式 (4) 在一般 $N$ 所需的逐点比较 $g(x)\le C X_l/l^3$ 已请 t1jj 核对已有数学来源。任意块最大相关的单点推论单独只给出 $C/l$。
+* [ReverseFejer](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/ReverseFejer.lean) 在半径 $1/(3n)$ 的低频盒内对 $[0,n)^3$ 的傅里叶和取实部下界，得到 $F(1/n)\le54 X_n$。[Sliding](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Sliding.lean) 的 `sliding_of_reflection` 在同一反射正性、内部对称和二点非负的态上给出全部 $m\ge n\ge1$ 的 $X_m/m^2\le C X_n/n^2$。其余的逐点比较按 t1jj 已补的自有稿 `os/envelope.md` 式 (1) 和 (2)，提交 `6ac365e`。
+
+* [Vacuum/Density](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Vacuum/Density.lean) 已将联合正性化至带标签乘积词，[Vacuum/Reconstruction](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Vacuum/Reconstruction.lean) 从正规化、厄米性、联合正性与局域性构造同一真空表示。[Reconstruction/ComplexTime](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Reconstruction/ComplexTime.lean) 建立共同反射空间上的复时间半群，[Rotation/Mirrors](../../../ONModel3D/QuantumFieldTheory/SpinField/Critical/Rotation/Mirrors.lean) 由同一联合极限取三种法向的反射空间。
 
 ## 接续
 
