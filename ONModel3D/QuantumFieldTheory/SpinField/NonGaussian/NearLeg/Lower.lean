@@ -58,6 +58,17 @@ private theorem power_eq (hm : 0 < m) (hR : 0 < R) (hZ : 0 < Z) :
     mul_pow ((R:ℝ)^ρ), mul_pow ((R:ℝ)^(3-ρ) * _), mul_pow ((R:ℝ)^(3-ρ))]
   ring
 
+/-- The scale is fixed before choosing the sample space. This permits
+approximation of a continuous path law by different finite laws. -/
+theorem Scale.lower {L : ℕ} (s : Scale m ρ L K) (hm : 0 < m)
+    (hR : 0 < R) (hA : A ⊆ box R) (hU : 0 < U) (hZ : 0 < Z) (hW : Monotone W)
+    (hw : Marked W w A m R ρ (Z * ((R:ℝ)^ρ * U)^m)) (hk : k ≤ m) :
+    W ((∑ x ∈ A, w x)^k) ≤
+      (W 1 + K * (L:ℝ)^((3-ρ)*m)) * (Z^(1 / (m:ℝ)) * ((R:ℝ)^3 * U))^k := by
+  have hh := s.box_power hm (by positivity : 0 ≤ Z * ((R:ℝ)^ρ * U)^m) hW hw hR hA
+  rw [power_eq hm hR hZ] at hh
+  exact lower_moment hW (Finset.sum_nonneg hw.nonneg) (by positivity) hk hh
+
 /-- For k = 3 this gives the shell moment. For k = 1 the only
 dependence on the extra remote factor is its m-th root. -/
 theorem marked_lower (hm : 0 < m) (hg : 3 < (3-ρ) * (m : ℝ)) :
