@@ -208,7 +208,7 @@ $$
 
 只读原生 `statement` 只导入 `ONModel3D.QuantumFieldTheory.SpinField.OrderedPhase.Goldstone`，以该模块为前缀，查询 `QFTModel.ONModel3D.QuantumFieldTheory.SpinField.OrderedPhase.goldstone_limit`。返回模块与导入名相同，题面指纹 `dda18b745da43515` 一致，`usesStatements = []`、`unregisteredHoles = []`，公理为 `propext`、`Classical.choice`、`Quot.sound`。未运行 Comparator。
 
-相图只余 $N\ge3$ 正磁化集向上封闭。固定中心及任意临界 Gibbs 态的范围见[临界态进度](../../critical-state/work/STATE.md)。实质数学缺口交研究端，按已定版本的自有稿接入。保持文献隔离，沿用仓根 Lake 与固定依赖。临界自旋场目录由独立工作区维护。
+相图只余 $N\ge3$ 正磁化集向上封闭。固定中心及任意临界 Gibbs 态的范围见[临界态进度](../../critical-state/work/STATE.md)。实质数学缺口交研究端，按已定版本的自有稿接入。沿用仓根 Lake 与固定依赖。临界自旋场目录由独立工作区维护。
 
 本地提交 `fd3b68d` 的 `phase_diagram_two` 已用原声明代入 $N=2$ 的完整类型作 `example` 核验，并核对本模块 13 个定理的实际来源和公理。`#print` 确认其直接使用原等价定理及两端能量等式。相图新增的 164 个模块及原 `PlanarClassification` 均通过仓根 Lake 的 `--no-build` 检查。本批额外按实际导入检查了 163 个流模块的 1,563 条具名声明，逐条核对来源，公理未超出上述三项。
 
