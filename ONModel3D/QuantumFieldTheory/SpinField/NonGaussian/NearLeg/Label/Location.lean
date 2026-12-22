@@ -21,7 +21,7 @@ structure Location (S : Set Site) (a b : Site) (d r : ℕ) : Prop where
   small : r ≤ d
   distinct : a ≠ b
   spread : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → Far (d+2*r) x y
-  left : ∀ x ∈ S, Far (2*r) a x
+  left : ∀ x ∈ S, ∀ z, zone r x z → a ≠ z → Far r a z
   right : ∀ x ∈ S, Far (2*r) b x
 
 variable {S : Set Site} {a b x y z u v : Site} {d r : ℕ}
@@ -93,8 +93,8 @@ theorem separated (hu : u ∈ localSites S a r) (hv : v ∈ localSites S a r) (h
     Far r u v := by
   rcases hu with rfl | ⟨x,hx,hu⟩ <;> rcases hv with rfl | ⟨y,hy,hv⟩
   · exact (hne rfl).elim
-  · exact hv.boundary (h.left _ hy)
-  · exact (hu.boundary (h.left _ hx)).symm
+  · exact h.left _ hy _ hv hne
+  · exact (h.left _ hx _ hu hne.symm).symm
   · rcases eq_or_ne x y with rfl | ht
     · exact hu.separate hv hne
     exact (hu.cross hv (h.spread _ hx _ hy ht)).mono h.small

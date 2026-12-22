@@ -43,14 +43,14 @@ theorem short (hν : IsFreeBoundaryState betaChi ν) (m l : ℕ) (hw : 0 ≤ W)
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast (by omega : Y.length+Y.length ≤ 2*m)) hw
 
 theorem initial {X Y : List Site} {T : Set Site} (h : Location T a b d r)
-    (hs : ∀ z ∈ X++Y, z ∈ T) (hn : (X++Y).Nodup) :
+    (ha : ∀ x ∈ T, Far (2*r) a x) (hs : ∀ z ∈ X++Y, z ∈ T) (hn : (X++Y).Nodup) :
     Layout h.domain X Y [a,b] [] := by
   have hw (x) (hx : x ∈ T) (u) (hu : u ∈ [a,b]) : ¬ zone r x u := by
     intro hz
     have hfar : Far (2*r) u x := by
       simp only [List.mem_cons,List.not_mem_nil,or_false] at hu
       rcases hu with rfl|rfl
-      · exact h.left x hx
+      · exact ha x hx
       · exact h.right x hx
     exact far_ne h.pos (hz.boundary hfar) rfl
   have hp (x) (hx : x ∈ X) := hs x (List.mem_append_left Y hx)
@@ -79,7 +79,7 @@ theorem separated (hν : IsFreeBoundaryState betaChi ν) (m : ℕ) :
   let T : Set Site := {z | z ∈ X++Y}
   have hT : T ⊆ ↑S := fun _ hx => hs _ hx
   have h : Location T a b (d*r) r := by
-    refine ⟨hr,Nat.le_mul_of_pos_left _ hd,hab,?_,fun x hx => ha x (hT hx),
+    refine ⟨hr,Nat.le_mul_of_pos_left _ hd,hab,?_,fun x hx _ hz _ => hz.boundary (ha x (hT hx)),
       fun x hx => hb x (hT hx)⟩
     intro x hx y hy hne
     have : Std.Symm (Far l) := ⟨fun _ _ => Far.symm⟩
@@ -93,7 +93,7 @@ theorem separated (hν : IsFreeBoundaryState betaChi ν) (m : ℕ) :
     · exact .inr ⟨u,hT hu,he⟩
   have e := h.estimate hν hB hw (fun z hz => hg z (hsub hz))
     (fun x hx => hf x (hT hx)) h₁ hδ' hl
-  refine (hc hν e X Y a b hm he (initial h (fun _ hz => hz) hn)).trans_eq ?_
+  refine (hc hν e X Y a b hm he (initial h (fun x hx => ha x (hT hx)) (fun _ hz => hz) hn)).trans_eq ?_
   rw [fee,fee,ite_eq_right hab,ite_eq_left rfl]
   have ht' := rate_pos hν r
   rw [mul_pow]
