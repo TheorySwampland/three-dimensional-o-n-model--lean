@@ -61,7 +61,7 @@ theorem coeff_line (p : MvPolynomial (Axis I N) ℝ) (x v : Axis I N → ℝ) (n
     Nat.descFactorial_self, nsmul_eq_mul] at h
   exact h.symm
 
-private theorem reads_power {W : (I → Spin N) → ℂ}
+theorem reads_power {W : (I → Spin N) → ℂ}
     (hr : Reads a x P W M) (hv : v none = 0) (n : ℕ) :
     ∃ B : ℝ, Reads a x (fun m => (dir v)^[n] (P m))
       (fun σ => signal a v σ ^ n * W σ) B := by
