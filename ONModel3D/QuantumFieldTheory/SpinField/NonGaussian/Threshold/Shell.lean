@@ -30,11 +30,11 @@ theorem boxSum_quarter_le_half (hν : IsFreeBoundaryState betaChi ν)
   rw [Real.logb_mul (boxSum_pos hν _).ne' (by norm_num),Real.logb_self_eq_one (by norm_num)]
   exact hstep
 
-/-- From a loss of half the mass in the inner box to a lower bound
-at the inner axial point. -/
-theorem axial_lower_of_half (hν : IsFreeBoundaryState betaChi ν)
-    (hR : 0 < R) (hr : r ≤ R) (h : boxSum ν r ≤ boxSum ν R / 2) :
-    (1 / 54) * (boxSum ν R / (R : ℝ)^3) ≤ axial ν r := by
+/-- A lower bound on the fraction of mass in a shell gives a lower
+bound at the inner axial point. -/
+theorem axial_lower_of_shell (hν : IsFreeBoundaryState betaChi ν)
+    (hR : 0 < R) (hr : r ≤ R) {q : ℝ} (h : boxSum ν r ≤ q * boxSum ν R) :
+    ((1 - q) / 27) * (boxSum ν R / (R : ℝ)^3) ≤ axial ν r := by
   have hcard : ((box R).card : ℝ) ≤ 27 * (R : ℝ)^3 := by
     rw [Pressure.box_card]
     push_cast
@@ -52,6 +52,12 @@ theorem axial_lower_of_half (hν : IsFreeBoundaryState betaChi ν)
       (axial_nonneg hν r)
   rw [← mul_div_assoc,div_le_iff₀ (by positivity)]
   linarith only [h,hs,ht]
+
+theorem axial_lower_of_half (hν : IsFreeBoundaryState betaChi ν)
+    (hR : 0 < R) (hr : r ≤ R) (h : boxSum ν r ≤ boxSum ν R / 2) :
+    (1 / 54) * (boxSum ν R / (R : ℝ)^3) ≤ axial ν r := by
+  rw [show (1 : ℝ) / 54 = (1 - 1/2) / 27 by norm_num]
+  exact axial_lower_of_shell hν hR hr (by linarith only [h])
 
 /-- Upper bound at a comparable inner radius, with no record assumption. -/
 theorem axial_upper_of_le_mul (hν : IsFreeBoundaryState betaChi ν)
