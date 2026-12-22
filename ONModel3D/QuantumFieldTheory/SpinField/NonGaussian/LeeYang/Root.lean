@@ -20,7 +20,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.LeeYang
 
 open Polynomial
 
-private theorem factorization {p : ℝ[X]} (hs : p.Splits) (h0 : p.eval 0 = 1) :
+theorem factorization {p : ℝ[X]} (hs : p.Splits) (h0 : p.eval 0 = 1) :
     ∃ (k : ℕ) (r : Fin k → ℝ), p = ∏ i, (1 - C (r i) * X) := by
   let L := p.roots.toList
   have he : (List.ofFn L.get : Multiset ℝ) = p.roots := by
