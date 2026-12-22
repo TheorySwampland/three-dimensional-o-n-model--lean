@@ -26,8 +26,8 @@ theorem pairing_succ (k : ℕ) :
   field_simp
   ring
 
-theorem step (he : Equation g T) (ht : Nonneg T) (hw : 0 ≤ w)
-    (hq : 0 ≤ q) (hu : q ≤ 1) (k : ℕ) :
+theorem step {Q : I → ℝ} (he : Equation g T) (ht : Nonneg Q T) (hw : 0 ≤ w)
+    (hq : 0 ≤ q) (hu : q ≤ Q) (k : ℕ) :
     observe ((tap w)^[k+2] T) q = ENNReal.ofReal (2 * (↑(k+1):ℝ)) *
       act (mix g w w) (observe ((tap w)^[k] T)) q := by
   rw [observe,Function.iterate_succ_apply',tap_apply,ContinuousMap.sum_apply,
@@ -42,7 +42,7 @@ theorem step (he : Equation g T) (ht : Nonneg T) (hw : 0 ≤ w)
   · intro a _
     exact mul_nonneg (hw _) (add_nonneg (ht.power hw (k+1) _ _ q hq hu) (ht.power hw (k+1) _ _ q hq hu))
 
-theorem even (he : Equation g T) (ht : Nonneg T) (hw : 0 ≤ w)
+theorem even (he : Equation g T) (ht : Nonneg 1 T) (hw : 0 ≤ w)
     (hq : 0 ≤ q) (hu : q ≤ 1) (k : ℕ) :
     observe ((tap w)^[2*k] T) q =
       ENNReal.ofReal (pairing k) * iterate (mix g w w) k (observe T) q := by
