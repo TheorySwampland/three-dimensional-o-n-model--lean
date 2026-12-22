@@ -101,5 +101,18 @@ theorem nearCount_le (hl : 1 ≤ l) (hA : A ⊆ cube o (L * l)) :
       ∑ i, ∑ j ∈ neighbors i, ((D i).card : ℝ) * (D j).card := by exact_mod_cast hn
   exact hc.trans (sum_neighbors fun i => ((D i).card : ℝ))
 
+/-- A set of diameter strictly less than the child side is covered by
+at most 27 cells, even if its center is outside the parent. -/
+theorem small_cover (hl : 1 ≤ l) (hA : A ⊆ cube o (L*l))
+    (hd : ∀ x ∈ A, ∀ y ∈ A, dist x y < (l : ℝ)) :
+    ∃ S : Finset (Fin 3 → Fin L), S.card ≤ 27 ∧
+      A ⊆ S.biUnion fun i => cube (child o l i) l := by
+  rcases A.eq_empty_or_nonempty with h | ⟨x,hx⟩
+  · exact ⟨∅,by simp,by simp [h]⟩
+  obtain ⟨i,hi⟩ := exists_child hl (hA hx)
+  refine ⟨neighbors i,card_neighbors i,fun y hy => ?_⟩
+  obtain ⟨j,hj⟩ := exists_child hl (hA hy)
+  exact Finset.mem_biUnion.mpr ⟨j,near_neighbors hi hj (hd _ hx _ hy),hj⟩
+
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Encounter
 end
