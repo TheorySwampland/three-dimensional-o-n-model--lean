@@ -69,14 +69,13 @@ theorem cubic_of_separated (hν : IsFreeBoundaryState betaChi ν) (hm : 3 ≤ m)
 Only the strict upper bound three on the exponent enters the grid gain. -/
 theorem reverse_of_separated (hν : IsFreeBoundaryState betaChi ν)
     (hp : IsVisit betaChi P) (hb : Remote ν b) (hρ : ρ < 3) (hC : 1 ≤ C)
-    (hu : ∀ {v : ℕ} {x : Site}, (v : ℝ) ≤ ‖x‖ → P x ≤ P (Pi.single 0 (v : ℤ)))
     (hdrop : ∀ᶠ i : ℕ in atTop, Charge.Regular (amplitude ν) (-ρ) C (2^i) →
       8 * Threshold.axial ν (B*(5*2^i)) ≤ Threshold.axial ν (5*2^i))
     (hmark : ∀ m : ℕ, Odd m → 3 ≤ m → 3 < (3-ρ) * (m : ℝ) → SeparatedBound ν b B m ρ C) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ i : ℕ in atTop, Charge.Regular (amplitude ν) (-ρ) C (2^i) →
       amplitude ν (2^i) ≤ K * P (Pi.single 0 (↑(2^i : ℕ) : ℤ)) := by
   obtain ⟨m,ho,hm,_,hg⟩ := exists_order hρ 3
-  exact reverse_of_cubic hν hp hb hC hu hdrop
+  exact reverse_of_cubic hν hp hb hC hdrop
     (cubic_of_separated hν hm hg (hmark m ho hm hg))
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.ResidencePower
