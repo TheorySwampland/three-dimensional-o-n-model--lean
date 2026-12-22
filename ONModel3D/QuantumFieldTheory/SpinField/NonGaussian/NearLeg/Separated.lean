@@ -66,7 +66,7 @@ theorem small_separation (hν : IsFreeBoundaryState betaChi ν) (hρ : 0 ≤ ρ)
   exact (div_mul_cancel₀ _ (pow_ne_zero m ha.ne')).ge.trans
     (mul_le_mul_of_nonneg_left hk (by positivity))
 
-theorem separated (hν : IsFreeBoundaryState betaChi ν) (hρ : 0 ≤ ρ) (m D : ℕ) :
+theorem separated_charge (hν : IsFreeBoundaryState betaChi ν) (hρ : 0 ≤ ρ) (m D : ℕ) :
     ∃ K : ℝ, 0 < K ∧ ∀ {i b S W}, Input ν ρ i b S W →
       ∀ l : ℕ, 1 ≤ l → l ≤ D*2^i → SeparatedCharge ν 0 b S m l
         (K * budget ν ρ i ^ m * ((l:ℝ)^(-ρ))^m * W) := by
