@@ -19,17 +19,17 @@ theorem expand (i : I) (v : List I) (h : i = a ∧ finish i v = b) (hf : Measura
   rw [read,ite_eq_left h,Walk.history_eval g b i v (initial q) (measurable_cost g hf),div_eq_mul_inv]
   rfl
 
-theorem pay (hF : Measurable F) (hf : ∀ t ∈ R, Measurable (f t))
-    (h : ∀ z, 1 ≤ F z + ∑ t ∈ R, r t * f t z) (w : List I) :
-    ordinary g q a b w ≤ read g q a b F w +
+theorem pay_read {H : (I → ℝ) → ℝ≥0∞} (hH : Measurable H)
+    (hF : Measurable F) (hf : ∀ t ∈ R, Measurable (f t))
+    (h : ∀ z, H z ≤ F z + ∑ t ∈ R, r t * f t z) (w : List I) :
+    read g q a b H w ≤ read g q a b F w +
       ∑ t ∈ R, r t * read g q a b (f t) w := by
-  rw [← read_one]
   cases w with
   | nil => rw [read]; exact zero_le
   | cons i w =>
     by_cases he : i = a ∧ finish i w = b
     · let μ := Walk.history g b i w (initial q)
-      rw [expand g q a b i w he (show Measurable (1 : (I → ℝ) → ℝ≥0∞) from measurable_const),
+      rw [expand g q a b i w he hH,
         expand g q a b i w he hF]
       have hs : (∑ t ∈ R, r t * read g q a b (f t) (i::w)) =
           (∫⁻ x, ∑ t ∈ R, r t * cost g (f t) x ∂μ) * (ENNReal.ofReal (vacuum g q))⁻¹ := by
@@ -45,6 +45,13 @@ theorem pay (hF : Measurable F) (hf : ∀ t ∈ R, Measurable (f t))
       exact hx.trans_eq (congrArg (_ + ·) (Finset.sum_congr rfl fun t _ => mul_left_comm ..))
     · rw [read,ite_eq_right he]
       exact zero_le
+
+theorem pay (hF : Measurable F) (hf : ∀ t ∈ R, Measurable (f t))
+    (h : ∀ z, 1 ≤ F z + ∑ t ∈ R, r t * f t z) (w : List I) :
+    ordinary g q a b w ≤ read g q a b F w +
+      ∑ t ∈ R, r t * read g q a b (f t) w := by
+  rw [← read_one]
+  exact pay_read g q a b (H := 1) measurable_const hF hf h w
 
 theorem exp_charge (R : Finset ℕ) (a : ℕ → ℝ) :
     1 ≤ ENNReal.ofReal (Real.exp (-(∑ t ∈ R, a t))) + ∑ t ∈ R, ENNReal.ofReal (a t) := by
