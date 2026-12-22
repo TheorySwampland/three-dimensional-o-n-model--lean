@@ -31,14 +31,14 @@ At unit radii a mark is a pure second harmonic. -/
 def moment (a b : I) (w : List I) : ℝ :=
   active a (marked g w) (unit b) 0 1
 
-theorem identity (a b : I) (w : List I) :
-    (∫⁻ h, ENNReal.ofReal (marked g w 0 0 (h 0)) ∂Walk.paths g a b (initial 1)) =
-      ENNReal.ofReal (moment g a b w) := by
+theorem identity_at {r : I → ℝ} (hr : 0 ≤ r) (hu : r ≤ 1) (a b : I) (w : List I) :
+    (∫⁻ h, ENNReal.ofReal (marked g w 0 0 (h 0)) ∂Walk.paths g a b (initial r)) =
+      ENNReal.ofReal (active a (marked g w) (unit b) 0 r) := by
   let T := marked g w
-  rw [Walk.paths_stop g a b (initial 1) (f := T 0 0) (T 0 0).continuous]
+  rw [Walk.paths_stop g a b (initial r) (f := T 0 0) (T 0 0).continuous]
   refine Walk.integral_eq g (Q := 1) (F := fun i q => active i T (unit b) 0 q)
     (Walk.stop_continuous b (T 0 0).continuous) (fun i => (active i T (unit b) 0).continuous)
-    ?_ ?_ ?_ a (initial 1) zero_le_one le_rfl
+    ?_ ?_ ?_ a (initial r) hr hu
   · intro i q hq hu
     rw [Walk.stop]
     split
@@ -55,6 +55,11 @@ theorem identity (a b : I) (w : List I) :
       simp only [Walk.stop,ite_eq_left he]
       rfl
     · simp [he,Walk.stop]
+
+theorem identity (a b : I) (w : List I) :
+    (∫⁻ h, ENNReal.ofReal (marked g w 0 0 (h 0)) ∂Walk.paths g a b (initial 1)) =
+      ENNReal.ofReal (moment g a b w) :=
+  identity_at g zero_le_one le_rfl a b w
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Occupation
 end

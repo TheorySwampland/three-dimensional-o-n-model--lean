@@ -47,16 +47,20 @@ theorem one_mark (x : I) {q : I → ℝ} (hq : 0 ≤ q) :
   rw [tagged_zero]
   ring
 
-theorem one_moment (a b x : I) : moment g a b [x] = pairSource g 1 a b x / 2 := by
-  have he (p n : I → ℕ) : marked g [x] p n 1 =
-      (base g (p+double x) n 1 + base g p (n+double x) 1) / 2 := by
-    rw [marked_cons g zero_le_one,marked,Pi.one_apply,sub_self,zero_mul,zero_add]
-  simp only [moment,active,ContinuousMap.add_apply,he,zero_add]
+theorem one_moment_at {r : I → ℝ} (hr : 0 ≤ r) (a b x : I) (hx : r x = 1) :
+    active a (marked g [x]) (unit b) 0 r = pairSource g r a b x / 2 := by
+  have he (p n : I → ℕ) : marked g [x] p n r =
+      (base g (p+double x) n r + base g p (n+double x) r) / 2 := by
+    rw [marked_cons g hr,marked,hx,sub_self,zero_mul,zero_add]
+  simp only [active,ContinuousMap.add_apply,he,zero_add]
   rw [unbalanced g (p := unit b + unit a + double x) (n := 0)
       (by simp [Finset.sum_add_distrib]),
     unbalanced g (p := unit b + double x) (n := unit a) (by simp [Finset.sum_add_distrib]),
     unbalanced g (p := unit b) (n := unit a + double x) (by simp [Finset.sum_add_distrib]),
     zero_add,zero_add,zero_div,add_zero]
-  exact congrArg (· / 2) (tagged_pair g zero_le_one a b x)
+  exact congrArg (· / 2) (tagged_pair g hr a b x)
+
+theorem one_moment (a b x : I) : moment g a b [x] = pairSource g 1 a b x / 2 :=
+  one_moment_at g zero_le_one a b x rfl
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Occupation

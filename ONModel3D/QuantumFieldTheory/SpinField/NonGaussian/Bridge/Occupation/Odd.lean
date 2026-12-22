@@ -44,11 +44,12 @@ theorem charge_counts (w : List I) : monomial evaluation (counts w) = labels w ^
 
 variable [Fintype E] (g : Graph I E)
 
-theorem marked_bound (w : List I) (p n : I → ℕ) {B : ℝ} (hb : 0 ≤ B)
+theorem marked_bound_at {r : I → ℝ} (hr : 0 ≤ r)
+    (w : List I) (hw : ∀ x ∈ w, r x = 1) (p n : I → ℕ) {B : ℝ} (hb : 0 ≤ B)
     (h : ∀ X Y : List I, w.Perm (X++Y) →
       (∑ i, p i) + 2 * X.length = (∑ i, n i) + 2 * Y.length →
-        base g (p+counts X) (n+counts Y) 1 ≤ B) :
-    marked g w p n 1 ≤ B := by
+        base g (p+counts X) (n+counts Y) r ≤ B) :
+    marked g w p n r ≤ B := by
   induction w generalizing p n with
   | nil =>
     by_cases he : ∑ i, p i = ∑ i, n i
@@ -56,10 +57,11 @@ theorem marked_bound (w : List I) (p n : I → ℕ) {B : ℝ} (hb : 0 ≤ B)
     · rw [marked,unbalanced g he]
       exact hb
   | cons x w ih =>
-    rw [marked_cons g zero_le_one,Pi.one_apply,sub_self,zero_mul,zero_add]
+    have ht (y) (hy : y ∈ w) := hw y (List.mem_cons_of_mem x hy)
+    rw [marked_cons g hr,hw x List.mem_cons_self,sub_self,zero_mul,zero_add]
     refine (div_le_iff₀ zero_lt_two).mpr ?_
     rw [mul_two]
-    refine add_le_add (ih _ _ ?_) (ih _ _ ?_)
+    refine add_le_add (ih ht _ _ ?_) (ih ht _ _ ?_)
     · intro X Y hp he
       rw [add_assoc]
       refine h (x::X) Y (hp.cons x) ?_
@@ -70,6 +72,13 @@ theorem marked_bound (w : List I) (p n : I → ℕ) {B : ℝ} (hb : 0 ≤ B)
       refine h X (x::Y) ((hp.cons x).trans (List.perm_middle.symm)) ?_
       simp only [Pi.add_apply,Finset.sum_add_distrib,sum_double,List.length_cons] at he ⊢
       omega
+
+theorem marked_bound (w : List I) (p n : I → ℕ) {B : ℝ} (hb : 0 ≤ B)
+    (h : ∀ X Y : List I, w.Perm (X++Y) →
+      (∑ i, p i) + 2 * X.length = (∑ i, n i) + 2 * Y.length →
+        base g (p+counts X) (n+counts Y) 1 ≤ B) :
+    marked g w p n 1 ≤ B :=
+  marked_bound_at g zero_le_one w (fun _ _ => rfl) p n hb h
 
 theorem odd (a b : I) (w : List I) (hw : Odd w.length) {B : ℝ} (hb : 0 ≤ B)
     (h : ∀ X Y : List I, w.Perm (X++Y) → X.length + 1 = Y.length →
