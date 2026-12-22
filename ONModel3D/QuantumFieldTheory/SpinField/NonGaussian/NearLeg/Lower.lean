@@ -18,7 +18,7 @@ open scoped Classical
 variable {Ω : Type*} {A : Finset Site} {k m R : ℕ} {K ρ T U Z : ℝ}
   {w : Site → Ω → ℝ} {W : (Ω → ℝ) →ₗ[ℝ] ℝ}
 
-private theorem lower_point {x : ℝ} (hx : 0 ≤ x) (hT : 0 < T) (hk : k ≤ m) :
+theorem lower_point {x : ℝ} (hx : 0 ≤ x) (hT : 0 < T) (hk : k ≤ m) :
     T^m * x^k ≤ T^m * T^k + T^k * x^m := by
   rcases le_total x T with ht | ht
   · exact (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hx ht _) (by positivity)).trans
