@@ -77,15 +77,15 @@ theorem windows_eq {μ ρ : Measure Space} [IsFiniteMeasure μ] [IsFiniteMeasure
 
 /-- For a fixed depth of the intact region, the law of the terminal vertex and the measure of the
 first mark agree on the open ball of radius seven. -/
-theorem full (hν : IsFreeBoundaryState betaChi ν) (hη : 0 < η) (hη' : η < 1/8) :
-    ∃ M₀ : ℕ, ∀ M ≥ M₀, ∀ v : ℕ → ℕ, Limit.Joint ν η atTop v → ∀ 𝒰 : Filter ℕ, 𝒰.NeBot → 𝒰 ≤ atTop →
+theorem full (hν : IsFreeBoundaryState betaChi ν) :
+    ∃ M₀ : ℕ, ∀ M ≥ M₀, ∀ η : ℝ, 0 < η → η < 1/8 → ∀ v : ℕ → ℕ, Limit.Joint ν η atTop v → ∀ 𝒰 : Filter ℕ, 𝒰.NeBot → 𝒰 ≤ atTop →
       ∀ S : ℕ → Arrival, (∀ i, (S i).Ready M (v i)) → ∀ α : ℝ, 0 < α → ∀ h₀ k : Measure Space,
         Ended ν v 𝒰 S h₀ → Carried ν v 𝒰 S (potential α (green ν v)) k →
         Free ν v 𝒰 (potential α (green ν v)) α → Inner ν v 𝒰 S (potential α (green ν v)) α →
           k.restrict (Metric.ball 0 7) = h₀.restrict (Metric.ball 0 7) ∧
             ∀ f : Space → ℝ, Window f 7 → ∫ x, f x ∂k = ∫ x, f x ∂h₀ := by
   obtain ⟨B,hB⟩ := Bridge.Prediction.shrink hν
-  refine ⟨B*16,fun M hM v h 𝒰 _ h𝒰 S hS α hα h₀ k hE hC hF hI => ?_⟩
+  refine ⟨B*16,fun M hM η hη hη' v h 𝒰 _ h𝒰 S hS α hα h₀ k hE hC hF hI => ?_⟩
   have := hC.1
   have hh₁ : h₀ Set.univ ≤ 1 := hE.1
   have : IsFiniteMeasure h₀ := ⟨hh₁.trans_lt ENNReal.one_lt_top⟩
