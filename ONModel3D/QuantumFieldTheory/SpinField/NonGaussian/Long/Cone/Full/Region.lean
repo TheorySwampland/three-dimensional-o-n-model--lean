@@ -3,7 +3,7 @@ module
 public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Cone.Full.Result
 public import Mathlib.MeasureTheory.Measure.HasOuterApproxClosed
 
-/-! The two measures agree on the open ball of radius six. Windows increase to every bounded nonnegative test function on this ball. The required depth of the intact region depends only on the free state. -/
+/-! The two measures agree on the open ball of radius seven. Windows increase to every bounded nonnegative test function on this ball. The required depth of the intact region depends only on the free state. -/
 
 @[expose] public section
 noncomputable section

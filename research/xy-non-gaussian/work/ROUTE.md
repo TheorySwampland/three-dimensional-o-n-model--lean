@@ -24,7 +24,9 @@
 
 $w$ 为活动点，$h$ 为终点密度，$\Lambda(x)$ 为一次标记对局部端点的系数。全格的各阶 $N_l$ 已由上节给出。
 
-1. **停后小集。** 按[原稿](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/19bf1bfcad95738e7154371744b06b6fae5309c5/research/ising-to-o-n/work/non-gaussianity/interior/adaptive.md)，由前缀选出的小体积集在余路中的时间趋零。于是局部探针在前缀以后仍可用于余路的标记处。
+1. **停后小集。** 递推只需余路在 $x$ 处的时间乘以前缀 $\gamma$ 使 $x$ 处局部读数损失的比例，不需任意适应集。由配分函数的超模性，删去 $\gamma$ 的损失不超过各 $z\in\gamma$ 的过点质量之和，
+   $$F_q(a,b)-F_{q-\gamma}(a,b)\le\sum_{z\in\gamma}V_z(a,b),$$
+   而过点质量不超过常数倍的时间。于是损失比例不超过 $C\sum_{z\in\gamma}b(|x-z|)$，$b$ 为二荷幅度。用一点换腿比较 $w\to z\to u\to x\to\kappa$ 的三标记读数，得总量 $C_\eta s^3b_s^2+C\eta^c$，先令 $s\to\infty$ 再令 $\eta\to0$。定标差、$s^3b_s^2\to0$ 及反向次序均待核对。
 2. **换端。** 在前缀后的图上用普通腿的半负性，$N_j(w;x_1,\dots,x_j;b)=\Lambda_j(x_1,\dots,x_j)G(x_j-b)$。
 3. **控制远端。** 同一不等式给出从局部窗 $b$ 出发的前缀，其以 $x$ 处时间计的远端权 $B_x(u,w)$ 不超过 $C\,h(x)\,(B_x(u,\kappa)+F_{ux})$。对局部端点为零的前缀事件，在远端 $w$ 下也为零。因此有时间标记时，终点附近的平均时间仍为 $\alpha$，$\Lambda_j=\alpha\Lambda_{j-1}G$。
 4. **$\Lambda=\alpha h$。** 令 $\widehat Z$ 为终点附近多个壳的平均时间。以 $h$ 计的一、二、三阶矩均为 $\Lambda/\alpha$，所以 $E[(\widehat Z-1)^2Z_r]\to0$。在首次到达终点小胞处用同号三角式，$E[Z_r\mid\cdot]\ge1/2$。两者给 $E[(\widehat Z-1)^2]\to0$。
