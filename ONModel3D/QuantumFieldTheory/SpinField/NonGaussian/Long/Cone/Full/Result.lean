@@ -58,7 +58,7 @@ theorem Table.above (h : Table Y K R l s c₂ c₃ Y₀ X₀ X₁ X₂ X₃) (hl
 theorem unit_window (h : Limit.Joint ν η atTop v) (hη : 0 < η) (hη' : η < 1/8) (hα : 0 < α) (hB : Shrink ν B)
     (hM : B*16 ≤ M) [𝒰.NeBot] (h𝒰 : 𝒰 ≤ atTop) (hS : ∀ i, (S i).Ready M (v i)) (hE : Ended ν v 𝒰 S h₀)
     (hC : Carried ν v 𝒰 S (potential α (green ν v)) k) (hF : Free ν v 𝒰 (potential α (green ν v)) α)
-    (hI : Inner ν v 𝒰 S (potential α (green ν v)) α) (hf : Window f 6) (hf' : ∀ x, f x ≤ 1) :
+    (hI : Inner ν v 𝒰 S (potential α (green ν v)) α) (hf : Window f 7) (hf' : ∀ x, f x ≤ 1) :
     ∫ x, f x ∂k = ∫ x, f x ∂h₀ := by
   have := hC.1
   let R := k.real Set.univ
@@ -91,7 +91,7 @@ theorem unit_window (h : Limit.Joint ν η atTop v) (hη : 0 < η) (hη' : η < 
 theorem identify (h : Limit.Joint ν η atTop v) (hη : 0 < η) (hη' : η < 1/8) (hα : 0 < α) (hB : Shrink ν B)
     (hM : B*16 ≤ M) [𝒰.NeBot] (h𝒰 : 𝒰 ≤ atTop) (hS : ∀ i, (S i).Ready M (v i)) (hE : Ended ν v 𝒰 S h₀)
     (hC : Carried ν v 𝒰 S (potential α (green ν v)) k) (hF : Free ν v 𝒰 (potential α (green ν v)) α)
-    (hI : Inner ν v 𝒰 S (potential α (green ν v)) α) (hf : Window f 6) :
+    (hI : Inner ν v 𝒰 S (potential α (green ν v)) α) (hf : Window f 7) :
     ∫ x, f x ∂k = ∫ x, f x ∂h₀ := by
   obtain ⟨C,hC₀,hc⟩ := hf.capped
   have hw := hf.mul_const (inv_nonneg.mpr hC₀.le)

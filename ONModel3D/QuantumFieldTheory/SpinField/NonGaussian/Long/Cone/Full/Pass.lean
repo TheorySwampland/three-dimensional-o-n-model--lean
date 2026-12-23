@@ -28,8 +28,8 @@ structure Frame (ν : ProbabilityMeasure (SpinConfiguration 2)) (v : ℕ → ℕ
   short : Window κ 1
   loops : Window ζ 1
   wide : Window κ' 8
-  wider : Window κ'' 7
-  centre : ∀ i ∈ T, ‖c i‖ ≤ 6
+  wider : Window κ'' 8
+  centre : ∀ i ∈ T, ‖c i‖ ≤ 7
   weight : ∀ i ∈ T, 0 ≤ g i
   cover : ∀ x, ∑ i ∈ T, g i * shift (c i) ω x ≤ 1
   first : Covers ω κ κ'
@@ -60,7 +60,7 @@ theorem pass (h : Limit.Joint ν η atTop v) (hη : 0 ≤ η) (hα : 0 < α) (hB
   have hzp (i : Site) : 0 < ∫ x, shift (c i) ζ x := by
     refine hD.clock.trans_eq ?_
     exact (integral_sub_right_eq_self ζ (c i)).symm
-  have hread {i : Site} (L : List (Space → ℝ)) (f : Space → ℝ) (hL : ∀ φ ∈ L, Window φ 7) (hf : Window f 7) :
+  have hread {i : Site} (L : List (Space → ℝ)) (f : Space → ℝ) (hL : ∀ φ ∈ L, Window φ 8) (hf : Window f 8) :
       Tendsto (fun i => reading (S i) ν (v i) L f) 𝒰 (𝓝 (target h₀ k U L f)) := by
     cases L with
     | nil => exact hE.2 f hf

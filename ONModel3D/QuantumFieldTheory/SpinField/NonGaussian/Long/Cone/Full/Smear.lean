@@ -50,7 +50,7 @@ theorem count_near (hτ : 0 < τ) (hτ' : τ ≤ 1) (N : ℕ) (hr : 0 ≤ r) (x 
 
 /-- The grid sum of a window is close to its integral, uniformly on a ball. -/
 theorem grid_sum (hQ : Continuous Q) (hz : ∀ x, r < ‖x‖ → Q x = 0) (hr : 0 ≤ r) (hr' : r ≤ 1) (hδ : 0 < δ) :
-    ∀ᶠ τ : ℝ in 𝓝[>] 0, ∀ N : ℕ, (10:ℝ) ≤ N*τ → ∀ x : Space, ‖x‖ ≤ 7 →
+    ∀ᶠ τ : ℝ in 𝓝[>] 0, ∀ N : ℕ, (10:ℝ) ≤ N*τ → ∀ x : Space, ‖x‖ ≤ 8 →
       |cellMass τ * ∑ n ∈ box N, Q (x-grid τ n) - ∫ y, Q y| ≤ δ := by
   have hs : HasCompactSupport Q := HasCompactSupport.of_support_subset_isCompact
     (isCompact_closedBall (0:Space) r) fun x hx => by

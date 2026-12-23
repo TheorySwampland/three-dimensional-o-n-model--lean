@@ -20,7 +20,7 @@ variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {η α l s C ρ ρ' : �
   {ζ g : Space → ℝ}
 
 /-- The centres used on the grid. -/
-def centres (τ : ℝ) (N : ℕ) : Finset Site := (box N).filter fun n => ‖grid τ n‖ ≤ 6
+def centres (τ : ℝ) (N : ℕ) : Finset Site := (box N).filter fun n => ‖grid τ n‖ ≤ 7
 
 /-- The potential of the short leg, near its centre and on the clock window. -/
 structure Tight (U ω κ ζ : Space → ℝ) (J j m : ℝ) : Prop where
@@ -29,8 +29,8 @@ structure Tight (U ω κ ζ : Space → ℝ) (J j m : ℝ) : Prop where
   far : ∀ y, ζ y ≠ 0 → pot U κ y ≤ m
 
 theorem weight_total {τ : ℝ} (hτ : 0 < τ) (hτ' : τ ≤ 1) (N : ℕ) (hg' : ∀ x, g x ≤ 1) :
-    (∑ n ∈ centres τ N, g (grid τ n)) * cellMass τ ≤ 729 * solid := by
-  have h := count_near hτ hτ' N (show (0:ℝ) ≤ 6 by norm_num) (0:Space)
+    (∑ n ∈ centres τ N, g (grid τ n)) * cellMass τ ≤ 1000 * solid := by
+  have h := count_near hτ hτ' N (show (0:ℝ) ≤ 7 by norm_num) (0:Space)
   have hw : 0 < cellMass τ := cell_mass hτ
   simp only [zero_sub,norm_neg] at h
   rw [mul_comm]
@@ -61,13 +61,13 @@ theorem choice (h : Limit.Joint ν η atTop v) (hη : 0 < η) (hη' : η < 1/8) 
   have hC := zero_lt_one.trans_le ht.one
   have hso := solid_pos
   have hl₀ : 0 < l := by linarith
-  obtain ⟨β,hβ,hβ'⟩ := exists_between (show 0 < min (min (1/4) (s/3)) (ρ'/(729*solid*12)) by positivity)
+  obtain ⟨β,hβ,hβ'⟩ := exists_between (show 0 < min (min (1/4) (s/3)) (ρ'/(1000*solid*12)) by positivity)
   have b₁ := hβ'.trans_le ((min_le_left ..).trans (min_le_left ..))
   have b₂ := hβ'.trans_le ((min_le_left ..).trans (min_le_right (1/4) (s/3)))
-  have b₃ := (lt_div_iff₀ (show 0 < 729*solid*12 by positivity)).mp (hβ'.trans_le (min_le_right (min (1/4) (s/3)) _))
-  obtain ⟨θ,hθ,hθ'⟩ := exists_between (show 0 < min s (ρ'/(729*solid*(8*l*C))) by positivity)
+  have b₃ := (lt_div_iff₀ (show 0 < 1000*solid*12 by positivity)).mp (hβ'.trans_le (min_le_right (min (1/4) (s/3)) _))
+  obtain ⟨θ,hθ,hθ'⟩ := exists_between (show 0 < min s (ρ'/(1000*solid*(8*l*C))) by positivity)
   have t₁ := hθ'.trans_le (min_le_left ..)
-  have t₂ := (lt_div_iff₀ (show 0 < 729*solid*(8*l*C) by positivity)).mp (hθ'.trans_le (min_le_right s _))
+  have t₂ := (lt_div_iff₀ (show 0 < 1000*solid*(8*l*C) by positivity)).mp (hθ'.trans_le (min_le_right s _))
   obtain ⟨r₀,hr₀,hfar⟩ := hU.tent_far ht.pos hθ
   let r := min r₀ (1/2)
   have hr : 0 < r := lt_min hr₀ (by norm_num)

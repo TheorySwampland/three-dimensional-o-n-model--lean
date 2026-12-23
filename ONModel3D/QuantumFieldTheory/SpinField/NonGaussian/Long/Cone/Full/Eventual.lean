@@ -37,7 +37,7 @@ theorem Ready.room (h : (S n).Ready M (v n)) (hB : Shrink ν B) (hM : B*16 ≤ M
   (region_mono (Nat.mul_le_mul_right _ (by have := hB.1; omega))).trans h.intact.inside
 
 theorem state_volume (hv : Tendsto v atTop atTop) (hS : ∀ i, (S i).Ready M (v i)) (hB : Shrink ν B)
-    (hM : B*16 ≤ M) (hφ : Window φ 7) :
+    (hM : B*16 ≤ M) (hφ : Window φ 8) :
     Tendsto (fun i => (∑ x : ↥(S i).box, φ (place (v i) (S i).o x.val)) / ((2:ℝ)^(v i))^3) atTop
       (𝓝 (∫ x, φ x)) := by
   refine (window_volume hv hφ (L := 8) (by norm_num)).congr fun i => ?_
@@ -46,7 +46,7 @@ theorem state_volume (hv : Tendsto v atTop atTop) (hS : ∀ i, (S i).Ready M (v 
   rw [h]
 
 theorem local_eventually (h : Limit.Joint ν η atTop v) (hS : ∀ i, (S i).Ready M (v i)) (hB : Shrink ν B)
-    (hM : B*16 ≤ M) (hl : 1/2 ≤ l) (hφ : Window φ 7) (hp : 0 < ∫ x, φ x) :
+    (hM : B*16 ≤ M) (hl : 1/2 ≤ l) (hφ : Window φ 8) (hp : 0 < ∫ x, φ x) :
     ∀ᶠ i in atTop, Local (S i) ν (v i) l φ := by
   have ha := ((amplitude_zero h.free).comp (tendsto_pow_atTop_atTop_of_one_lt one_lt_two)).comp h.grows
   filter_upwards [(state_volume h.grows hS hB hM hφ).eventually_const_lt (half_lt_self hp),
@@ -59,10 +59,10 @@ theorem local_eventually (h : Limit.Joint ν η atTop v) (hS : ∀ i, (S i).Read
     linarith only [h₁,h₂]
   nlinarith only [ht,hl]
 
-theorem shift_seven (hφ : Window φ 1) (hc : ∀ i ∈ T, ‖c i‖ ≤ 6) {i : Site} (hi : i ∈ T) :
-    Window (shift (c i) φ) 7 := hφ.moved (hc i hi) (by norm_num)
+theorem shift_seven (hφ : Window φ 1) (hc : ∀ i ∈ T, ‖c i‖ ≤ 7) {i : Site} (hi : i ∈ T) :
+    Window (shift (c i) φ) 8 := hφ.moved (hc i hi) (by norm_num)
 
-theorem burden_panel {m : ℝ} {S : Arrival} {n : ℕ} (hω : Window ω 1) (hc : ∀ i ∈ T, ‖c i‖ ≤ 6) (x : ↥S.box)
+theorem burden_panel {m : ℝ} {S : Arrival} {n : ℕ} (hω : Window ω 1) (hc : ∀ i ∈ T, ‖c i‖ ≤ 7) (x : ↥S.box)
     (hx : burden S ν n l m ω κ ζ T c g x ≠ 0) : x ∈ S.panel n := by
   have hs : ∃ i ∈ T, shift (c i) ω (place n S.o x.val) ≠ 0 := by
     by_contra! hn

@@ -71,7 +71,7 @@ theorem pair_mean (hν : IsFreeBoundaryState betaChi ν) (hw : ∀ x, 0 ≤ w x)
   exact Finset.sum_congr rfl fun y _ => Finset.sum_congr rfl fun z _ => by ring
 
 theorem pair_cap (h : Limit.Joint ν η atTop v) (h𝒰 : 𝒰 ≤ atTop) (hF : Free ν v 𝒰 U α)
-    (hw : Window w 7) (hw₀ : 0 < ∫ x, w x) (hg : ∀ x, 0 ≤ g x) (hf : Window f 7)
+    (hw : Window w 8) (hw₀ : 0 < ∫ x, w x) (hg : ∀ x, 0 ≤ g x) (hf : Window f 8)
     (hh : ∀ z, w z ≠ 0 → ∀ y, g y ≤ f (y+z)) (hm : 2 * joined U α [w] f f < m * ∫ x, w x) :
     ∀ᶠ i in 𝒰, ∑ y ∈ box (8*2^(v i)), ∑ z ∈ box (8*2^(v i)),
       g (place (v i) 0 y) * g (place (v i) 0 z) * vertex ν y z 0 ≤

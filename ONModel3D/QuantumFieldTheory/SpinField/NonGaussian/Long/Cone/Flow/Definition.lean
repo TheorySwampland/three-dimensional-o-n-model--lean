@@ -38,14 +38,14 @@ def reading (S : Arrival) (ν : ProbabilityMeasure (SpinConfiguration 2)) (v : �
 /-- The terminal vertex has the limiting law h. -/
 def Ended (ν : ProbabilityMeasure (SpinConfiguration 2)) (v : ℕ → ℕ) (𝒰 : Filter ℕ)
     (S : ℕ → Arrival) (h : Measure Space) : Prop :=
-  h Set.univ ≤ 1 ∧ ∀ f : Space → ℝ, Window f 7 →
+  h Set.univ ≤ 1 ∧ ∀ f : Space → ℝ, Window f 8 →
     Tendsto (fun i => reading (S i) ν (v i) [] f) 𝒰 (𝓝 (∫ x, f x ∂h))
 
 /-- All products of clocks follow the potential after a first mark with measure k. -/
 def Carried (ν : ProbabilityMeasure (SpinConfiguration 2)) (v : ℕ → ℕ) (𝒰 : Filter ℕ)
     (S : ℕ → Arrival) (U : Space → ℝ) (k : Measure Space) : Prop :=
   IsFiniteMeasure k ∧ ∀ (l : List (Space → ℝ)) (f : Space → ℝ), l ≠ [] →
-    (∀ φ ∈ l, Window φ 7) → Window f 7 →
+    (∀ φ ∈ l, Window φ 8) → Window f 8 →
       Tendsto (fun i => reading (S i) ν (v i) l f) 𝒰
         (𝓝 (l.permutations.map fun m => ordered U k m f).sum)
 

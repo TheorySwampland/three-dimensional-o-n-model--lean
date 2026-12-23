@@ -2,7 +2,7 @@ module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Cone.Close.Limit
 
-/-! The state limit for joint harmonic limits, from one measure which describes both the terminal vertex and the first mark. -/
+/-! The state limit for joint harmonic limits. The first mark and the terminal vertex have one measure in the inner ball. -/
 
 @[expose] public section
 noncomputable section
@@ -30,13 +30,15 @@ theorem state_limit (hν : IsFreeBoundaryState betaChi ν) (hη : 0 < η) (hη' 
       ∀ S : ℕ → Arrival, (∀ i, (S i).Ready M (v i)) →
         (∀ ε : ℝ, 0 < ε → ∀ᶠ i in (𝒰 : Filter ℕ), (S i).Small ν ρ (v i) ε) →
         ∃ α : ℝ, 0 < α ∧ Bridged (potential α (Pair.profile ν atTop v .magnetic)) ∧
-        ∃ k : Measure Space, Ended ν v 𝒰 S k ∧
-          Carried ν v 𝒰 S (potential α (Pair.profile ν atTop v .magnetic)) k) :
+        ∃ h₀ k : Measure Space, Ended ν v 𝒰 S h₀ ∧
+          Carried ν v 𝒰 S (potential α (Pair.profile ν atTop v .magnetic)) k ∧
+          k.restrict (Metric.ball 0 7) = h₀.restrict (Metric.ball 0 7)) :
     StateLimit ν η M ρ := by
   intro v hj 𝒰 hu S hS he
-  obtain ⟨α,hα,hb,k,hk,hc⟩ := h v hj 𝒰 hu S hS he
-  exact ⟨α,hα,hb,k,hk.1,fun f w hf hw j =>
-    moments (dress hj hη hη' hα) hν hM hS hk hc hf hw j⟩
+  obtain ⟨α,hα,hb,h₀,k,hk,hc,hr⟩ := h v hj 𝒰 hu S hS he
+  have : IsFiniteMeasure h₀ := ⟨hk.1.trans_lt ENNReal.one_lt_top⟩
+  exact ⟨α,hα,hb,h₀,hk.1,fun f w hf hw j =>
+    moments (dress hj hη hη' hα) hν hM hS hk (carries_of_ball hc hr) hf hw j⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Cone.Close
 end

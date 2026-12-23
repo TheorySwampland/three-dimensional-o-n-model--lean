@@ -33,7 +33,7 @@ def crossing (ν : ProbabilityMeasure (SpinConfiguration 2)) (v : ℕ) (φ a b :
 /-- The one mark formula of the free state, with the units of the readings. -/
 def Free (ν : ProbabilityMeasure (SpinConfiguration 2)) (v : ℕ → ℕ) (𝒰 : Filter ℕ)
     (U : Space → ℝ) (α : ℝ) : Prop :=
-  ∀ φ a b : Space → ℝ, Window φ 7 → Window a 7 → Window b 7 →
+  ∀ φ a b : Space → ℝ, Window φ 8 → Window a 8 → Window b 8 →
     Tendsto (fun i => crossing ν (v i) φ a b / (((2:ℝ)^(v i))^9 *
       (axial ν (2^(v i)) * Qualification.amplitude ν (2^(v i))))) 𝒰 (𝓝 (joined U α [φ] a b))
 
@@ -41,7 +41,7 @@ def Free (ν : ProbabilityMeasure (SpinConfiguration 2)) (v : ℕ → ℕ) (𝒰
 def Inner (ν : ProbabilityMeasure (SpinConfiguration 2)) (v : ℕ → ℕ) (𝒰 : Filter ℕ)
     (S : ℕ → Arrival) (U : Space → ℝ) (α : ℝ) : Prop :=
   ∀ (L : List (Space → ℝ)) (a b : Space → ℝ), L ≠ [] → L.length ≤ 2 →
-    (∀ φ ∈ L, Window φ 7) → Window a 7 → Window b 7 →
+    (∀ φ ∈ L, Window φ 8) → Window a 8 → Window b 8 →
       Tendsto (fun i => between (S i) ν (v i) L a b / (((2:ℝ)^(v i))^6 * axial ν (2^(v i)))) 𝒰
         (𝓝 (joined U α L a b))
 

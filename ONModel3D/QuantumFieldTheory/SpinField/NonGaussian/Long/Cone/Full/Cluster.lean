@@ -17,7 +17,7 @@ variable {U : Space → ℝ} {ζ Q : Space → ℝ} {C δ ρ τ : ℝ}
 
 theorem profile_sum {H : ℝ → Space → ℝ} (hQ : Window Q 1) (hz : ∀ τ y, 1 < ‖y‖ → H τ y = 0)
     (hH : ∀ δ : ℝ, 0 < δ → ∀ᶠ τ : ℝ in 𝓝[>] 0, ∀ y, |H τ y - cellMass τ * Q y| ≤ δ * cellMass τ)
-    (hδ : 0 < δ) : ∀ᶠ τ : ℝ in 𝓝[>] 0, ∀ N : ℕ, (10:ℝ) ≤ N*τ → ∀ x : Space, ‖x‖ ≤ 7 →
+    (hδ : 0 < δ) : ∀ᶠ τ : ℝ in 𝓝[>] 0, ∀ N : ℕ, (10:ℝ) ≤ N*τ → ∀ x : Space, ‖x‖ ≤ 8 →
       |∑ n ∈ box N, H τ (x-grid τ n) - ∫ y, Q y| ≤ δ := by
   have hs := solid_pos
   have hC : 0 < (1+3)^3 * solid := by positivity
@@ -88,7 +88,7 @@ theorem cell_nonneg (h : Tuned U ζ ρ C) (hτ : 0 < τ) (x : Space) : 0 ≤ pot
   h.core.pot_nonneg (cell_window hτ).nonneg x
 
 theorem sum_one (h : Tuned U ζ ρ C) (hδ : 0 < δ) : ∀ᶠ τ : ℝ in 𝓝[>] 0, ∀ N : ℕ, (10:ℝ) ≤ N*τ →
-    ∀ x : Space, ‖x‖ ≤ 7 →
+    ∀ x : Space, ‖x‖ ≤ 8 →
       |∑ n ∈ box N, ζ (x-grid τ n) * pot U (cell τ) (x-grid τ n) - pot U ζ 0| ≤ δ := by
   have hw := h.core.hollow_window h.window h.pos h.hollow
   rw [← h.core.total_one]
@@ -97,7 +97,7 @@ theorem sum_one (h : Tuned U ζ ρ C) (hδ : 0 < δ) : ∀ᶠ τ : ℝ in 𝓝[>
     (fun δ hδ => h.front (fun δ hδ => h.core.cell_kernel h.window h.pos h.hollow hδ) hδ) hδ
 
 theorem sum_two (h : Tuned U ζ ρ C) (hδ : 0 < δ) : ∀ᶠ τ : ℝ in 𝓝[>] 0, ∀ N : ℕ, (10:ℝ) ≤ N*τ →
-    ∀ x : Space, ‖x‖ ≤ 7 →
+    ∀ x : Space, ‖x‖ ≤ 8 →
       |∑ n ∈ box N, ζ (x-grid τ n) * chained U ζ (pot U (cell τ)) (x-grid τ n) -
         chained U ζ (pot U ζ) 0| ≤ δ := by
   have hw := h.core.hollow_window h.window h.pos h.hollow
@@ -110,7 +110,7 @@ theorem sum_two (h : Tuned U ζ ρ C) (hδ : 0 < δ) : ∀ᶠ τ : ℝ in 𝓝[>
   · filter_upwards [self_mem_nhdsWithin] with τ hτ using h.cell_nonneg hτ
 
 theorem sum_three (h : Tuned U ζ ρ C) (hδ : 0 < δ) : ∀ᶠ τ : ℝ in 𝓝[>] 0, ∀ N : ℕ, (10:ℝ) ≤ N*τ →
-    ∀ x : Space, ‖x‖ ≤ 7 →
+    ∀ x : Space, ‖x‖ ≤ 8 →
       |∑ n ∈ box N, ζ (x-grid τ n) * chained U ζ (chained U ζ (pot U (cell τ))) (x-grid τ n) -
         chained U ζ (chained U ζ (pot U ζ)) 0| ≤ δ := by
   have hw := h.core.hollow_window h.window h.pos h.hollow

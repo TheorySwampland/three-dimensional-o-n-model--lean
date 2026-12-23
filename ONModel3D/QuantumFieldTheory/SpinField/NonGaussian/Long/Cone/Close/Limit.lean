@@ -31,7 +31,47 @@ theorem replicate_sum (F : List (Space → ℝ) → ℝ) (φ : Space → ℝ) (j
     rw [List.perm_replicate.mp (List.mem_permutations.mp hm)]
   rw [he,List.sum_replicate,List.length_permutations,List.length_replicate,nsmul_eq_mul]
 
-theorem Carried.equal (hc : Carried ν v 𝒰 S U h) (hφ : Window φ 7) (hf : Window f 7) (n : ℕ) :
+/-- The joint readings of windows in the inner ball, with one measure for the first mark. -/
+def Carries (ν : ProbabilityMeasure (SpinConfiguration 2)) (v : ℕ → ℕ) (𝒰 : Filter ℕ)
+    (S : ℕ → Arrival) (U : Space → ℝ) (h : Measure Space) : Prop :=
+  IsFiniteMeasure h ∧ ∀ (l : List (Space → ℝ)) (f : Space → ℝ), l ≠ [] →
+    (∀ φ ∈ l, Window φ 7) → Window f 7 →
+      Tendsto (fun i => reading (S i) ν (v i) l f) 𝒰
+        (𝓝 (l.permutations.map fun m => ordered U h m f).sum)
+
+theorem edge (hφ : Window φ 7) {x : Space} (hx : x ∉ Metric.ball (0:Space) 7) : φ x = 0 := by
+  have hn : 7 ≤ ‖x‖ := by simpa using hx
+  have ht : Tendsto (fun n : ℕ => φ ((1+1/((n:ℝ)+1)) • x)) atTop (𝓝 (φ x)) := by
+    have hs : Tendsto (fun n : ℕ => (1+1/((n:ℝ)+1)) • x) atTop (𝓝 ((1+0:ℝ) • x)) :=
+      (tendsto_one_div_add_atTop_nhds_zero_nat.const_add 1).smul_const x
+    rw [add_zero,one_smul] at hs
+    exact (hφ.continuous.tendsto x).comp hs
+  refine tendsto_nhds_unique ht (tendsto_const_nhds.congr fun n => (hφ.outside _ ?_).symm)
+  have hp : (0:ℝ) < 1/((n:ℝ)+1) := by positivity
+  rw [norm_smul,Real.norm_of_nonneg (by positivity)]
+  nlinarith
+
+/-- Only the part of the first measure in the inner ball is read by inner windows. -/
+theorem carries_of_ball {k : Measure Space} [IsFiniteMeasure h] (hc : Carried ν v 𝒰 S U k)
+    (he : k.restrict (Metric.ball 0 7) = h.restrict (Metric.ball 0 7)) : Carries ν v 𝒰 S U h := by
+  refine ⟨inferInstance,fun l f hl hw hf => ?_⟩
+  have ht := hc.2 l f hl (fun φ hφ => (hw φ hφ).mono (by norm_num)) (hf.mono (by norm_num))
+  have hs : (l.permutations.map fun m => ordered U k m f) =
+      l.permutations.map fun m => ordered U h m f := by
+    refine List.map_congr_left fun m hm => ?_
+    have hp := List.mem_permutations.mp hm
+    cases m with
+    | nil => exact (hl hp.symm.eq_nil).elim
+    | cons φ m =>
+      have hφ := hw φ (hp.subset List.mem_cons_self)
+      have hz (μ : Measure Space) : (∫ x, φ x * Flow.tail U m f x ∂μ) =
+          ∫ x in Metric.ball 0 7, φ x * Flow.tail U m f x ∂μ :=
+        (setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => by
+          rw [edge hφ hx,zero_mul]).symm
+      rw [ordered,ordered,hz k,hz h,he]
+  rwa [hs] at ht
+
+theorem Carries.equal (hc : Carries ν v 𝒰 S U h) (hφ : Window φ 7) (hf : Window f 7) (n : ℕ) :
     Tendsto (fun i => reading (S i) ν (v i) (List.replicate (n+1) φ) f) 𝒰
       (𝓝 (((n+1).factorial:ℝ) * ordered U h (List.replicate (n+1) φ) f)) := by
   have ht := hc.2 (List.replicate (n+1) φ) f (by simp)
@@ -40,7 +80,7 @@ theorem Carried.equal (hc : Carried ν v 𝒰 S U h) (hφ : Window φ 7) (hf : W
 
 /-- The conclusion for single states with the same measure at the first mark and at the end. -/
 theorem moments (hU : Dress U K) (hν : IsFreeBoundaryState betaChi ν) (hM : 7 ≤ M)
-    (hS : ∀ i, (S i).Ready M (v i)) (he : Ended ν v 𝒰 S h) (hc : Carried ν v 𝒰 S U h)
+    (hS : ∀ i, (S i).Ready M (v i)) (he : Ended ν v 𝒰 S h) (hc : Carries ν v 𝒰 S U h)
     (hf : Window f 5) (hw : Window w 2) (j : ℕ) :
     Tendsto (fun i => (S i).moment ν (v i) f w j) 𝒰 (𝓝 (chain U w (smear f h) j)) := by
   have hh := hc.1
@@ -49,7 +89,7 @@ theorem moments (hU : Dress U K) (hν : IsFreeBoundaryState betaChi ν) (hM : 7 
   | zero =>
     have h₀ : chain U w (smear f h) 0 = ∫ x, f x ∂h := by simp [chain,smear]
     rw [h₀]
-    refine (he.2 f hf').congr fun i => ?_
+    refine (he.2 f (hf'.mono (by norm_num))).congr fun i => ?_
     simp only [reading,Flow.clocks,List.map_nil,List.prod_nil,Arrival.moment,pow_zero]
   | succ n =>
     obtain ⟨g,hg,hcell⟩ := exists_cells hf hw n
@@ -72,8 +112,8 @@ theorem moments (hU : Dress U K) (hν : IsFreeBoundaryState betaChi ν) (hM : 7 
       nlinarith
     obtain ⟨T,χ,hcut⟩ := hcell κ hκ
     have ht := tendsto_finsetSum T fun c hT =>
-      Carried.equal hc (hcut.mark c hT) (hcut.part c hT) n
-    have hr := Carried.equal hc hN hP n
+      Carries.equal hc (hcut.mark c hT) (hcut.part c hT) n
+    have hr := Carries.equal hc hN hP n
     filter_upwards [Metric.tendsto_nhds.mp ht (ε/2) (half_pos hε),
       hr.eventually_lt_const (show ((n+1).factorial:ℝ) * B < Q+1 from lt_add_one _)] with i hi₁ hi₂
     have hm := hcut.moment hw (hS i) hν hM hκ.le

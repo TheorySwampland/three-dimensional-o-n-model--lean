@@ -17,7 +17,7 @@ variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {v : ℕ → ℕ} {M : 
   {𝒰 : Filter ℕ} {S : ℕ → Arrival} {h₀ k : Measure Space} {U : Space → ℝ} {φ ζ : Space → ℝ}
 
 theorem square [𝒰.NeBot] (hS : ∀ i, (S i).Ready M (v i)) (hE : Ended ν v 𝒰 S h₀)
-    (hC : Carried ν v 𝒰 S U k) (hφ : Window φ 7) (hζ : Window ζ 7) :
+    (hC : Carried ν v 𝒰 S U k) (hφ : Window φ 8) (hζ : Window ζ 8) :
     0 ≤ target h₀ k U [] φ - 2*target h₀ k U [ζ] φ + target h₀ k U [ζ,ζ] φ := by
   have h₁ := hC.2 [ζ] φ (List.cons_ne_nil _ _) (by simpa using hζ) hφ
   have h₂ := hC.2 [ζ,ζ] φ (List.cons_ne_nil _ _) (by simpa using hζ) hφ

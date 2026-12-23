@@ -46,7 +46,7 @@ theorem Inner.punch (hI : Inner ν v 𝒰 S U α) : Inner ν v 𝒰 S (punch U) 
 theorem table (h : Limit.Joint ν η atTop v) (hη : 0 < η) (hη' : η < 1/8) (hα : 0 < α) (hB : Shrink ν B)
     (hM : B*16 ≤ M) [𝒰.NeBot] (h𝒰 : 𝒰 ≤ atTop) (hS : ∀ i, (S i).Ready M (v i)) (hE : Ended ν v 𝒰 S h₀)
     (hC : Carried ν v 𝒰 S (potential α (green ν v)) k) (hF : Free ν v 𝒰 (potential α (green ν v)) α)
-    (hI : Inner ν v 𝒰 S (potential α (green ν v)) α) (hg : Window g 6) (hg' : ∀ x, g x ≤ 1)
+    (hI : Inner ν v 𝒰 S (potential α (green ν v)) α) (hg : Window g 7) (hg' : ∀ x, g x ≤ 1)
     (hl : 1/2 ≤ l) (hs : 0 < s) (hs' : s ≤ 1) :
     ∃ c₂ c₃ Y₀ X₀ X₁ X₂ X₃ : ℝ, Table (∫ x, g x ∂h₀) (∫ x, g x ∂k) (k.real Set.univ) l s
       c₂ c₃ Y₀ X₀ X₁ X₂ X₃ := by
