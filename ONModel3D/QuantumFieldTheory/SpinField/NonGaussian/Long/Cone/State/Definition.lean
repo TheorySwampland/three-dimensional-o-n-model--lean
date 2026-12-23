@@ -70,6 +70,9 @@ structure Ready (M v : ℕ) : Prop where
   outside : S.a.val ∉ region S.o (M*2^v)
   row_pos : 0 < S.row v
 
+/-- The box contains the region of radius r v around the centre. -/
+def Wide (r : ℕ → ℕ) (v : ℕ) : Prop := region S.o (r v) ⊆ S.box
+
 def Small (ν : ProbabilityMeasure (SpinConfiguration 2)) (ρ : ℝ) (v : ℕ) (ε : ℝ) : Prop :=
   S.loss ν ρ v ≤ ENNReal.ofReal (ε * Margin.bulk ν v * S.row v)
 
@@ -86,17 +89,23 @@ def moment (ν : ProbabilityMeasure (SpinConfiguration 2)) (v : ℕ) (f w : Spac
 end Arrival
 
 /-- The ordered time law of the bridges started in arrival states with
-vanishing relative damage, along a joint limit of the harmonic words. -/
-def StateLimit (ν : ProbabilityMeasure (SpinConfiguration 2)) (η : ℝ) (M : ℕ) (ρ : ℝ) : Prop :=
+vanishing relative damage, along a joint limit of the harmonic words. The boxes contain regions
+of radius r. -/
+def LimitAt (ν : ProbabilityMeasure (SpinConfiguration 2)) (η : ℝ) (M : ℕ) (ρ : ℝ)
+    (r : ℕ → ℕ) : Prop :=
   ∀ v : ℕ → ℕ, Harmonic.Limit.Joint ν η atTop v →
   ∀ 𝒰 : Ultrafilter ℕ, (𝒰 : Filter ℕ) ≤ atTop →
-  ∀ S : ℕ → Arrival, (∀ i, (S i).Ready M (v i)) →
+  ∀ S : ℕ → Arrival, (∀ i, (S i).Ready M (v i)) → (∀ i, (S i).Wide r (v i)) →
     (∀ ε : ℝ, 0 < ε → ∀ᶠ i in (𝒰 : Filter ℕ), (S i).Small ν ρ (v i) ε) →
     ∃ α : ℝ, 0 < α ∧ Bridged (potential α (Harmonic.Pair.profile ν atTop v .magnetic)) ∧
     ∃ h : Measure Space, h Set.univ ≤ 1 ∧
       ∀ f w : Space → ℝ, Window f 5 → Window w 2 → ∀ j : ℕ,
         Tendsto (fun i => (S i).moment ν (v i) f w j) 𝒰
           (𝓝 (chain (potential α (Harmonic.Pair.profile ν atTop v .magnetic)) w (smear f h) j))
+
+/-- The time law holds once the boxes are wide enough at every scale. -/
+def StateLimit (ν : ProbabilityMeasure (SpinConfiguration 2)) (η : ℝ) (M : ℕ) (ρ : ℝ) : Prop :=
+  ∃ r : ℕ → ℕ, LimitAt ν η M ρ r
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Cone.State
 end

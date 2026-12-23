@@ -23,11 +23,12 @@ open scoped Topology ENNReal
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
   {F : Spacing → SpinConfiguration 2 → Field 2}
 
-/-- The readings at arrival states with vanishing relative damage follow one potential. -/
+/-- The readings at arrival states with vanishing relative damage and wide boxes follow one
+potential. -/
 def Followed (ν : ProbabilityMeasure (SpinConfiguration 2)) (η : ℝ) (M : ℕ) (ρ : ℝ) : Prop :=
-  ∀ v : ℕ → ℕ, Limit.Joint ν η atTop v →
+  ∃ r : ℕ → ℕ, ∀ v : ℕ → ℕ, Limit.Joint ν η atTop v →
   ∀ 𝒰 : Ultrafilter ℕ, (𝒰 : Filter ℕ) ≤ atTop →
-  ∀ S : ℕ → Arrival, (∀ i, (S i).Ready M (v i)) →
+  ∀ S : ℕ → Arrival, (∀ i, (S i).Ready M (v i)) → (∀ i, (S i).Wide r (v i)) →
     (∀ ε : ℝ, 0 < ε → ∀ᶠ i in (𝒰 : Filter ℕ), (S i).Small ν ρ (v i) ε) →
     ∃ α : ℝ, 0 < α ∧ Bridged (potential α (green ν v)) ∧
       ∃ h k : Measure Space, Ended ν v 𝒰 S h ∧ Carried ν v 𝒰 S (potential α (green ν v)) k ∧
@@ -42,9 +43,9 @@ theorem cone_of_followed (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormaliz
   obtain ⟨M₀,h⟩ := h
   obtain ⟨M₁,hf⟩ := Full.full hν
   refine State.cone_estimate hν hF hW ⟨max (max M₀ M₁) 7,fun η hη hη' => ?_⟩ potential_bound
-  obtain ⟨ρ,hρ,hρ',hr⟩ := h _ ((le_max_left ..).trans (le_max_left ..)) η hη hη'
-  refine ⟨ρ,hρ,hρ',state_limit hν hη hη' (le_max_right ..) fun v hj 𝒰 hu S hS he => ?_⟩
-  obtain ⟨α,hα,hb,h₀,k,hE,hC,hF₁,hI⟩ := hr v hj 𝒰 hu S hS he
+  obtain ⟨ρ,hρ,hρ',r,hr⟩ := h _ ((le_max_left ..).trans (le_max_left ..)) η hη hη'
+  refine ⟨ρ,hρ,hρ',state_limit hν hη hη' (le_max_right ..) (r := r) fun v hj 𝒰 hu S hS hw he => ?_⟩
+  obtain ⟨α,hα,hb,h₀,k,hE,hC,hF₁,hI⟩ := hr v hj 𝒰 hu S hS hw he
   exact ⟨α,hα,hb,h₀,k,hE,hC,(hf _ ((le_max_right ..).trans (le_max_left ..)) η hη hη' v hj 𝒰
     inferInstance hu S hS α hα h₀ k hE hC hF₁ hI).1⟩
 

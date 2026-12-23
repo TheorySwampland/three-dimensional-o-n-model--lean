@@ -77,16 +77,16 @@ theorem chain_one (hj : Limit.Joint ν η atTop v) (hη : 0 < η) (hη' : η < 1
 
 theorem first_lower (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
     (hW : VanishingFourth ν F) (hη : 0 < η) (hη' : η < 1/8)
-    (hB : Shrink ν B) (hM : B*16 ≤ M) (hs : StateLimit ν η M ρ) :
+    (hB : Shrink ν B) (hM : B*16 ≤ M) {R : ℕ → ℕ} (hs : LimitAt ν η M ρ R) :
     ∃ n : ℕ, ∀ᶠ v in atTop, Selected ν η v → ∀ S : Arrival, S.Ready M v →
-      S.Small ν ρ v (1/((n:ℝ)+1)) →
+      S.Wide R v → S.Small ν ρ v (1/((n:ℝ)+1)) →
         1/((n:ℝ)+1) ≤ S.moment ν v (plateau 4) (plateau 1) 1 := by
   obtain ⟨d,hd,hrow⟩ := Height.Local.mean hν
   refine select hν hF hW hη hη' (P := fun n v S =>
-    1/((n:ℝ)+1) ≤ S.moment ν v (plateau 4) (plateau 1) 1) fun k v S hk hj hS he => ?_
+    1/((n:ℝ)+1) ≤ S.moment ν v (plateau 4) (plateau 1) 1) fun k v S hk hj hS hr he => ?_
   let 𝒰 := hyperfilter ℕ
   have hu : (𝒰 : Filter ℕ) ≤ atTop := Nat.hyperfilter_le_atTop
-  obtain ⟨α,hα,-,h,hh,ht⟩ := hs v hj 𝒰 hu S hS fun ε hε => (he ε hε).filter_mono hu
+  obtain ⟨α,hα,-,h,hh,ht⟩ := hs v hj 𝒰 hu S hS hr fun ε hε => (he ε hε).filter_mono hu
   have hf : IsFiniteMeasure h := ⟨hh.trans_lt ENNReal.one_lt_top⟩
   have hz : d ≤ ∫ x, plateau 2 x ∂h := by
     have hl := ht (plateau 2) (plateau 1) ((plateau_window 2).mono (by norm_num))

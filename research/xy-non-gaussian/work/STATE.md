@@ -11,7 +11,8 @@
 * [Long.Stage.Result](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Long/Stage/Result.lean) 将该否定归为 `∀ᶠ K : ℝ in atTop, ConeEstimate ν K`。
 * [Long.Cone.State.Result](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Long/Cone/State/Result.lean) 的 `cone_estimate` 将锥估计归为单个到达状态的极限 `StateLimit ν η M ρ`，其中 `M` 不依赖 `η`，`ρ < 3`。所需的势核界 `PotentialBound` 已由 [Long.Cone.Close.Bound](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Long/Cone/Close/Bound.lean) 证完。
 * [Long.Cone.Close.Result](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Long/Cone/Close/Result.lean) 的 `state_limit` 将 `StateLimit` 归为到达状态上的下列条件：`α > 0`，势 `α G` 的 `Bridged`，终点律 `Ended … h₀`，首个标记的 `Carried … k`，以及 `k` 与 `h₀` 在半径七的球内相等。
-* [Long.Cone.Close.Final](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Long/Cone/Close/Final.lean) 的 `exists_limit_of_followed` 已将正式声明的全部结论归为一个命题：在趋零反设下，存在 `M₀`，对所有 `M ≥ M₀` 和 `0 < η < 1/8` 有 `ρ < 3` 使 `Followed ν η M ρ`。它要求到达状态上的 `Bridged`、`Ended`、`Carried`、`Free` 和 `Inner` 共用同一个 `α > 0`。
+* [Long.Cone.Close.Final](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Long/Cone/Close/Final.lean) 的 `exists_limit_of_followed` 已将正式声明的全部结论归为一个命题：在趋零反设下，存在 `M₀`，对所有 `M ≥ M₀` 和 `0 < η < 1/8` 有 `ρ < 3` 使 `Followed ν η M ρ`。它要求盒足够大的到达状态上的 `Bridged`、`Ended`、`Carried`、`Free` 和 `Inner` 共用同一个 `α > 0`。
+* [Long.Cone.Order.Followed](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Long/Cone/Order/Followed.lean) 的 `followed_of_supplied` 将 `Followed` 归为局部输入 `Supplied`。有次序标记的换端与递推，以及 `Bridged`、`Ended`、`Carried`、`Inner` 均已由此得到。格子盒可取得任意大，见 `Arrival.Wide`。
 * [Long.Cone.Full.Region](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Long/Cone/Full/Region.lean) 的 `full` 从 `Ended`、`Carried`、`Free` 和 `Inner` 推出上述相等。
 
 ## 已证工具
@@ -28,9 +29,9 @@
 ## 余下缺口
 
 1. 完整格中一次标记的分解，`α > 0`，以及终点附近平均时间的大数律。
-2. 有次序的标记在前缀以后的换端与递推，由此得到 `Bridged`、`Carried`、`Free` 和 `Inner`。
-3. 前缀以后的小集估计。[Bridge.Chain.Adaptive.Definition](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Bridge/Chain/Adaptive/Definition.lean) 的 `Estimate` 只是陈述，任意适应集的版本没有证明。递推只用到其特例：余路在 `x` 处的时间，乘以前缀使 `x` 处局部读数损失的比例。拟用损失的并集界证明，见[形式化路线](ROUTE.md)。
-4. 由前三项得到 `Followed`，代入 `exists_limit_of_followed`。正式声明 `exists_non_gaussian_xy_limit` 尚未完成。
+2. 格点上的单标记公式 `Free`，以及半径 `S.q` 下局部读数的 L¹ 极限。
+3. 前缀以后的小集估计，即 [Long.Cone.Order.Followed](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Long/Cone/Order/Followed.lean) 中的 `Calm`：事先固定的小集和被前缀损伤的点在余路中的时间趋零，起点或终点可为活动点。[Bridge.Chain.Adaptive.Definition](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Bridge/Chain/Adaptive/Definition.lean) 的 `Estimate` 只是陈述，没有证明。
+4. 由前三项得到 `Supplied`，再经 `followed_of_supplied` 与 `exists_limit_of_followed` 得到正式声明。`exists_non_gaussian_xy_limit` 尚未完成。
 
 ## 接续
 
