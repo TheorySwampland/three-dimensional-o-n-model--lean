@@ -26,7 +26,7 @@ variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
 /-- The readings at arrival states with vanishing relative damage and wide boxes follow one
 potential. -/
 def Followed (ν : ProbabilityMeasure (SpinConfiguration 2)) (η : ℝ) (M : ℕ) (ρ : ℝ) : Prop :=
-  ∃ r : ℕ → ℕ, ∀ v : ℕ → ℕ, Limit.Joint ν η atTop v →
+  ∃ r : State.Demand, r.Ample ∧ ∀ v : ℕ → ℕ, Limit.Joint ν η atTop v →
   ∀ 𝒰 : Ultrafilter ℕ, (𝒰 : Filter ℕ) ≤ atTop →
   ∀ S : ℕ → Arrival, (∀ i, (S i).Ready M (v i)) → (∀ i, (S i).Wide r (v i)) →
     (∀ ε : ℝ, 0 < ε → ∀ᶠ i in (𝒰 : Filter ℕ), (S i).Small ν ρ (v i) ε) →
@@ -43,8 +43,8 @@ theorem cone_of_followed (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormaliz
   obtain ⟨M₀,h⟩ := h
   obtain ⟨M₁,hf⟩ := Full.full hν
   refine State.cone_estimate hν hF hW ⟨max (max M₀ M₁) 7,fun η hη hη' => ?_⟩ potential_bound
-  obtain ⟨ρ,hρ,hρ',r,hr⟩ := h _ ((le_max_left ..).trans (le_max_left ..)) η hη hη'
-  refine ⟨ρ,hρ,hρ',state_limit hν hη hη' (le_max_right ..) (r := r) fun v hj 𝒰 hu S hS hw he => ?_⟩
+  obtain ⟨ρ,hρ,hρ',r,ha,hr⟩ := h _ ((le_max_left ..).trans (le_max_left ..)) η hη hη'
+  refine ⟨ρ,hρ,hρ',state_limit ha hν hη hη' (le_max_right ..) fun v hj 𝒰 hu S hS hw he => ?_⟩
   obtain ⟨α,hα,hb,h₀,k,hE,hC,hF₁,hI⟩ := hr v hj 𝒰 hu S hS hw he
   exact ⟨α,hα,hb,h₀,k,hE,hC,(hf _ ((le_max_right ..).trans (le_max_left ..)) η hη hη' v hj 𝒰
     inferInstance hu S hS α hα h₀ k hE hC hF₁ hI).1⟩

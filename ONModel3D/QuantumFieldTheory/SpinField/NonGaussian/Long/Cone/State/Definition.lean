@@ -46,6 +46,12 @@ def Bridged (U : Space → ℝ) : Prop :=
 
 def potential (α : ℝ) (g : Point 2 → ℝ) (x : Space) : ℝ := α * g x.ofLp
 
+/-- A condition on a finite box at a scale around a centre. -/
+abbrev Demand := ℕ → Site → Finset Site → Prop
+
+/-- At every scale and around every centre all sufficiently large boxes obey the condition. -/
+def Demand.Ample (r : Demand) : Prop := ∀ (v : ℕ) (o : Site), ∀ᶠ Λ : Finset Site in atTop, r v o Λ
+
 structure Arrival where
   box : Finset Site
   o : Site
@@ -70,8 +76,8 @@ structure Ready (M v : ℕ) : Prop where
   outside : S.a.val ∉ region S.o (M*2^v)
   row_pos : 0 < S.row v
 
-/-- The box contains the region of radius r v around the centre. -/
-def Wide (r : ℕ → ℕ) (v : ℕ) : Prop := region S.o (r v) ⊆ S.box
+/-- The box obeys the condition r at the scale v around the centre. -/
+def Wide (r : Demand) (v : ℕ) : Prop := r v S.o S.box
 
 def Small (ν : ProbabilityMeasure (SpinConfiguration 2)) (ρ : ℝ) (v : ℕ) (ε : ℝ) : Prop :=
   S.loss ν ρ v ≤ ENNReal.ofReal (ε * Margin.bulk ν v * S.row v)
@@ -89,10 +95,10 @@ def moment (ν : ProbabilityMeasure (SpinConfiguration 2)) (v : ℕ) (f w : Spac
 end Arrival
 
 /-- The ordered time law of the bridges started in arrival states with
-vanishing relative damage, along a joint limit of the harmonic words. The boxes contain regions
-of radius r. -/
+vanishing relative damage, along a joint limit of the harmonic words. The boxes obey the
+condition r. -/
 def LimitAt (ν : ProbabilityMeasure (SpinConfiguration 2)) (η : ℝ) (M : ℕ) (ρ : ℝ)
-    (r : ℕ → ℕ) : Prop :=
+    (r : Demand) : Prop :=
   ∀ v : ℕ → ℕ, Harmonic.Limit.Joint ν η atTop v →
   ∀ 𝒰 : Ultrafilter ℕ, (𝒰 : Filter ℕ) ≤ atTop →
   ∀ S : ℕ → Arrival, (∀ i, (S i).Ready M (v i)) → (∀ i, (S i).Wide r (v i)) →
@@ -103,9 +109,9 @@ def LimitAt (ν : ProbabilityMeasure (SpinConfiguration 2)) (η : ℝ) (M : ℕ)
         Tendsto (fun i => (S i).moment ν (v i) f w j) 𝒰
           (𝓝 (chain (potential α (Harmonic.Pair.profile ν atTop v .magnetic)) w (smear f h) j))
 
-/-- The time law holds once the boxes are wide enough at every scale. -/
+/-- The time law holds once the boxes are large enough at every scale and around every centre. -/
 def StateLimit (ν : ProbabilityMeasure (SpinConfiguration 2)) (η : ℝ) (M : ℕ) (ρ : ℝ) : Prop :=
-  ∃ r : ℕ → ℕ, LimitAt ν η M ρ r
+  ∃ r : Demand, r.Ample ∧ LimitAt ν η M ρ r
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Cone.State
 end

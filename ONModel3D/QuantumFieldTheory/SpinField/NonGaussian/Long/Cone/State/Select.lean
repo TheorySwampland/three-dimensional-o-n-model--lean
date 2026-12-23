@@ -16,7 +16,7 @@ open Long.Profile (Selected)
 open scoped Topology
 
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {F : Spacing → SpinConfiguration 2 → Field 2}
-  {S : Arrival} {η ρ ε δ : ℝ} {M L v : ℕ} {r : ℕ → ℕ}
+  {S : Arrival} {η ρ ε δ : ℝ} {M L v : ℕ} {r : Demand}
 
 namespace Arrival
 
@@ -32,7 +32,7 @@ theorem Ready.small_mono (h : S.Ready M v) (hν : IsFreeBoundaryState betaChi ν
 end Arrival
 
 theorem StateLimit.mono (h : StateLimit ν η L ρ) (hl : L ≤ M) : StateLimit ν η M ρ :=
-  h.imp fun _ h v hv 𝒰 hu S hS => h v hv 𝒰 hu S fun i => (hS i).mono hl
+  h.imp fun _ h => ⟨h.1,fun v hv 𝒰 hu S hS => h.2 v hv 𝒰 hu S fun i => (hS i).mono hl⟩
 
 variable {P : ℕ → ℕ → Arrival → Prop}
 

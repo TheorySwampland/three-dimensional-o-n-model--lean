@@ -20,7 +20,7 @@ open Long.Stage (Mean ConeBound ConeEstimate atIndex at_valid full)
 open scoped ENNReal Topology
 
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {F : Spacing → SpinConfiguration 2 → Field 2}
-  {K V c A d η ξ τ ρ δ : ℝ} {M B D L k₀ k J : ℕ} {r : ℕ → ℕ}
+  {K V c A d η ξ τ ρ δ : ℝ} {M B D L k₀ k J : ℕ} {r : Demand}
 
 theorem collect {x y w : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hw : 0 ≤ w) (m : ℝ≥0∞) :
     ENNReal.ofReal x * m + ENNReal.ofReal y * (ENNReal.ofReal w * m) =
@@ -29,7 +29,7 @@ theorem collect {x y w : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hw : 0 ≤ w) (m : 
 
 /-- The bound at every depth of one long interval. -/
 theorem cone_bound (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
-    (hW : VanishingFourth ν F) (h : Survival ν η ρ ξ M r V c A) (hξ : 0 ≤ ξ) (hV : 0 < V) (hA : 0 < A)
+    (hW : VanishingFourth ν F) (h : Survival ν η ρ ξ M r V c A) (hr : r.Ample) (hξ : 0 ≤ ξ) (hV : 0 < V) (hA : 0 < A)
     (hη : 0 < η) (hρ : 0 ≤ ρ) (hρ' : ρ < 3) (hτ : 0 < τ) (hτ' : τ < 1)
     (hB : Shrink ν B) (hM : B*16 ≤ M) (hK : (M:ℝ)+2 ≤ K) (hK' : 17 ≤ K)
     (hd : 0 < d) (hmean : ∀ᶠ v in atTop, Height.Local.outerRecord ν v → Mean ν d v)
@@ -49,7 +49,8 @@ theorem cone_bound (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν 
   obtain ⟨R₂,hR₂⟩ := eventually_atTop.mp (hgood.and (hmean.and (eventually_ge_atTop k)))
   refine ⟨I,max R₁ R₂,.of_forall fun N _ l hL => ?_⟩
   filter_upwards [hrec N l hL,Local.room L N M,Local.room L N (B*16),
-    Local.room L N ((Finset.range (N+1)).sup r)] with Λ hΛ hroom hroom' hwide a ha
+    (eventually_all_finset (Finset.range (N+1))).mpr fun v _ =>
+      (eventually_all_finset (box ((L+1)*2^N))).mpr fun o _ => hr v o] with Λ hΛ hroom hroom' hwide a ha
     i hi hiI hiR hlong
   obtain ⟨hv₁,hv₂⟩ := max_le_iff.mp hiR
   let z := atIndex a L N K δ τ k₀ k J l i hi
@@ -72,9 +73,12 @@ theorem cone_bound (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν 
   have hP : 0 < P := mul_pos (by positivity) hroot
   have hrow := cone_row hz hν hfull hd hK hroom rfl (hL.bounded _ (List.getElem_mem hi)) hstart
     hV.le (mul_pos hA hP).le hε (show delay ξ k ≤ j by omega) (hgd hsel m hm (by omega))
-    fun x hx => (Bridge.Prediction.region_mono _ ((Finset.le_sup (f := r) (Finset.mem_range.mpr
-      (Nat.lt_succ_of_le (hL.bounded _ (List.getElem_mem hi))))).trans
-        (Nat.le_mul_of_pos_right _ (by positivity)))).trans (hwide.2 x hx)
+    fun x hx => hwide _ (Finset.mem_range.mpr
+      (Nat.lt_succ_of_le (hL.bounded _ (List.getElem_mem hi)))) x.val (by
+        rw [StatisticalMechanics.PhaseDiagram.Pressure.box_mem_iff]
+        intro t
+        have he := (Crossing.mem_ends.mp (show x ∈ Crossing.ends Λ L (2^N) from hx)).2 t
+        exact ⟨he.1,he.2.le⟩)
   rw [← hz.incoming] at hloss
   have hbulk := Margin.bulk_pos hν z.s.v
   have hsmall : A/d/t ≤ A*P/d := by
@@ -114,11 +118,11 @@ theorem cone_estimate (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized 
   filter_upwards [eventually_ge_atTop ((M:ℝ)+2),eventually_ge_atTop (17:ℝ)] with K hK hK' D L hD _
     k₀ hk₀ η hη hη' τ hτ hτ' ξ hξ _
   obtain ⟨ρ,hρ,hρ',hlim⟩ := hs η hη hη'
-  obtain ⟨r,hr⟩ := hlim.mono (le_max_left M₀ (B*16))
+  obtain ⟨r,ha,hr⟩ := hlim.mono (le_max_left M₀ (B*16))
   obtain ⟨V,c,A,hV,hc,hc',hA,h⟩ := survival hν hF hW hη hη' hξ hB (le_max_right M₀ (B*16)) hr hp
   refine ⟨V,c,hV,hc,hc',fun δ J hδ hsm => ⟨2*A/d,by positivity,?_⟩⟩
   filter_upwards [eventually_gt_atTop 0] with k hk
-  exact cone_bound hν hF hW h hξ.le hV hA hη hρ hρ' hτ hτ' hB (le_max_right ..) hK hK' hd hmean
+  exact cone_bound hν hF hW h ha hξ.le hV hA hη hρ hρ' hτ hτ' hB (le_max_right ..) hK hK' hd hmean
     hD hk₀ hk hδ hsm L J
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Cone.State

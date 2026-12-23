@@ -124,7 +124,7 @@ theorem Central.nested {hν : IsFreeBoundaryState betaChi ν} (hS : ∀ i, (S i)
 /-- The inputs which are still to be supplied for all joint limits and arrival states with boxes
 which are wide enough at every scale. -/
 def Supplied (hν : IsFreeBoundaryState betaChi ν) (η : ℝ) (M : ℕ) (p : ℝ) : Prop :=
-  ∃ r : ℕ → ℕ, ∀ v : ℕ → ℕ, Harmonic.Limit.Joint ν η atTop v →
+  ∃ r : State.Demand, r.Ample ∧ ∀ v : ℕ → ℕ, Harmonic.Limit.Joint ν η atTop v →
   ∀ 𝒰 : Ultrafilter ℕ, (𝒰 : Filter ℕ) ≤ atTop →
   ∀ (S : ℕ → Arrival) (hS : ∀ i, (S i).Ready M (v i)), (∀ i, (S i).Wide r (v i)) →
     (∀ ε : ℝ, 0 < ε → ∀ᶠ i in (𝒰 : Filter ℕ), (S i).Small ν p (v i) ε) →
@@ -139,8 +139,8 @@ theorem followed (hν : IsFreeBoundaryState betaChi ν) (hη : 0 < η) (hη' : �
     {C : ℝ} (hC : 0 ≤ C) (hw : ∀ᶠ i : ℕ in atTop, Long.Profile.Selected ν η i →
       width ν p i ≤ C * Qualification.amplitude ν (2^i)) (h : Supplied hν η M p) :
     Close.Followed ν η M p := by
-  obtain ⟨r,h⟩ := h
-  refine ⟨r,fun v hj 𝒰 hu S hS hwd he => ?_⟩
+  obtain ⟨r,hr,h⟩ := h
+  refine ⟨r,hr,fun v hj 𝒰 hu S hS hwd he => ?_⟩
   obtain ⟨α,hα,hwh,hfree,C₀,ρ,hρ,hρ',hc⟩ := h v hj 𝒰 hu S hS hwd he
   have hG := regular hj hη hη'
   have hwi : ∀ᶠ i in (𝒰 : Filter ℕ), width ν p (v i) ≤

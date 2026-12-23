@@ -12,7 +12,7 @@
 * [Long.Cone.State.Result](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Long/Cone/State/Result.lean) 的 `cone_estimate` 将锥估计归为单个到达状态的极限 `StateLimit ν η M ρ`，其中 `M` 不依赖 `η`，`ρ < 3`。所需的势核界 `PotentialBound` 已由 [Long.Cone.Close.Bound](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Long/Cone/Close/Bound.lean) 证完。
 * [Long.Cone.Close.Result](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Long/Cone/Close/Result.lean) 的 `state_limit` 将 `StateLimit` 归为到达状态上的下列条件：`α > 0`，势 `α G` 的 `Bridged`，终点律 `Ended … h₀`，首个标记的 `Carried … k`，以及 `k` 与 `h₀` 在半径七的球内相等。
 * [Long.Cone.Close.Final](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Long/Cone/Close/Final.lean) 的 `exists_limit_of_followed` 已将正式声明的全部结论归为一个命题：在趋零反设下，存在 `M₀`，对所有 `M ≥ M₀` 和 `0 < η < 1/8` 有 `ρ < 3` 使 `Followed ν η M ρ`。它要求盒足够大的到达状态上的 `Bridged`、`Ended`、`Carried`、`Free` 和 `Inner` 共用同一个 `α > 0`。
-* [Long.Cone.Order.Followed](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Long/Cone/Order/Followed.lean) 的 `followed_of_supplied` 将 `Followed` 归为局部输入 `Supplied`。有次序标记的换端与递推，以及 `Bridged`、`Ended`、`Carried`、`Inner` 均已由此得到。格子盒可取得任意大，见 `Arrival.Wide`。
+* [Long.Cone.Order.Followed](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Long/Cone/Order/Followed.lean) 的 `followed_of_supplied` 将 `Followed` 归为局部输入 `Supplied`。有次序标记的换端与递推，以及 `Bridged`、`Ended`、`Carried`、`Inner` 均已由此得到。格子盒可要求任何对充分大的盒成立的条件，见 `State.Demand` 与 `Arrival.Wide`。
 * [Long.Cone.Full.Region](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Long/Cone/Full/Region.lean) 的 `full` 从 `Ended`、`Carried`、`Free` 和 `Inner` 推出上述相等。
 
 ## 已证工具
@@ -24,13 +24,15 @@
 * [Bridge.Chain.Lattice](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Bridge/Chain/Lattice/)：`supply` 从共同极限给出格点窗上的实验列。异号标记相接的情形未含。
 * [Bridge.Chain.Site](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Bridge/Chain/Site/)：`Regular.exists_numbers` 给出一点处复合腿的数，具半负性、中心性和对称性。尾项的小量未估计。
 * [Bridge.Chain.Mirror](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Bridge/Chain/Mirror/)：`free_positive` 给出自由态中双标记的反射正性。
+* [LeeYang.Pole.Fifth](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/LeeYang/Pole/Fifth.lean) 与 [Bridge.Chain.Pairs](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Bridge/Chain/Pairs.lean)：沿任意弱的外腿，双链质量的平均损失不超过两倍方差乘以单链损失。它并入 `Margin.fine`，使任意到达状态的四阶缺额趋零。
+* [Bridge.Chain.Adaptive](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Bridge/Chain/Adaptive/)：小胞时间的高次矩、近腿比较、短辅助偶极和受损点的平均体积。
 * [Long.Cone.Kernel](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Long/Cone/Kernel/)、[Long.Cone.Walk](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Long/Cone/Walk/)：带势核的矩唯一性、拉普拉斯表示和被杀随机游走的锥势估计。
 
 ## 余下缺口
 
-1. 完整格中一次标记的分解，`α > 0`，以及终点附近平均时间的大数律。
+1. 完整格中一次标记的分解，`α > 0`，以及终点附近平均时间的大数律。[Bridge.Chain.Local](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Bridge/Chain/Local/) 已有带一动点的字的标度极限、壳平均和对称窗上的秩一形式，后者仍以时间极限、反射正性和单标记的正性为假设。
 2. 格点上的单标记公式 `Free`，以及半径 `S.q` 下局部读数的 L¹ 极限。
-3. 前缀以后的小集估计，即 [Long.Cone.Order.Followed](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Long/Cone/Order/Followed.lean) 中的 `Calm`：事先固定的小集和被前缀损伤的点在余路中的时间趋零，起点或终点可为活动点。[Bridge.Chain.Adaptive.Definition](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Bridge/Chain/Adaptive/Definition.lean) 的 `Estimate` 只是陈述，没有证明。
+3. 前缀以后的小集估计，即 [Long.Cone.Calm.Chosen](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Long/Cone/Calm/Chosen.lean) 中的 `Chosen`：由前缀选出且平均体积小的点集，在余路中的时间趋零，起点或终点可为活动点。推导见[前缀以后的小集](ADAPTIVE.md)。`Chosen.calm` 已由此给出 `Calm`，所需的各项界和局部读数损失见 [Long.Cone.Calm.Quiet](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Long/Cone/Calm/Quiet.lean) 与 [Long.Cone.Calm.Middle](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Long/Cone/Calm/Middle.lean)。
 4. 由前三项得到 `Supplied`，再经 `followed_of_supplied` 与 `exists_limit_of_followed` 得到正式声明。`exists_non_gaussian_xy_limit` 尚未完成。
 
 ## 接续

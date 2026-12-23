@@ -13,7 +13,7 @@ open Bridge Threshold
 open Long.Profile (Selected)
 open scoped Topology
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {V c A η ξ ρ : ℝ} {M : ℕ} {r : ℕ → ℕ}
+variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {V c A η ξ ρ : ℝ} {M : ℕ} {r : Demand}
 
 /-- For finitely many depths one allowed damage and one first scale suffice. -/
 theorem Survival.range (h : Survival ν η ρ ξ M r V c A) (hν : IsFreeBoundaryState betaChi ν) (k : ℕ) :

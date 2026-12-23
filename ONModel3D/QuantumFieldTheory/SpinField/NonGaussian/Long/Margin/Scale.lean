@@ -49,14 +49,14 @@ theorem scaled (γ : ℝ) {b d : ℕ} (hd : b < d) :
   ring_nf
 
 theorem adjust {b d : ℕ} (hd : b < d) {x V y : ℝ} (hC : 0 ≤ C) (hv : V ≤ ceiling*x)
-    (h : (↑(2^(d-b):ℕ):ℝ) * y ≤ (50+2*C) * cutoff γ d * V) :
-    y ≤ ((50+2*C)*ceiling*(2:ℝ)^b)*(2:ℝ)^(-γ*d)*x := by
+    (h : (↑(2^(d-b):ℕ):ℝ) * y ≤ (100+2*C) * cutoff γ d * V) :
+    y ≤ ((100+2*C)*ceiling*(2:ℝ)^b)*(2:ℝ)^(-γ*d)*x := by
   have ht : 0 < cutoff γ d := by unfold cutoff; positivity
   refine ((le_div_iff₀' (by positivity : 0 < (↑(2^(d-b):ℕ):ℝ))).mpr h).trans ?_
   refine (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hv
-    (by positivity : 0 ≤ (50+2*C) * cutoff γ d)) (by positivity)).trans_eq ?_
+    (by positivity : 0 ≤ (100+2*C) * cutoff γ d)) (by positivity)).trans_eq ?_
   calc
-    _ = (50+2*C)*ceiling*(cutoff γ d / (↑(2^(d-b):ℕ):ℝ))*x := by ring
+    _ = (100+2*C)*ceiling*(cutoff γ d / (↑(2^(d-b):ℕ):ℝ))*x := by ring
     _ = _ := by rw [scaled γ hd]; ring
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Margin

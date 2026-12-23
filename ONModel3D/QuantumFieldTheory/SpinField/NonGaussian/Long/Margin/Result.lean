@@ -3,8 +3,9 @@ module
 public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Margin.Guard
 public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Margin.Scale
 public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Chain.Local
+public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Chain.Harm
 
-/-! Bound the magnetic and residence losses after a complete bridge, uniformly in its initial vertex and in the intact incoming environment. -/
+/-! Bound the magnetic and residence losses and the loss of the two chain mass after a complete bridge, uniformly in its initial vertex and in the intact incoming environment. -/
 
 @[expose] public section
 noncomputable section
@@ -12,7 +13,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Margi
 
 open Filter MeasureTheory Threshold Bridge
 open Bridge.Prediction (observedSites mem_observedSites region mem_region)
-open Bridge.Chain (flat mag probe damage family)
+open Bridge.Chain (flat mag probe harm family)
 open Bridge.Chain.Projection (shortage)
 open Relative (points duration duration_pos)
 open Relative.Probe (frame frame_span lifted_points frame_outside frame_inside points_in points_total)
@@ -38,7 +39,7 @@ def Estimate (ν : ProbabilityMeasure (SpinConfiguration 2)) (ρ γ C : ℝ)
   let g := freeGraph betaChi_pos.le Λ
   let S := observedSites Λ (frame o i)
   ∀ q : ↥Λ → ℝ, Intact q o (2^d*2^i) → ∀ a : ↥Λ,
-    Chain.outer g q a S (damage g S S (duration ν ρ i)) ≤
+    Chain.outer g q a S (harm g S S (duration ν ρ i)) ≤
       C*(2:ℝ)^(-γ*d) * (bulk ν i * Chain.row g q a S)
 
 theorem price_after (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
@@ -51,7 +52,7 @@ theorem price_after (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν
   obtain ⟨k,hk⟩ := order hg
   obtain ⟨C,hC,hm⟩ := Chain.window_moment hν hρ hu 5 (k+1)
   have hc := ceiling_pos
-  refine ⟨(50+2*C)*ceiling*(2:ℝ)^b,b,by positivity,fun d hd => ?_⟩
+  refine ⟨(100+2*C)*ceiling*(2:ℝ)^b,b,by positivity,fun d hd => ?_⟩
   obtain ⟨hδ,h⟩ := hb d hd
   obtain ⟨ht,hn⟩ := hk d b
   filter_upwards [h] with v hv hr y
@@ -63,8 +64,8 @@ theorem price_after (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν
   have hD := lifted_points he
   have h₁ := hm h₀ (by exact zero_le_one) le_rfl (one_pristine hp hq.upper) hD le_rfl
   have h₂ := hm h₀ hq.nonneg hq.upper hp hD le_rfl
-  have hy := (hΩ q hq).after le_rfl (duration_pos hν ρ v) ht hn hC.le h₁ h₂ a
-  rw [mul_assoc ((50+2*C)*cutoff γ d)] at hy
+  have hy := (hΩ q hq).harmed le_rfl (duration_pos hν ρ v) ht hn hC.le h₁ h₂ a
+  rw [mul_assoc ((100+2*C)*cutoff γ d)] at hy
   apply adjust hd hC.le _ hy
   rw [← mul_assoc]
   exact mul_le_mul_of_nonneg_right (mag_upper hν he le_rfl) (Chain.row_nonneg ..)

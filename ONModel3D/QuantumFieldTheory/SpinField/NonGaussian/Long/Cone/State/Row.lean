@@ -17,7 +17,7 @@ open Bridge Threshold
 open scoped ENNReal Topology Classical
 
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {Λ : Finset Site} {p : Long.Layer}
-  {q : ↥Λ → ℝ} {a : ↥Λ} {V c A d ρ ε : ℝ} {j ℓ M L N : ℕ} {ω : Table} {z : Long.Stage Λ} {r : ℕ → ℕ}
+  {q : ↥Λ → ℝ} {a : ↥Λ} {V c A d ρ ε : ℝ} {j ℓ M L N : ℕ} {ω : Table} {z : Long.Stage Λ} {r : Demand}
 
 theorem survival_row (hν : IsFreeBoundaryState betaChi ν) (hV : 0 ≤ V)
     (h₀ : 0 ≤ q) (h₁ : q ≤ 1) :
@@ -37,7 +37,7 @@ theorem survival_row (hν : IsFreeBoundaryState betaChi ν) (hV : 0 ≤ V)
   exact Marked.law_mass _ a b h₀
 
 /-- The estimate for single states, in the form used below. -/
-def Good (ν : ProbabilityMeasure (SpinConfiguration 2)) (ρ ε : ℝ) (M : ℕ) (r : ℕ → ℕ) (v m : ℕ)
+def Good (ν : ProbabilityMeasure (SpinConfiguration 2)) (ρ ε : ℝ) (M : ℕ) (r : Demand) (v m : ℕ)
     (V c A : ℝ) : Prop :=
   ∀ S : Arrival, S.Ready M v → S.Wide r v → S.Small ν ρ v ε → ∀ e : Space, ‖e‖ = 1 →
     S.survive ν v V c m e ≤ ENNReal.ofReal (A * S.row v)
@@ -46,7 +46,7 @@ theorem Good.pay (h : Good ν ρ ε M r p.s.v (j-ℓ) V c A) (hν : IsFreeBounda
     (hV : 0 ≤ V) (hε : 0 < ε) (hp : p.Valid) (hℓ : ℓ ≤ j)
     (hi : Height.Local.Intact q p.anchor (M*2^p.s.v))
     (ho : a.val ∉ Bridge.Prediction.region p.anchor (M*2^p.s.v))
-    (hw : Bridge.Prediction.region p.anchor (r p.s.v) ⊆ Λ) (ω : Table) :
+    (hw : r p.s.v p.anchor Λ) (ω : Table) :
     p.survival ν V c j ℓ q a ω ≤ ENNReal.ofReal (A * (arrive p q a).row p.s.v) +
       ENNReal.ofReal (1/(ε*Margin.bulk ν p.s.v)) * (arrive p q a).loss ν ρ p.s.v := by
   let S := arrive p q a
@@ -73,7 +73,7 @@ theorem cone_row (hz : z.Valid) (hν : IsFreeBoundaryState betaChi ν) (hf : z.F
     (hT : z.ends = Crossing.ends Λ L (2^N)) (hv : z.s.v ≤ N)
     (hs : ∀ x ∈ z.ends, ¬z.hit x z.start) (hV : 0 ≤ V) (hA : 0 ≤ A) (hε : 0 < ε)
     (hℓ : ℓ ≤ j) (h : Good ν ρ ε M r z.s.v (j-ℓ) V c A)
-    (hw : ∀ x ∈ z.ends, Bridge.Prediction.region x.val (r z.s.v) ⊆ Λ) :
+    (hw : ∀ x ∈ z.ends, r z.s.v x.val Λ) :
     z.cone ν V c j ℓ ≤ ENNReal.ofReal (A/d) * z.incomingMass +
       ENNReal.ofReal (1/(ε*Margin.bulk ν z.s.v)) * z.sum (z.lossRow ν ρ) := by
   rw [hz.incoming,← Stage.sum_scale (Stage.known_start z),← Stage.sum_scale (Stage.known_loss z ν ρ),

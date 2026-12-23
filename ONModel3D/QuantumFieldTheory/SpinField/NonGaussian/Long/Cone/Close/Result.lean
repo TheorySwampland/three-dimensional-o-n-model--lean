@@ -23,7 +23,7 @@ theorem dress (h : Limit.Joint ν η atTop v) (hη : 0 < η) (hη' : η < 1/8) (
   ⟨Kernel.magnetic_green h hη hη' hα,fun _ hx => (ite_eq_right hx).symm⟩
 
 /-- Joint readings of fixed windows suffice for the clocks centred at the terminal vertex. -/
-theorem state_limit {r : ℕ → ℕ} (hν : IsFreeBoundaryState betaChi ν) (hη : 0 < η) (hη' : η < 1/8)
+theorem state_limit {r : State.Demand} (hr : r.Ample) (hν : IsFreeBoundaryState betaChi ν) (hη : 0 < η) (hη' : η < 1/8)
     (hM : 7 ≤ M)
     (h : ∀ v : ℕ → ℕ, Limit.Joint ν η atTop v →
       ∀ 𝒰 : Ultrafilter ℕ, (𝒰 : Filter ℕ) ≤ atTop →
@@ -34,7 +34,7 @@ theorem state_limit {r : ℕ → ℕ} (hν : IsFreeBoundaryState betaChi ν) (h�
           Carried ν v 𝒰 S (potential α (Pair.profile ν atTop v .magnetic)) k ∧
           k.restrict (Metric.ball 0 7) = h₀.restrict (Metric.ball 0 7)) :
     StateLimit ν η M ρ := by
-  refine ⟨r,fun v hj 𝒰 hu S hS hw he => ?_⟩
+  refine ⟨r,hr,fun v hj 𝒰 hu S hS hw he => ?_⟩
   obtain ⟨α,hα,hb,h₀,k,hk,hc,hr⟩ := h v hj 𝒰 hu S hS hw he
   have : IsFiniteMeasure h₀ := ⟨hk.1.trans_lt ENNReal.one_lt_top⟩
   exact ⟨α,hα,hb,h₀,hk.1,fun f w hf hw j =>

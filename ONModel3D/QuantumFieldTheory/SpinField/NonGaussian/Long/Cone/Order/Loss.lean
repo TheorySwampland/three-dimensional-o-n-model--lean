@@ -69,7 +69,8 @@ theorem lost_damage (hν : IsFreeBoundaryState betaChi ν) (hR : R < 16) (hC : 0
       ((N.one f N.q y - N.one f r y) + (N.two f h N.q y - N.two f h r y)) / N.volume) :=
     (ENNReal.ofReal_sum_of_nonneg fun y _ => hnn y).symm
   rw [hlost,Margin.fine,← ENNReal.ofReal_mul (by positivity)]
-  refine ENNReal.ofReal_le_ofReal ?_
+  refine ENNReal.ofReal_le_ofReal (le_trans ?_ (mul_le_mul_of_nonneg_left
+    (Chain.damage_le_harm S.graph (hq.trans hS.intact.upper) _ _ _) (by positivity)))
   have hsum := Finset.sum_congr (s₁ := (N.within R : Finset ↥S.box)) rfl fun y _ => hterm y
   refine hsum.le.trans ?_
   rw [← Finset.sum_div,div_mul_eq_mul_div]

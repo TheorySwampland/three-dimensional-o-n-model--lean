@@ -17,10 +17,10 @@ open Long.Profile (Selected)
 open scoped Topology ENNReal
 
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {F : Spacing → SpinConfiguration 2 → Field 2}
-  {η ρ ξ V c A : ℝ} {M B : ℕ} {r : ℕ → ℕ}
+  {η ρ ξ V c A : ℝ} {M B : ℕ} {r : Demand}
 
 /-- Survival at depth `m` in every direction, for all states of small damage. -/
-def Survival (ν : ProbabilityMeasure (SpinConfiguration 2)) (η ρ ξ : ℝ) (M : ℕ) (r : ℕ → ℕ)
+def Survival (ν : ProbabilityMeasure (SpinConfiguration 2)) (η ρ ξ : ℝ) (M : ℕ) (r : Demand)
     (V c A : ℝ) : Prop :=
   ∀ m : ℕ, 3 ≤ m → ∃ n : ℕ, ∀ᶠ v in atTop, Selected ν η v → ∀ S : Arrival, S.Ready M v →
     S.Wide r v → S.Small ν ρ v (1/((n:ℝ)+1)) → ∀ e : Space, ‖e‖ = 1 →

@@ -77,7 +77,7 @@ theorem chain_one (hj : Limit.Joint ν η atTop v) (hη : 0 < η) (hη' : η < 1
 
 theorem first_lower (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
     (hW : VanishingFourth ν F) (hη : 0 < η) (hη' : η < 1/8)
-    (hB : Shrink ν B) (hM : B*16 ≤ M) {R : ℕ → ℕ} (hs : LimitAt ν η M ρ R) :
+    (hB : Shrink ν B) (hM : B*16 ≤ M) {R : Demand} (hs : LimitAt ν η M ρ R) :
     ∃ n : ℕ, ∀ᶠ v in atTop, Selected ν η v → ∀ S : Arrival, S.Ready M v →
       S.Wide R v → S.Small ν ρ v (1/((n:ℝ)+1)) →
         1/((n:ℝ)+1) ≤ S.moment ν v (plateau 4) (plateau 1) 1 := by
