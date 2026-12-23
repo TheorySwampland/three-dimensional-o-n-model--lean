@@ -22,11 +22,12 @@
 
 ## 到达后的图
 
-$w$ 为活动点，$h$ 为终点密度，$\Lambda(x)$ 为一次标记对局部端点的系数。
+$w$ 为活动点，$h$ 为终点密度，$\Lambda(x)$ 为一次标记对局部端点的系数。全格的各阶 $N_l$ 已由上节给出。
 
-1. 固定位置上用普通腿的半负性，$N_1(w;x;b)=\Lambda(x)G(x-b)$。只用原图上固定位置的探针损失，不选随路径变化的位置。
-2. 在第 1 步的源表中加入 $\zeta z_w$，$Q$ 对 $p$ 为一次，故 $N_2(w;x,y;b)=\alpha\Lambda(x)G(x-y)G(y-b)$。对标记后的混合再用一次即得各阶。
-3. **$\Lambda=\alpha h$。** 令 $\widehat Z$ 为终点附近多个壳的平均时间。由第 2 步，以 $h$ 计的一、二、三阶矩均为 $\Lambda/\alpha$，所以 $E[(\widehat Z-1)^2Z_r]\to0$。在首次到达终点小胞处用同号三角式，$E[Z_r\mid\cdot]\ge1/2$。两者给 $E[(\widehat Z-1)^2]\to0$。
+1. **停后小集。** 按[原稿](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/19bf1bfcad95738e7154371744b06b6fae5309c5/research/ising-to-o-n/work/non-gaussianity/interior/adaptive.md)，由前缀选出的小体积集在余路中的时间趋零。于是局部探针在前缀以后仍可用于余路的标记处。
+2. **换端。** 在前缀后的图上用普通腿的半负性，$N_j(w;x_1,\dots,x_j;b)=\Lambda_j(x_1,\dots,x_j)G(x_j-b)$。
+3. **控制远端。** 同一不等式给出从局部窗 $b$ 出发的前缀，其以 $x$ 处时间计的远端权 $B_x(u,w)$ 不超过 $C\,h(x)\,(B_x(u,\kappa)+F_{ux})$。对局部端点为零的前缀事件，在远端 $w$ 下也为零。因此有时间标记时，终点附近的平均时间仍为 $\alpha$，$\Lambda_j=\alpha\Lambda_{j-1}G$。
+4. **$\Lambda=\alpha h$。** 令 $\widehat Z$ 为终点附近多个壳的平均时间。以 $h$ 计的一、二、三阶矩均为 $\Lambda/\alpha$，所以 $E[(\widehat Z-1)^2Z_r]\to0$。在首次到达终点小胞处用同号三角式，$E[Z_r\mid\cdot]\ge1/2$。两者给 $E[(\widehat Z-1)^2]\to0$。
 
 ## 锥势
 
