@@ -1,0 +1,42 @@
+module
+
+public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Cone.Close.Limit
+
+/-! The state limit for joint harmonic limits, from one measure which describes both the terminal vertex and the first mark. -/
+
+@[expose] public section
+noncomputable section
+namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Cone.Close
+
+open MeasureTheory Filter
+open State (Arrival Bridged potential StateLimit)
+open Long.Cone.Flow (Ended Carried)
+open Height.Wave (Space)
+open Threshold Harmonic
+open scoped Topology ENNReal
+
+variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {η α ρ : ℝ} {v : ℕ → ℕ} {M : ℕ}
+
+theorem dress (h : Limit.Joint ν η atTop v) (hη : 0 < η) (hη' : η < 1/8) (hα : 0 < α) :
+    Dress (potential α (Pair.profile ν atTop v .magnetic))
+      (Kernel.lift α (Pair.profile ν atTop v .magnetic)) :=
+  ⟨Kernel.magnetic_green h hη hη' hα,fun _ hx => (ite_eq_right hx).symm⟩
+
+/-- Joint readings of fixed windows suffice for the clocks centred at the terminal vertex. -/
+theorem state_limit (hν : IsFreeBoundaryState betaChi ν) (hη : 0 < η) (hη' : η < 1/8)
+    (hM : 7 ≤ M)
+    (h : ∀ v : ℕ → ℕ, Limit.Joint ν η atTop v →
+      ∀ 𝒰 : Ultrafilter ℕ, (𝒰 : Filter ℕ) ≤ atTop →
+      ∀ S : ℕ → Arrival, (∀ i, (S i).Ready M (v i)) →
+        (∀ ε : ℝ, 0 < ε → ∀ᶠ i in (𝒰 : Filter ℕ), (S i).Small ν ρ (v i) ε) →
+        ∃ α : ℝ, 0 < α ∧ Bridged (potential α (Pair.profile ν atTop v .magnetic)) ∧
+        ∃ k : Measure Space, Ended ν v 𝒰 S k ∧
+          Carried ν v 𝒰 S (potential α (Pair.profile ν atTop v .magnetic)) k) :
+    StateLimit ν η M ρ := by
+  intro v hj 𝒰 hu S hS he
+  obtain ⟨α,hα,hb,k,hk,hc⟩ := h v hj 𝒰 hu S hS he
+  exact ⟨α,hα,hb,k,hk.1,fun f w hf hw j =>
+    moments (dress hj hη hη' hα) hν hM hS hk hc hf hw j⟩
+
+end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Cone.Close
+end
