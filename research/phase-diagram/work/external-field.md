@@ -1,6 +1,6 @@
 # 齐次外场的选态与响应
 
-目标是 [Definition](../../../ONModel3D/StatisticalMechanics/ExternalField/Definition.lean) 的 `SelectsPhases` 与 [HomogeneousField](../../../ONModel3D/Definition/HomogeneousField.lean) 的 `HasPowerBounds`，合成 `selection_and_response`。题面来自公开仓 `constructive-qft-comparator` 的 `e769ab6dff60597937133870caa45190b661c19d`，声明指纹 `dee2c5099711eeeb`。两份定义与题面除导入路径外逐字相同。全部条款已证，见[模块](#模块)。
+目标是 [Definition](../../../ONModel3D/StatisticalMechanics/ExternalField/Definition.lean) 的 `SelectsPhases` 与 [HomogeneousField](../../../ONModel3D/Definition/HomogeneousField.lean) 的 `HasPowerBounds`，合成 [`selection_and_response`](../../../ONModel3D/StatisticalMechanics/ExternalField/Result.lean#L78)。题面版本为 `e769ab6dff60597937133870caa45190b661c19d`，声明指纹 `dee2c5099711eeeb`。两份定义与题面除导入路径外逐字相同。全部条款已证，见[模块](#模块)。
 
 以下 $N\ge2$，$\beta>0$，$h>0$，$e\ne a$ 为坐标轴，外场沿 $e$，$P$ 为去掉 $a$ 分量的投影，$d$ 为图距离。一般方向由内部旋转得到。
 

@@ -18,6 +18,16 @@
 
 数学依据见[正场唯一性与零场支撑面](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/d2f15a3e53cdcba391420671ad2a771ddcdeace4/research/ising-to-o-n/work/continuity/face.md)、[符号替换与纯性](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/d2f15a3e53cdcba391420671ad2a771ddcdeace4/research/ising-to-o-n/work/continuity/resample.md)、[加权旋转式 (2) 与居中局部极限](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/d2f15a3e53cdcba391420671ad2a771ddcdeace4/research/ising-to-o-n/work/ising-ii/positive.md)及[变温极限式 (2)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/d2f15a3e53cdcba391420671ad2a771ddcdeace4/research/ising-to-o-n/work/continuity/thermal-limit.md)。
 
+完整证明见 [`selection_and_response`](../../ONModel3D/StatisticalMechanics/ExternalField/Result.lean#L78)。[证明路线](work/external-field.md)说明如何用协方差支配和高斯平均统一处理 $N\ge 2$ 的正场唯一性。
+
+## 有限图的 Lee–Yang 无零区
+
+题面版本为 `e769ab6dff60597937133870caa45190b661c19d`，见 `QFTModel/ONModel3D/StatisticalMechanics/LeeYang/Challenge.lean` 的 `QFTModel.ONModel3D.StatisticalMechanics.LeeYang.partition_ne_zero`。在 `ONModel3D/StatisticalMechanics/LeeYang/` 沿用题面的 `Definition.lean`，只调整本仓的导入路径。在 `Partition.lean` 证明原声明。
+
+对 $N\ge 2$，顶点和边分别为任意有限类型，每条边两端不同。轴向取任意单位向量，逐边允许任意实横向算子 $L_b$ 满足 $\lVert L_b\rVert\le J_b$，包括取等。各点的横向二次惩罚为任意正半定算子。横向复场的实部 $p_i$ 任意，虚部 $q_i$ 满足 $\lVert q_i\rVert<\operatorname{Re} h_i$ 时，证明配分函数非零。
+
+数学依据见[球面 Lee–Yang 定理式 (1)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/d2f15a3e53cdcba391420671ad2a771ddcdeace4/research/ising-to-o-n/work/continuity/cone-source.md#L3-L21)和[波算子闭包](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/d2f15a3e53cdcba391420671ad2a771ddcdeace4/research/ising-to-o-n/work/continuity/cone-heat.md)。可复用 [`Stable.evolve`](../../ONModel3D/StatisticalMechanics/LeeYang/Stable.lean#L37)、[`nonzero_tube`](../../ONModel3D/StatisticalMechanics/LeeYang/Tube.lean#L39) 及 [`Admits.edge` 与 `Admits.pin`](../../ONModel3D/StatisticalMechanics/LeeYang/Interaction.lean#L17-L45)。已有的[协方差界](../../ONModel3D/StatisticalMechanics/LeeYang/Result.lean#L25)另列。
+
 ## 证明复用
 
 先对照[覆盖范围](work/COVERAGE.md)、[已有论证](input/README.md#research-arguments)和目标量词。查找能直接应用的结论或更强的定理，尤其注意单分量与 Ising 的对应。对于常用的概率、遍历论和分析工具，优先查本仓、固定版 Mathlib、[Ising 声明索引](../../README.md#reusing-ising-proofs)和 GitHub 上的 Lean 库。索引覆盖 Ising 开发版，固定版和本仓声明还要查实际源码。
