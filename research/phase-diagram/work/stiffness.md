@@ -28,6 +28,7 @@
 | $N\ge3$ 时未用颜色的闭路增益，允许外场 | `Spectator/` |
 | 有限图上的标记 Ising 核与角度输运 | `Mark/` |
 | 冻结投影后符号截断二点的拉伸指数衰减 | `Frozen/` |
+| 两色环境的无限体积标记核、零场输运恒等式，振幅与两套均值几乎处处为正 | `Color/` |
 | 正钉扎代价、两套符号条件独立、对数密度的二阶偏导与局部导数尾 | `Local/` |
 | 坐标整面的条件独立与反射、面片预测误差 $C/D$ | `Markov/` |
 | 任意实场下的协方差上界、同号预测与截面旋转估计 | `Predict/` |
@@ -54,7 +55,6 @@
 
 | 目录 | 待证 | 下一步 |
 | --- | --- | --- |
-| `Color/` | `Transports`，`KernelMean` 的包装 | `free_transport` 沿 `exists_approach` 取极限，先证自由盒核支配内盒核 |
 | `Stem/` | `IsSublinear`、`IsFlat`、`IsShallow`、`HasInverseMoments`、`IsLocal` | 由 `exists_apart` 反证自由距离次线性 |
 | `Span/` | `HasSlopes`，其余由 `Stem` 的命题组装 | 对 `raised` 验证 `Flows`，再用 `exists_dose` |
 | `Walk/` | `Arrives`、`PowerEnergy`、`Compact.Moments`、`Compact.Energy` | 对 `Walks.step_le` 按步数求和，再接 `Retain` 的两环境障碍 |
