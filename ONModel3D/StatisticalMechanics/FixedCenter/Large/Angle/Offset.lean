@@ -106,26 +106,23 @@ theorem gain_le_offset (h : i ≠ j) (hβ : 0 ≤ β) (hq : RatioPositive N β i
   have hl := Real.log_le_log h0 h1
   rwa [Real.log_mul (Real.exp_pos _).ne' hM.ne', Real.log_exp] at hl
 
-/-- The average over the offsets, with the window estimate inserted. -/
-theorem gain_le_average (h : i ≠ j) (hβ : 0 < β) (hz : spontaneousMagnetization N β = 0)
+/-- The average over the offsets for a table with a finite period. The window
+estimate is only used for the readings of this table at the given rotation,
+with an arbitrary error `W` per site. -/
+theorem gain_le_average_of_window (h : i ≠ j) (hβ : 0 < β) (hz : spontaneousMagnetization N β = 0)
     (hq : RatioPositive N β i j) (hm : 2 ≤ m) [NeZero r] {a : Site × Fin 3 → ℝ}
     (ha : ∀ e, |a e| ≤ 1) (hr : Periodic r a) (c : Covering) {t : ℝ} (ht : 0 < t)
-    (hb : 36 * (t * ((β + 1) * m^3)) ≤ 1) {Λ A C ς κ : ℝ} (hΛ : 0 ≤ Λ) (hA : 3 * β * m^3 + Λ ≤ A)
-    (hς : 0 < ς) (hς1 : ς ≤ 1) (hκ : 0 < κ) (hκ1 : κ ≤ 1) (hs : C * (t^2 / 2) * A ≤ ς^2 * κ)
-    (hw : ∀ (c : Covering) (m : ℕ) (Θ : Type) [Finite Θ]
-      (Y : Θ → (↥(cube m) → Spin N) → ℝ) (A s ς κ : ℝ), 0 < m → 0 < A → 0 < s → 0 < ς → ς ≤ 1 →
-      0 < κ → κ ≤ 1 → C * s * A ≤ ς^2 * κ → (∀ θ, Continuous (Y θ)) →
-      (∀ θ, PlaneReading i j (Y θ)) → (∀ θ ω, |Y θ ω| ≤ A) → ∀ ε > 0, ∀ᶠ n in atTop,
-        ∀ (P : Finset (c.Cell n)) (τ : c.Cell n → Θ),
-          (∀ x ∈ P, ∀ y ∈ P, x ≠ y → ∀ u v, chart (c.map n) m x u ≠ chart (c.map n) m y v) →
-          Real.log (mean (action (N := N) β (c.map n)) fun σ =>
-            Real.exp (s * ∑ x ∈ P, Y (τ x) (σ ∘ chart (c.map n) m x))) ≤
-          s * (∑ x ∈ P, mean (action (N := N) β (c.map n)) fun σ =>
-            Y (τ x) (σ ∘ chart (c.map n) m x)) +
-            Fintype.card (c.Cell n) * (C * windowError m A s ς κ + ε)) {η : ℝ} (hη : 0 < η) :
+    (hb : 36 * (t * ((β + 1) * m^3)) ≤ 1) {Λ W : ℝ}
+    (hw : ∀ ε > 0, ∀ᶠ n in atTop, ∀ (P : Finset (c.Cell n)) (τ : c.Cell n → Fin 3 → ZMod r),
+      (∀ x ∈ P, ∀ y ∈ P, x ≠ y → ∀ u v, chart (c.map n) m x u ≠ chart (c.map n) m y v) →
+        Real.log (mean (action (N := N) β (c.map n)) fun σ => Real.exp (t^2 / 2 *
+          ∑ x ∈ P, reading β h m Λ (cubeTable a m (lift r (τ x))) (σ ∘ chart (c.map n) m x))) ≤
+        t^2 / 2 * (∑ x ∈ P, mean (action (N := N) β (c.map n)) fun σ =>
+          reading β h m Λ (cubeTable a m (lift r (τ x))) (σ ∘ chart (c.map n) m x)) +
+          Fintype.card (c.Cell n) * (W + ε)) {η : ℝ} (hη : 0 < η) :
     ∀ᶠ n in atTop, torusGain (N := N) β (c.map n) i j (fun e => t * descend (c.map n) a e) ≤
       Fintype.card (c.Cell n) * (36 * β * t^2 / m + 29700 * (β + 1)^3 * t^3 * m^6 +
-        C * windowError m A (t^2/2) ς κ + t^2 / 2 * ((m:ℝ)^3)⁻¹ *
+        W + t^2 / 2 * ((m:ℝ)^3)⁻¹ *
           (((r:ℝ)^3)⁻¹ * ∑ θ : Fin 3 → ZMod r,
             refer N β m (reading β h m Λ (cubeTable a m (lift r θ)))) + η) := by
   classical
@@ -134,16 +131,9 @@ theorem gain_le_average (h : i ≠ j) (hβ : 0 < β) (hz : spontaneousMagnetizat
   have : NeZero m := ⟨hm0.ne'⟩
   have hr0 : 0 < r := Nat.pos_of_ne_zero (NeZero.ne r)
   have cY (θ) : Continuous (Y θ) := continuous_reading β h m Λ _
-  have bY (θ ω) : |Y θ ω| ≤ A :=
-    (abs_reading_le h hβ.le hΛ (fun b => ha _) ω).trans hA
-  have hA0 : 0 < A := by
-    have hmr : (0:ℝ) < m := by exact_mod_cast hm0
-    have : 0 < 3 * β * (m:ℝ)^3 := by positivity
-    linarith
   have hη2 : 0 < η / 2 := by linarith
   have hη3 : 0 < η / t^2 := by positivity
-  have e1 := hw c m (Fin 3 → ZMod r) Y A (t^2/2) ς κ hm0 hA0 (by positivity) hς hς1 hκ hκ1 hs cY
-    (fun θ => reading_planeReading h Λ _) bY (η/2) hη2
+  have e1 := hw (η/2) hη2
   have e2 : ∀ᶠ n in atTop, ∀ θ, mean (action (N := N) β (c.map n))
       (fun σ => Y θ (σ ∘ chart (c.map n) m 0)) ≤ refer N β m (Y θ) + η / t^2 := by
     rw [eventually_all]
@@ -157,7 +147,6 @@ theorem gain_le_average (h : i ≠ j) (hβ : 0 < β) (hz : spontaneousMagnetizat
   have hsp : Function.Surjective p := c.surjective n
   let τ (x : T) := residue p r x
   let E := 36 * β * t^2 / m + 29700 * (β + 1)^3 * t^3 * m^6
-  let W := C * windowError m A (t^2/2) ς κ
   let G := torusGain (N := N) β p i j (fun e => t * descend p a e)
   let P (o : Fin 3 → ZMod m) := Finset.univ.filter fun x : T => residue p m x = o
   have hY (x : T) : reading (N := N) β h m Λ (restrict p m (descend p a) x) = Y (τ x) := by
@@ -179,7 +168,7 @@ theorem gain_le_average (h : i ≠ j) (hβ : 0 < β) (hz : spontaneousMagnetizat
     have g4 := mul_le_mul_of_nonneg_left g3 (by positivity : 0 ≤ t^2/2)
     have g5 := g1.trans (add_le_add le_rfl (g2.trans (add_le_add g4 le_rfl)))
     refine g5.trans (le_of_eq ?_)
-    simp only [E, W]
+    simp only [E]
     ring
   have hsum := Finset.sum_le_sum fun o (_ : o ∈ (Finset.univ : Finset (Fin 3 → ZMod m))) => ho o
   have hcard : (Fintype.card (Fin 3 → ZMod m) : ℝ) = (m:ℝ)^3 := by
@@ -212,6 +201,39 @@ theorem gain_le_average (h : i ≠ j) (hβ : 0 < β) (hz : spontaneousMagnetizat
     rw [hz]
     linarith
   exact le_of_mul_le_mul_left hfin hm3
+
+/-- The average over the offsets, with the window estimate inserted. -/
+theorem gain_le_average (h : i ≠ j) (hβ : 0 < β) (hz : spontaneousMagnetization N β = 0)
+    (hq : RatioPositive N β i j) (hm : 2 ≤ m) [NeZero r] {a : Site × Fin 3 → ℝ}
+    (ha : ∀ e, |a e| ≤ 1) (hr : Periodic r a) (c : Covering) {t : ℝ} (ht : 0 < t)
+    (hb : 36 * (t * ((β + 1) * m^3)) ≤ 1) {Λ A C ς κ : ℝ} (hΛ : 0 ≤ Λ) (hA : 3 * β * m^3 + Λ ≤ A)
+    (hς : 0 < ς) (hς1 : ς ≤ 1) (hκ : 0 < κ) (hκ1 : κ ≤ 1) (hs : C * (t^2 / 2) * A ≤ ς^2 * κ)
+    (hw : ∀ (c : Covering) (m : ℕ) (Θ : Type) [Finite Θ]
+      (Y : Θ → (↥(cube m) → Spin N) → ℝ) (A s ς κ : ℝ), 0 < m → 0 < A → 0 < s → 0 < ς → ς ≤ 1 →
+      0 < κ → κ ≤ 1 → C * s * A ≤ ς^2 * κ → (∀ θ, Continuous (Y θ)) →
+      (∀ θ, PlaneReading i j (Y θ)) → (∀ θ ω, |Y θ ω| ≤ A) → ∀ ε > 0, ∀ᶠ n in atTop,
+        ∀ (P : Finset (c.Cell n)) (τ : c.Cell n → Θ),
+          (∀ x ∈ P, ∀ y ∈ P, x ≠ y → ∀ u v, chart (c.map n) m x u ≠ chart (c.map n) m y v) →
+          Real.log (mean (action (N := N) β (c.map n)) fun σ =>
+            Real.exp (s * ∑ x ∈ P, Y (τ x) (σ ∘ chart (c.map n) m x))) ≤
+          s * (∑ x ∈ P, mean (action (N := N) β (c.map n)) fun σ =>
+            Y (τ x) (σ ∘ chart (c.map n) m x)) +
+            Fintype.card (c.Cell n) * (C * windowError m A s ς κ + ε)) {η : ℝ} (hη : 0 < η) :
+    ∀ᶠ n in atTop, torusGain (N := N) β (c.map n) i j (fun e => t * descend (c.map n) a e) ≤
+      Fintype.card (c.Cell n) * (36 * β * t^2 / m + 29700 * (β + 1)^3 * t^3 * m^6 +
+        C * windowError m A (t^2/2) ς κ + t^2 / 2 * ((m:ℝ)^3)⁻¹ *
+          (((r:ℝ)^3)⁻¹ * ∑ θ : Fin 3 → ZMod r,
+            refer N β m (reading β h m Λ (cubeTable a m (lift r θ)))) + η) := by
+  have hm0 : 0 < m := by omega
+  have hA0 : 0 < A := by
+    have hmr : (0:ℝ) < m := by exact_mod_cast hm0
+    have : 0 < 3 * β * (m:ℝ)^3 := by positivity
+    linarith
+  exact gain_le_average_of_window h hβ hz hq hm ha hr c ht hb (hw c m (Fin 3 → ZMod r)
+    (fun θ => reading β h m Λ (cubeTable a m (lift r θ))) A (t^2/2) ς κ hm0 hA0 (by positivity)
+    hς hς1 hκ hκ1 hs (fun _ => continuous_reading β h m Λ _)
+    (fun _ => reading_planeReading h Λ _)
+    fun θ ω => (abs_reading_le h hβ.le hΛ (fun b => ha _) ω).trans hA) hη
 
 end QFTModel.ONModel3D.StatisticalMechanics.FixedCenter.Large.Angle
 end
