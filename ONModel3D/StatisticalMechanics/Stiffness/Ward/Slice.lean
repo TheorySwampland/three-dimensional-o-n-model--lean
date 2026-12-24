@@ -24,7 +24,8 @@ theorem mem_cube_cons {t : ℝ} {p : Fin d → ℝ} :
   simp only [cube,Set.mem_Icc,Pi.le_def,Fin.forall_fin_succ,Fin.cons_zero,Fin.cons_succ]
   tauto
 
-private theorem slice_integral {G : (Fin (d+1) → ℝ) → ℂ} (hG : IntegrableOn G (cube (d+1))) :
+/-- Fubini on the cube with the first coordinate integrated inside. -/
+theorem slice_integral {G : (Fin (d+1) → ℝ) → ℂ} (hG : IntegrableOn G (cube (d+1))) :
     IntegrableOn (fun p => ∫ t in Set.Icc (-Real.pi) Real.pi, G (Fin.cons t p)) (cube d) ∧
       (∫ k in cube (d+1), G k) =
         ∫ p in cube d, ∫ t in Set.Icc (-Real.pi) Real.pi, G (Fin.cons t p) := by
