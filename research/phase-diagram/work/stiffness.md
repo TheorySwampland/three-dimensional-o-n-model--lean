@@ -36,6 +36,7 @@
 | 增角路径到达保留集、标记势的各阶矩与能量 | `Walk/` |
 | 标记势沿代表点的 $W^{1,p}$ 界、薄带逼近、遍历替换与均值极限 | `Compact/` |
 | 标记势在外壳上的能量随距离衰减，指数 $1/100$ | `Shell/` |
+| 标记势的宏观读数对单点自旋不敏感，环境导数可换为真实旋转 | `Decouple/` |
 | 正钉扎代价、两套符号条件独立、对数密度的二阶偏导与局部导数尾 | `Local/` |
 | 坐标整面的条件独立与反射、面片预测误差 $C/D$ | `Markov/` |
 | 任意实场下的协方差上界、同号预测与截面旋转估计 | `Predict/` |
@@ -54,7 +55,6 @@
 
 | 目录 | 待证 | 下一步 |
 | --- | --- | --- |
-| `Decouple/` | `Sensitivity`、`Physical` | 换单点自旋的有限差分已控制，一致矩由 `Walk.moments` 给出，合成即可 |
 | `Strip/` | `HasBalance` 的各字段 | 先证 `SmallMeans`，外壳能量用 `Shell.exists_shells` |
 | `Pair/` | `LocalPairing`、`HasCut`、`hasPlaneBound` | `Orbit.exists_flow_nonzero` 已给出刚性。`HasCut` 要求同一组截面与权，需把 `Cut/Assembly` 中的权显式保留 |
 
