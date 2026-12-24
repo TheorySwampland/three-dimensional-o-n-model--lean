@@ -1,6 +1,6 @@
 module
 
-public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Projection.Average
+public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Projection.Radius
 public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Plane.Tower
 import Mathlib.MeasureTheory.Integral.Pi
 
