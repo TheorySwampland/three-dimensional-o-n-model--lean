@@ -174,7 +174,7 @@ $\bar f(t)=\limsup_nf_{M_n}(t)$，$M_n=2\cdot n!$。由 Spectrum 与 Charge，$\
 | --- | --- |
 | Lift | 已证，只余假设 `CircleBound`，即 diagonal.md (1) |
 | Diagonal | 进行中，终点为 `Lift.CircleBound` |
-| Radial | 进行中，由 `SpinBound N` 推出 `EnergyVariance N r₀ r₁` |
+| Radial | 已证。`energy_variance_of_circle` 由 `CircleBound` 给出全部 $N\ge2$ 的键能方差界。只含齐次场 |
 | Temperature（含 Circle） | 已证，只余假设 `EnergyVariance`，由 Radial 给出。代入后得第 49、50 行的 $N\ge2$ |
 | Sign | 已证，只余假设 `Gram`，即四腿矩阵 $D\succeq0$。终点为 `pairBound_of_gram`、`sphereBound_of_gram`，$N\ge2$ |
 | Wick | 进行中，终点为 `Sign.Gram` |
