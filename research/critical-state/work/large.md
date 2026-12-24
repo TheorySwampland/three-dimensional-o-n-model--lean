@@ -151,7 +151,7 @@ $\bar f(t)=\limsup_nf_{M_n}(t)$，$M_n=2\cdot n!$。由 Spectrum 与 Charge，$\
 
 ## 后续批次
 
-登记时分别写明已达范围。第 49 行对 $N\ge3$ 已证，常数在逆温度紧集上统一，任意 `Covering`，见 `Temperature.exists_level_bound_of_three_le`。$N=2$ 只差 Radial 的键能方差界。第 53 行已证，$N\ge2$，任意有限图，保留矩阵边作用与可见凹势，见 `Sign.variance_le_pair` 与 `variance_le_sphere`。隐去一整个平面的版本是另一条结论。
+登记时分别写明已达范围。第 49 行对 $N\ge2$ 已证，指数 $1/125$，常数在逆温度紧集上统一，范围是任意 `Covering` 的周期场态及其聚点，见 `exists_field_bound` 与 `exists_cluster_bound`。正场自由态与一般平移不变正场 Gibbs 态同这些聚点的认同尚未形式化。第 50 行对 $N\ge2$ 已证，指数 $3/314$，两温度次序任意，见 `exists_temperature_bound`。第 53 行已证，$N\ge2$，任意有限图，保留矩阵边作用与可见凹势，见 `Sign.variance_le_pair` 与 `variance_le_sphere`。隐去一整个平面的版本是另一条结论。
 
 ### 变温幂界
 
@@ -172,8 +172,5 @@ $\bar f(t)=\limsup_nf_{M_n}(t)$，$M_n=2\cdot n!$。由 Spectrum 与 Charge，$\
 
 | 模块 | 状态 |
 | --- | --- |
-| Lift | 已证，只余假设 `CircleBound`，即 diagonal.md (1) |
-| Diagonal | 进行中，终点为 `Lift.CircleBound` |
-| Radial | 已证。`energy_variance_of_circle` 由 `CircleBound` 给出全部 $N\ge2$ 的键能方差界。只含齐次场 |
-| Temperature（含 Circle） | 已证，只余假设 `EnergyVariance`，由 Radial 给出。代入后得第 49、50 行的 $N\ge2$ |
+| Diagonal, Lift, Radial, Temperature（含 Circle） | 已证，无剩余假设。合并在 `PowerBound.lean`，$N\ge2$：`exists_energy_variance`、`exists_field_bound`、`exists_cluster_bound`、`exists_temperature_bound` |
 | Sign, Wick | 已证，无剩余假设。合并在 `HiddenSign.lean`：`Sign.variance_le_pair` 与 `variance_le_sphere`，$N\ge2$，即 sign.md (1)、(2) |
