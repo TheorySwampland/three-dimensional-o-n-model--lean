@@ -6,7 +6,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 import ONModel3D.QuantumFieldTheory.SpinField.Critical.Charge.OneMarginal
 
 /-! Integration over lengths in a finite box with the Gaussian weight,
-uniform-phase-diagram/arm/radial.md, lines 18–45. A reading whose restriction to
+uniform-phase-diagram/arm/radial.md, lines 39–54. A reading whose restriction to
 one length is a derivative with vanishing boundary values has integral zero. -/
 
 @[expose] public section

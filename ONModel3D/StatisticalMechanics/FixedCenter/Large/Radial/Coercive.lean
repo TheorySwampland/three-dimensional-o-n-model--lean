@@ -5,7 +5,7 @@ public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Lift.Result
 
 /-! The matrix bound for the unit spins at given lengths, applied to the drift
 of a vector field in the lengths, uniform-phase-diagram/arm/radial.md, lines
-60–80. The new sites whose length is of order one form an independent set
+26–37. The new sites whose length is of order one form an independent set
 with bounded couplings. -/
 
 @[expose] public section

@@ -8,7 +8,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 /-! A weighted inequality in one length. A function is controlled by its
 derivative and its values where the length is of order one, although both
 are weighted by the fourth power of the length,
-uniform-phase-diagram/arm/radial.md, lines 95–125. -/
+uniform-phase-diagram/arm/radial.md, lines 122–131. -/
 
 @[expose] public section
 noncomputable section

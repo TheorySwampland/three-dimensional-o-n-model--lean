@@ -5,7 +5,7 @@ public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Radial.Positive
 
 /-! Integration by parts on the sphere of one site. The rotations of one axis
 into all others give the divergence of the tangential part of that axis,
-uniform-phase-diagram/arm/radial.md, lines 18–45. -/
+uniform-phase-diagram/arm/radial.md, lines 39–54. -/
 
 @[expose] public section
 noncomputable section

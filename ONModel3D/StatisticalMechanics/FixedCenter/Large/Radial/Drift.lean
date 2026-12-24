@@ -5,7 +5,7 @@ public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Radial.Coercive
 /-! The drift of the gradient field with a factor vanishing at the largest
 length. Its mean square controls every diagonal second derivative, and the
 field itself where the length is of order one,
-uniform-phase-diagram/arm/radial.md, lines 45–80. -/
+uniform-phase-diagram/arm/radial.md, lines 76–88. -/
 
 @[expose] public section
 noncomputable section

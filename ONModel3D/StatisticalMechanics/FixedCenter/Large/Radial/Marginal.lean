@@ -5,7 +5,7 @@ public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Radial.Lower
 import Mathlib.MeasureTheory.Integral.Pi
 
 /-! Integrating the new spins and their lengths leaves the old spins with one
-factor for every new site, uniform-phase-diagram/arm/radial.md, lines 8–18. -/
+factor for every new site, uniform-phase-diagram/arm/radial.md, lines 16–24. -/
 
 @[expose] public section
 noncomputable section

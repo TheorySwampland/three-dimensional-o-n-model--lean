@@ -6,7 +6,7 @@ public import Mathlib.Data.Nat.Choose.Multinomial
 public import Mathlib.Algebra.Order.Antidiag.Pi
 
 /-! The bands of the coefficient of the drift are polynomials of half the squared
-lengths, uniform-phase-diagram/arm/radial.md, lines 125–145. Odd powers of one
+lengths, uniform-phase-diagram/arm/radial.md, lines 39–54 and 90–100. Odd powers of one
 length disappear because the law of the direction of a new spin is even. -/
 
 @[expose] public section

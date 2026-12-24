@@ -4,8 +4,7 @@ public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Radial.Force
 public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Radial.Linear
 
 /-! Replacing the edges of a matching by new spins, and the variance of a weighted
-sum of these edges, uniform-phase-diagram/arm/thermal.md, lines 1–60, and
-uniform-phase-diagram/arm/radial.md, lines 145–160. -/
+sum of these edges, uniform-phase-diagram/arm/radial.md, lines 16–24 and 151–157. -/
 
 @[expose] public section
 noncomputable section

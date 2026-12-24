@@ -3,7 +3,7 @@ module
 public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Radial.Reading
 
 /-! Integration by parts in the length of one new site,
-uniform-phase-diagram/arm/radial.md, lines 18–45. The vector field points along
+uniform-phase-diagram/arm/radial.md, lines 39–54. The vector field points along
 one axis at the new site and vanishes at the largest length. -/
 
 @[expose] public section

@@ -3,7 +3,7 @@ module
 public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Radial.Parts
 
 /-! The square identity for the drift of a vector field in the lengths,
-uniform-phase-diagram/arm/radial.md, lines 45–60. It holds for every field
+uniform-phase-diagram/arm/radial.md, lines 56–88. It holds for every field
 whose components vanish at the largest length together with their
 derivatives in the other lengths. -/
 

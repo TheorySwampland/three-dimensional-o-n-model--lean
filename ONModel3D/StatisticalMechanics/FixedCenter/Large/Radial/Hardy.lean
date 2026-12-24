@@ -6,7 +6,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 /-! The one-variable inequality with a free parameter. The weight on the left
 has two powers of the length less than the cost, which matches the growth of
 the inverse of the weight near zero, uniform-phase-diagram/arm/radial.md, lines
-95–125. -/
+122–131. -/
 
 @[expose] public section
 noncomputable section

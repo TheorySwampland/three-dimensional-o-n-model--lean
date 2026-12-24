@@ -3,7 +3,7 @@ module
 public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Radial.Upper
 
 /-! The bound for the first moment at a new site,
-uniform-phase-diagram/arm/radial.md, lines 80–110. Each part of the hyperbolic
+uniform-phase-diagram/arm/radial.md, lines 114–120. Each part of the hyperbolic
 sine is compared with a multiple of one neighbouring coordinate. -/
 
 @[expose] public section

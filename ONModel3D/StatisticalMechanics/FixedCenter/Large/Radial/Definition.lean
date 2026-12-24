@@ -5,7 +5,7 @@ public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Radial.Aligned
 public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Lift.Definition
 
 /-! Unit spins joined to further unit spins whose couplings are proportional to
-free lengths, uniform-phase-diagram/arm/radial.md, lines 8–45. Every new site is
+free lengths, uniform-phase-diagram/arm/radial.md, lines 16–31. Every new site is
 coupled to two old sites and to the field. The direction of a new site and its
 length together give a Gaussian vector. -/
 

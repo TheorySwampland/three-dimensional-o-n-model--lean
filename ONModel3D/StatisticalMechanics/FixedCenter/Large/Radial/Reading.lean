@@ -5,7 +5,7 @@ import ONModel3D.StatisticalMechanics.PhaseDiagram.Infrared.Variation
 
 /-! Weighted moments of the unit spins as functions of the lengths, and
 polynomials of half the squared lengths, uniform-phase-diagram/arm/radial.md,
-lines 18–45. -/
+lines 39–54. -/
 
 @[expose] public section
 noncomputable section

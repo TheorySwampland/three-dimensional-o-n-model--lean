@@ -5,7 +5,7 @@ public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Radial.Drift
 
 /-! The operator of the unweighted box of lengths, its action on monomials, and
 the growth of its form with the degree, center-kernel/projection.md, lines
-176–190, for the lengths of uniform-phase-diagram/arm/radial.md, lines 125–145.
+176–190, for the lengths of uniform-phase-diagram/arm/radial.md, lines 90–100.
 The operator is triangular in the degree of one variable, so the form is
 bounded by its diagonal entries. -/
 

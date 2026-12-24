@@ -8,7 +8,7 @@ public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 
 /-! Square integrable readings of the lengths and the dense set of polynomials,
 center-kernel/projection.md, lines 150–200, applied to the lengths of
-uniform-phase-diagram/arm/radial.md, lines 125–145. -/
+uniform-phase-diagram/arm/radial.md, lines 90–100. -/
 
 @[expose] public section
 noncomputable section

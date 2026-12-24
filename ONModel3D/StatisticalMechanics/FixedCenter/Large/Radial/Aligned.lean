@@ -8,7 +8,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 /-! Rotation of the plane of two axes by an eighth of a turn. A ferromagnetic
 action with a field along the first axis keeps nonnegative coefficients, and
 the difference of the squares of the two axes becomes a product,
-uniform-phase-diagram/arm/radial.md, lines 60–80. -/
+uniform-phase-diagram/arm/radial.md, lines 109–120. -/
 
 @[expose] public section
 noncomputable section

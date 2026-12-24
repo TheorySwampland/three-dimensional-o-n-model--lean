@@ -6,7 +6,7 @@ import ONModel3D.StatisticalMechanics.LayerBridge.Capacity.Mean
 
 /-! The gap of the second moments of one spin dominates the fourth power of its
 mean for all couplings and fields, uniform-phase-diagram/arm/radial.md, lines
-80–95. -/
+104–112. -/
 
 @[expose] public section
 noncomputable section

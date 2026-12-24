@@ -6,7 +6,7 @@ public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Radial.Variance
 /-! The limit of large lengths. The old spins gain one half of the squared force
 on every new site in the exponent, and the variance bound passes to these
 squares by the Cauchy–Schwarz inequality,
-uniform-phase-diagram/arm/radial.md, lines 8–18 and 145–160. -/
+uniform-phase-diagram/arm/radial.md, lines 16–24 and 151–157. -/
 
 @[expose] public section
 noncomputable section

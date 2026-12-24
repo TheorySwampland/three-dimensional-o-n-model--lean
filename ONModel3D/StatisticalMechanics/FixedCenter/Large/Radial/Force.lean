@@ -3,7 +3,7 @@ module
 public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Radial.Limit
 
 /-! The variance of the squared forces under the law of the old spins,
-uniform-phase-diagram/arm/radial.md, lines 145–160. -/
+uniform-phase-diagram/arm/radial.md, lines 151–157. -/
 
 @[expose] public section
 noncomputable section

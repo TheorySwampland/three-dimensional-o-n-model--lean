@@ -7,7 +7,7 @@ public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Projection.Turn
 import ONModel3D.StatisticalMechanics.LayerBridge.Capacity.Identity
 
 /-! The variance of a linear reading along a homogeneous field on a finite graph,
-uniform-phase-diagram/arm/thermal.md, lines 1–30. It is dominated by the
+uniform-phase-diagram/arm/radial.md, lines 151–157. It is dominated by the
 transverse two-point function, whose row sums are fixed by the rotation of
 all spins. -/
 

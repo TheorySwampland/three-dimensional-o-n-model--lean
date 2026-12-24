@@ -6,7 +6,7 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-! Polar coordinates for a Gaussian vector with a linear source,
-uniform-phase-diagram/arm/radial.md, lines 8–18. The direction has the uniform
+uniform-phase-diagram/arm/radial.md, lines 16–24. The direction has the uniform
 law and the length has the law of the box as its largest value grows. -/
 
 @[expose] public section

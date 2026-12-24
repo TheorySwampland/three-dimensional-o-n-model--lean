@@ -5,7 +5,7 @@ public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Radial.Signed
 
 /-! The first moment at one new site is at most proportional to its length and
 to the first moment of the force at length zero,
-uniform-phase-diagram/arm/radial.md, lines 80–110. The average over the sign of
+uniform-phase-diagram/arm/radial.md, lines 114–120. The average over the sign of
 the new spin leaves a hyperbolic sine of the force. Its addition formula
 separates readings odd in exactly one neighbouring sign. -/
 

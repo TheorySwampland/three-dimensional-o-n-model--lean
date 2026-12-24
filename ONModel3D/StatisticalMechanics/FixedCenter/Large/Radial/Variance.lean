@@ -4,7 +4,7 @@ public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Radial.Range
 public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Radial.Site
 
 /-! The variance of a linear combination of half the squared lengths over a finite
-box, uniform-phase-diagram/arm/radial.md, lines 95–145. The constant does not
+box, uniform-phase-diagram/arm/radial.md, lines 144–151. The constant does not
 depend on the box or on the graph beyond the local bounds. -/
 
 @[expose] public section

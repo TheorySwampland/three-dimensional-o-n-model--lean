@@ -6,7 +6,7 @@ public import NonzeroQFT.Griffiths
 
 /-! A reading odd in the sign of one coordinate along the field and even in all
 other signs has a nonnegative mean when it has the sign of that coordinate,
-uniform-phase-diagram/arm/radial.md, lines 60–80. For fixed absolute values
+uniform-phase-diagram/arm/radial.md, lines 114–120. For fixed absolute values
 the signs form an Ising ferromagnet in a nonnegative field. -/
 
 @[expose] public section

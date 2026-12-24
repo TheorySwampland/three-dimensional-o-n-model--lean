@@ -4,7 +4,7 @@ public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Radial.Ample
 public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Radial.Rigid
 
 /-! Every centred polynomial of the lengths is a limit of radial drifts,
-uniform-phase-diagram/arm/radial.md, lines 125–145. -/
+uniform-phase-diagram/arm/radial.md, lines 90–100. -/
 
 @[expose] public section
 noncomputable section

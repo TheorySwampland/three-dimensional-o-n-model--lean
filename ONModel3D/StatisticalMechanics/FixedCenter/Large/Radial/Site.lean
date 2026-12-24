@@ -4,7 +4,7 @@ public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Radial.Growth
 public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Radial.Hardy
 
 /-! The pairing at one new site is controlled by the partition function and the
-square terms, uniform-phase-diagram/arm/radial.md, lines 95–125. The factor is
+square terms, uniform-phase-diagram/arm/radial.md, lines 132–142. The factor is
 the power minus two thirds of the field on the new site. -/
 
 @[expose] public section

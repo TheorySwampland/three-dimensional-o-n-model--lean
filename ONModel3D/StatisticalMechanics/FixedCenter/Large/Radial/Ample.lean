@@ -4,7 +4,7 @@ public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Radial.Band
 public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Radial.Expansion
 
 /-! The coefficients of the radial drift are sums of polynomial bands and positive
-on the box, uniform-phase-diagram/arm/radial.md, lines 125–145. -/
+on the box, uniform-phase-diagram/arm/radial.md, lines 90–100. -/
 
 @[expose] public section
 noncomputable section

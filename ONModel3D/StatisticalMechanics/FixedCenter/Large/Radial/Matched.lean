@@ -3,7 +3,7 @@ module
 public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Radial.Piece
 
 /-! The variance of a weighted sum of the bonds of a matching in a homogeneous
-field, uniform-phase-diagram/arm/thermal.md, equation (1) and lines 1–60. -/
+field, uniform-phase-diagram/arm/thermal.md, equation (1), and lines 28–57. -/
 
 @[expose] public section
 noncomputable section

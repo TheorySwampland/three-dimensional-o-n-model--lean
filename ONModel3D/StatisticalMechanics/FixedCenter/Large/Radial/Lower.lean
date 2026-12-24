@@ -5,7 +5,7 @@ public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Radial.Fourth
 
 /-! Lower bounds at one new site compared with length zero, and the comparison
 of the first and second moments of the force on it,
-uniform-phase-diagram/arm/radial.md, lines 80–110. -/
+uniform-phase-diagram/arm/radial.md, lines 102–120. -/
 
 @[expose] public section
 noncomputable section

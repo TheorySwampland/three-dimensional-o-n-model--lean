@@ -4,7 +4,7 @@ public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Radial.Polar
 public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Radial.Box
 
 /-! One Gaussian vector with a source, integrated over its direction and over
-lengths up to a bound, uniform-phase-diagram/arm/radial.md, lines 8–18. -/
+lengths up to a bound, uniform-phase-diagram/arm/radial.md, lines 16–24. -/
 
 @[expose] public section
 noncomputable section

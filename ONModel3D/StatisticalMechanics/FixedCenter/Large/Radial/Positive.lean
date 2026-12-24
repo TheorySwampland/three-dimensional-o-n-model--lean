@@ -6,7 +6,7 @@ public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Sign.Flip
 
 /-! Polynomials with nonnegative coefficients have nonnegative weighted integrals
 over products of spheres, and the exponential series can be cut from below,
-uniform-phase-diagram/arm/radial.md, lines 45–80. This is the first Griffiths
+uniform-phase-diagram/arm/radial.md, lines 109–120. This is the first Griffiths
 inequality for all coordinates together. -/
 
 @[expose] public section
