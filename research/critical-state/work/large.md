@@ -143,5 +143,7 @@ $\bar f(t)=\limsup_nf_{M_n}(t)$，$M_n=2\cdot n!$。由 Spectrum 与 Charge，$\
 | Iterate, Recursion | 已编译。由 FrequencyBound、ChargeBound、HasRate、RateBounded 得 `exists_section`，即 $b_L\log L\to0$ |
 | Plane, Projection, Response, Window, Angle, Fold | 已证，无剩余假设。合并结论在 `Magnetization.lean`（$N\ge3$ 的场响应与压强幂界）和 `Integration.lean`（$p<2/567$ 的角积分上界） |
 | Cylinder | 已证。`rate_of_bounds` 由 Recursion 的四条接口给出中心采样速率 |
-| Spectrum, Charge | 进行中 |
+| Charge | 已证。`Charge.chargeBound`（$N\ge852$）、`hasRate`、`rateBounded` |
+| Closure | 已编译。`free_of_frequency` 只差 `FrequencyBound` |
+| Spectrum | 进行中 |
 | Result | 待证 |
