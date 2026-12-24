@@ -99,13 +99,13 @@ omit [Fintype B] in
 theorem indicator_nonneg (S : Finset (Fin (h + 1) × B)) (x) : 0 ≤ indicator S x :=
   ite_nonneg zero_le_one le_rfl
 
-/-- The covariance of the surface magnetizations along the fields. -/
-theorem covariance_le (hq : QuadraticLower N i j) (hij : i ≠ j) (hβ : 0 ≤ β) (ha : 0 < a)
+/-- The angular curvature of the two surface fields. -/
+theorem transverse_le (hq : QuadraticLower N i j) (hij : i ≠ j) (hβ : 0 ≤ β) (ha : 0 < a)
     (hn : 0 < n) (ht : 0 ≤ t) (hs : 0 ≤ s) {c : ℝ}
     (hr : ratio (source u h) (sink v h) (active h β p r) i j (energy u v h β p r m n i t s)
       (rotation h a m n) ≤ Real.exp c) :
-    t * s * |covariance (energy u v h β p r m n i t s) (projection (indicator (layer B h m)) i)
-      (projection (indicator (layer B h (m + n))) i)| ≤ 2 * c / (n * a)^2 := by
+    t * s * covariance (energy u v h β p r m n i t s) (projection (indicator (layer B h m)) j)
+      (projection (indicator (layer B h (m + n))) j) ≤ 2 * c / (n * a)^2 := by
   let S := indicator (layer B h m)
   let T := indicator (layer B h (m + n))
   let R (x : Fin (h + 1) × B) : ℝ := ramp m n x.1
@@ -150,16 +150,25 @@ theorem covariance_le (hq : QuadraticLower N i j) (hij : i ≠ j) (hβ : 0 ≤ �
   rw [← hH] at hq' hp
   have hg : gain (source u h) (sink v h) (active h β p r) i j (energy u v h β p r m n i t s)
       (rotation h a m n) ≤ c := (Real.log_le_iff_le_exp hp).mpr hr
-  have hl := (LayerBridge.Capacity.admit_field (N := N) (source u h) (sink v h)
-    (active_nonneg (p := p) (r := r) hβ) hij.symm S T t s
-      (LayerBridge.Capacity.allowed_zero j)).abs_covariance_le hij.symm
-        (indicator_nonneg (layer B h m)) (indicator_nonneg (layer B h (m + n)))
-  refine (mul_le_mul_of_nonneg_left hl (mul_nonneg ht hs)).trans ?_
+  change t * s * covariance (LayerBridge.Capacity.field (source u h) (sink v h) (active h β p r) i S T
+    t s 0) (projection S j) (projection T j) ≤ _
   rw [hcov, one_div, inv_pow, inv_mul_eq_div]
   have h3 : curvature (source u h) (sink v h) (active h β p r) i j
       (energy u v h β p r m n i t s) (rotation h a m n) ≤ 2 * c := by
     linarith only [hq'.trans hg]
   exact div_le_div_of_nonneg_right h3 (sq_nonneg _)
+
+/-- The covariance along the fields is at most the transverse one. -/
+theorem abs_covariance_le (hij : i ≠ j) (hβ : 0 ≤ β) :
+    |covariance (energy u v h β p r m n i t s) (projection (indicator (layer B h m)) i)
+      (projection (indicator (layer B h (m + n))) i)| ≤
+        covariance (energy u v h β p r m n i t s) (projection (indicator (layer B h m)) j)
+          (projection (indicator (layer B h (m + n))) j) :=
+  (LayerBridge.Capacity.admit_field (N := N) (source u h) (sink v h)
+    (active_nonneg (p := p) (r := r) hβ) hij.symm (indicator (layer B h m))
+      (indicator (layer B h (m + n))) t s
+        (LayerBridge.Capacity.allowed_zero j)).abs_covariance_le hij.symm
+          (indicator_nonneg (layer B h m)) (indicator_nonneg (layer B h (m + n)))
 
 omit [DecidableEq B] in
 theorem card_layer {l : ℕ} (hl : l ≤ h) : (layer B h l).card = Fintype.card B := by
@@ -185,7 +194,8 @@ theorem pressure_le (hq : QuadraticLower N i j) (hij : i ≠ j) (hβ : 0 ≤ β)
     ?_ ?_ continuous_const (fun t s ht hs => ?_) hl hM
   · rw [LayerBridge.Capacity.indicator_abs_sum, card_layer (by omega)]
   · rw [LayerBridge.Capacity.indicator_abs_sum, card_layer hh]
-  · exact covariance_le hq hij hβ ha hn ht.le hs.le (hr t s ht hs)
+  · exact (mul_le_mul_of_nonneg_left (abs_covariance_le hij hβ) (mul_nonneg ht.le hs.le)).trans
+      (transverse_le hq hij hβ ha hn ht.le hs.le (hr t s ht hs))
 
 end Section
 

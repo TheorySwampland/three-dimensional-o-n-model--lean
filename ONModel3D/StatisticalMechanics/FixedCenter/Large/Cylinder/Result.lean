@@ -2,6 +2,7 @@ module
 
 public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Cylinder.Cross
 public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Cylinder.Lock
+public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Cylinder.Lower
 public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Recursion
 public import ONModel3D.StatisticalMechanics.Prism.Spectrum.Threshold
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -149,7 +150,7 @@ private theorem end_le (hq : QuadraticLower N i j) (hij : i ≠ j) {β K : ℝ} 
 
 /-- A small pressure increase in sections which are multiples of the width of
 the cube gives the sampling rate at its center. -/
-theorem rate_of_section (hq : QuadraticLower N i j) (hij : i ≠ j) {β K : ℝ} (hβ : 0 < β)
+theorem rate_of_section (hij : i ≠ j) {β K : ℝ} (hβ : 0 < β)
     (hr : HasRate β i j) (hb : RateBounded β i j K)
     (hs : ∀ ε : ℝ, 0 < ε → ∀ᶠ L : ℕ in atTop, ∃ (M : ℕ) (_ : NeZero M), 2 * L + 1 ∣ M ∧
       rate β i j M ((L : ℝ)^(-(1/4) : ℝ)) * Real.log L ≤ ε) (k : Fin 3) :
@@ -157,13 +158,13 @@ theorem rate_of_section (hq : QuadraticLower N i j) (hij : i ≠ j) {β K : ℝ}
   refine Prism.Spectrum.rate_of_end_bound (q := budget N β) ?_ (budget_tendsto N β)
   filter_upwards [hs (1 / 5832) (by norm_num), eventually_ge_atTop 2] with L hL h2 m
   obtain ⟨M, hM0, hM, hL⟩ := hL
-  exact end_le hq hij hβ hr hb k h2 hM hL m
+  exact end_le (quadraticLower hij) hij hβ hr hb k h2 hM hL m
 
 /-- The same conclusion from the two comparisons of the recursion. -/
-theorem rate_of_bounds (hq : QuadraticLower N i j) (hij : i ≠ j) {β K : ℝ} (hβ : 0 < β)
+theorem rate_of_bounds (hij : i ≠ j) {β K : ℝ} (hβ : 0 < β)
     (hr : HasRate β i j) (hb : RateBounded β i j K) (hf : FrequencyBound β i j)
     (hc : ChargeBound β i j) (k : Fin 3) : Prism.Spectrum.Rate N hβ.le k id :=
-  rate_of_section hq hij hβ hr hb (fun _ hε => exists_section hb hr hf hc hε) k
+  rate_of_section hij hβ hr hb (fun _ hε => exists_section hb hr hf hc hε) k
 
 end QFTModel.ONModel3D.StatisticalMechanics.FixedCenter.Large.Cylinder
 end
