@@ -8,6 +8,16 @@
 
 相图证明放在 `ONModel3D/StatisticalMechanics/PhaseDiagram/`。红外证明与[横向场定义](../../ONModel3D/QuantumFieldTheory/SpinField/OrderedPhase/Definition.lean)同目录。两个主题共用仓根的 Lake 项目及已有临界态引理。
 
+## 齐次外场选态与响应
+
+本项采用题面版本 `e769ab6dff60597937133870caa45190b661c19d` 的 `QFTModel/ONModel3D/StatisticalMechanics/ExternalField/Challenge.lean`，目标为 `QFTModel.ONModel3D.StatisticalMechanics.ExternalField.selection_and_response`。在 `ONModel3D/Definition/HomogeneousField.lean` 和 `ONModel3D/StatisticalMechanics/ExternalField/Definition.lean` 沿用该版本的定义，只调整本仓的导入路径。证明放在 `ONModel3D/StatisticalMechanics/ExternalField/`，由 `Result.lean` 给出完整结论。
+
+对每个 $N\ge 2$ 构造同一族态。固定正场时，证明平移不变 Gibbs 态唯一、它在全体 Gibbs 态中为纯态、任意有限区域沿包含关系取自由边界极限都得到它，并证横向关联指数衰减。撤场时允许逆温度和方向共同变化，极限是沿指定方向达到最大磁化的唯一平移不变 Gibbs 态，并且是纯态。
+
+复用[周期场态、聚点和变温幂界](../../ONModel3D/StatisticalMechanics/FixedCenter/Large/PowerBound.lean)，补齐固定正场聚点与所选态的认同以及任意方向的结论。指数 $a=1/125$、$b=3/314$ 在选取 $N$ 前给定。对每个 $N$ 和正逆温度紧集 $K$，两式共用一个常数。
+
+数学依据见[正场唯一性与零场支撑面](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/d2f15a3e53cdcba391420671ad2a771ddcdeace4/research/ising-to-o-n/work/continuity/face.md)、[符号替换与纯性](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/d2f15a3e53cdcba391420671ad2a771ddcdeace4/research/ising-to-o-n/work/continuity/resample.md)、[加权旋转式 (2) 与居中局部极限](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/d2f15a3e53cdcba391420671ad2a771ddcdeace4/research/ising-to-o-n/work/ising-ii/positive.md)及[变温极限式 (2)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/d2f15a3e53cdcba391420671ad2a771ddcdeace4/research/ising-to-o-n/work/continuity/thermal-limit.md)。
+
 ## 证明复用
 
 先对照[覆盖范围](work/COVERAGE.md)、[已有论证](input/README.md#research-arguments)和目标量词。查找能直接应用的结论或更强的定理，尤其注意单分量与 Ising 的对应。对于常用的概率、遍历论和分析工具，优先查本仓、固定版 Mathlib、[Ising 声明索引](../../README.md#reusing-ising-proofs)和 GitHub 上的 Lean 库。索引覆盖 Ising 开发版，固定版和本仓声明还要查实际源码。
