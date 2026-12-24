@@ -1,6 +1,6 @@
 # 有限图的 Lee–Yang 无零区
 
-[Partition](../../../ONModel3D/StatisticalMechanics/LeeYang/Partition.lean) 的 `QFTModel.ONModel3D.StatisticalMechanics.LeeYang.partition_ne_zero` 按原量词证明相图第 46 行。题面固定在公开仓 `constructive-qft-comparator` 的 `e769ab6dff60597937133870caa45190b661c19d`，声明指纹 `523f8e95fbb76224`。[Definition](../../../ONModel3D/StatisticalMechanics/LeeYang/Definition.lean) 与题面逐字相同，只调整导入路径。
+[Partition](../../../ONModel3D/StatisticalMechanics/LeeYang/Partition.lean#L119) 的 `QFTModel.ONModel3D.StatisticalMechanics.LeeYang.partition_ne_zero` 按原量词证明相图第 46 行。题面版本为 `e769ab6dff60597937133870caa45190b661c19d`，声明指纹 `523f8e95fbb76224`。[Definition](../../../ONModel3D/StatisticalMechanics/LeeYang/Definition.lean) 与题面逐字相同，只调整导入路径。
 
 第 52 行的协方差界是另一结论，仍在 [Result](../../../ONModel3D/StatisticalMechanics/LeeYang/Result.lean)。
 

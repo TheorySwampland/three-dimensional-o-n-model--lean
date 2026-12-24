@@ -28,6 +28,18 @@
 
 数学依据见[球面 Lee–Yang 定理式 (1)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/d2f15a3e53cdcba391420671ad2a771ddcdeace4/research/ising-to-o-n/work/continuity/cone-source.md#L3-L21)和[波算子闭包](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/d2f15a3e53cdcba391420671ad2a771ddcdeace4/research/ising-to-o-n/work/continuity/cone-heat.md)。可复用 [`Stable.evolve`](../../ONModel3D/StatisticalMechanics/LeeYang/Stable.lean#L37)、[`nonzero_tube`](../../ONModel3D/StatisticalMechanics/LeeYang/Tube.lean#L39) 及 [`Admits.edge` 与 `Admits.pin`](../../ONModel3D/StatisticalMechanics/LeeYang/Interaction.lean#L17-L45)。已有的[协方差界](../../ONModel3D/StatisticalMechanics/LeeYang/Result.lean#L25)另列。
 
+完整证明见 [`partition_ne_zero`](../../ONModel3D/StatisticalMechanics/LeeYang/Partition.lean#L119) 和[证明路线](work/lee-yang.md)。
+
+## 零场刚度与横向振幅
+
+题面版本为 `e769ab6dff60597937133870caa45190b661c19d`，目标为 `QFTModel/ONModel3D/StatisticalMechanics/Stiffness/Challenge.lean` 中的 `QFTModel.ONModel3D.StatisticalMechanics.Stiffness.stiffness_law`。将题面的 `Definition/SpinSpectrum.lean` 和 `StatisticalMechanics/Stiffness/Definition.lean` 放在本仓 `ONModel3D/` 的对应位置，只调整导入路径。证明放在 `ONModel3D/StatisticalMechanics/Stiffness/`，由 `Result.lean` 给出原声明。
+
+对每个 $N\ge 2$，证明刚度 $\rho$ 在所有 $\beta>0$ 处连续、非负，且 $\rho>0\iff m_*>0$。在有序区，横向振幅 $A$ 为正且连续，满足 $\rho A=m_*^2$。每个方向都有对应的平移遍历 Gibbs 态。对每个平移遍历 Gibbs 态证明键中点的扭转响应公式，有序时还要在同一态上计算自旋谱，保留任意方向的低动量极限。零磁化时仍需证明扭转响应消失。XY 另要求自由态的响应给出同一刚度，并证明 $\rho>0\iff\beta>\beta_c$。
+
+* 有序相见[刚度张量](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/d2f15a3e53cdcba391420671ad2a771ddcdeace4/research/ising-to-o-n/work/continuity/stiffness.md#L3-L27)、[自旋与角流](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/d2f15a3e53cdcba391420671ad2a771ddcdeace4/research/ising-to-o-n/work/continuity/crossover.md#L3-L33)和[变温极限](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/d2f15a3e53cdcba391420671ad2a771ddcdeace4/research/ising-to-o-n/work/continuity/thermal-limit.md#L3-L15)。
+* 零磁化及 XY 见[弱偏移的二次系数](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/d2f15a3e53cdcba391420671ad2a771ddcdeace4/research/ising-to-o-n/work/continuity/pressure-reverse.md#L26-L34)、[剩余刚度消失，含三分量情形](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/d2f15a3e53cdcba391420671ad2a771ddcdeace4/research/ising-to-o-n/work/uniform-phase-diagram/ordering/stiffness.md#L3-L21)和 [XY 刚度起点](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/d2f15a3e53cdcba391420671ad2a771ddcdeace4/research/ising-to-o-n/work/continuity/onset.md#L3-L13)。
+* 可复用[相分类](../../ONModel3D/StatisticalMechanics/PhaseDiagram/ScalarDiagram.lean#L34-L50)、[平面模型相图](../../ONModel3D/StatisticalMechanics/PhaseDiagram/PlanarDiagram.lean#L36-L45)、[横向场极限](../../ONModel3D/QuantumFieldTheory/SpinField/OrderedPhase/Goldstone.lean#L40)和[外场选态](../../ONModel3D/StatisticalMechanics/ExternalField/Result.lean#L78)。
+
 ## 证明复用
 
 先对照[覆盖范围](work/COVERAGE.md)、[已有论证](input/README.md#research-arguments)和目标量词。查找能直接应用的结论或更强的定理，尤其注意单分量与 Ising 的对应。对于常用的概率、遍历论和分析工具，优先查本仓、固定版 Mathlib、[Ising 声明索引](../../README.md#reusing-ising-proofs)和 GitHub 上的 Lean 库。索引覆盖 Ising 开发版，固定版和本仓声明还要查实际源码。
