@@ -14,7 +14,7 @@ namespace QFTModel.ONModel3D.StatisticalMechanics.FixedCenter.Large.Charge
 open LeeYang
 open scoped InnerProductSpace
 
-variable {N : ℕ+} {β : ℝ} {q d M : ℕ} [NeZero M]
+variable {N : ℕ+} {β : ℝ} {q d M r : ℕ} [NeZero M]
 
 /-- The imaginary angle which remains in the first structure. -/
 def reducedTable (q d : ℕ) (μ : ℝ) (x : ZMod M × ZMod M) : ℝ := Pair.reduced μ (profile q d x)
@@ -100,13 +100,15 @@ theorem sum_oddSection_ge (hq : 0 < q) (hd : 0 < d) (hdq : 4 * d ≤ q) (hM : 2 
       rw [sq (∑ x, w x), Finset.sum_mul_sum, ← Finset.mul_sum, Fintype.sum_prod_type]
     _ ≤ _ := Finset.sum_le_sum fun x _ => h1 x
 
-/-- All planes turned by one angle do not exceed a single plane. -/
-theorem planes_level_le (hN : 852 ≤ N.val) (hβ : 0 ≤ β) {i j : Fin N} (hij : i ≠ j) (η : ℝ) :
-    level β (fun _ : ZMod M × ZMod M => (planes hN).turn) (fun _ => η) (sectionPotential N β M) ≤
+/-- Paired planes turned by one angle do not exceed a single plane. Three
+components are enough. -/
+theorem pairing_level_le (p : Pairing N) (hN : 3 ≤ N.val) (hβ : 0 ≤ β) {i j : Fin N}
+    (hij : i ≠ j) (η : ℝ) :
+    level β (fun _ : ZMod M × ZMod M => p.turn) (fun _ => η) (sectionPotential N β M) ≤
       sectionLevel β hij M η := by
-  let a := (planes hN).source
-  let r := ‖(planes hN).turn.op a‖
-  have hr : r^2 ≤ ‖a‖^2 := pow_le_pow_left₀ (norm_nonneg _) ((planes hN).turn.norm_op_le a) 2
+  let a := p.source
+  let r := ‖p.turn.op a‖
+  have hr : r^2 ≤ ‖a‖^2 := pow_le_pow_left₀ (norm_nonneg _) (p.turn.norm_op_le a) 2
   obtain ⟨k, hk⟩ : ∃ k : Fin N, k ≠ i ∧ k ≠ j := by
     by_contra h
     push Not at h
@@ -147,22 +149,23 @@ theorem planes_level_le (hN : 852 ≤ N.val) (hβ : 0 ≤ β) {i j : Fin N} (hij
         rw [ite_eq_left hi, hbj, neg_zero, mul_zero]
       · rw [ite_eq_right hi, ite_eq_right hc, mul_zero]
     · exact fun h => absurd (Finset.mem_univ _) h
-  exact (planes hN).level_le hβ (bondPotential_mem _ hβ _ _) (bondPotential_invariant _ _ _)
+  exact p.level_le hβ (bondPotential_mem _ hβ _ _) (bondPotential_invariant _ _ _)
     (plane hij).turn ((sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hb.symm)
     ((sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hJ.symm) η
 
 /-- The growth of the layer with the reduced table. -/
-theorem log_level_reduced (hN : 852 ≤ N.val) (hβ : 0 ≤ β) {i j : Fin N} (hij : i ≠ j)
+theorem log_level_pairs (hr : 2 ∣ r) (hr0 : 0 < r) (hN : 2 * r ≤ N.val) (hβ : 0 ≤ β)
+    {i j : Fin N} (hij : i ≠ j)
     (hq : 0 < q) (hd : 0 < d) (hM : 2 * q ∣ M) {η b : ℝ} (hη : 0 < η) (hb : 0 < b) (hb1 : b < 1) :
-    Real.log (level β (fun _ : ZMod M × ZMod M => (planes hN).turn)
+    Real.log (level β (fun _ : ZMod M × ZMod M => (pairs r hN).turn)
         (reducedTable q d ((1 - b) * η)) (sectionPotential N β M)) -
-      Real.log (level β (fun _ : ZMod M × ZMod M => (planes hN).turn) 0 (sectionPotential N β M)) ≤
+      Real.log (level β (fun _ : ZMod M × ZMod M => (pairs r hN).turn) 0 (sectionPotential N β M)) ≤
       (1 - b) * (η^2 / 2 * M^2 * rate β i j M η) + 15 * β * Real.pi^2 * M^2 / (2 * b * (q * d)) := by
-  let T : ZMod M × ZMod M → Turn N := fun _ => (planes hN).turn
+  let T : ZMod M × ZMod M → Turn N := fun _ => (pairs r hN).turn
   let W := sectionPotential N β M
   let c := β * ∑ e : (ZMod M × ZMod M) × Fin 2,
     5 * ((profile q d (sectionTarget M e) - profile q d e.1) / (2 * b))^2
-  have h := level_reduced_bound hβ (quaternion hN) (fun e : (ZMod M × ZMod M) × Fin 2 => e.1)
+  have h := level_reduced_bound hβ (quaternionPair hr hN) (fun e : (ZMod M × ZMod M) × Fin 2 => e.1)
     (sectionTarget M) (profile q d) η hb hb1.le
   change level β T (reducedTable q d ((1 - b) * η)) W ≤
     (level β T (fun _ => η) W)^(1 - b) * (Real.exp c * level β T 0 W)^b at h
@@ -175,7 +178,7 @@ theorem log_level_reduced (hN : 852 ≤ N.val) (hβ : 0 ≤ β) {i j : Fin N} (h
     (Real.rpow_pos_of_pos (mul_pos (Real.exp_pos _) h0) _).ne', Real.log_rpow h1,
     Real.log_rpow (mul_pos (Real.exp_pos _) h0), Real.log_mul (Real.exp_pos _).ne' h0.ne',
     Real.log_exp] at hl
-  have h3 := Real.log_le_log h1 (planes_level_le (M := M) hN hβ hij η)
+  have h3 := Real.log_le_log h1 (pairing_level_le (M := M) (pairs r hN) (by omega) hβ hij η)
   rw [log_sectionLevel hβ hij M hη.ne', ← hz] at h3
   have h4 := mul_le_mul_of_nonneg_left h3 (sub_nonneg.mpr hb1.le)
   have h5 : b * c ≤ 15 * β * Real.pi^2 * M^2 / (2 * b * (q * d)) := by
@@ -193,6 +196,21 @@ theorem log_level_reduced (hN : 852 ≤ N.val) (hβ : 0 ≤ β) {i j : Fin N} (h
     ring
   change Real.log (level β T (reducedTable q d ((1 - b) * η)) W) - Real.log (level β T 0 W) ≤ _
   linarith only [hl, h4, h5]
+
+/-- All planes turned by one angle do not exceed a single plane. -/
+theorem planes_level_le (hN : 852 ≤ N.val) (hβ : 0 ≤ β) {i j : Fin N} (hij : i ≠ j) (η : ℝ) :
+    level β (fun _ : ZMod M × ZMod M => (planes hN).turn) (fun _ => η) (sectionPotential N β M) ≤
+      sectionLevel β hij M η :=
+  pairing_level_le (planes hN) (by omega) hβ hij η
+
+/-- The growth of the layer with the reduced table. -/
+theorem log_level_reduced (hN : 852 ≤ N.val) (hβ : 0 ≤ β) {i j : Fin N} (hij : i ≠ j)
+    (hq : 0 < q) (hd : 0 < d) (hM : 2 * q ∣ M) {η b : ℝ} (hη : 0 < η) (hb : 0 < b) (hb1 : b < 1) :
+    Real.log (level β (fun _ : ZMod M × ZMod M => (planes hN).turn)
+        (reducedTable q d ((1 - b) * η)) (sectionPotential N β M)) -
+      Real.log (level β (fun _ : ZMod M × ZMod M => (planes hN).turn) 0 (sectionPotential N β M)) ≤
+      (1 - b) * (η^2 / 2 * M^2 * rate β i j M η) + 15 * β * Real.pi^2 * M^2 / (2 * b * (q * d)) :=
+  log_level_pairs (r := 426) ⟨213, rfl⟩ (by norm_num) hN hβ hij hq hd hM hη hb hb1
 
 end QFTModel.ONModel3D.StatisticalMechanics.FixedCenter.Large.Charge
 end
