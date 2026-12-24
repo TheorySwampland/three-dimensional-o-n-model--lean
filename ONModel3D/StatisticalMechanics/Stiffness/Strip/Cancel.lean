@@ -28,11 +28,12 @@ theorem sum_sqrt_sq_le (Q : Finset Site) (hD : ∀ i, 0 ≤ D i) (he : ∀ i, 0 
   rw [mul_pow, Real.sq_sqrt (Finset.sum_nonneg fun i _ => hD i),
     Real.sq_sqrt (Finset.sum_nonneg fun i _ => he i)]
 
-theorem cancel_sq_le (hm : 0 < m) (hC : 0 ≤ C) (hD : ∀ i, 0 ≤ D i) (he : ∀ i, 0 ≤ e i)
-    (hx : ∀ i, x i ∈ Set.Icc (0:ℝ) 1) (hw : ∀ i, |w i| ≤ 2) (h0 : ∑ i ∈ cube a m, x i * w i = 0)
+/-- The general form, where the total weight is multiplied by the average of the nearby function. -/
+theorem cancel_mean_sq_le (hm : 0 < m) (hC : 0 ≤ C) (hD : ∀ i, 0 ≤ D i) (he : ∀ i, 0 ≤ e i)
+    (hx : ∀ i, x i ∈ Set.Icc (0:ℝ) 1) (hw : ∀ i, |w i| ≤ 2)
     (hu : ∀ i, x i ^ 2 * (u i - q i) ^ 2 ≤ C * (D i * e i))
     (hq : ∀ f : LatticeBond, (q (target f) - q f.1) ^ 2 ≤ C * (D f.1 * e f.1)) :
-    (∑ i ∈ cube a m, x i * w i * u i) ^ 2 ≤
+    (∑ i ∈ cube a m, x i * w i * u i - mean (cube a m) q * ∑ i ∈ cube a m, x i * w i) ^ 2 ≤
       400 * C * (m:ℝ) ^ 2 * ((∑ i ∈ cube a m, D i) * ∑ i ∈ cube a m, e i) := by
   let Q := cube a m
   let μ := mean Q q
@@ -61,14 +62,11 @@ theorem cancel_sq_le (hm : 0 < m) (hC : 0 ≤ C) (hD : ∀ i, 0 ≤ D i) (he : �
     norm_num
     exact .inl rfl
   have h3 := poincare_one hm (a := a) q
-  have h4 : ∑ i ∈ Q, x i * w i * u i =
+  have h4 : ∑ i ∈ Q, x i * w i * u i - μ * ∑ i ∈ Q, x i * w i =
       ∑ i ∈ Q, x i * w i * (u i - q i) + ∑ i ∈ Q, x i * w i * (q i - μ) := by
-    rw [← Finset.sum_add_distrib]
-    have : ∑ i ∈ Q, x i * w i * u i = ∑ i ∈ Q, x i * w i * u i - μ * ∑ i ∈ Q, x i * w i := by
-      rw [h0, mul_zero, sub_zero]
-    rw [this, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    rw [← Finset.sum_add_distrib, Finset.mul_sum, ← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun i _ => by ring
-  have h5 : |∑ i ∈ Q, x i * w i * u i| ≤ 20 * m * (√C * T) := by
+  have h5 : |∑ i ∈ Q, x i * w i * u i - μ * ∑ i ∈ Q, x i * w i| ≤ 20 * m * (√C * T) := by
     rw [h4]
     have b1 : |∑ i ∈ Q, x i * w i * (u i - q i)| ≤ 2 * (√C * T) := by
       refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
@@ -98,6 +96,15 @@ theorem cancel_sq_le (hm : 0 < m) (hC : 0 ≤ C) (hD : ∀ i, 0 ≤ D i) (he : �
   have h7 := mul_le_mul_of_nonneg_left (sum_sqrt_sq_le Q hD he)
     (by positivity : (0:ℝ) ≤ 400 * C * (m:ℝ) ^ 2)
   linarith
+
+theorem cancel_sq_le (hm : 0 < m) (hC : 0 ≤ C) (hD : ∀ i, 0 ≤ D i) (he : ∀ i, 0 ≤ e i)
+    (hx : ∀ i, x i ∈ Set.Icc (0:ℝ) 1) (hw : ∀ i, |w i| ≤ 2) (h0 : ∑ i ∈ cube a m, x i * w i = 0)
+    (hu : ∀ i, x i ^ 2 * (u i - q i) ^ 2 ≤ C * (D i * e i))
+    (hq : ∀ f : LatticeBond, (q (target f) - q f.1) ^ 2 ≤ C * (D f.1 * e f.1)) :
+    (∑ i ∈ cube a m, x i * w i * u i) ^ 2 ≤
+      400 * C * (m:ℝ) ^ 2 * ((∑ i ∈ cube a m, D i) * ∑ i ∈ cube a m, e i) := by
+  have h := cancel_mean_sq_le (a := a) hm hC hD he hx hw hu hq
+  rwa [h0, mul_zero, sub_zero] at h
 
 end QFTModel.ONModel3D.StatisticalMechanics.Stiffness.Strip
 end
