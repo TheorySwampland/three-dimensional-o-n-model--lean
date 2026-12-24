@@ -35,6 +35,7 @@
 | 角流的整面预测斜率在各阶矩中趋于常数，且与自旋渐近正交 | `Orbit/` |
 | 增角路径到达保留集、标记势的各阶矩与能量 | `Walk/` |
 | 标记势沿代表点的 $W^{1,p}$ 界、薄带逼近、遍历替换与均值极限 | `Compact/` |
+| 标记势在外壳上的能量随距离衰减，指数 $1/100$ | `Shell/` |
 | 正钉扎代价、两套符号条件独立、对数密度的二阶偏导与局部导数尾 | `Local/` |
 | 坐标整面的条件独立与反射、面片预测误差 $C/D$ | `Markov/` |
 | 任意实场下的协方差上界、同号预测与截面旋转估计 | `Predict/` |
@@ -53,9 +54,8 @@
 
 | 目录 | 待证 | 下一步 |
 | --- | --- | --- |
-| `Decouple/` | `Sensitivity`、`Physical` | 换单点自旋的有限差分已控制，补一致矩后合成 |
-| `Shell/` | `SmallAverages`、`SmallReplacements`、`SmallSquares`、`Decays` | 核对称性给第一项，再把 `Span` 与 `Retain` 代入 `Posts` |
-| `Strip/` | `HasBalance` 的各字段 | 先证 `SmallMeans` |
-| `Pair/` | `LocalPairing`、`HasCut`、`hasPlaneBound` | `HasCut` 要求同一组截面与权，需把 `Cut/Assembly` 中的权显式保留 |
+| `Decouple/` | `Sensitivity`、`Physical` | 换单点自旋的有限差分已控制，一致矩由 `Walk.moments` 给出，合成即可 |
+| `Strip/` | `HasBalance` 的各字段 | 先证 `SmallMeans`，外壳能量用 `Shell.exists_shells` |
+| `Pair/` | `LocalPairing`、`HasCut`、`hasPlaneBound` | `Orbit.exists_flow_nonzero` 已给出刚性。`HasCut` 要求同一组截面与权，需把 `Cut/Assembly` 中的权显式保留 |
 
 证完 `hasPlaneBound` 后代入 `stiffness_law_of_plane`，即为 `Stiffness/Result.lean` 中的原声明。
