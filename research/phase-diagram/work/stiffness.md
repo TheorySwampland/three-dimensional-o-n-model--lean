@@ -31,6 +31,7 @@
 | 冻结投影后符号截断二点的拉伸指数衰减 | `Frozen/` |
 | 两色环境的无限体积标记核、零场输运恒等式，振幅与两套均值几乎处处为正 | `Color/` |
 | 冻结自由距离次线性、两色逆矩、多中心局部大偏差 | `Stem/` |
+| 边代表及其权：稀疏尾、能量比较、钉扎与导数尾 | `Span/` |
 | 正钉扎代价、两套符号条件独立、对数密度的二阶偏导与局部导数尾 | `Local/` |
 | 坐标整面的条件独立与反射、面片预测误差 $C/D$ | `Markov/` |
 | 任意实场下的协方差上界、同号预测与截面旋转估计 | `Predict/` |
@@ -49,7 +50,6 @@
 
 | 目录 | 待证 | 下一步 |
 | --- | --- | --- |
-| `Span/` | `HasSlopes`，其余代入 `Stem` 组装 | 对 `raised` 验证 `Flows`，再用 `exists_dose` |
 | `Walk/` | `Arrives`、`PowerEnergy`、`Compact.Moments`、`Compact.Energy` | 对 `Walks.step_le` 按步数求和，再接 `Retain` 的两环境障碍 |
 | `Compact/` | `Represents`、`LowerTail` 的桥接 | 从 `Retain/Result` 转写，注意环境律与原态的换算 |
 | `Decouple/` | `Sensitivity`、`Physical` | 换单点自旋的有限差分已控制，补一致矩后合成 |
