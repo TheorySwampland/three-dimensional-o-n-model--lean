@@ -206,6 +206,10 @@ $$
 
 [Result](../../../ONModel3D/StatisticalMechanics/ExternalField/Result.lean) 的 `selection_and_response` 对全体 $N\ge2$ 证明原声明。固定正场时平移不变 Gibbs 态唯一、纯，并为全体有限自由区域的极限，横向关联指数衰减。撤场时允许逆温度、方向和场强共同变化。零磁化处的两条幂次界取 $a=1/125$、$b=3/314$。证明路线、模块与范围见[齐次外场](external-field.md)。
 
+## 有限图的 Lee–Yang 无零区
+
+[Partition](../../../ONModel3D/StatisticalMechanics/LeeYang/Partition.lean) 的 `partition_ne_zero` 证明原声明，含任意横向算子、$\lVert L_b\rVert=J_b$ 和任意正半定惩罚。证明见[有限图的 Lee–Yang 无零区](lee-yang.md)。
+
 ## 核验与接续
 
 `f965776`、`df27466`、`b4d3ca8`、`afc3b29`、`1682dca`、`764b4e6` 和 `b4b9e01` 共 105 个模块。分批以 `#check @`、`#print axioms` 和模块名核对 548 条单分量具名公开声明与两个入口的 8 条声明。同导入两入口，105 个模块全部在依赖链上，逐项核查 1,037 个常量的公理。按[原题](../input/README.md)逐字取类型，分别对相图 $N=1,2$ 和红外极限全部 $N$ 作 `example`，均通过。

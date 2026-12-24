@@ -30,6 +30,10 @@ theorem phase_diagram (N : ℕ+) :
 
 题面固定在 `e769ab6dff60597937133870caa45190b661c19d`，声明指纹 `dee2c5099711eeeb`。`QFTModel.ONModel3D.StatisticalMechanics.ExternalField.selection_and_response` 已按原量词完整证明，见 [Result](../../../ONModel3D/StatisticalMechanics/ExternalField/Result.lean) 和[证明路线](external-field.md)。结论含 `SelectsPhases` 的七个条款与 `HasPowerBounds` 的两式，$N\ge2$，指数在选取 $N$ 前给定。
 
+## 有限图的 Lee–Yang 无零区
+
+题面固定在 `e769ab6dff60597937133870caa45190b661c19d`，声明指纹 `523f8e95fbb76224`。`QFTModel.ONModel3D.StatisticalMechanics.LeeYang.partition_ne_zero` 已按原量词完整证明，见 [Partition](../../../ONModel3D/StatisticalMechanics/LeeYang/Partition.lean) 和[证明](lee-yang.md)。
+
 ## 数学输入
 
 以下是现有自有论证尚未解决的问题，待研究端给出本机版本及证明位置。
