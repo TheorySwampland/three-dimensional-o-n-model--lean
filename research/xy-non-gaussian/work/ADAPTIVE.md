@@ -98,45 +98,48 @@ P := (C₁V+K)/U ≲ b_l^{m−1}(b_ς g_l/g_ς + b_l)·poly，Q := (C₁ + K/V)/
 
 单位：(n/N)^{m−1}(b_l/b_s)^{m−1}·g_l/b_s。这里 g_l/b_s ≤ C s^ρ（U1），n/N ≤ C s^{−c/2}（§6，ς = 1）。取 l = s^{1−θ'}，总体为 s^{−c(m−1)/2 + θ'ρ(m−1) + ρ}，趋于 0。✓ 这是唯一出现 g/b 的地方，由多项式小的体积吸收。
 
-## 8 碰撞（未分离元组）：库中缺
+## 8 碰撞（未分离元组）
 
-逐点有 (T_A^+)^m ≤ 分离部分 + C_m (T_D)^{m−1}(max_c T_{c*} + T_{B(t,l)})，c 为边长 l 的格胞。前缀截断后，续段时间不超过完整路径时间，这一部分不再自适应。但需要 **新（大）** 结论 (S)：
+逐点有 (T_A^+)^m ≤ 分离部分 + C_m (T_D)^{m−1}(max_c T_{c*} + T_{B(t,l)})，c 为边长 l 的格胞。续段时间 lapse r y ≤ q y − (终半径) y，后者只依赖完整路径的终半径，所以碰撞部分是 Order/Total:final 的读数，不再自适应。由 Order/Final:final_order 换成完整路径上时钟积乘以该函数。
 
-(S) 设 Pristine 块 D 的尺度为 j+i，E ⊆ D 为任一边长 2^i 的格胞，起点 a 任意，p ≥ 1，则
-  Σ_{b∈D} total_{a→b}((stay E/duration i)^p) ≤ C_p·(X_{2^{i+j}}/X_{2^i})·Σ_{y∈E*} response(a,y)，
-其中 C_p 与 j 无关。
+所需的小胞高阶矩已有：Bridge/Chain/Adaptive/Sparse:sparse。对任意 K 有 m ≥ K，2 ≤ m，3 < (3−ρ)m，使得对任意起点、Pristine 块中的终点和任意格胞，stay 的 m 阶矩 ≤ C·scale ν ρ m i'·Σ_{x∈胞} response(a,x)，C 与深度无关，对 0 ≤ q ≤ 1 成立。对胞求和后，再用 Hölder 和 powers 处理 T_D 与时钟，得碰撞 ≲ (l/s)^{c'}。✓
 
-这就是 interiorbox/sparse.md (2)。库中 Relative/Finite/Result:powers 的常数为 C·2^{3jk}（来自 T_Y ≤ T_D），对小胞没有增益；Relative/Finite/Far:far 只有一次矩。
+Calm.fixed：在 (★) 中取常值 B ≡ T；前缀时钟用 Hölder。behind 的 fixed 由 ahead 的 fixed 得到：先把路径反向（Order/Total:load_reverse），有序读数不超过时钟积，再在其余时钟取大值处截断（二阶矩有界），于是只需要 l = [] 的情形。
 
-有 (S) 时，Σ_c E[(T_c/m_s)^p] ≲ (s/l)³(l/s)^{(3−ρ)p}（U1、U4），p > 3/(3−ρ) 时趋于 0；再用 Hölder 得碰撞 ≲ (l/s)^{c'}。✓ Calm.fixed 也只需要 (S)：固定集加前缀时钟，用 Hölder。
+## 9 behind（终点为弱顶点）
 
-## 9 behind（终点为弱顶点）：未完成
+终点 t 只出现在 C₁ = sup_z read(source X Y z t) 和 K = sup read(source X Y (f z) t) 中，它们取未损伤的半径 q，因此不需要两个弱价的乘积。对 t = a，在 q 中再用一次 split_price，交换腿是 a（pad 与全格界同 §3，另一端 z 为本地点），得
 
-终点 a 的弱性不能用全格界：row(a) 与全格行和之比无界，这和 g/b 是同一类问题。首表必须在 a 处再交换一次。首表含正普通标签 z 和负 a，不是 source 型，需要：
+  C₁, K ≲ C b_l^{m−1}·A_a(X∪Y)，A_a(S) = Σ_{x∈S} response_q(a,x)·(体积单位) + V⁻¹ Σ_{x,y∈S} visit_q(x;a,f y)。
 
-- 新的交换代数（State.leg）；
-- 带四个普通标签的全格界（NearLeg/Label 的 Level，n = 4）；
-- 两次弱腿价的乘积由 State.ginibre 上界为四标签读数，再用 follow 展开。
-
-这一节的单位检查没有逐项完成，我不声称它成立。
+A_a 与前缀无关。先去掉重点 x，即 a 的腿 pull(x) 或标记 drag(x)（Order/Dominate）超过其平均的 H 倍的点：这是路径之前固定的集合，由 Markov 体积小，归入 fixed。在轻点上，腿项 A_a ≤ C H·row(a)。visit 项对第二个自由坐标求和（powers，k = 1），至多多付两个 n/N，m 大时无害。于是 behind 等于本地终点的估计乘以 H·row(a)；同一个 a 的价再乘以尖端 u 处的 Σ_z pair_r(z,u)，与本地终点完全一样。单位：只用 §3 的量，没有 g/b 的绝对因子。✓
 
 ## 10 模块
 
-M1–M8 互相独立，只依赖已提交的库；M9 汇总；M10 为 behind，未定。
+已完成（均在 Bridge/Chain/Adaptive）：
 
-- M1 Adaptive/Square：theorem charge_axial_le (hν) (r : ℕ) : Charge.axial ν r ≤ 2 * Threshold.axial ν r ^ 2。
-- M2 Adaptive/Odd：Marked.odd 的半径 ≤ 1 版（下面的 odd_radii）。
-- M3 Adaptive/Pad：pad_lower 的常数 c 版（pad_lower_ratio）。
-- M4 Adaptive/Auxiliary：全格短辅助偶极界（auxiliary_short）。
-- M5 Adaptive/Window：损伤图近腿三角（near_visit）与全格局部三点行和（local_row）。
-- M6 Adaptive/Volume：损失不等式（loss_pair）与坏点体积。
-- M7 Adaptive/Sparse：(S)（sparse_cell）。
-- M8 Adaptive/Count：元组计数（sum_tuples）。
-- M9 Adaptive/Result：(★) 与 middle、ahead 两条 Calm。
-- M10 Adaptive/Behind：§9。
+- M1 Square：charge_axial_le、charge_kernel_le、amplitude_le（b ≤ √2 g）。
+- M2 Later：odd_lapse。陈述用续段时间 lapse q x u = max 0 (q x − u 0 x)，而不是从半径 1 起算的 time；后者在 q x < 1 时多出 (1 − q x) 项，原陈述不成立。
+- M3 Pad：pad_ratio、pad_ratio_exists。
+- M4 Auxiliary：auxiliary_short、auxiliary_full，以及全格 State（lattice，读数为 corr）。
+- M5 Window：near_visit、local_row、local_row_far。
+- M7 Sparse：sparse。
+- M8 Count：sum_one、sum_two、sum_pairs。
+- 窗口好点 Good：around、good、bad，环 ring Λ i x（2^i ≤ |z − x| ≤ 2·2^i），层尺度 ς = 2^i。
 
-各条精确陈述见下方代码块，已作为 Prop 在库上编译通过。
+进行中：M6 Volume（坏点体积，带前缀时钟）；M9 Chosen、chosen_calm（Long/Cone/Calm）；分离元组的交换（§3–§5）、碰撞（§8）、(★) 对 middle、ahead、behind，以及 Order/Followed:Central 的三条 Calm。
 
+M2 的陈述：
+
+```lean
+theorem odd_lapse (h₀ : 0 ≤ q) (a b : I) (w : List I) (hw : Odd w.length)
+    {B : ℝ} (hp : 0 ≤ B) (h : ∀ X Y : List I, w.Perm (X++Y) → X.length = Y.length+1 →
+      Real.sqrt (q a) * Real.sqrt (q b) * ((X++Y).map q).prod * XY.fourier g.charge (g.weaken q)
+        ((labels X / labels Y)^2 / (evaluation a * evaluation b)) ≤ B) :
+    (∫ u, (w.map fun x => lapse q x u).prod ∂Marked.law g q a b) ≤ B
+```
+
+其余模块的陈述（作为 Prop 在库上编译通过）：
 ```lean
 noncomputable section
 namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Marked
@@ -255,10 +258,4 @@ def SumPairs : Prop :=
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Relative
 ```
 
-说明：
-
-- M7 的 ρ 取 7/4 ≤ ρ < 3（sparse.md 不假设 W 的那套尺度）；常数必须与 j 无关，这正是它的内容。
-- M2 中二荷标签的半径因子取 q x，端点取 √q。
-- M4 由全格中的 split_price 得到；全格读数用有限盒逼近（Bridge/Chain/Lattice/Reading）。
-- M9b 需要 Order/Loss:source_lost 的假设（Small、width ≤ C·amplitude），M9c 需要 hF、hW（U1）。
-- behind（M10）没有给出陈述，见 §9。
+说明：M4、M5 的陈述另加 hν、0 ≤ ρ、ρ < 3；M9b 需要 Order/Loss:source_lost 的假设（Small、width ≤ C·amplitude）；M9c 需要 hF、hW（U1）。
