@@ -100,6 +100,10 @@ theorem localRatio_double (hJ : ∀ e, 0 ≤ J e) (hh : ∀ i, 0 ≤ h i) (t : E
       mul_le_mul_of_nonneg_right hc hp.le
     _ = _ := by ring
 
+theorem localCurvature_nonneg (hJ : ∀ e, 0 ≤ J e) (hh : ∀ i, 0 ≤ h i) (t : E → ℝ)
+    (σ : I → Spin N) : 0 ≤ localCurvature a b u v J h t σ :=
+  tableCurvature_nonneg _ (coupling_nonneg u v hJ hh σ) _
+
 theorem exp_localCurvature_le (hJ : ∀ e, 0 ≤ J e) (hh : ∀ i, 0 ≤ h i) (t : E → ℝ)
     (σ : I → Spin N) :
     Real.exp (localCurvature a b u v J h t σ / 2) ≤ localRatio a b u v J h t σ := by

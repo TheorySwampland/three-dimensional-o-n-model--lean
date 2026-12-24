@@ -109,6 +109,13 @@ theorem ratio_double (t : E → ℝ) :
         rw [← pow_mul]
         exact localRatio_double hJ (fun _ => le_rfl) t σ
 
+theorem curvature_nonneg (t : E → ℝ) : 0 ≤ curvature u v J a b (energy a u v J 0 U) t := by
+  rw [← mean_localCurvature hab hU hc]
+  have hH := continuous_energy (a := a) (u := u) (v := v) (J := J) (h := 0) hc
+  exact (LayerBridge.Capacity.mean_const hH 0).symm.trans_le
+    (LayerBridge.Capacity.mean_mono hH continuous_const (continuous_localCurvature hab t)
+      (localCurvature_nonneg hJ (fun _ => le_rfl) t))
+
 /-- The lower bound of the gain by the curvature. -/
 theorem half_curvature_le_gain (t : E → ℝ) :
     curvature u v J a b (energy a u v J 0 U) t / 2 ≤ gain u v J a b (energy a u v J 0 U) t := by

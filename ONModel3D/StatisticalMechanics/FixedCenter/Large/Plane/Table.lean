@@ -64,9 +64,8 @@ theorem re_tablePartition (q : E → XY.Charge I) (A a : E → ℝ) :
   (integral_re ((continuous_tableWeight q A a).integrable_of_hasCompactSupport
     (.of_compactSpace _))).symm
 
-/-- The lower bound for the logarithm of the normalized integral. -/
-theorem half_curvature_le (q : E → XY.Charge I) {A : E → ℝ} (hA : ∀ e, 0 ≤ A e) (a : E → ℝ) :
-    tableCurvature q A a / 2 ≤
+theorem curvature_bounds (q : E → XY.Charge I) {A : E → ℝ} (hA : ∀ e, 0 ≤ A e) (a : E → ℝ) :
+    0 ≤ tableCurvature q A a ∧ tableCurvature q A a / 2 ≤
       Real.log ((tablePartition q A a).re / XY.partition q A 1) := by
   let R (e : E) (x : I → Circle) := XY.re (q e x)
   let M (e : E) (x : I → Circle) := XY.im (q e x)
@@ -149,9 +148,10 @@ theorem half_curvature_le (q : E → XY.Charge I) {A : E → ℝ} (hA : ∀ e, 0
   have hf (t : ℝ) : f t = (tablePartition q A (fun e => t * a e)).re / Z := by
     change (∫ x, F t x ∂XY.product I) / Z = _
     rw [hval]
-  have hp (t : ℝ) : 0 < f t := by
+  have hp1 (t : ℝ) : 1 ≤ f t := by
     rw [hf]
-    exact div_pos (hZ.trans_le (partition_le_table q hA _)) hZ
+    exact (one_le_div hZ).mpr (partition_le_table q hA _)
+  have hp (t : ℝ) : 0 < f t := zero_lt_one.trans_le (hp1 t)
   have hd (t : ℝ) : f t ^ 4 ≤ f (2*t) := by
     have h := tablePartition_double q hA (fun e => t * a e)
     simp only [← mul_assoc] at h
@@ -176,7 +176,15 @@ theorem half_curvature_le (q : E → XY.Charge I) {A : E → ℝ} (hA : ∀ e, 0
     ring
   have h := quadratic_le_log d0 d1 h0 h1 hp hd 1
   rw [hc, hf] at h
-  simpa using h
+  exact ⟨hc ▸ second_nonneg d0 d1 h0 h1 hp1,by simpa using h⟩
+
+/-- The lower bound for the logarithm of the normalized integral. -/
+theorem half_curvature_le (q : E → XY.Charge I) {A : E → ℝ} (hA : ∀ e, 0 ≤ A e) (a : E → ℝ) :
+    tableCurvature q A a / 2 ≤
+      Real.log ((tablePartition q A a).re / XY.partition q A 1) := (curvature_bounds q hA a).2
+
+theorem tableCurvature_nonneg (q : E → XY.Charge I) {A : E → ℝ} (hA : ∀ e, 0 ≤ A e)
+    (a : E → ℝ) : 0 ≤ tableCurvature q A a := (curvature_bounds q hA a).1
 
 end QFTModel.ONModel3D.StatisticalMechanics.FixedCenter.Large.Plane
 end

@@ -52,6 +52,13 @@ theorem tendsto_log_quadratic {f f' : ℝ → ℝ} {c : ℝ} (hf : ∀ t, HasDer
     rw [zero_pow two_ne_zero] at h
     exact h.mono_left nhdsWithin_le_nhds
 
+/-- The second derivative at a minimum equal to one. -/
+theorem second_nonneg {f f' : ℝ → ℝ} {c : ℝ} (hf : ∀ t, HasDerivAt f (f' t) t)
+    (hf' : HasDerivAt f' c 0) (h0 : f 0 = 1) (h1 : f' 0 = 0) (hp : ∀ t, 1 ≤ f t) : 0 ≤ c := by
+  have h := ge_of_tendsto' (tendsto_log_quadratic hf hf' h0 h1) fun t =>
+    div_nonneg (Real.log_nonneg (hp t)) (sq_nonneg t)
+  linarith only [h]
+
 /-- The lower bound by the second derivative. -/
 theorem quadratic_le_log {f f' : ℝ → ℝ} {c : ℝ} (hf : ∀ t, HasDerivAt f (f' t) t)
     (hf' : HasDerivAt f' c 0) (h0 : f 0 = 1) (h1 : f' 0 = 0) (hp : ∀ t, 0 < f t)

@@ -31,6 +31,11 @@ theorem exchange_gain_nonneg (hij : i ≠ j) (hJ : ∀ e, 0 ≤ J e) (t : E → 
   have h := gain_nonneg (u := u) (v := v) hij hJ (visible_zero hij) continuous_const t
   rwa [energy_exchange] at h
 
+theorem exchange_curvature_nonneg (hij : i ≠ j) (hJ : ∀ e, 0 ≤ J e) (t : E → ℝ) :
+    0 ≤ curvature u v J i j (exchange u v J) t := by
+  have h := curvature_nonneg (u := u) (v := v) hij hJ (visible_zero hij) continuous_const t
+  rwa [energy_exchange] at h
+
 theorem exchange_curvature_le (hij : i ≠ j) (hJ : ∀ e, 0 ≤ J e) (t : E → ℝ) :
     curvature u v J i j (exchange u v J) t / 2 ≤ gain u v J i j (exchange u v J) t := by
   have h := half_curvature_le_gain (u := u) (v := v) hij hJ (visible_zero hij) continuous_const t
@@ -60,6 +65,11 @@ theorem torusGain_nonneg (hβ : 0 ≤ β) (hij : i ≠ j) (p : Site →+ T) (a :
     0 ≤ torusGain β p i j a := by
   rw [torusGain, action_eq]
   exact exchange_gain_nonneg hij (fun _ => hβ) a
+
+theorem torusCurvature_nonneg (hβ : 0 ≤ β) (hij : i ≠ j) (p : Site →+ T) (a : T × Fin 3 → ℝ) :
+    0 ≤ torusCurvature β p i j a := by
+  rw [torusCurvature, action_eq]
+  exact exchange_curvature_nonneg hij (fun _ => hβ) a
 
 theorem torusCurvature_le_gain (hβ : 0 ≤ β) (hij : i ≠ j) (p : Site →+ T) (a : T × Fin 3 → ℝ) :
     torusCurvature β p i j a / 2 ≤ torusGain β p i j a := by
