@@ -32,6 +32,7 @@
 | 两色环境的无限体积标记核、零场输运恒等式，振幅与两套均值几乎处处为正 | `Color/` |
 | 冻结自由距离次线性、两色逆矩、多中心局部大偏差 | `Stem/` |
 | 边代表及其权：稀疏尾、能量比较、钉扎与导数尾 | `Span/` |
+| 角流的整面预测斜率在各阶矩中趋于常数，且与自旋渐近正交 | `Orbit/` |
 | 正钉扎代价、两套符号条件独立、对数密度的二阶偏导与局部导数尾 | `Local/` |
 | 坐标整面的条件独立与反射、面片预测误差 $C/D$ | `Markov/` |
 | 任意实场下的协方差上界、同号预测与截面旋转估计 | `Predict/` |
@@ -55,7 +56,6 @@
 | `Decouple/` | `Sensitivity`、`Physical` | 换单点自旋的有限差分已控制，补一致矩后合成 |
 | `Shell/` | `SmallAverages`、`SmallReplacements`、`SmallSquares`、`Decays` | 核对称性给第一项，再把 `Span` 与 `Retain` 代入 `Posts` |
 | `Strip/` | `HasBalance` 的各字段 | 先证 `SmallMeans` |
-| `Orbit/` | 真实格点流的 `condSlope` 趋于常数 | 对 `rotation` 验证 `IsTurn`，用 `Joint` 的 `plane_bondSum` |
 | `Pair/` | `LocalPairing`、`HasCut`、`hasPlaneBound` | `HasCut` 要求同一组截面与权，需把 `Cut/Assembly` 中的权显式保留 |
 
 证完 `hasPlaneBound` 后代入 `stiffness_law_of_plane`，即为 `Stiffness/Result.lean` 中的原声明。
