@@ -6,10 +6,12 @@
 
 记 $m=m_*(\beta)$，$\nu$ 为磁化长度取最大值的平移不变 Gibbs 态，$e$ 为磁化方向，$A$ 为横向自旋振幅，$\rho_\Pi$ 为单位平面转动的响应系数。
 
-* **有序相的平面上界**：$m>0$ 时，任一平面 $\Pi$ 只要 $a=|\mathrm{pr}_\Pi e|>0$，就有 $\rho_\Pi A\le(ma)^2$。
-* **零磁化**：$m=0$ 时一切响应系数为零。
+* **有序相的平面上界**：$m>0$ 时，任一平面 $\Pi$ 只要 $a=|\mathrm{pr}_\Pi e|>0$，就有 $\rho_\Pi A\le(ma)^2$。这是 `HasPlaneBound`，对一切 $N\ge2$ 待证。
+* **零磁化**：$m=0$ 时一切响应系数为零。$N=2$ 与 $N\ge4$ 已证，$N=3$ 待证。
 
 ## 已证
+
+下列目录都在 `ONModel3D/StatisticalMechanics/Stiffness/` 下。
 
 | 内容 | 位置 |
 | --- | --- |
@@ -21,11 +23,25 @@
 | 双线性、旋转协变、化到坐标平面，XY 自由态与各相有同一扭转核 | `Generator/` |
 | $\rho$ 与 $A$ 上半连续，由乘积 $m^2$ 得两者连续 | `Continuity/` |
 | $N\ge4$ 且 $m=0$ 时响应为零 | `Null/Four`，用 `Window/`、`Merge/`、`Spectrum/` |
-| $N=2$ 时扭转核在整面上的绝对和不超过 $\beta\langle s_0\cdot s_{2t}\rangle$ | `Plane/` |
-| 整面和为 $o(1/t)$ 时响应为零 | `Vanish/` |
-| $N=2$ 且 $m=0$ 时 $t\langle s_0\cdot s_t\rangle\to0$，响应为零 | `Planar/` |
+| $N=2$ 且 $m=0$ 时响应为零 | `Planar/`，用 `Plane/`、`Vanish/` |
+| $3\le N\le4$ 时扭转率与正场刚度的薄板比较，指数 $2/3$ | `Slab/` |
+| 有限图上的标记 Ising 核与角度输运 | `Mark/` |
+| 冻结投影后符号截断二点的拉伸指数衰减 | `Frozen/` |
+| 填满、绕行、离散 Sobolev、薄带迹、分散盒与路径族 | `Geometry/` |
 
 ## 待证
 
-1. $N=3$、$m=0$：第三色的闭路增益与薄板比较，结合已证的磁化幂次上界。
-2. 有序相的平面上界：两色冻结环境、标记路输运、截面预测刚性与薄带配对。
+所依据的自有稿为 `d2f15a3` 的 `work/`，下表列出页名。
+
+| 目录 | 内容 | 自有稿 |
+| --- | --- | --- |
+| `Spectator/`、`Deficit/` | $N=3$ 零磁化：第三色的闭路增益，与磁化幂次上界和薄板比较合用 | `uniform-phase-diagram/ordering/{spectator,stiffness-gap,deficit}` |
+| `Color/`、`Local/` | 两色冻结环境、无限体积标记核、钉扎代价与局部导数尾 | `continuity/scalar-variance/{transport,adjoint,field,potential}` |
+| `Markov/`、`Predict/` | 整面条件独立、面片预测、空轴的同号预测 | `continuity/{glue,real-wick,predict-ward}`、`scalar-variance/aperture` |
+| `Joint/`、`Orbit/` | 角流与自旋的联合高斯极限，整面预测的刚性 | `continuity/{ordered-current,orbit-score}` |
+| `Retain/`、`Walk/` | 保留集与代表点，增角路径，标记势的矩与能量 | `continuity/road`、`scalar-variance/potential` |
+| `Stem/`、`Span/` | 冻结自由距离、逆矩、边代表与权的稀疏性 | `continuity/{stem,span}` |
+| `Compact/`、`Decouple/` | 标记势的空间紧性，环境导数与真旋转的替换 | `continuity/{macro-potential,sensitivity}`、`scalar-variance/physical` |
+| `Cut/` | 六面起伏截面及导数预算 | `scalar-variance/{mass,average,equality}` |
+| `Shell/`、`Strip/` | 外壳能量、源区消均值与薄带平方和 | `continuity/{variable,balance,strip-tail}`、`scalar-variance/shell` |
+| `Pair/` | 截面局部配对，得出 `HasPlaneBound` | `scalar-variance/slice`、`continuity/stiffness` |
