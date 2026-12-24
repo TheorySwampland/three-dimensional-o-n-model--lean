@@ -25,23 +25,44 @@
 | $N\ge4$ 且 $m=0$ 时响应为零 | `Null/Four`，用 `Window/`、`Merge/`、`Spectrum/` |
 | $N=2$ 且 $m=0$ 时响应为零 | `Planar/`，用 `Plane/`、`Vanish/` |
 | $3\le N\le4$ 时扭转率与正场刚度的薄板比较，指数 $2/3$ | `Slab/` |
+| $N\ge3$ 时未用颜色的闭路增益，允许外场 | `Spectator/` |
 | 有限图上的标记 Ising 核与角度输运 | `Mark/` |
 | 冻结投影后符号截断二点的拉伸指数衰减 | `Frozen/` |
+| 正钉扎代价、两套符号条件独立、对数密度的二阶偏导与局部导数尾 | `Local/` |
+| 坐标整面的条件独立与反射、面片预测误差 $C/D$ | `Markov/` |
+| 任意实场下的协方差上界、同号预测与截面旋转估计 | `Predict/` |
+| 角流与横向自旋的联合高斯极限，$N\ge2$，允许倾斜平面 | `Joint/` |
+| 两个环境的小磁化障碍、保留集、代表点与绕行权 | `Retain/` |
+| 六面起伏截面的预测误差 $C\sqrt\epsilon$ 与导数预算 $C/\epsilon$ | `Cut/` |
 | 填满、绕行、离散 Sobolev、薄带迹、分散盒与路径族 | `Geometry/` |
 
-## 待证
+## 待证与接续
 
-所依据的自有稿为 `d2f15a3` 的 `work/`，下表列出页名。
+所依据的自有稿为 `d2f15a3` 的 `work/`。各目录的 `Statement.lean` 给出所列命题的准确形式，已有文件全部通过检查。
 
-| 目录 | 内容 | 自有稿 |
+### $N=3$ 零磁化
+
+目录 `Deficit/`，自有稿 `uniform-phase-diagram/ordering/{stiffness-gap,deficit}`。`Slab.exists_slab_bound`、`Spectator.spectator_gain_log` 与磁化幂次上界已可直接使用，`Deficit.curvature_le_orthogonal` 代替原稿 (4)。
+
+1. 长柱窗口的增益上界：`Slab.twist_le_pinned` 接 `Outer`、`Embed`、`Column`，还差边界边数与钉扎场总量的计数。
+2. 正场态中长柱窗口的曲率下界，误差对场强一致。需要正场态的反射正性与核的三次方衰减，后者把 `Twist` 中只对 `IsPhase` 陈述的引理推广到平移不变且反射正的态。这是剩余最大的一块。
+3. 两者合成单步下降，代入 `Deficit.tendsto_of_step`，再仿 `Null/Four` 收尾。
+
+### 有序相的平面上界
+
+按依赖次序排列，前面的命题是后面的输入。
+
+| 目录 | 待证 | 下一步 |
 | --- | --- | --- |
-| `Spectator/`、`Deficit/` | $N=3$ 零磁化：第三色的闭路增益，与磁化幂次上界和薄板比较合用 | `uniform-phase-diagram/ordering/{spectator,stiffness-gap,deficit}` |
-| `Color/`、`Local/` | 两色冻结环境、无限体积标记核、钉扎代价与局部导数尾 | `continuity/scalar-variance/{transport,adjoint,field,potential}` |
-| `Markov/`、`Predict/` | 整面条件独立、面片预测、空轴的同号预测 | `continuity/{glue,real-wick,predict-ward}`、`scalar-variance/aperture` |
-| `Joint/`、`Orbit/` | 角流与自旋的联合高斯极限，整面预测的刚性 | `continuity/{ordered-current,orbit-score}` |
-| `Retain/`、`Walk/` | 保留集与代表点，增角路径，标记势的矩与能量 | `continuity/road`、`scalar-variance/potential` |
-| `Stem/`、`Span/` | 冻结自由距离、逆矩、边代表与权的稀疏性 | `continuity/{stem,span}` |
-| `Compact/`、`Decouple/` | 标记势的空间紧性，环境导数与真旋转的替换 | `continuity/{macro-potential,sensitivity}`、`scalar-variance/physical` |
-| `Cut/` | 六面起伏截面及导数预算 | `scalar-variance/{mass,average,equality}` |
-| `Shell/`、`Strip/` | 外壳能量、源区消均值与薄带平方和 | `continuity/{variable,balance,strip-tail}`、`scalar-variance/shell` |
-| `Pair/` | 截面局部配对，得出 `HasPlaneBound` | `scalar-variance/slice`、`continuity/stiffness` |
+| `Color/` | `Transports`，`KernelMean` 的包装 | `free_transport` 沿 `exists_approach` 取极限，先证自由盒核支配内盒核 |
+| `Stem/` | `IsSublinear`、`IsFlat`、`IsShallow`、`HasInverseMoments`、`IsLocal` | 由 `exists_apart` 反证自由距离次线性 |
+| `Span/` | `HasSlopes`，其余由 `Stem` 的命题组装 | 对 `raised` 验证 `Flows`，再用 `exists_dose` |
+| `Walk/` | `Arrives`、`PowerEnergy`、`Compact.Moments`、`Compact.Energy` | 对 `Walks.step_le` 按步数求和，再接 `Retain` 的两环境障碍 |
+| `Compact/` | `Represents`、`LowerTail` 的桥接 | 从 `Retain/Result` 转写，注意环境律与原态的换算 |
+| `Decouple/` | `Sensitivity`、`Physical` | 换单点自旋的有限差分已控制，补一致矩后合成 |
+| `Shell/` | `SmallAverages`、`SmallReplacements`、`SmallSquares`、`Decays` | 核对称性给第一项，再把 `Span` 与 `Retain` 代入 `Posts` |
+| `Strip/` | `HasBalance` 的各字段 | 先证 `SmallMeans` |
+| `Orbit/` | 真实格点流的 `condSlope` 趋于常数 | 对 `rotation` 验证 `IsTurn`，用 `Joint` 的 `plane_bondSum` |
+| `Pair/` | `LocalPairing`、`HasCut`、`hasPlaneBound` | `HasCut` 要求同一组截面与权，需把 `Cut/Assembly` 中的权显式保留 |
+
+两项都证完后，把 `HasInputs N` 填入 `stiffness_law_of_inputs`，写成 `Stiffness/Result.lean` 中的原声明。
