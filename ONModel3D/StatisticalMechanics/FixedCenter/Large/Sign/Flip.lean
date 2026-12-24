@@ -104,7 +104,7 @@ theorem integral_flip (ε : I → ℤˣ) (F : (I → Spin N) → ℝ) :
   exact hm.integral_comp U.measurableEmbedding F
 
 /-- A reading which does not see the hidden signs. -/
-def Even (a : Fin N) (F : (I → Spin N) → ℝ) : Prop := ∀ ε σ, F (flip a ε σ) = F σ
+def Blind (a : Fin N) (F : (I → Spin N) → ℝ) : Prop := ∀ ε σ, F (flip a ε σ) = F σ
 
 variable [DecidableEq I]
 
@@ -114,7 +114,7 @@ def average (a : Fin N) (F : (I → Spin N) → ℝ) (σ : I → Spin N) : ℝ :
 
 theorem card_pos : (0 : ℝ) < Fintype.card (I → ℤˣ) := Nat.cast_pos.mpr Fintype.card_pos
 
-theorem even_average (F : (I → Spin N) → ℝ) : Even a (average a F) := fun δ σ => by
+theorem blind_average (F : (I → Spin N) → ℝ) : Blind a (average a F) := fun δ σ => by
   simp only [average, flip_flip]
   congr 1
   exact Fintype.sum_equiv (Equiv.mulRight δ) _ _ fun ε => rfl
@@ -122,12 +122,12 @@ theorem even_average (F : (I → Spin N) → ℝ) : Even a (average a F) := fun 
 theorem continuous_average {F : (I → Spin N) → ℝ} (hF : Continuous F) : Continuous (average a F) :=
   continuous_const.mul (continuous_finsetSum _ fun ε _ => hF.comp (continuous_flip ε))
 
-theorem average_of_even {F : (I → Spin N) → ℝ} (hF : Even a F) : average a F = F := by
+theorem average_of_blind {F : (I → Spin N) → ℝ} (hF : Blind a F) : average a F = F := by
   funext σ
   simp only [average, hF _ σ, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   rw [← mul_assoc, inv_mul_cancel₀ card_pos.ne', one_mul]
 
-theorem average_mul {F G : (I → Spin N) → ℝ} (hG : Even a G) (σ : I → Spin N) :
+theorem average_mul {F G : (I → Spin N) → ℝ} (hG : Blind a G) (σ : I → Spin N) :
     average a (fun σ => G σ * F σ) σ = G σ * average a F σ := by
   simp only [average, hG _ σ, ← Finset.mul_sum]
   ring
@@ -156,7 +156,7 @@ theorem integral_average {F : (I → Spin N) → ℝ} (hF : Continuous F) :
   simp only [integral_flip, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   rw [← mul_assoc, inv_mul_cancel₀ card_pos.ne', one_mul]
 
-theorem integral_mul_average {F G : (I → Spin N) → ℝ} (hG : Even a G) (hg : Continuous G)
+theorem integral_mul_average {F G : (I → Spin N) → ℝ} (hG : Blind a G) (hg : Continuous G)
     (hF : Continuous F) :
     ∫ σ, G σ * average a F σ ∂prior I N = ∫ σ, G σ * F σ ∂prior I N := by
   rw [← integral_average (a := a) (F := fun σ => G σ * F σ) (hg.mul hF)]

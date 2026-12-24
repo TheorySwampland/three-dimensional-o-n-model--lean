@@ -34,7 +34,7 @@ theorem hidden_flip (ε : I → ℤˣ) (σ : I → Spin N) :
     hidden a (flip a ε σ) = switch ε (hidden a σ) := funext fun i => flip_hidden ε σ i
 
 /-- A visible polynomial does not see the hidden signs. -/
-theorem even_ev {p : Poly I N} (hp : p ∈ visible I a a) : Even a (ev p) := by
+theorem blind_ev {p : Poly I N} (hp : p ∈ visible I a a) : Blind a (ev p) := by
   intro ε σ
   let τ := flip a ε σ
   let u (t : ℝ) (k : I × Fin N) := (σ k.1).val k.2 + t * ((τ k.1).val k.2 - (σ k.1).val k.2)
@@ -79,8 +79,8 @@ theorem average_hidden (F : (I → ℝ) → ℝ) (σ : I → Spin N) :
     average a (fun σ => F (hidden a σ)) σ = spread F (hidden a σ) := by
   simp only [average, spread, hidden_flip]
 
-/-- Averaging the hidden signs against an even reading. -/
-theorem integral_spread {G : (I → Spin N) → ℝ} (hG : Even a G) (hg : Continuous G)
+/-- Averaging the hidden signs against a reading without them. -/
+theorem integral_spread {G : (I → Spin N) → ℝ} (hG : Blind a G) (hg : Continuous G)
     {F : (I → ℝ) → ℝ} (hF : Continuous F) :
     ∫ σ, G σ * spread F (hidden a σ) ∂prior I N = ∫ σ, G σ * F (hidden a σ) ∂prior I N := by
   rw [← integral_mul_average (a := a) (F := fun σ => F (hidden a σ)) hG hg
@@ -149,8 +149,8 @@ theorem reading_sum_left {κ : Type*} (s : Finset κ) {f : κ → (I → ℝ) �
 /-- A reading of a visible polynomial sees the average over the signs. -/
 theorem reading_spread (hV : V ∈ visible I a a) (hp : p ∈ visible I a a) (hf : Continuous f) :
     reading a V (spread f) p = reading a V f p := by
-  have hG : Even a fun σ => ev p σ * Real.exp (ev V σ) := fun ε σ => by
-    simp only [even_ev hp ε σ, even_ev hV ε σ]
+  have hG : Blind a fun σ => ev p σ * Real.exp (ev V σ) := fun ε σ => by
+    simp only [blind_ev hp ε σ, blind_ev hV ε σ]
   have h := integral_spread hG ((continuous_ev p).mul (continuous_ev V).rexp) hf
   rw [reading, reading]
   refine Eq.trans ?_ (h.trans ?_)
