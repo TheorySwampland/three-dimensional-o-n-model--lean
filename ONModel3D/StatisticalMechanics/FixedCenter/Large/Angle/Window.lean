@@ -31,7 +31,7 @@ def windowError (m : ℕ) (A s ς κ : ℝ) : ℝ :=
 /-- The exponential moment bound for separate windows with finitely many types. -/
 def WindowBound (N : ℕ+) (β : ℝ) (i j : Fin N) : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ (c : Covering) (m : ℕ) (Θ : Type) [Finite Θ]
-    (Y : Θ → (↥(cube m) → Spin N) → ℝ) (A s ς κ : ℝ), 0 < m → 0 ≤ A → 0 < s → 0 < ς → ς ≤ 1 →
+    (Y : Θ → (↥(cube m) → Spin N) → ℝ) (A s ς κ : ℝ), 0 < m → 0 < A → 0 < s → 0 < ς → ς ≤ 1 →
       0 < κ → κ ≤ 1 → C * s * A ≤ ς^2 * κ → (∀ θ, Continuous (Y θ)) →
       (∀ θ, PlaneReading i j (Y θ)) → (∀ θ ω, |Y θ ω| ≤ A) → ∀ ε > 0, ∀ᶠ n in atTop,
         ∀ (P : Finset (c.Cell n)) (τ : c.Cell n → Θ),

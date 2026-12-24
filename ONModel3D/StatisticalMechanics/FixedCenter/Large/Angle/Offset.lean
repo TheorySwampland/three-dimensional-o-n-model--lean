@@ -113,7 +113,7 @@ theorem gain_le_average (h : i ≠ j) (hβ : 0 < β) (hz : spontaneousMagnetizat
     (hb : 36 * (t * ((β + 1) * m^3)) ≤ 1) {Λ A C ς κ : ℝ} (hΛ : 0 ≤ Λ) (hA : 3 * β * m^3 + Λ ≤ A)
     (hς : 0 < ς) (hς1 : ς ≤ 1) (hκ : 0 < κ) (hκ1 : κ ≤ 1) (hs : C * (t^2 / 2) * A ≤ ς^2 * κ)
     (hw : ∀ (c : Covering) (m : ℕ) (Θ : Type) [Finite Θ]
-      (Y : Θ → (↥(cube m) → Spin N) → ℝ) (A s ς κ : ℝ), 0 < m → 0 ≤ A → 0 < s → 0 < ς → ς ≤ 1 →
+      (Y : Θ → (↥(cube m) → Spin N) → ℝ) (A s ς κ : ℝ), 0 < m → 0 < A → 0 < s → 0 < ς → ς ≤ 1 →
       0 < κ → κ ≤ 1 → C * s * A ≤ ς^2 * κ → (∀ θ, Continuous (Y θ)) →
       (∀ θ, PlaneReading i j (Y θ)) → (∀ θ ω, |Y θ ω| ≤ A) → ∀ ε > 0, ∀ᶠ n in atTop,
         ∀ (P : Finset (c.Cell n)) (τ : c.Cell n → Θ),
@@ -136,7 +136,10 @@ theorem gain_le_average (h : i ≠ j) (hβ : 0 < β) (hz : spontaneousMagnetizat
   have cY (θ) : Continuous (Y θ) := continuous_reading β h m Λ _
   have bY (θ ω) : |Y θ ω| ≤ A :=
     (abs_reading_le h hβ.le hΛ (fun b => ha _) ω).trans hA
-  have hA0 : 0 ≤ A := (abs_nonneg _).trans (bY 0 fun _ => Classical.choice ⟨⟨EuclideanSpace.single i 1, by simp⟩⟩)
+  have hA0 : 0 < A := by
+    have hmr : (0:ℝ) < m := by exact_mod_cast hm0
+    have : 0 < 3 * β * (m:ℝ)^3 := by positivity
+    linarith
   have hη2 : 0 < η / 2 := by linarith
   have hη3 : 0 < η / t^2 := by positivity
   have e1 := hw c m (Fin 3 → ZMod r) Y A (t^2/2) ς κ hm0 hA0 (by positivity) hς hς1 hκ hκ1 hs cY
