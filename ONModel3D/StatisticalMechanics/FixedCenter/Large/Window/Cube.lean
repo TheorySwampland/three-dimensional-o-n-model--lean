@@ -140,14 +140,7 @@ theorem windowBound (hN : 12 ≤ N.val) (hβ : 0 < β) (hz : spontaneousMagnetiz
   obtain ⟨K, hK, hB⟩ := exists_window_bound hN hβ hz hij hei hej hV hC₀ hR
   refine ⟨2 * K + 64, by positivity, ?_⟩
   intro c m Θ _ Y A s ς κ hm hA hs hς hς1 hκ hκ1 hsm hY hP hYA ε hε
-  have hE : 0 ≤ Angle.windowError m A s ς κ := windowError_nonneg hA hs hς hκ
-  rcases hA.eq_or_lt with rfl | hA
-  · have h0 (θ) (ω) : Y θ ω = 0 := abs_nonpos_iff.mp (hYA θ ω)
-    refine .of_forall fun n P τ _ => ?_
-    have hc := Response.continuous_action (N := N) β (c.map n)
-    simp only [h0, Finset.sum_const_zero, mul_zero, Real.exp_zero, mean_const hc, Real.log_one,
-      zero_add]
-    positivity
+  have hE : 0 ≤ Angle.windowError m A s ς κ := windowError_nonneg hA.le hs hς hκ
   let S := Angle.cube m
   have hS : S.Nonempty := Finset.card_pos.mp (by rw [Angle.card_cube]; positivity)
   let Z (θ : Θ) (u : S × Fin 2 → ℝ) : ℝ :=
