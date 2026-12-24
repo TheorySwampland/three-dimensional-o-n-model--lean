@@ -119,5 +119,16 @@ theorem exists_trial (hab : a ≠ b) (hB : B ∈ visible I a b)
   rw [trial, mass_variation hab hB hψ x c, mass_full hab]
   exact add_lt_add_of_le_of_lt le_rfl he
 
+/-- The variational formula for the full form. -/
+theorem isGLB_trial (hab : a ≠ b) (hB : B ∈ visible I a b)
+    (hS : Coercive a b (act a u v J h B)) (x : I → ℝ) :
+    IsGLB (trial hab u v J h B x '' {ψ | ψ ∈ visible I a b})
+      (partition (ev (act a u v J h B)) * full a b (ev (act a u v J h B)) x) := by
+  refine ⟨?_, fun r hr => le_of_forall_pos_lt_add fun ε hε => ?_⟩
+  · rintro _ ⟨ψ, hψ, rfl⟩
+    exact full_le_trial hab hB hψ x
+  · obtain ⟨ψ, hψ, ht⟩ := exists_trial hab hB hS x hε
+    exact (hr ⟨ψ, hψ, rfl⟩).trans_lt ht
+
 end QFTModel.ONModel3D.StatisticalMechanics.FixedCenter.Large.Lift
 end
