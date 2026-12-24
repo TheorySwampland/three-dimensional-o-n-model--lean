@@ -151,7 +151,7 @@ $\bar f(t)=\limsup_nf_{M_n}(t)$，$M_n=2\cdot n!$。由 Spectrum 与 Charge，$\
 
 ## 后续批次
 
-登记时分别写明已达范围。第 49 行对 $N\ge3$ 已证，常数在逆温度紧集上统一，任意 `Covering`，见 `Temperature.exists_level_bound_of_three_le`。$N=2$ 只差 Radial 的键能方差界。第 53 行现只有隐去一整个平面的版本，不计作该行完成。
+登记时分别写明已达范围。第 49 行对 $N\ge3$ 已证，常数在逆温度紧集上统一，任意 `Covering`，见 `Temperature.exists_level_bound_of_three_le`。$N=2$ 只差 Radial 的键能方差界。第 53 行已证，$N\ge2$，任意有限图，保留矩阵边作用与可见凹势，见 `Sign.variance_le_pair` 与 `variance_le_sphere`。隐去一整个平面的版本是另一条结论。
 
 ### 变温幂界
 
@@ -176,5 +176,4 @@ $\bar f(t)=\limsup_nf_{M_n}(t)$，$M_n=2\cdot n!$。由 Spectrum 与 Charge，$\
 | Diagonal | 进行中，终点为 `Lift.CircleBound` |
 | Radial | 已证。`energy_variance_of_circle` 由 `CircleBound` 给出全部 $N\ge2$ 的键能方差界。只含齐次场 |
 | Temperature（含 Circle） | 已证，只余假设 `EnergyVariance`，由 Radial 给出。代入后得第 49、50 行的 $N\ge2$ |
-| Sign | 已证，只余假设 `Gram`，即四腿矩阵 $D\succeq0$。终点为 `pairBound_of_gram`、`sphereBound_of_gram`，$N\ge2$ |
-| Wick | 进行中，终点为 `Sign.Gram` |
+| Sign, Wick | 已证，无剩余假设。合并在 `HiddenSign.lean`：`Sign.variance_le_pair` 与 `variance_le_sphere`，$N\ge2$，即 sign.md (1)、(2) |
