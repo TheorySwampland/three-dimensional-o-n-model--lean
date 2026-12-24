@@ -131,7 +131,8 @@ private theorem peak_inequality (hJ : ∀ x y, J x y = J y x) (hJ0 : ∀ x y, 0 
   linarith
 
 omit [DecidableEq V] in
-private theorem tendsto_peak (hρ : ∀ x, 0 < ρ x) {κ : V → ℝ} (hκ : ∀ y, 0 ≤ κ y)
+/-- Powers of the peak concentrate even functions at the prescribed amplitudes. -/
+theorem tendsto_peak (hρ : ∀ x, 0 < ρ x) {κ : V → ℝ} (hκ : ∀ y, 0 ≤ κ y)
     {f : (V → ℝ) → ℝ} (hf : Tame κ f) (he : ∀ r : V → ℝ, f (fun x => |r x|) = f r) :
     Tendsto (fun n : ℕ => (∫ r, peak ρ r ^ n * f r) / ∫ r, peak ρ r ^ n) atTop (𝓝 (f ρ)) := by
   have hev : ∀ᶠ n : ℕ in atTop, ∀ y, κ y < 2 * n / ρ y ^ 2 := by
