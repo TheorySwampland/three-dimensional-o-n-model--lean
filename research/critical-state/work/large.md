@@ -172,6 +172,8 @@ $\bar f(t)=\limsup_nf_{M_n}(t)$，$M_n=2\cdot n!$。由 Spectrum 与 Charge，$\
 
 | 模块 | 状态 |
 | --- | --- |
-| Diagonal, Lift, Radial | 进行中 |
+| Lift | 已证，只余假设 `CircleBound`，即 diagonal.md (1) |
+| Diagonal | 进行中，终点为 `Lift.CircleBound` |
+| Radial | 进行中，由 `SpinBound N` 推出 `EnergyVariance N r₀ r₁` |
 | Temperature（含 Circle） | 已证，只余假设 `EnergyVariance`，由 Radial 给出。代入后得第 49、50 行的 $N\ge2$ |
 | Wick, Sign | 进行中 |
