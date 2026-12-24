@@ -1,6 +1,6 @@
 module
 
-public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Diagonal.Derivative
+public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Diagonal.Rotation
 
 /-! Products of two Fourier integrals with one unit of charge at a site. Their
 derivatives in the radii are nonnegative combinations of products of the same
