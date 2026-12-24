@@ -7,7 +7,7 @@ import ONModel3D.QuantumFieldTheory.SpinField.OrderedPhase.CorrelationDecay
 import ONModel3D.QuantumFieldTheory.SpinField.Critical.CommonReflection
 
 /-! Decay of the two-point function without field at zero spontaneous
-magnetization, uniform-phase-diagram/ordering/circle.md, (2). The constant
+magnetization, uniform-phase-diagram/ordering/circle.md, line 49. The constant
 does not depend on the temperature. -/
 
 @[expose] public section

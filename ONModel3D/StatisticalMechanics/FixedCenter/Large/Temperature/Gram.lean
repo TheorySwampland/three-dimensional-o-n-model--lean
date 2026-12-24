@@ -5,7 +5,7 @@ public import ONModel3D.StatisticalMechanics.PhaseDiagram.KernelSchwarz
 
 /-! Two circle systems on the same graph, one with larger couplings than the
 other. Their two-point functions are entries of one Gram matrix,
-xy-threshold/field.md, equations (3) and (4). The sums and differences of the
+xy-threshold/field.md, (3) and lines 39–54. The sums and differences of the
 two copies of the angles give a kernel with nonnegative coefficients. -/
 
 @[expose] public section

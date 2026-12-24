@@ -6,10 +6,11 @@ public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Temperature.Energ
 public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Temperature.Decay
 
 /-! The power bound for two components at zero spontaneous magnetization,
-uniform-phase-diagram/ordering/circle.md. Along one axis the ratio of the
-two-point functions without and with field falls from one to one half, and
-each step costs one entry of the Gram matrix. The energy increase bounds the
-sum of all steps. -/
+uniform-phase-diagram/ordering/circle.md, lines 39–49. Along one axis the
+ratio of the two-point functions without and with field falls from one to one
+half, and each step costs one entry of the Gram matrix. A single line of
+steps gives the exponent 1/69, smaller than 1/33 in (1) there, which sums
+over parallel lines. -/
 
 @[expose] public section
 noncomputable section

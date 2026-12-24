@@ -7,7 +7,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 /-! The change of the bond energy in a homogeneous field,
-uniform-phase-diagram/arm/thermal.md, equations (2) and (3). The bound on the
+uniform-phase-diagram/ordering/circle.md, (2) and lines 24–30. The bound on the
 variance of the energy and the bound on the susceptibility control the mixed
 derivative, and integration from zero field gives the energy increase. -/
 

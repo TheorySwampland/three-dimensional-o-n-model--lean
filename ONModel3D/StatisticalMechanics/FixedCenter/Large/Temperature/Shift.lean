@@ -4,7 +4,7 @@ public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Temperature.Energ
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Face.PressureBound
 
 /-! The square root of the magnetization in a positive field is Lipschitz in
-the inverse temperature, uniform-phase-diagram/arm/thermal.md, lines 30–50,
+the inverse temperature, uniform-phase-diagram/arm/thermal.md, (2) and lines 59–67,
 and the magnetization on dyadic tori bounds the spontaneous one. -/
 
 @[expose] public section

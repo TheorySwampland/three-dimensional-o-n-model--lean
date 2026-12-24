@@ -7,7 +7,7 @@ import ONModel3D.StatisticalMechanics.LeeYang.Result
 /-! The two-point function in a homogeneous field on a finite quotient. It
 is at least the square of the magnetization, and for two components its
 values in a field and without field are entries of one Gram matrix,
-xy-threshold/field.md, equations (3) and (4). -/
+xy-threshold/field.md, (3) and lines 50–54. -/
 
 @[expose] public section
 noncomputable section
