@@ -42,11 +42,9 @@ theorem corr_symm (ht : IsTranslationInvariant ν) (l m : Label) (z : Site) :
   rw [← zero_sub z, ← integral_link_mul ht, corr]
   simp only [mul_comm]
 
-theorem corr_mirror (hr : IsReflectionPositiveState ν.toMeasure) (v : Dir) (l m : Label)
+theorem IsMirrored.corr_mirror (hr : IsMirrored ν) (v : Dir) (l m : Label)
     (z : Site) : corr β ν A (mirror v l) (mirror v m) (reflect v 0 z) = corr β ν A l m z := by
-  have hc := hr.cubic (Equiv.swap v.1 v.2) (fun l => if l = v.1 ∨ l = v.2 then -1 else 1)
-    fun i => by split_ifs <;> simp
-  rw [← reflect_signed] at hc
+  have hc := hr.linear v
   have hF : Continuous fun σ : SpinConfiguration N =>
       link β (A l.1) l.2 0 σ * link β (A m.1) m.2 z σ :=
     (continuous_link _ _ _ _).mul (continuous_link _ _ _ _)
@@ -56,8 +54,12 @@ theorem corr_mirror (hr : IsReflectionPositiveState ν.toMeasure) (v : Dir) (l m
   refine integral_congr_ae (.of_forall fun σ => ?_)
   simp only [mirror, ← link_reflect, reflect_zero]
 
+theorem corr_mirror (hr : IsReflectionPositiveState ν.toMeasure) (v : Dir) (l m : Label)
+    (z : Site) : corr β ν A (mirror v l) (mirror v m) (reflect v 0 z) = corr β ν A l m z :=
+  (isMirrored hr).corr_mirror v l m z
+
 /-- Reflection positivity for finite sums of oriented currents. -/
-theorem corr_positive (hr : IsReflectionPositiveState ν.toMeasure) (v : Dir) (k : ℤ)
+theorem IsMirrored.corr_positive (hr : IsMirrored ν) (v : Dir) (k : ℤ)
     {ι : Type} [Fintype ι] (c : ι → ℝ) (l : ι → Label) (x : ι → Site)
     (hx : ∀ i, k + 2 ≤ level v (x i)) :
     0 ≤ ∑ i, ∑ j, c i * c j * corr β ν A (mirror v (l i)) (l j) (x j - reflect v k (x i)) := by
@@ -67,7 +69,7 @@ theorem corr_positive (hr : IsReflectionPositiveState ν.toMeasure) (v : Dir) (k
   have hF : Continuous F := continuous_finsetSum _ fun i _ => continuous_const.mul (hP i)
   have hm : Continuous fun σ : SpinConfiguration N => σ ∘ reflect v k :=
     continuous_pi fun z => continuous_apply (reflect v k z)
-  have hp := reflectionPositive hr v k
+  have hp := hr.positive v k
     (⋃ i, {x i, x i + shift (l i).2}) (Set.finite_iUnion fun i => by simp)
     (Set.iUnion_subset fun i => by
       rintro y (rfl | rfl)
@@ -106,17 +108,23 @@ theorem corr_positive (hr : IsReflectionPositiveState ν.toMeasure) (v : Dir) (k
     exact Finset.sum_congr rfl fun j _ => by rw [integral_const_mul, hs]
   rwa [he] at hp
 
-theorem corr_form (hβ : 0 < β) (hν : IsPhase β ν) (hA : ∀ b, (A b).adjoint = -A b)
-    (hM : ∀ b, ‖A b‖^2 ≤ M) (l m : Label) (P Q : Finset Site) (f g : Site → ℝ) :
+theorem corr_positive (hr : IsReflectionPositiveState ν.toMeasure) (v : Dir) (k : ℤ)
+    {ι : Type} [Fintype ι] (c : ι → ℝ) (l : ι → Label) (x : ι → Site)
+    (hx : ∀ i, k + 2 ≤ level v (x i)) :
+    0 ≤ ∑ i, ∑ j, c i * c j * corr β ν A (mirror v (l i)) (l j) (x j - reflect v k (x i)) :=
+  (isMirrored hr).corr_positive v k c l x hx
+
+/-- The bilinear form of the kernel from a bound of the mean squares. -/
+theorem corr_form_of (ht : IsTranslationInvariant ν) {D : ℝ} (hD : 0 ≤ D)
+    (hb : ∀ (l : Label) (P : Finset Site) (f : Site → ℝ),
+      (∫ σ, (∑ x ∈ P, f x * link β (A l.1) l.2 x σ)^2 ∂ν.toMeasure) ≤ D * ∑ x ∈ P, f x ^ 2)
+    (l m : Label) (P Q : Finset Site) (f g : Site → ℝ) :
     |∑ x ∈ P, ∑ y ∈ Q, f x * g y * corr β ν A l m (y - x)| ≤
-      β * M * (Real.sqrt (∑ x ∈ P, f x^2) * Real.sqrt (∑ y ∈ Q, g y^2)) := by
+      D * (Real.sqrt (∑ x ∈ P, f x^2) * Real.sqrt (∑ y ∈ Q, g y^2)) := by
   let F (l : Label) (P : Finset Site) (f : Site → ℝ) (σ : SpinConfiguration N) : ℝ :=
     ∑ x ∈ P, f x * link β (A l.1) l.2 x σ
   have hF (l P f) : Continuous (F l P f) :=
     continuous_finsetSum _ fun x _ => continuous_const.mul (continuous_link _ _ _ _)
-  have hb (l P f) : (∫ σ, F l P f σ ^ 2 ∂ν.toMeasure) ≤ β * M * ∑ x ∈ P, f x ^ 2 :=
-    (integral_link_sq_le hβ hν (hA l.1) l.2 P f).trans (mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_left (hM l.1) hβ.le) (Finset.sum_nonneg fun _ _ => sq_nonneg _))
   have he : ∑ x ∈ P, ∑ y ∈ Q, f x * g y * corr β ν A l m (y - x) =
       ∫ σ, F l P f σ * F m Q g σ ∂ν.toMeasure := by
     have hq (σ : SpinConfiguration N) : F l P f σ * F m Q g σ = ∑ x ∈ P, ∑ y ∈ Q, f x * g y *
@@ -131,15 +139,35 @@ theorem corr_form (hβ : 0 < β) (hν : IsPhase β ν) (hA : ∀ b, (A b).adjoin
     refine Finset.sum_congr rfl fun x _ => ?_
     rw [integral_finsetSum _ fun y _ => hi x y]
     exact Finset.sum_congr rfl fun y _ => by
-      rw [integral_const_mul, integral_link_mul hν.stationary]
-  have hM0 : 0 ≤ β * M := mul_nonneg hβ.le ((sq_nonneg _).trans (hM true))
+      rw [integral_const_mul, integral_link_mul ht]
   rw [he]
   refine (abs_integral_mul_le (hF l P f) (hF m Q g)).trans ((mul_le_mul
     (Real.sqrt_le_sqrt (hb l P f)) (Real.sqrt_le_sqrt (hb m Q g)) (Real.sqrt_nonneg _)
       (Real.sqrt_nonneg _)).trans_eq ?_)
-  rw [Real.sqrt_mul hM0, Real.sqrt_mul hM0]
+  rw [Real.sqrt_mul hD, Real.sqrt_mul hD]
   linear_combination (Real.sqrt (∑ x ∈ P, f x^2) * Real.sqrt (∑ y ∈ Q, g y^2)) *
-    Real.mul_self_sqrt hM0
+    Real.mul_self_sqrt hD
+
+theorem corr_form (hβ : 0 < β) (hν : IsPhase β ν) (hA : ∀ b, (A b).adjoint = -A b)
+    (hM : ∀ b, ‖A b‖^2 ≤ M) (l m : Label) (P Q : Finset Site) (f g : Site → ℝ) :
+    |∑ x ∈ P, ∑ y ∈ Q, f x * g y * corr β ν A l m (y - x)| ≤
+      β * M * (Real.sqrt (∑ x ∈ P, f x^2) * Real.sqrt (∑ y ∈ Q, g y^2)) :=
+  corr_form_of hν.stationary (mul_nonneg hβ.le ((sq_nonneg _).trans (hM true)))
+    (fun l P f => (integral_link_sq_le hβ hν (hA l.1) l.2 P f).trans (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left (hM l.1) hβ.le) (Finset.sum_nonneg fun _ _ => sq_nonneg _)))
+    l m P Q f g
+
+/-- The kernel of a state with positive reflections and bounded mean squares. -/
+theorem IsMirrored.isPositive (hr : IsMirrored ν) {D : ℝ} (hD : 0 ≤ D)
+    (hb : ∀ (l : Label) (P : Finset Site) (f : Site → ℝ),
+      (∫ σ, (∑ x ∈ P, f x * link β (A l.1) l.2 x σ)^2 ∂ν.toMeasure) ≤ D * ∑ x ∈ P, f x ^ 2) :
+    IsPositive (corr β ν A) mirror D where
+  invol v l := Prod.ext rfl (turn_turn v l.2)
+  symm := corr_symm hr.stationary
+  mirror := hr.corr_mirror
+  positive v k {ι} [Fintype ι] c l x hx := hr.corr_positive v k c l x hx
+  nonneg := hD
+  form := corr_form_of hr.stationary hD hb
 
 theorem isPositive_corr (hβ : 0 < β) (hν : IsPhase β ν) (hA : ∀ b, (A b).adjoint = -A b)
     (hM : ∀ b, ‖A b‖^2 ≤ M) : IsPositive (corr β ν A) mirror (β * M) := by

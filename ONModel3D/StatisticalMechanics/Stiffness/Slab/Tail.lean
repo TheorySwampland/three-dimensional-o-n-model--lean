@@ -130,6 +130,25 @@ omit [NeZero L] [NeZero M] in
 theorem map_lift (z : ZMod L × Plate M) : prismMap L M (lift z) = z := by
   simp [prismMap, lift]
 
+omit [NeZero L] [NeZero M] in
+/-- A point close to the origin has its representative in the box. -/
+theorem lift_mem_box {z : ZMod L × Plate M} {R : ℕ} (hz' : reach z ≤ R) : lift z ∈ box R := by
+  refine (Pressure.box_mem_iff _ _).mpr fun d => abs_le.mp ?_
+  have h3 : |((lift z d : ℤ) : ℝ)| ≤ R := by
+    refine le_trans ?_ hz'
+    unfold reach
+    have a1 := abs_nonneg (z.1.valMinAbs : ℝ)
+    have a2 := abs_nonneg (z.2.1.valMinAbs : ℝ)
+    have a3 := abs_nonneg (z.2.2.valMinAbs : ℝ)
+    fin_cases d
+    · change |(z.1.valMinAbs : ℝ)| ≤ _
+      linarith only [a2, a3]
+    · change |(z.2.1.valMinAbs : ℝ)| ≤ _
+      linarith only [a1, a3]
+    · change |(z.2.2.valMinAbs : ℝ)| ≤ _
+      linarith only [a1, a2]
+  exact_mod_cast h3
+
 /-- The second moment is carried by a box. -/
 theorem timeMoment_le_box (hij : i ≠ j) (hβ : 0 ≤ β) (hh : 0 < h) (hr : 0 < r)
     (hs : 12 * (β * (Real.exp r - 1)) ≤ h) {R : ℕ} (hR : 1 ≤ R) :
@@ -155,22 +174,7 @@ theorem timeMoment_le_box (hij : i ≠ j) (hβ : 0 ≤ β) (hh : 0 < h) (hr : 0 
     refine Finset.sum_le_sum_of_subset_of_nonneg (fun x hx => ?_)
       fun x _ _ => mul_nonneg (sq_nonneg _) (hQ _)
     obtain ⟨z, hz, rfl⟩ := Finset.mem_image.mp hx
-    have hz' : reach z ≤ R := (Finset.mem_filter.mp hz).2
-    refine (Pressure.box_mem_iff _ _).mpr fun d => abs_le.mp ?_
-    have h3 : |((lift z d : ℤ) : ℝ)| ≤ R := by
-      refine le_trans ?_ hz'
-      unfold reach
-      have a1 := abs_nonneg (z.1.valMinAbs : ℝ)
-      have a2 := abs_nonneg (z.2.1.valMinAbs : ℝ)
-      have a3 := abs_nonneg (z.2.2.valMinAbs : ℝ)
-      fin_cases d
-      · change |(z.1.valMinAbs : ℝ)| ≤ _
-        linarith only [a2, a3]
-      · change |(z.2.1.valMinAbs : ℝ)| ≤ _
-        linarith only [a1, a3]
-      · change |(z.2.2.valMinAbs : ℝ)| ≤ _
-        linarith only [a1, a2]
-    exact_mod_cast h3
+    exact lift_mem_box (Finset.mem_filter.mp hz).2
   have h2 : ∑ z ∈ Finset.univ.filter (fun z : ZMod L × Plate M => ¬reach z ≤ R),
       (z.1.valMinAbs : ℝ)^2 * Q z ≤ 12 / (r^3 * h * R) := by
     have h3 (z : ZMod L × Plate M) (hz : ¬reach z ≤ R) : (z.1.valMinAbs : ℝ)^2 * Q z ≤
