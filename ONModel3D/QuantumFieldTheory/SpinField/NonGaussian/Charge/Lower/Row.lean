@@ -13,15 +13,16 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Charge.Low
 
 open MeasureTheory StatisticalMechanics.PhaseDiagram
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {R : ℕ} {x : Site}
+variable {β : ℝ} [IsBoundaryPhase β]
+  {ν : ProbabilityMeasure (SpinConfiguration 2)} {R : ℕ} {x : Site}
 
 private def reflect (b : Fin 3 → Bool) (d : Site) : Site :=
   fun i => if b i then -d i else d i
 
-private theorem twoPoint_reflect (hν : IsFreeBoundaryState betaChi ν)
+private theorem twoPoint_reflect (hν : IsFreeBoundaryState β ν)
     (b : Fin 3 → Bool) (d : Site) : twoPoint ν (reflect b d) = twoPoint ν d := by
   have he (v : Site) : twoPoint ν (fun i => |v i|) = twoPoint ν v := by
-    simpa only [harmonic_one] using harmonic_abs Threshold.betaChi_pos.le hν (.inl rfl) v
+    simpa only [harmonic_one] using harmonic_abs Threshold.beta_pos.le hν (.inl rfl) v
   have hh : (fun i => |reflect b d i|) = (fun i => |d i|) := by
     funext i
     unfold reflect
@@ -40,7 +41,7 @@ private theorem inward (hx : x ∈ box R) (d : Site) (hd : d ∈ box R) :
     · exact ⟨true,Finset.mem_Icc.mpr (by simp only [ite_true]; omega)⟩
   exact ⟨b,Fintype.mem_piFinset.mpr hb⟩
 
-theorem row_lower (hν : IsFreeBoundaryState betaChi ν) (hx : x ∈ box R) :
+theorem row_lower (hν : IsFreeBoundaryState β ν) (hx : x ∈ box R) :
     boxSum ν R ≤ 8 * row ν R x := by
   classical
   choose! b hb using inward hx
@@ -69,10 +70,10 @@ theorem row_lower (hν : IsFreeBoundaryState betaChi ν) (hx : x ∈ box R) :
       rw [Finset.sum_product]
       simp [g,row,Finset.sum_const,nsmul_eq_mul]
 
-theorem rows (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
+theorem rows (hν : IsFreeBoundaryState β ν) (R : ℕ) :
     (∑ x ∈ box R, row ν R x) = variance ν R := (variance_eq_sum hν R).symm
 
-theorem variance_upper (hν : IsFreeBoundaryState betaChi ν) :
+theorem variance_upper (hν : IsFreeBoundaryState β ν) :
     ∃ C : ℝ, 0 < C ∧ ∀ R : ℕ, 0 < R →
       variance ν R ≤ C * (box R).card * boxSum ν R := by
   obtain ⟨C,hC,h⟩ := Dipole.magnetic_sum hν

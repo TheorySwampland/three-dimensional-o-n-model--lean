@@ -15,9 +15,10 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Encounter
 open MeasureTheory StatisticalMechanics StatisticalMechanics.PhaseDiagram
 open scoped ComplexConjugate
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {R : ℕ} {x u : Site}
+variable {β : ℝ} [IsBoundaryPhase β]
+  {ν : ProbabilityMeasure (SpinConfiguration 2)} {R : ℕ} {x u : Site}
 
-theorem rawFusion_translate_le (hν : IsFreeBoundaryState betaChi ν)
+theorem rawFusion_translate_le (hν : IsFreeBoundaryState β ν)
     (hx : x ∈ box R) (hu : u ∈ box (R/2)) :
     rawFusion ν R x ≤ rawFusion ν (3*R) u := by
   let v := u - x
@@ -61,7 +62,7 @@ theorem continuous_secondTotal (D : Finset Site) : Continuous (secondTotal D) :=
   continuous_finsetSum D fun x _ =>
     (continuous_subtypeVal.comp (XY.point.continuous.comp (continuous_apply x))).pow 2
 
-theorem secondTotal_sq (hν : IsFreeBoundaryState betaChi ν) (D : Finset Site) :
+theorem secondTotal_sq (hν : IsFreeBoundaryState β ν) (D : Finset Site) :
     (∫ σ, ‖secondTotal D σ‖^2 ∂ν.toMeasure) =
       ∑ y ∈ D, ∑ z ∈ D, Charge.kernel ν (y-z) := by
   let T (y z : Site) (σ : SpinConfiguration 2) := XY.re ((XY.point (σ y) / XY.point (σ z))^2)
@@ -79,7 +80,7 @@ theorem secondTotal_sq (hν : IsFreeBoundaryState betaChi ν) (D : Finset Site) 
   rw [integral_finsetSum _ (fun z _ => hi y z)]
   exact Finset.sum_congr rfl fun z _ => Charge.integral_kernel hν y z
 
-theorem secondTotal_sq_le (hν : IsFreeBoundaryState betaChi ν) {D : Finset Site}
+theorem secondTotal_sq_le (hν : IsFreeBoundaryState β ν) {D : Finset Site}
     (hd : ∀ y ∈ D, ∀ z ∈ D, y - z ∈ box R) :
     (∫ σ, ‖secondTotal D σ‖^2 ∂ν.toMeasure) ≤ D.card * Charge.mass ν R := by
   rw [secondTotal_sq hν]
@@ -92,7 +93,7 @@ theorem secondTotal_sq_le (hν : IsFreeBoundaryState betaChi ν) {D : Finset Sit
   obtain ⟨z, hz, rfl⟩ := Finset.mem_image.mp hi
   exact hd y hy z hz
 
-theorem sum_rawFusion_sq_le (hν : IsFreeBoundaryState betaChi ν) (n : ℕ) (D : Finset Site) :
+theorem sum_rawFusion_sq_le (hν : IsFreeBoundaryState β ν) (n : ℕ) (D : Finset Site) :
     (∑ y ∈ D, rawFusion ν n y)^2 ≤
       (∫ σ, ‖secondTotal D σ‖^2 ∂ν.toMeasure) *
       ∫ σ, ‖Charge.total n σ‖^4 ∂ν.toMeasure := by

@@ -14,10 +14,12 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Residence
 open StatisticalMechanics.PhaseDiagram
 open Bridge.Arm (IsVisit)
 
-local notation "μ" => XY.freeState betaChi
+variable {β : ℝ} [IsBoundaryPhase β]
 
-theorem axis_lower : AxisLower :=
-  fun h => Charge.twoPoint_axis_le Threshold.free_at_chi h
+local notation "μ" => XY.freeState β
+
+theorem axis_lower : AxisLower β :=
+  fun h => Charge.twoPoint_axis_le Threshold.free_boundary h
 
 theorem point_bound {u v : Site} {h : ℕ}
     (hu : ∃ i, 4*h ≤ (u i).natAbs) (hv : ∃ j, 4*h ≤ (v j).natAbs) :
@@ -40,12 +42,12 @@ theorem radius_le_norm (w : Site) : (radius w : ℝ) ≤ ‖w‖ := by
   simpa [Int.norm_eq_abs] using norm_le_pi_norm w i
 
 theorem envelope_sq_le {w : Site} {R : ℕ} (hw : w ∉ box R) :
-    (R:ℝ)^3 * envelope w ^ 2 ≤ 8000 * Charge.mass μ R := by
+    (R:ℝ)^3 * envelope β w ^ 2 ≤ 8000 * Charge.mass μ R := by
   let r := R/4
-  have hν := Threshold.free_at_chi
+  have hν := Threshold.free_boundary (β := β)
   have hle := Charge.axial_upper_of_position hν (Charge.axial_le_kernel hν) r
   have hw' := radius_gt_of_notMem hw
-  have hk : envelope w ^ 2 ≤ 125 * (Charge.mass μ r / (box r).card) := by
+  have hk : envelope β w ^ 2 ≤ 125 * (Charge.mass μ r / (box r).card) := by
     rw [envelope,Real.sq_sqrt (Charge.axial_nonneg hν _)]
     exact (Charge.axial_antitone hν (Nat.div_le_div_right hw'.le)).trans hle
   have hc : (R:ℝ)^3 ≤ 64 * ((box r).card : ℝ) := by
@@ -75,16 +77,16 @@ variable {P : Site → ℝ}
 theorem axialSquare_nonneg (P : Site → ℝ) (n : ℕ) : 0 ≤ axialSquare P n :=
   mul_nonneg (by positivity) (sq_nonneg _)
 
-theorem shell_entry (hp : IsVisit betaChi P)
+theorem shell_entry (hp : IsVisit β P)
     (hu : ∀ {v : ℕ} {x : Site}, (v:ℝ) ≤ ‖x‖ → P x ≤ P (Pi.single 0 (v:ℤ)))
     {w : Site} {n : ℕ} (hw : w ∉ box (2^n)) :
-    (2:ℝ)^(3*n) * (envelope w * P w) ≤
+    (2:ℝ)^(3*n) * (envelope β w * P w) ≤
       100 * Real.sqrt (axialSquare P n * Charge.mass μ (2^n)) := by
   have hP : P w ≤ P (Pi.single 0 (↑(2^n : ℕ) : ℤ)) :=
     hu ((Nat.cast_le.mpr (radius_gt_of_notMem hw).le).trans (radius_le_norm w))
-  have hk := envelope_sq_le hw
+  have hk := envelope_sq_le (β := β) hw
   rw [Nat.cast_pow,Nat.cast_two,← pow_mul,mul_comm n] at hk
-  have hY := Charge.mass_pos Threshold.free_at_chi (2^n)
+  have hY := Charge.mass_pos (Threshold.free_boundary (β := β)) (2^n)
   have ha := axialSquare_nonneg P n
   have hsq : (2:ℝ)^(3*n) * P w ^ 2 ≤ axialSquare P n :=
     mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (hp.pos _).le hP 2) (by positivity)
@@ -93,14 +95,14 @@ theorem shell_entry (hp : IsVisit betaChi P)
   have hprod := mul_le_mul hk hsq (mul_nonneg (by positivity) (sq_nonneg _)) (by positivity)
   linarith only [hprod,mul_nonneg ha hY.le]
 
-theorem mixedSum_step (hp : IsVisit betaChi P)
+theorem mixedSum_step (hp : IsVisit β P)
     (hu : ∀ {v : ℕ} {x : Site}, (v:ℝ) ≤ ‖x‖ → P x ≤ P (Pi.single 0 (v:ℤ))) (n : ℕ) :
-    mixedSum P (n+1) ≤ mixedSum P n +
+    mixedSum β P (n+1) ≤ mixedSum β P n +
       12500 * Real.sqrt (axialSquare P n * Charge.mass μ (2^n)) := by
   let S := box (2^(n+1)) \ box (2^n)
   have hsub : box (2^n) ⊆ box (2^(n+1)) :=
     Critical.Cut.box_subset (Nat.pow_le_pow_right (by decide) (Nat.le_succ _))
-  rw [mixedSum,mixedSum,← Finset.sum_sdiff (f := fun w => envelope w * P w) hsub,add_comm]
+  rw [mixedSum,mixedSum,← Finset.sum_sdiff (f := fun w => envelope β w * P w) hsub,add_comm]
   apply add_le_add le_rfl
   apply le_of_mul_le_mul_left _ (by positivity : 0 < (2:ℝ)^(3*n))
   rw [Finset.mul_sum]

@@ -14,9 +14,10 @@ open MeasureTheory StatisticalMechanics.PhaseDiagram
 open QFTInfra.LatticeMaximalCorrelation (exists_dist_eq_coord)
 open Critical (pointDecayConstant pointDecayConstant_pos)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {u v : ℕ} {x z : Site}
+variable {β : ℝ} [IsBoundaryPhase β]
+  {ν : ProbabilityMeasure (SpinConfiguration 2)} {u v : ℕ} {x z : Site}
 
-theorem twoPoint_neg (hν : IsFreeBoundaryState betaChi ν) (x : Site) :
+theorem twoPoint_neg (hν : IsFreeBoundaryState β ν) (x : Site) :
     twoPoint ν (-x) = twoPoint ν x := spinTwoPoint_neg (state_of_free hν).stationary x
 
 private theorem coord_norm (x : Site) : ∃ i, ‖x‖ = ((x i).natAbs : ℝ) := by
@@ -25,13 +26,13 @@ private theorem coord_norm (x : Site) : ∃ i, ‖x‖ = ((x i).natAbs : ℝ) :=
     Int.abs_eq_natAbs,Int.cast_natCast] at hi
   exact ⟨i,hi⟩
 
-theorem twoPoint_le_axial_of_norm (hν : IsFreeBoundaryState betaChi ν)
+theorem twoPoint_le_axial_of_norm (hν : IsFreeBoundaryState β ν)
     (hx : (v : ℝ) ≤ ‖x‖) : twoPoint ν x ≤ axial ν v := by
   obtain ⟨i,hi⟩ := coord_norm x
   rw [hi] at hx
   exact (twoPoint_le_axial hν x i).trans (axial_antitone hν (Nat.cast_le.mp hx))
 
-theorem twoPoint_le_density (hν : IsFreeBoundaryState betaChi ν)
+theorem twoPoint_le_density (hν : IsFreeBoundaryState β ν)
     {M : ℕ} (hv : 0 < v) (hM : 0 < M) (hx : (v : ℝ) ≤ M * ‖x‖) :
     twoPoint ν x ≤ pointDecayConstant * (M : ℝ)^3 * boxDensity ν v := by
   obtain ⟨i,hi⟩ := coord_norm x
@@ -57,7 +58,7 @@ def pointFactor : ℝ := pointDecayConstant * 8^3
 
 theorem pointFactor_pos : 0 < pointFactor := mul_pos pointDecayConstant_pos (by positivity)
 
-theorem shell_point (hν : IsFreeBoundaryState betaChi ν)
+theorem shell_point (hν : IsFreeBoundaryState β ν)
     (hu : 0 < u) (hz : (u : ℝ) / 8 ≤ ‖z‖) :
     twoPoint ν z ≤ pointFactor * boxDensity ν u := by
   have h := twoPoint_le_density hν hu (by decide : 0 < 8) (x := z)

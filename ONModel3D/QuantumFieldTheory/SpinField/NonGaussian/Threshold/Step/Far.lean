@@ -18,7 +18,7 @@ open Budget (dyadicLog)
 open ArmLoss (Good)
 open Region (InCone)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {P : Site → ℝ}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)} {P : Site → ℝ}
   {θ a d δ : ℝ} {u v : ℕ} {z : Site}
 
 theorem axis_norm (v : ℕ) : ‖(Pi.single 0 (v:ℤ) : Site)‖ = (v:ℝ) := by
@@ -32,19 +32,19 @@ theorem negative_axis_sub (hz : InCone θ u z) (v : ℕ) :
   exact le_trans (by linarith only [hz.1,Nat.cast_nonneg (α := ℝ) u])
     ((neg_le_abs _).trans he)
 
-theorem far_point (hν : IsFreeBoundaryState betaChi ν)
+theorem far_point (hν : IsFreeBoundaryState β ν)
     (hz : InCone θ u z) (v : ℕ) :
     twoPoint ν (Pi.single 0 (v:ℤ) - z) - axial ν v ≤
       background ν (-(Pi.single 0 (v:ℤ))) z (Pi.single 0 (v:ℤ)) := by
   let x : Site := Pi.single 0 (v:ℤ)
   have ht : twoPoint ν (x-z) - twoPoint ν x * twoPoint ν (-x-z) / twoPoint ν (-x) ≤
       background ν (-x) z x := by
-    rw [free_unique hν free_at_chi]
-    exact Bridge.background_determinant betaChi_pos (-x) z x
+    rw [free_unique hν free_boundary]
+    exact Bridge.background_determinant beta_pos (-x) z x
   rw [twoPoint_neg hν x,mul_div_cancel_left₀ _ (twoPoint_pos hν x).ne'] at ht
   exact (sub_le_sub_left (twoPoint_le_axial_of_norm hν (negative_axis_sub hz v)) _).trans ht
 
-theorem far_sum {S : Finset Site} (hν : IsFreeBoundaryState betaChi ν)
+theorem far_sum {S : Finset Site} (hν : IsFreeBoundaryState β ν)
     (hs : ∀ z ∈ S, InCone θ u z)
     (hcone : ∀ z : Site, InCone θ u z →
       d * ((u:ℝ)/v) * axial ν v ≤ twoPoint ν (Pi.single 0 (v:ℤ) - z) - axial ν v) :
@@ -55,11 +55,11 @@ theorem far_sum {S : Finset Site} (hν : IsFreeBoundaryState betaChi ν)
   rw [Finset.sum_const,nsmul_eq_mul] at h
   exact le_trans (le_of_eq (by ring)) h
 
-theorem density_lower (hν : IsFreeBoundaryState betaChi ν)
+theorem density_lower (hν : IsFreeBoundaryState β ν)
     (hv : a * boxDensity ν v ≤ axial ν (2*v)) : a * boxDensity ν v ≤ axial ν v :=
   hv.trans (axial_antitone hν (by omega))
 
-theorem far (hν : IsFreeBoundaryState betaChi ν) (hp : IsVisit betaChi P)
+theorem far (hν : IsFreeBoundaryState β ν) (hp : IsVisit β P)
     (hw : WindowBound ν) (hδ : 0 < δ) :
     ∃ k : ℝ, 0 < k ∧ ∃ A : ℕ, ∀ i j : ℕ, A ≤ i → i < j →
       Good (dyadicLog (boxSum ν)) δ j →

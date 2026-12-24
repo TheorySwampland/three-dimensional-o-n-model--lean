@@ -11,7 +11,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Charge
 
 open MeasureTheory
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
   {R M : ℕ} {D E : Finset Site}
 
 theorem overlap_nonneg (ν : ProbabilityMeasure (SpinConfiguration 2)) (R : ℕ) :
@@ -25,7 +25,7 @@ theorem sum_fusion_sq_le (ν : ProbabilityMeasure (SpinConfiguration 2)) (hD : D
   exact h.trans (mul_le_mul_of_nonneg_left
     (Finset.sum_le_sum_of_subset_of_nonneg hD fun _ _ _ => sq_nonneg _) (Nat.cast_nonneg _))
 
-theorem abs_cov_square_average_le (hν : IsFreeBoundaryState betaChi ν)
+theorem abs_cov_square_average_le (hν : IsFreeBoundaryState β ν)
     (hD : D ⊆ box R) (hcard : (box R).card ≤ M * D.card) :
     |cov ν (square ν R) (average ν R D)| ≤
       Real.sqrt M / 4 * Real.sqrt (overlap ν R / mass ν R) := by
@@ -62,7 +62,7 @@ theorem cov_add_right (ν : ProbabilityMeasure (SpinConfiguration 2))
   ring
 
 theorem Separated.abs_cov_square_average_add_le (h : Separated ν M R D E)
-    (hν : IsFreeBoundaryState betaChi ν) :
+    (hν : IsFreeBoundaryState β ν) :
     |cov ν (square ν R) (fun σ => average ν R D σ + average ν R E σ)| ≤
       Real.sqrt M / 2 * Real.sqrt (overlap ν R / mass ν R) := by
   rw [cov_add_right ν (continuous_square ν R) (continuous_average ν R D)

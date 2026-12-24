@@ -14,7 +14,9 @@ open Filter MeasureTheory StatisticalMechanics.PhaseDiagram Bridge
 open Critical (rotate)
 open Charge (realHarmonic continuous_realHarmonic)
 
-local notation "μ" => XY.freeState betaChi
+variable {β : ℝ} [IsBoundaryPhase β]
+
+local notation "μ" => XY.freeState β
 local notation "G" => spinTwoPoint μ
 
 theorem re_point (s : Spin 2) : XY.re (XY.point s) = s.val 0 := by
@@ -57,7 +59,7 @@ theorem source_flip {z : Circle} (hz : z*z = -1) (a b : Site) (σ : SpinConfigur
 private theorem average {F H : SpinConfiguration 2 → ℝ} (hf : Continuous F) (z : Circle)
     (he : ∀ σ, F σ + F (rotate (XY.spinMul z) σ) = H σ) :
     2 * (∫ σ, F σ ∂(μ).toMeasure) = ∫ σ, H σ ∂(μ).toMeasure := by
-  have hr := (Threshold.reflected Threshold.free_at_chi).2.1
+  have hr := (Threshold.reflected (Threshold.free_boundary (β := β))).2.1
   have hc : Continuous (rotate (XY.spinMul z)) := (rotateConfig _).continuous
   have hf' : Continuous (fun σ => F (rotate (XY.spinMul z) σ)) := hf.comp hc
   simp_rw [← he]
@@ -66,7 +68,7 @@ private theorem average {F H : SpinConfiguration 2 → ℝ} (hf : Continuous F) 
     hr.integral_rotate _ hf, two_mul]
 
 theorem integral_source (b : Site) : (∫ σ, source 0 b σ ∂(μ).toMeasure) = G b / 2 := by
-  obtain ⟨hr,hs,_⟩ := Threshold.reflected Threshold.free_at_chi
+  obtain ⟨hr,hs,_⟩ := Threshold.reflected (Threshold.free_boundary (β := β))
   have h := hs.coordinate_pair hr.stationary 0 0 b
   norm_num only [sub_zero,PNat.val_ofNat,Nat.cast_ofNat] at h
   exact h
@@ -75,13 +77,13 @@ theorem integral_source_first (b x : Site) :
     (∫ σ, source 0 b σ * realHarmonic x σ ∂(μ).toMeasure) =
       Arm.visitMoment μ x b / 4 := by
   obtain ⟨z,hz⟩ := XY.exists_square_root (-1)
-  have h := average (F := fun σ => source 0 b σ * harmonic x x σ)
+  have h := average (β := β) (F := fun σ => source 0 b σ * harmonic x x σ)
     (H := fun σ => harmonic x x σ * harmonic 0 b σ)
     ((continuous_source 0 b).mul (continuous_harmonic x x)) z (by
       intro σ
       rw [source_flip hz,harmonic_flip hz]
       linear_combination (harmonic x x σ) * source_split 0 b σ)
-  rw [integral_harmonic_mul Threshold.free_at_chi,harmonic_diag] at h
+  rw [integral_harmonic_mul Threshold.free_boundary,harmonic_diag] at h
   have he : fourPoint μ x x 0 b = Arm.visitMoment μ x b := by
     simp only [fourPoint,Arm.visitMoment,sq]
   linarith only [h,he]
@@ -90,6 +92,7 @@ theorem integral_source_first (b x : Site) :
 def sixReading (b x y : Site) (σ : SpinConfiguration 2) : ℝ :=
   XY.re (XY.point (σ x)^2 / XY.point (σ y)^2 * (XY.point (σ 0) / XY.point (σ b)))
 
+variable (β) in
 def six (b x y : Site) : ℝ := ∫ σ, sixReading b x y σ ∂(μ).toMeasure
 
 theorem continuous_sixReading (b x y : Site) : Continuous (sixReading b x y) := by
@@ -98,12 +101,12 @@ theorem continuous_sixReading (b x y : Site) : Continuous (sixReading b x y) := 
 
 theorem integral_source_second (b x y : Site) :
     (∫ σ, source 0 b σ * (realHarmonic x σ * realHarmonic y σ) ∂(μ).toMeasure) =
-      (six b x y + six b y x) / 8 := by
+      (six β b x y + six β b y x) / 8 := by
   obtain ⟨z,hz⟩ := XY.exists_square_root (-1)
   let d := dipole 0 b
   let p := fun σ => harmonic x x σ * harmonic y y σ
   have hc : Continuous p := (continuous_harmonic x x).mul (continuous_harmonic y y)
-  have h₁ := average (F := fun σ => source 0 b σ * p σ) (H := fun σ => d σ * p σ)
+  have h₁ := average (β := β) (F := fun σ => source 0 b σ * p σ) (H := fun σ => d σ * p σ)
     ((continuous_source 0 b).mul hc) z (by
       intro σ
       simp only [p,d,source_flip hz,harmonic_flip hz,neg_mul_neg]
@@ -114,7 +117,7 @@ theorem integral_source_second (b x y : Site) :
       harmonic w w (rotate (XY.spinMul u) σ) = -XY.im (XY.point (σ w) ^ 2) := by
     rw [harmonic_rotate,hu,XY.real_mul]
     simp [t,XY.re,XY.im,sq]
-  have h₂ := average (F := fun σ => d σ * p σ)
+  have h₂ := average (β := β) (F := fun σ => d σ * p σ)
     (H := fun σ => (sixReading b x y σ + sixReading b y x σ) / 2)
     ((continuous_dipole 0 b).mul hc) u (by
       intro σ

@@ -16,6 +16,8 @@ open MeasureTheory
 open ArmLoss (Good)
 open Budget (dyadicLog logb_two_pow)
 
+variable {β : ℝ} [IsBoundaryPhase β]
+
 /-- For a small initial index, compare from A if the final index lies
 beyond A. Otherwise both indices belong to a finite interval. -/
 private theorem extend_far {b t : ℕ → ℝ} {G : ℕ → Prop} {A : ℕ} {C : ℝ}
@@ -42,7 +44,7 @@ private theorem extend_far {b t : ℕ → ℝ} {G : ℕ → Prop} {A : ℕ} {C :
 
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {P : Site → ℝ} {δ : ℝ}
 
-private theorem log_ratio (hν : IsFreeBoundaryState betaChi ν) (hp : ∀ x, 0 < P x)
+private theorem log_ratio (hν : IsFreeBoundaryState β ν) (hp : ∀ x, 0 < P x)
     {u v : ℕ} {k : ℝ} (hk : 0 < k)
     (h : k * visitRatio ν P (2^u) ≤ axialRatio ν P (2^v)) :
     visitLog ν P u - axialLog ν P v ≤ -Real.logb 2 k := by
@@ -54,7 +56,7 @@ private theorem log_ratio (hν : IsFreeBoundaryState betaChi ν) (hp : ∀ x, 0 
 
 /-- Convert the two unlogged arm comparisons to a single step estimate.
 Neither comparison requires a jump at its initial index. -/
-theorem of_estimates (hν : IsFreeBoundaryState betaChi ν) (hp : ∀ x, 0 < P x)
+theorem of_estimates (hν : IsFreeBoundaryState β ν) (hp : ∀ x, 0 < P x)
     (hδ : 0 < δ)
     (hfar : ∃ k : ℝ, 0 < k ∧ ∃ A : ℕ, ∀ u v : ℕ, A ≤ u → u < v →
       Good (dyadicLog (boxSum ν)) δ v →

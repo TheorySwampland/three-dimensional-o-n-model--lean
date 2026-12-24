@@ -20,6 +20,8 @@ local macro "collect_labels" : tactic =>
              simp only [ofMul_mul,ofMul_div,ofMul_pow,ofMul_one,ofMul_inv]
              abel))
 
+variable {β : ℝ} [IsBoundaryPhase β]
+
 private theorem finite_six_upper {I E : Type} [Fintype I] [Fintype E]
     (g : Bridge.Graph I E) {J : E → ℝ} (hJ : ∀ e, 0 ≤ J e) (x y a b : I) :
     fourier g.charge J (evaluation x ^ 2 / evaluation y ^ 2 * (evaluation a / evaluation b)) *
@@ -45,15 +47,15 @@ private theorem finite_six_upper {I E : Type} [Fintype I] [Fintype E]
     mul_comm (fourier _ _ (evaluation y ^ 2 / (evaluation x * evaluation a)))] at hs
   exact hs
 
-local notation "μ" => XY.freeState betaChi
+local notation "μ" => XY.freeState β
 local notation "G" => spinTwoPoint μ
 
 theorem six_upper (b x y : Site) :
-    six b x y * G (x-y) ≤ Charge.kernel μ (x-y) * fourPoint μ x 0 y b +
+    six β b x y * G (x-y) ≤ Charge.kernel μ (x-y) * fourPoint μ x 0 y b +
       fourPoint μ x x y b * fourPoint μ y y x 0 := by
-  have hν := Threshold.free_at_chi
+  have hν := Threshold.free_boundary (β := β)
   have ht := (Threshold.state_of_free hν).stationary
-  have hb := Threshold.betaChi_pos.le
+  have hb := (Threshold.beta_pos (β := β)).le
   rw [← Charge.integral_kernel hν x y, ← integral_spin_inner_eq ht y x,
     fourPoint_swap μ x x y b]
   simp only [six, sixReading, fourPoint, div_pow, ← sq]
@@ -78,7 +80,7 @@ theorem fourPoint_translate (a b x y z : Site) :
     re (point (σ a) * point (σ b) / (point (σ x) * point (σ y)))
   have hh : Continuous H := by unfold H; apply XY.continuous_re.comp; fun_prop
   have h := integral_translate z μ hh
-  rw [(translationInvariant_iff _).mp (XY.freeState_stationary Threshold.betaChi_pos.le) z] at h
+  rw [(translationInvariant_iff _).mp (XY.freeState_stationary Threshold.beta_pos.le) z] at h
   simpa only [H,shift,fourPoint,add_comm z] using h.symm
 
 theorem fourPoint_center (x a b : Site) :
@@ -87,7 +89,7 @@ theorem fourPoint_center (x a b : Site) :
 
 theorem fourPoint_shift_visit (x y b : Site) :
     fourPoint μ x x y b = Arm.visitMoment μ (x-y) (b-y) := by
-  have h := fourPoint_translate x x y b (-y)
+  have h := fourPoint_translate (β := β) x x y b (-y)
   rw [← h,add_neg_cancel]
   simp only [fourPoint,Arm.visitMoment,sq,sub_eq_add_neg]
 

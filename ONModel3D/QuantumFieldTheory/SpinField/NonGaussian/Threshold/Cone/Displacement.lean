@@ -12,11 +12,12 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Threshold.
 open MeasureTheory
 open Critical (pointDecayConstant pointDecayConstant_pos)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {u v : ℕ} {x w : Site}
+variable {β : ℝ} [IsBoundaryPhase β]
+  {ν : ProbabilityMeasure (SpinConfiguration 2)} {u v : ℕ} {x w : Site}
 
 /-- At distances comparable to v a small displacement costs at most
 a constant times its relative size, in units of the outer box mass. -/
-theorem displacement (hν : IsFreeBoundaryState betaChi ν) (hv : 16 ≤ v)
+theorem displacement (hν : IsFreeBoundaryState β ν) (hv : 16 ≤ v)
     (hx : 3 / 4 * (v : ℝ) ≤ ‖x‖) (hw : ‖w‖ ≤ (v : ℝ) / 40) :
     |twoPoint ν (x+w) - twoPoint ν x| ≤
       (5 * 16 * pointDecayConstant * 32^3) * (‖w‖ / (v : ℝ)) *
@@ -53,7 +54,7 @@ theorem displacement (hν : IsFreeBoundaryState betaChi ν) (hv : 16 ≤ v)
 
 /-- A single positive width makes the displacement error as small as
 prescribed at both the inner and the outer scale. -/
-theorem exists_width (hν : IsFreeBoundaryState betaChi ν) {a d : ℝ}
+theorem exists_width (hν : IsFreeBoundaryState β ν) {a d : ℝ}
     (ha : 0 < a) (hd : 0 < d) :
     ∃ θ : ℝ, 0 < θ ∧ θ ≤ 1/100 ∧ ∀ v : ℕ, 16 ≤ v →
       a * (boxSum ν v / (v : ℝ)^3) ≤ axial ν v →

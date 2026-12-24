@@ -17,9 +17,9 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole.Lab
 open MeasureTheory StatisticalMechanics StatisticalMechanics.PhaseDiagram
 open Encounter (rawFusion point_fusion_nonneg)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {s : ℕ}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)} {s : ℕ}
 
-theorem enlarged_variance (hν : IsFreeBoundaryState betaChi ν) :
+theorem enlarged_variance (hν : IsFreeBoundaryState β ν) :
     ∃ K : ℝ, 0 < K ∧ ∀ s : ℕ, 0 < s → ∀ r : ℕ, r ≤ 7*s →
       Charge.variance ν r ≤ K * (box s).card * boxSum ν s := by
   obtain ⟨A,hA,ha⟩ := variance_seven hν
@@ -28,7 +28,7 @@ theorem enlarged_variance (hν : IsFreeBoundaryState betaChi ν) :
   refine ((variance_mono hν hr).trans (ha s hs s le_rfl)).trans ?_
   exact (mul_le_mul_of_nonneg_left (hb s hs) hA.le).trans_eq (by ring)
 
-theorem triple_fusion (hν : IsFreeBoundaryState betaChi ν) :
+theorem triple_fusion (hν : IsFreeBoundaryState β ν) :
     ∃ K : ℝ, 0 < K ∧ ∀ s : ℕ, 0 < s →
       rawFusion ν (3*s) 0 ≤ K * (box s).card * boxSum ν s * Real.sqrt (harmonic ν s) := by
   obtain ⟨B,hB,hb⟩ := enlarged_variance hν
@@ -55,7 +55,7 @@ theorem triple_fusion (hν : IsFreeBoundaryState betaChi ν) :
   exact (mul_le_mul_of_nonneg_left (hb s hs (3*s) (by omega)) (show 0 ≤
     Real.sqrt (A*D) * Real.sqrt (harmonic ν s) by positivity)).trans_eq (by ring)
 
-private theorem close_sum (hν : IsFreeBoundaryState betaChi ν) {x p : Site}
+private theorem close_sum (hν : IsFreeBoundaryState β ν) {x p : Site}
     (hp : dist x p ≤ ((2*s : ℕ):ℝ)) :
     (∑ v ∈ box s, ∑ u ∈ box s, Bridge.fourPoint ν x x (p+v) (x+u)) ≤
       rawFusion ν (3*s) 0 := by
@@ -72,7 +72,7 @@ private theorem close_sum (hν : IsFreeBoundaryState betaChi ν) {x p : Site}
     linarith
   have he (v u : Site) :
       Bridge.fourPoint ν x x (p+v) (x+u) = Bridge.fourPoint ν (f v) u 0 0 := by
-    rw [free_unique hν Threshold.free_at_chi,Residence.fourPoint_center,
+    rw [free_unique hν Threshold.free_boundary,Residence.fourPoint_center,
       add_sub_cancel_left,Bridge.fourPoint_swap]
   simp_rw [he]
   refine (Finset.sum_le_sum fun v _ => Finset.sum_le_sum_of_subset_of_nonneg
@@ -81,7 +81,7 @@ private theorem close_sum (hν : IsFreeBoundaryState betaChi ν) {x p : Site}
   exact Macro.sum_reindex_le (f := fun a => ∑ c ∈ box (3*s), Bridge.fourPoint ν a c 0 0)
     (fun _ => Finset.sum_nonneg fun _ _ => point_fusion_nonneg hν _ _ _) hi hs
 
-theorem two_averages (hν : IsFreeBoundaryState betaChi ν) :
+theorem two_averages (hν : IsFreeBoundaryState β ν) :
     ∃ K : ℝ, 0 < K ∧ ∀ s : ℕ, 0 < s → ∀ x p : Site,
       (∑ v ∈ box s, ∑ u ∈ box s, Bridge.fourPoint ν x x (p+v) (x+u)) ≤
         K * (box s).card * boxSum ν s * Real.sqrt (harmonic ν s) := by

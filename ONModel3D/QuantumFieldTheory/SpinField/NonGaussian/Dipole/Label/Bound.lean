@@ -11,10 +11,11 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole.Lab
 
 open MeasureTheory
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {s r m n : ℕ} {C : ℝ}
+variable {β : ℝ} [IsBoundaryPhase β]
+  {ν : ProbabilityMeasure (SpinConfiguration 2)} {s r m n : ℕ} {C : ℝ}
   {x : Site} {X Y : List Site} {P N : List Slot}
 
-private theorem positive_bound (hν : IsFreeBoundaryState betaChi ν) (g : Previous ν s r m n C)
+private theorem positive_bound (hν : IsFreeBoundaryState β ν) (g : Previous ν s r m n C)
     (h : Admissible r (x::X) Y P N) (hm : X.length + Y.length ≤ m)
     (hn : P.length + N.length ≤ n)
     (ha : magnetic ν s ^ (Y.length+1) / 2 ≤ auxiliary ν s x Y) :
@@ -33,7 +34,7 @@ private theorem positive_bound (hν : IsFreeBoundaryState betaChi ν) (g : Previ
     cost ν s ((x::X).length+Y.length) (P.length+N.length) *
       magnetic ν s ^ (Y.length+1) by positivity)).trans_eq (by ring)
 
-private theorem next_level (hν : IsFreeBoundaryState betaChi ν) (g : Previous ν s r m n C)
+private theorem next_level (hν : IsFreeBoundaryState β ν) (g : Previous ν s r m n C)
     (ha : ∀ x Y, Y.length ≤ m → (x::Y).Pairwise (Far r) →
       magnetic ν s ^ (Y.length+1) / 2 ≤ auxiliary ν s x Y) :
     Level ν s r (m+1) n (max C (2 * (2*(m:ℝ)+n) * C^2)) := by
@@ -50,7 +51,7 @@ private theorem next_level (hν : IsFreeBoundaryState betaChi ν) (g : Previous 
     | nil =>
       exact (g.level [] [] P N (by simp) (by omega) h).mono (le_max_left _ _)
 
-theorem uniform (hν : IsFreeBoundaryState betaChi ν) (M : ℕ) :
+theorem uniform (hν : IsFreeBoundaryState β ν) (M : ℕ) :
     ∃ L : ℕ, 2 ≤ L ∧ ∀ n : ℕ, ∃ K : ℝ, 0 < K ∧
       ∀ s : ℕ, 0 < s → Level ν s (L*s) M n K := by
   obtain ⟨L,hL,ha⟩ := auxiliary_lower hν M

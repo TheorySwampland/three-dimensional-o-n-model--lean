@@ -14,7 +14,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Charge
 open Critical Mesh Filter MeasureTheory StatisticalMechanics.PhaseDiagram
 open scoped Topology ComplexConjugate
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
   {F : Spacing → SpinConfiguration 2 → Field 2}
 
 theorem sum_fourPoint (ν : ProbabilityMeasure (SpinConfiguration 2)) (R : ℕ) :
@@ -55,7 +55,7 @@ theorem sum_fourPoint (ν : ProbabilityMeasure (SpinConfiguration 2)) (R : ℕ) 
   rw [integral_finsetSum _ (fun y _ => hi o z x y)]
   rfl
 
-theorem sum_deficit (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
+theorem sum_deficit (hν : IsFreeBoundaryState β ν) (R : ℕ) :
     (∑ o ∈ box R, ∑ z ∈ box R, ∑ x ∈ box R, ∑ y ∈ box R, Bridge.deficit ν o z x y) =
       2 * (variance ν R)^2 - ∫ σ, ‖total R σ‖^4 ∂ν.toMeasure := by
   let G (o x : Site) := spinTwoPoint ν (x-o)
@@ -72,7 +72,7 @@ theorem sum_deficit (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
     (∑ o ∈ box R, ∑ z ∈ box R, ∑ x ∈ box R, ∑ y ∈ box R, G o y * G z x) - _ = _
   simp only [hp, hq, hr, two_mul]
 
-theorem sum_deficit_eq (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
+theorem sum_deficit_eq (hν : IsFreeBoundaryState β ν) (R : ℕ) :
     (∑ o ∈ box R, ∑ z ∈ box R, ∑ x ∈ box R, ∑ y ∈ box R, Bridge.deficit ν o z x y) =
       8 / 3 * boxDeficit ν R := by
   rw [sum_deficit hν, variance_eq hν, integral_total_fourth (input_of_free hν).symmetric,
@@ -80,7 +80,7 @@ theorem sum_deficit_eq (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
   ring
 
 /-- The ordered-tuple version includes every partial diagonal. -/
-theorem sum_deficit_tuple (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
+theorem sum_deficit_tuple (hν : IsFreeBoundaryState β ν) (R : ℕ) :
     3 * (∑ x : Fin 4 → ↥(box R),
       Bridge.deficit ν (x 0).val (x 1).val (x 2).val (x 3).val) = 8 * boxDeficit ν R := by
   let e := (Fin.appendEquiv (α := ↥(box R)) 2 2).symm.trans
@@ -95,7 +95,7 @@ theorem sum_deficit_tuple (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
   rw [h, h']
   ring
 
-private theorem box_scale (hν : IsFreeBoundaryState betaChi ν)
+private theorem box_scale (hν : IsFreeBoundaryState β ν)
     {k R : ℕ} (hk : 0 < k) (hR : 0 < R) :
     (↑(k*R) : ℝ)^3 * boxSum ν (k*R) ≤
       (k^5 * slidingConstant) * ((R:ℝ)^3 * boxSum ν R) := by
@@ -106,7 +106,7 @@ private theorem box_scale (hν : IsFreeBoundaryState betaChi ν)
       mul_le_mul_of_nonneg_left hs (by positivity)
     _ = _ := by rw [Nat.cast_mul]; field_simp
 
-theorem boxDeficit_mul (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
+theorem boxDeficit_mul (hν : IsFreeBoundaryState β ν) (hF : IsNormalized ν F)
     (hW : VanishingFourth ν F) {k : ℕ} (hk : 0 < k) :
     Tendsto (fun R : ℕ =>
       (∑ o ∈ box (k*R), ∑ z ∈ box (k*R), ∑ x ∈ box (k*R), ∑ y ∈ box (k*R),
@@ -132,7 +132,7 @@ theorem boxDeficit_mul (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized
       _ = _ := by ring
   simpa only [sum_deficit_eq hν, mul_div_assoc, mul_zero] using ht.const_mul (8 / 3)
 
-theorem boxDeficit_three (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
+theorem boxDeficit_three (hν : IsFreeBoundaryState β ν) (hF : IsNormalized ν F)
     (hW : VanishingFourth ν F) :
     Tendsto (fun R : ℕ =>
       (∑ o ∈ box (3*R), ∑ z ∈ box (3*R), ∑ x ∈ box (3*R), ∑ y ∈ box (3*R),

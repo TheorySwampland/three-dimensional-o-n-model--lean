@@ -16,7 +16,8 @@ open Filter MeasureTheory
 open Critical (pointDecayConstant pointDecayConstant_pos)
 open Region (InCone InOuter)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {v u : ℕ} {a b d θ : ℝ} {z : Site}
+variable {β : ℝ} [IsBoundaryPhase β]
+  {ν : ProbabilityMeasure (SpinConfiguration 2)} {v u : ℕ} {a b d θ : ℝ} {z : Site}
 
 private theorem transverse_sub (x z : Site) :
     x - z - Pi.single 0 ((x-z) 0) =
@@ -24,7 +25,7 @@ private theorem transverse_sub (x z : Site) :
   rw [Pi.sub_apply,Pi.single_sub]
   abel
 
-private theorem cone_gain (hν : IsFreeBoundaryState betaChi ν)
+private theorem cone_gain (hν : IsFreeBoundaryState β ν)
     (hb : 0 < b) (hdb : d ≤ b / 12)
     (hgain : ∀ k : ℕ, k ≤ v →
       b * ((k : ℝ) / v) * axial ν v ≤ axial ν (v-k) - axial ν v)
@@ -46,7 +47,7 @@ private theorem cone_gain (hν : IsFreeBoundaryState betaChi ν)
   linarith only [mul_le_mul_of_nonneg_right hdb (Nat.cast_nonneg (α := ℝ) u),
     mul_le_mul_of_nonneg_left hz.1 hb.le]
 
-private theorem twice_bound (hν : IsFreeBoundaryState betaChi ν)
+private theorem twice_bound (hν : IsFreeBoundaryState β ν)
     (hv : 0 < v) (hd : 0 < d) (hda : d ≤ a / (2 * pointDecayConstant))
     (h : a * (boxSum ν v / (v : ℝ)^3) ≤ axial ν (2*v)) :
     2 * d * axial ν v ≤ axial ν (2*v) := by
@@ -82,7 +83,7 @@ private theorem to_axis (hw : ∀ m : ℕ, m ≤ v → ∀ x w : Site,
   rw [axial,Int.toNat_of_nonneg hy0']
   exact sub_le_comm.mp ((le_abs_self _).trans he)
 
-private theorem outer_bound (hν : IsFreeBoundaryState betaChi ν) (haxis : AxisEstimate ν θ d v)
+private theorem outer_bound (hν : IsFreeBoundaryState β ν) (haxis : AxisEstimate ν θ d v)
     (hv : 0 < (v : ℝ)) (ht : 2 * d * axial ν v ≤ axial ν (2*v))
     (y : Site) (hy : 3 / 4 * (v : ℝ) ≤ (y 0 : ℝ)) (hy' : (y 0 : ℝ) ≤ 2 * v)
     (hyr : ‖y - Pi.single 0 (y 0)‖ ≤ 2 * θ * v) :
@@ -109,7 +110,7 @@ private theorem far_bound (haxis : AxisEstimate ν θ d v)
 
 /-- The same aperture and lower constant work for all pairs of radii.
 Only the outer endpoint needs an axial lower bound. -/
-theorem comparison (hν : IsFreeBoundaryState betaChi ν) (ha : 0 < a) :
+theorem comparison (hν : IsFreeBoundaryState β ν) (ha : 0 < a) :
     ∃ θ : ℝ, 0 < θ ∧ θ ≤ 1/100 ∧ ∃ d : ℝ, 0 < d ∧ ∀ᶠ v : ℕ in atTop,
       a * (boxSum ν v / (v : ℝ)^3) ≤ axial ν (2*v) →
       ∀ u : ℕ, 0 < u → u ≤ v → ∀ z : Site, InCone θ u z →

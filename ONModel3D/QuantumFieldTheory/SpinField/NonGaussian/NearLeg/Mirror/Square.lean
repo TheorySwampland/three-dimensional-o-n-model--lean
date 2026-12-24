@@ -58,7 +58,7 @@ theorem local_upper (hν : IsFreeBoundaryState betaChi ν) (hu : Far r u x) (hv 
     (mul_nonneg (by norm_num) (Qualification.amplitude_pos hν _).le)).trans_eq (by ring)
 
 private theorem shift_mixed (x y u v : Site) :
-    mixed (XY.freeState betaChi) x y u v = Residence.six (v-u) (x-u) (y-u) := by
+    mixed (XY.freeState betaChi) x y u v = Residence.six betaChi (v-u) (x-u) (y-u) := by
   have h := integral_translate u (XY.freeState betaChi)
     (Residence.continuous_sixReading (v-u) (x-u) (y-u))
   rw [(translationInvariant_iff _).mp state_at_chi.stationary u] at h
@@ -77,7 +77,7 @@ theorem square (hν : IsFreeBoundaryState betaChi ν)
   have hp := Threshold.betaChi_pos.le
   rw [shift_mixed]
   apply le_of_mul_le_mul_right _ ha
-  have ht := Residence.six_upper (v-u) (x-u) (y-u)
+  have ht := Residence.six_upper (β := betaChi) (v-u) (x-u) (y-u)
   rw [sub_sub_sub_cancel_right,← twoPoint_eq,he] at ht
   refine ht.trans ?_
   have hk : Charge.kernel μ (x-y) ≤ B^2 := by

@@ -15,7 +15,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Charge
 open Critical Mesh Filter MeasureTheory StatisticalMechanics.PhaseDiagram
 open scoped Topology
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
   {F : Spacing → SpinConfiguration 2 → Field 2}
 
 theorem total_eq (R : ℕ) (σ : SpinConfiguration 2) :
@@ -45,12 +45,12 @@ theorem variance_eq_spinForm (ht : IsTranslationInvariant ν) (R : ℕ) :
   simp only [variance, total_eq, XY.complexCoord.norm_map]
   exact integral_norm_sq_spin_sum ht _ _
 
-theorem variance_eq_sum (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
+theorem variance_eq_sum (hν : IsFreeBoundaryState β ν) (R : ℕ) :
     variance ν R = ∑ o ∈ box R, ∑ x ∈ box R, spinTwoPoint ν (x-o) := by
   rw [variance_eq_spinForm (input_of_free hν).reflected.stationary]
   simp only [spinForm, one_mul]
 
-theorem variance_eq (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
+theorem variance_eq (hν : IsFreeBoundaryState β ν) (R : ℕ) :
     variance ν R = 2 * boxVariance ν R := by
   have h := input_of_free hν
   rw [variance_eq_spinForm h.reflected.stationary]
@@ -59,7 +59,7 @@ theorem variance_eq (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
   norm_num
   ring
 
-theorem variance_pos (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
+theorem variance_pos (hν : IsFreeBoundaryState β ν) (R : ℕ) :
     0 < variance ν R := by
   rw [variance_eq hν]
   exact mul_pos (by norm_num) (boxVariance_pos hν R)
@@ -98,17 +98,17 @@ theorem integral_total_fourth (hs : IsSpinSymmetric ν) (R : ℕ) :
     integral_const_mul, hs', hw]
   ring
 
-theorem weight_sq (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
+theorem weight_sq (hν : IsFreeBoundaryState β ν) (R : ℕ) :
     weight ν R ^ 2 = (variance ν R)⁻¹ := by
   rw [weight, inv_pow, Real.sq_sqrt (variance_pos hν R).le]
 
-theorem integral_window_sq (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
+theorem integral_window_sq (hν : IsFreeBoundaryState β ν) (R : ℕ) :
     (∫ σ, ‖window ν R σ‖^2 ∂ν.toMeasure) = 1 := by
   simp only [window, norm_mul, Complex.norm_real, Real.norm_eq_abs, mul_pow, sq_abs,
     integral_const_mul, weight_sq hν]
   exact inv_mul_cancel₀ (variance_pos hν R).ne'
 
-theorem integral_window_fourth (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
+theorem integral_window_fourth (hν : IsFreeBoundaryState β ν) (R : ℕ) :
     (∫ σ, ‖window ν R σ‖^4 ∂ν.toMeasure) =
       (∫ σ, ‖total R σ‖^4 ∂ν.toMeasure) / (variance ν R)^2 := by
   have he : ‖(weight ν R : ℂ)‖^4 = ((variance ν R)^2)⁻¹ := by
@@ -116,7 +116,7 @@ theorem integral_window_fourth (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) 
       weight_sq hν, inv_pow]
   simp only [window, norm_mul, mul_pow, he, integral_const_mul, div_eq_inv_mul]
 
-theorem gap_eq (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
+theorem gap_eq (hν : IsFreeBoundaryState β ν) (R : ℕ) :
     gap ν R = (boxDeficit ν R / (boxVariance ν R)^2) / 3 := by
   rw [gap, integral_window_fourth hν, integral_total_fourth (input_of_free hν).symmetric,
     variance_eq hν, boxDeficit]
@@ -124,12 +124,12 @@ theorem gap_eq (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
   field_simp
   ring
 
-theorem gap_nonneg (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
+theorem gap_nonneg (hν : IsFreeBoundaryState β ν) (R : ℕ) :
     0 ≤ gap ν R := by
   rw [gap_eq hν]
   exact div_nonneg (div_nonneg (boxDeficit_nonneg hν R) (sq_nonneg _)) (by norm_num)
 
-theorem gap_tendsto (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
+theorem gap_tendsto (hν : IsFreeBoundaryState β ν) (hF : IsNormalized ν F)
     (hW : VanishingFourth ν F) : Tendsto (gap ν) atTop (𝓝 0) := by
   have h := (boxRatio_tendsto hν hF hW).div_const 3
   rw [zero_div] at h

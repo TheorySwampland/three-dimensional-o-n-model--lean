@@ -12,7 +12,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Encounter
 
 open MeasureTheory
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {R m L : ℕ}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)} {R m L : ℕ}
   {W : (Sample → ℝ) →ₗ[ℝ] ℝ} {ε C A B : ℝ}
 
 structure Upper (ν : ProbabilityMeasure (SpinConfiguration 2))
@@ -31,7 +31,7 @@ theorem factor_pos (hc : ScaleChoice ε m L) (hC : 1 ≤ C)
   momentConstant_pos m hc.two (ha.trans_le (le_max_left _ _)) hC
 
 theorem Upper.second (hu : Upper ν R m A B W)
-    (hν : IsFreeBoundaryState betaChi ν) (hc : ScaleChoice ε m L)
+    (hν : IsFreeBoundaryState β ν) (hc : ScaleChoice ε m L)
     (hC : 1 ≤ C) (ha : 0 < A) (hb : 0 < B) (hR : 1 ≤ R)
     (hr : Charge.Regular (Charge.mass ν) ε C R) :
     W (fun s => count (box R) s ^ 2) ≤ factor m L A B C * Charge.mass ν R ^ 2 := by
@@ -67,7 +67,7 @@ theorem first_sq_le (hw : Monotone W) {F : Sample → ℝ} {M : ℝ}
   linarith only [ht, mul_le_mul_of_nonneg_left hs (sq_nonneg (W F))]
 
 theorem Upper.first (hu : Upper ν R m A B W)
-    (hν : IsFreeBoundaryState betaChi ν) (hc : ScaleChoice ε m L)
+    (hν : IsFreeBoundaryState β ν) (hc : ScaleChoice ε m L)
     (hC : 1 ≤ C) (ha : 0 < A) (hb : 0 < B) (hR : 1 ≤ R)
     (hr : Charge.Regular (Charge.mass ν) ε C R) :
     (W (count (box R)) / Charge.mass ν R)^2 ≤ factor m L A B C * W 1 := by

@@ -12,7 +12,8 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Charge.Low
 
 open MeasureTheory
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {R M : ℕ} {D E : Finset Site}
+variable {β : ℝ} [IsBoundaryPhase β]
+  {ν : ProbabilityMeasure (SpinConfiguration 2)} {R M : ℕ} {D E : Finset Site}
 
 theorem separated_dist (hs : Separated ν M R D E) {x y : Site} (hx : x ∈ D) (hy : y ∈ E) :
     (R : ℝ) ≤ M * dist y x := by
@@ -24,7 +25,7 @@ theorem separated_dist (hs : Separated ν M R D E) {x y : Site} (hx : x ∈ D) (
     ((le_abs_self _).trans hd) (Nat.cast_nonneg (α := ℝ) M)
   linarith only [hl,hr,h,Nat.cast_nonneg (α := ℝ) R]
 
-theorem sum_fusion_le (hν : IsFreeBoundaryState betaChi ν) (hD : D ⊆ box R) :
+theorem sum_fusion_le (hν : IsFreeBoundaryState β ν) (hD : D ⊆ box R) :
     (∑ x ∈ D, fusion ν R x) ≤
       (box R).card * scale ν R * Real.sqrt (overlap ν R / mass ν R) := by
   have hY := mass_pos hν R
@@ -37,7 +38,7 @@ theorem sum_fusion_le (hν : IsFreeBoundaryState betaChi ν) (hD : D ⊆ box R) 
   exact (mul_le_mul_of_nonneg_right
     (Nat.cast_le.mpr (Finset.card_le_card hD)) hp).trans_eq (by field_simp)
 
-theorem leg_le (hν : IsFreeBoundaryState betaChi ν)
+theorem leg_le (hν : IsFreeBoundaryState β ν)
     {A B : ℝ} (hA : 0 < A) (hB : 0 < B)
     (hv : variance ν R ≤ B * (box R).card * boxSum ν R)
     {x y : Site}
@@ -60,7 +61,7 @@ theorem leg_le (hν : IsFreeBoundaryState betaChi ν)
   exact (hf.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hh hA.le)
     hs.le)).trans_eq (by unfold scale Dipole.harmonic; ring)
 
-theorem product_sum_le (hν : IsFreeBoundaryState betaChi ν) (hs : Separated ν M R D E)
+theorem product_sum_le (hν : IsFreeBoundaryState β ν) (hs : Separated ν M R D E)
     {A : ℝ} (hA : 0 < A)
     (hleg : ∀ x ∈ D, ∀ y ∈ E, leg ν R y x ≤ A * boxSum ν R * scale ν R) :
     (∑ x ∈ D, ∑ y ∈ E, leg ν R x y * leg ν R y x) ≤

@@ -12,6 +12,8 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Residence
 
 open MeasureTheory
 
+variable {β : ℝ} [IsBoundaryPhase β]
+
 /-- The squared axial reading multiplied by the dyadic volume. -/
 def axialSquare (P : Site → ℝ) (n : ℕ) : ℝ :=
   (2 : ℝ)^(3*n) * P (Pi.single 0 (↑(2^n : ℕ) : ℤ)) ^ 2
@@ -40,7 +42,7 @@ variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {P : Site → ℝ}
 
 /-- The positive visit hypothesis is needed before taking its real
 logarithm. No regularity or lower growth assumption on the mass enters. -/
-theorem visitBound_of_square (hν : IsFreeBoundaryState betaChi ν)
+theorem visitBound_of_square (hν : IsFreeBoundaryState β ν)
     (hp : ∀ x, 0 < P x)
     {A : ℝ} (hA : 0 < A)
     (h : ∀ n : ℕ, axialSquare P n ≤ A * ((n:ℝ)+1)^2 * Charge.mass ν (2^n))

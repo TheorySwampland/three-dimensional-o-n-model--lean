@@ -15,7 +15,7 @@ open MeasureTheory ProbabilityTheory StatisticalMechanics.PhaseDiagram Bridge
 open QFTInfra.LatticeMaximalCorrelation (IsLocalL2)
 open Critical (rotate)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
 def harmonic (x y : Site) (σ : SpinConfiguration 2) : ℝ :=
   XY.re (XY.point (σ x) * XY.point (σ y))
@@ -49,14 +49,14 @@ theorem harmonic_flip {z : Circle} (hz : z*z = -1) (x y : Site) (σ : SpinConfig
   rw [harmonic_rotate,hz]
   simp [harmonic,XY.re,Circle.coe_neg]
 
-theorem integral_harmonic (hν : IsFreeBoundaryState betaChi ν) (x y : Site) :
+theorem integral_harmonic (hν : IsFreeBoundaryState β ν) (x y : Site) :
     (∫ σ, harmonic x y σ ∂ν.toMeasure) = 0 := by
   obtain ⟨z,hz⟩ := XY.exists_square_root (-1)
   have he := (Threshold.reflected hν).2.1.integral_rotate (XY.spinMul z) (continuous_harmonic x y)
   simp only [harmonic_flip hz, integral_neg] at he
   linarith only [he]
 
-theorem integral_harmonic_mul (hν : IsFreeBoundaryState betaChi ν) (x y u v : Site) :
+theorem integral_harmonic_mul (hν : IsFreeBoundaryState β ν) (x y u v : Site) :
     (∫ σ, harmonic x y σ * harmonic u v σ ∂ν.toMeasure) = fourPoint ν x y u v / 2 := by
   let t : Circle := ⟨Complex.I,by change Complex.I ∈ Metric.sphere (0 : ℂ) 1; simp⟩
   obtain ⟨z,hz⟩ := XY.exists_square_root t
@@ -79,7 +79,7 @@ theorem integral_harmonic_mul (hν : IsFreeBoundaryState betaChi ν) (x y u v : 
   simp only [Pi.mul_apply] at hm
   linarith only [h,hm]
 
-theorem covariance_harmonic (hν : IsFreeBoundaryState betaChi ν) (x y u v : Site) :
+theorem covariance_harmonic (hν : IsFreeBoundaryState β ν) (x y u v : Site) :
     covariance (harmonic x y) (harmonic u v) ν.toMeasure = fourPoint ν x y u v / 2 := by
   rw [covariance_eq_sub (harmonic_local ν x y).memLp (harmonic_local ν u v).memLp,
     integral_harmonic hν,zero_mul,sub_zero]

@@ -14,7 +14,7 @@ open MeasureTheory StatisticalMechanics StatisticalMechanics.PhaseDiagram
 open QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Threshold
 open Critical.Cut
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {r : ℕ}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)} {r : ℕ}
 
 private theorem outside {e : LatticeBond} (he : e ∈ crossing (box (r+1))) :
     e.1 ∉ box r ∧ target e ∉ box r := by
@@ -37,18 +37,18 @@ private theorem surface (r : ℕ) :
   push_cast
   linarith only [sq_nonneg (r:ℝ),Nat.cast_nonneg (α := ℝ) r]
 
-theorem axial_cut (hν : IsFreeBoundaryState betaChi ν) :
+theorem axial_cut (hν : IsFreeBoundaryState β ν) :
     ∃ C : ℝ, 0 < C ∧ ∀ r : ℕ, 1 ≤ C * ((r:ℝ)+1)^2 * axial ν r := by
   have hs := state_of_free hν
   have hb := hs.pos
-  have hbnd : Bound betaChi ν := by
-    obtain ⟨ht,hg,_⟩ := isotropicState_spec 2 betaChi
+  have hbnd : Bound β ν := by
+    obtain ⟨ht,hg,_⟩ := isotropicState_spec 2 β
     exact hs.unique _ ht hg ▸ PhaseDiagram.Threshold.isotropic_bound
       (N := 2) (by decide) hb
-  let A := 2 * betaChi * Real.exp 2 / ((2:ℕ+) : ℝ)
+  let A := 2 * β * Real.exp 2 / ((2:ℕ+) : ℝ)
   have hA : 0 < A := by unfold A; positivity
   refine ⟨A * 768,by positivity,fun r => ?_⟩
-  have hl : 1 ≤ ratio betaChi ν (r+1) :=
+  have hl : 1 ≤ ratio β ν (r+1) :=
     le_of_not_gt fun h => hs.divergent (hbnd.summable hb.le h)
   have ha := axial_nonneg hν r
   calc
@@ -64,7 +64,7 @@ theorem axial_cut (hν : IsFreeBoundaryState betaChi ν) :
   · rw [nsmul_eq_mul]
     exact mul_le_mul_of_nonneg_right (surface r) (by positivity)
 
-theorem box_cut (hν : IsFreeBoundaryState betaChi ν) :
+theorem box_cut (hν : IsFreeBoundaryState β ν) :
     ∃ C : ℝ, 0 < C ∧ ∀ r : ℕ, ∀ x ∈ box r,
       1 ≤ C * ((r:ℝ)+1)^2 * twoPoint ν x := by
   obtain ⟨C,hC,h⟩ := axial_cut hν

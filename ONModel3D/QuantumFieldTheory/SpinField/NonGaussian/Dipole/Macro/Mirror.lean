@@ -15,7 +15,7 @@ open MeasureTheory
 open QFTInfra.LatticeMaximalCorrelation (Normal axisReflection diagonalReflection signedPermutation)
 open Charge (latticeFold lattice_axis lattice_diagonal)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {r s : ℕ}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)} {r s : ℕ}
 
 private theorem mirror_box (n : Normal) {k : ℤ} (hk : 0 ≤ k) (hs : k ≤ s)
     {x : Site} (hx : x ∈ box r) : n.mirror k x ∈ box (r+s) := by
@@ -25,19 +25,19 @@ private theorem mirror_box (n : Normal) {k : ℤ} (hk : 0 ≤ k) (hs : k ≤ s)
     Int.cast_zero, sub_zero, abs_of_nonneg (show (0 : ℝ) ≤ k by exact_mod_cast hk)]
   exact add_le_add (Critical.mem_box_norm.mp hx) (by exact_mod_cast hs)
 
-private theorem move (hν : IsFreeBoundaryState betaChi ν) (n : Normal) {k : ℤ}
+private theorem move (hν : IsFreeBoundaryState β ν) (n : Normal) {k : ℤ}
     (hL : (latticeFold n k).Lattice) (x : Site)
     (hc : (latticeFold n k).commonSide 0 x) (hk : 0 ≤ k) (hs : k ≤ s) (r : ℕ) :
     block ν r 0 (n.mirror k x) ≤ 4 * block ν (r+s) 0 x := by
   apply step hν x (n.mirror_involutive k).injective (Nat.le_add_right _ _)
     (fun _ hz => mirror_box n hk hs hz)
   intro i j
-  have h := Charge.mirrorSum_le _ hL Threshold.betaChi_pos.le hν
+  have h := Charge.mirrorSum_le _ hL Threshold.beta_pos.le hν
     (.inr rfl) (.inr rfl) hc (some i) (some j)
   simpa only [Charge.mirrorSum, Charge.pairReading, Bridge.Position.insertion_apply,
     Option.map_some, Bridge.Position.value, panel, mixed, latticeFold] using h
 
-private theorem shrink (hν : IsFreeBoundaryState betaChi ν) {u l : ℕ} (hu : u ≤ l) (r : ℕ) :
+private theorem shrink (hν : IsFreeBoundaryState β ν) {u l : ℕ} (hu : u ≤ l) (r : ℕ) :
     block ν r 0 (Pi.single 0 (l : ℤ)) ≤ 4 * block ν (r+2*l) 0 (Pi.single 0 (u : ℤ)) := by
   let y : Site := Pi.single 0 (u : ℤ)
   have h := move (s := 2*l) hν _ (lattice_axis 0 ((l : ℤ)+u)) y
@@ -50,7 +50,7 @@ private theorem shrink (hν : IsFreeBoundaryState betaChi ν) {u l : ℕ} (hu : 
   rw [Normal.axis_mirror, he] at h
   exact h
 
-private theorem split (hν : IsFreeBoundaryState betaChi ν) (j : Fin 3)
+private theorem split (hν : IsFreeBoundaryState β ν) (j : Fin 3)
     (hj : 0 ≠ j) (x : Site) (h₀ : 0 ≤ x 0) (hx : 0 ≤ x j) (hl : x 0 ≤ s) (r : ℕ) :
     block ν r 0 (diagonalReflection 0 j (-1) (x 0) x) ≤ 4 * block ν (r+s) 0 x := by
   rw [← Normal.diag_mirror 0 j hj (-1) (.inr rfl)]
@@ -58,7 +58,7 @@ private theorem split (hν : IsFreeBoundaryState betaChi ν) (j : Fin 3)
   simp only [Bridge.Position.Fold.commonSide,latticeFold,Pi.zero_apply,Normal.diag_ht]
   omega
 
-private theorem restore_sign (hν : IsFreeBoundaryState betaChi ν) (x : Site) (r : ℕ) :
+private theorem restore_sign (hν : IsFreeBoundaryState β ν) (x : Site) (r : ℕ) :
     block ν r 0 (fun i => |x i|) ≤ block ν r 0 x := by
   let ε : Fin 3 → ℤ := fun i => if 0 ≤ x i then 1 else -1
   have he : signedPermutation (Equiv.refl _) ε (fun i => |x i|) = x := by
@@ -71,7 +71,7 @@ private theorem restore_sign (hν : IsFreeBoundaryState betaChi ν) (x : Site) (
     (fun i => |x i|)
   rwa [he] at h
 
-theorem axis_block (hν : IsFreeBoundaryState betaChi ν) {l : ℕ} {x : Site}
+theorem axis_block (hν : IsFreeBoundaryState β ν) {l : ℕ} {x : Site}
     (hx : (∑ i, (x i).natAbs) ≤ l) (r : ℕ) :
     block ν r 0 (Pi.single 0 (l : ℤ)) ≤ 64 * block ν (r+4*l) 0 x := by
   let y : Site := fun i => |x i|

@@ -14,7 +14,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Threshold.
 open MeasureTheory StatisticalMechanics
 open Bridge (background)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
   {S : Finset Site} {u v : ℕ} {y z w : Site} {a d : ℝ}
 
 def columnFactor (a d : ℝ) : ℝ := 1 + 27 * (pointFactor^2 / (d*a))
@@ -23,7 +23,7 @@ theorem columnFactor_pos (ha : 0 < a) (hd : 0 < d) : 0 < columnFactor a d := by
   unfold columnFactor
   positivity
 
-private theorem local_sum (hν : IsFreeBoundaryState betaChi ν)
+private theorem local_sum (hν : IsFreeBoundaryState β ν)
     (hs : ∀ z ∈ S, ‖z‖ ≤ (u : ℝ) / 4) (hw : w ∈ S) :
     ∑ z ∈ S, twoPoint ν (w-z) ≤ boxSum ν u := by
   have he (z : Site) : twoPoint ν (w-z) = twoPoint ν (z-w) := by
@@ -34,7 +34,7 @@ private theorem local_sum (hν : IsFreeBoundaryState betaChi ν)
   apply Critical.mem_box_norm.mpr
   exact (norm_sub_le _ _).trans (by linarith only [hs z hz,hs w hw,norm_nonneg z])
 
-private theorem second_term (hν : IsFreeBoundaryState betaChi ν)
+private theorem second_term (hν : IsFreeBoundaryState β ν)
     (hu : 0 < u) (huv : u ≤ v) (ha : 0 < a) (hd : 0 < d)
     (hy : (v : ℝ) ≤ ‖y‖) (hyl : d * (a * boxDensity ν v) ≤ twoPoint ν y)
     (hz : ‖z‖ ≤ (u : ℝ) / 4) (hw : (u : ℝ) / 8 ≤ ‖w‖) :
@@ -55,7 +55,7 @@ private theorem second_term (hν : IsFreeBoundaryState betaChi ν)
       exact mul_le_mul hw' h' (twoPoint_nonneg hν _) (by positivity)
     _ = _ := by field_simp
 
-theorem column_upper (hν : IsFreeBoundaryState betaChi ν)
+theorem column_upper (hν : IsFreeBoundaryState β ν)
     (hu : 0 < u) (huv : u ≤ v) (ha : 0 < a) (hd : 0 < d)
     (hg : a * boxDensity ν v ≤ axial ν v)
     (hy : (v : ℝ) ≤ ‖y‖) (hyl : d * axial ν v ≤ twoPoint ν y)
@@ -68,8 +68,8 @@ theorem column_upper (hν : IsFreeBoundaryState betaChi ν)
   have hp := boxDensity_pos hν hu
   have hb (z : Site) : background ν y z w ≤
       twoPoint ν (w-z) + twoPoint ν w * twoPoint ν (y-z) / twoPoint ν y := by
-    rw [free_unique hν free_at_chi]
-    exact Bridge.background_upper betaChi_pos y z w
+    rw [free_unique hν free_boundary]
+    exact Bridge.background_upper beta_pos y z w
   calc
     _ ≤ ∑ z ∈ S, (twoPoint ν (w-z) + pointFactor^2 / (d*a) * boxDensity ν u) :=
       Finset.sum_le_sum fun z hz => (hb z).trans (add_le_add_right

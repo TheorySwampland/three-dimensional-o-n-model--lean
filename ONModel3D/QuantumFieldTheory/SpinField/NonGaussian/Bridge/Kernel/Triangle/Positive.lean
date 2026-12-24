@@ -11,7 +11,7 @@ noncomputable section
 namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Arm
 
 open Filter StatisticalMechanics StatisticalMechanics.PhaseDiagram XY
-open QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Threshold (betaChi_pos)
+open QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Threshold (beta_pos)
 open scoped Topology
 
 theorem finite_visit_lower {I E : Type} [Fintype I] [Fintype E]
@@ -42,23 +42,23 @@ theorem visitMoment_lower {β : ℝ} (hβ : 0 ≤ β) (x b : Site) :
     freePairResponse, dite_eq_left ⟨h0,hj,hi⟩, freeResponse, dite_eq_left ⟨h0,hj⟩]
   exact finite_visit_lower (freeGraph hβ (box n)) _ _ _
 
-variable {P : Site → ℝ}
+variable {β : ℝ} [IsBoundaryPhase β] {P : Site → ℝ}
 
-theorem IsVisit.sq_le (hP : IsVisit betaChi P) (x : Site) :
-    spinTwoPoint (freeState betaChi) x ^ 2 ≤ P x := by
-  obtain ⟨b,hb,hshift⟩ := exists_shift_sequence
-  have ht := ((hshift (-x)).pow 2).const_mul (spinTwoPoint (freeState betaChi) x ^ 2)
+theorem IsVisit.sq_le (hP : IsVisit β P) (x : Site) :
+    spinTwoPoint (freeState β) x ^ 2 ≤ P x := by
+  obtain ⟨b,hb,hshift⟩ := boundary_shift_sequence β
+  have ht := ((hshift (-x)).pow 2).const_mul (spinTwoPoint (freeState β) x ^ 2)
   rw [one_pow, mul_one] at ht
   refine le_of_tendsto_of_tendsto ht ((hP x).comp hb) ?_
   filter_upwards with n
-  have hp := spinTwoPoint_pos betaChi_pos (b n)
+  have hp := spinTwoPoint_pos (beta_pos (β := β)) (b n)
   simp only [Function.comp_apply, ← sub_eq_add_neg]
   rw [div_pow, ← mul_div_assoc, div_le_div_iff₀ (pow_pos hp 2) hp]
-  exact (mul_le_mul_of_nonneg_right (visitMoment_lower betaChi_pos.le x (b n)) hp.le).trans_eq
+  exact (mul_le_mul_of_nonneg_right (visitMoment_lower beta_pos.le x (b n)) hp.le).trans_eq
     (by ring)
 
-theorem IsVisit.pos (hP : IsVisit betaChi P) (x : Site) : 0 < P x :=
-  (pow_pos (spinTwoPoint_pos betaChi_pos x) 2).trans_le (hP.sq_le x)
+theorem IsVisit.pos (hP : IsVisit β P) (x : Site) : 0 < P x :=
+  (pow_pos (spinTwoPoint_pos beta_pos x) 2).trans_le (hP.sq_le x)
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Arm
 end

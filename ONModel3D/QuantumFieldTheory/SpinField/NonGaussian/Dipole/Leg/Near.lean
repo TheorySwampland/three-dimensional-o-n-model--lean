@@ -12,9 +12,9 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole
 
 open MeasureTheory
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
-theorem magnetic_axis (hν : IsFreeBoundaryState betaChi ν) (M : ℕ) :
+theorem magnetic_axis (hν : IsFreeBoundaryState β ν) (M : ℕ) :
     ∃ A : ℝ, 0 < A ∧ ∀ l R : ℕ, 0 < l → l ≤ R → R ≤ M*l →
       Threshold.axial ν l ≤ A * magnetic ν R := by
   obtain ⟨N,hN⟩ := exists_nat_gt (27 * Critical.pointDecayConstant * (M:ℝ)^3)
@@ -23,7 +23,7 @@ theorem magnetic_axis (hν : IsFreeBoundaryState betaChi ν) (M : ℕ) :
   exact Charge.magnetic_upper_of_coordinate hν hl hr hm hN.le
     (z := Pi.single 0 (l:ℤ)) (by simp)
 
-theorem reflected_scale (hν : IsFreeBoundaryState betaChi ν) (M : ℕ) :
+theorem reflected_scale (hν : IsFreeBoundaryState β ν) (M : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ l R : ℕ, 0 < l → l ≤ R → R ≤ M*l →
       Reflection.squareBound ν l ≤ C * Charge.variance ν R * harmonic ν R := by
   obtain ⟨A,hA,hv⟩ := variance_seven hν
@@ -34,7 +34,7 @@ theorem reflected_scale (hν : IsFreeBoundaryState betaChi ν) (M : ℕ) :
   exact (mul_le_mul (mul_le_mul_of_nonneg_left (hv R (hl.trans_le hr) l hr) hm.le)
     (hh l R hl hr hd) (harmonic_pos hν l).le (by positivity)).trans_eq (by ring)
 
-theorem near_leg (hν : IsFreeBoundaryState betaChi ν) (M : ℕ) :
+theorem near_leg (hν : IsFreeBoundaryState β ν) (M : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ l R : ℕ, 0 < l → l ≤ R → R ≤ M*l →
       ∀ (x y : Site) (i : Fin 3), l ≤ (y i-x i).natAbs →
       ∀ D : Finset Site, (∀ u ∈ D, u-x ∈ box (l/2)) →

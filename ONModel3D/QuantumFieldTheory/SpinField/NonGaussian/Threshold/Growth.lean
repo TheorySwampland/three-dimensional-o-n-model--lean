@@ -15,34 +15,34 @@ open Budget (dyadicLog Growth)
 
 variable {β : ℝ} {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
-theorem twoPoint_nonneg (hν : IsFreeBoundaryState betaChi ν) (x : Site) :
+theorem twoPoint_nonneg [IsBoundaryPhase β] (hν : IsFreeBoundaryState β ν) (x : Site) :
     0 ≤ twoPoint ν x := ((state_of_free hν).point x).1
 
-theorem one_le_boxSum (hν : IsFreeBoundaryState betaChi ν) (n : ℕ) : 1 ≤ boxSum ν n :=
+theorem one_le_boxSum [IsBoundaryPhase β] (hν : IsFreeBoundaryState β ν) (n : ℕ) : 1 ≤ boxSum ν n :=
   Critical.one_le_susceptibility (twoPoint_nonneg hν) n
 
-theorem boxSum_pos (hν : IsFreeBoundaryState betaChi ν) (n : ℕ) : 0 < boxSum ν n :=
+theorem boxSum_pos [IsBoundaryPhase β] (hν : IsFreeBoundaryState β ν) (n : ℕ) : 0 < boxSum ν n :=
   zero_lt_one.trans_le (one_le_boxSum hν n)
 
-theorem boxSum_mono (hν : IsFreeBoundaryState betaChi ν) : Monotone (boxSum ν) :=
+theorem boxSum_mono [IsBoundaryPhase β] (hν : IsFreeBoundaryState β ν) : Monotone (boxSum ν) :=
   Critical.susceptibility_mono (twoPoint_nonneg hν)
 
-theorem boxSum_linear (hν : IsFreeBoundaryState betaChi ν) (n : ℕ) :
-    2 / (12 * Real.exp 2 * betaChi) * n ≤ boxSum ν n :=
+theorem boxSum_linear [IsBoundaryPhase β] (hν : IsFreeBoundaryState β ν) (n : ℕ) :
+    2 / (12 * Real.exp 2 * β) * n ≤ boxSum ν n :=
   (state_of_free hν).linear n
 
-theorem boxSum_tendsto (hν : IsFreeBoundaryState betaChi ν) :
+theorem boxSum_tendsto [IsBoundaryPhase β] (hν : IsFreeBoundaryState β ν) :
     Tendsto (boxSum ν) atTop atTop := by
-  have hb := betaChi_pos
+  have hb := beta_pos (β := β)
   exact tendsto_atTop_mono (boxSum_linear hν)
     (tendsto_natCast_atTop_atTop.const_mul_atTop (by positivity))
 
-theorem boxSum_scale (hν : IsFreeBoundaryState betaChi ν) {m n : ℕ}
+theorem boxSum_scale [IsBoundaryPhase β] (hν : IsFreeBoundaryState β ν) {m n : ℕ}
     (hm : 0 < m) (hmn : m ≤ n) :
     boxSum ν n / (n : ℝ)^2 ≤ slidingConstant * (boxSum ν m / (m : ℝ)^2) :=
   (state_of_free hν).scale m n hm hmn
 
-theorem boxSum_quadratic (hν : IsFreeBoundaryState betaChi ν) {n : ℕ} (hn : 0 < n) :
+theorem boxSum_quadratic [IsBoundaryPhase β] (hν : IsFreeBoundaryState β ν) {n : ℕ} (hn : 0 < n) :
     boxSum ν n ≤ slidingConstant * boxSum ν 1 * (n : ℝ)^2 := by
   simpa using (div_le_iff₀ (by positivity : 0 < (n : ℝ)^2)).mp
     (boxSum_scale hν (m := 1) (by decide) hn)

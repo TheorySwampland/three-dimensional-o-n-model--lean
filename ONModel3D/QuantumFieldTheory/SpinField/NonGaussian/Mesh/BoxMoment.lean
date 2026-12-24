@@ -13,7 +13,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Mesh
 
 open Critical MeasureTheory StatisticalMechanics.PhaseDiagram
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
 /-- The first coordinate of the full box sum, without a volume factor. -/
 def boxReading (R : ℕ) (σ : SpinConfiguration 2) : ℝ :=
@@ -60,7 +60,7 @@ theorem Input.boxVariance_lower (h : Input ν) (R : ℕ) :
   refine (Finset.sum_le_sum (fun d hd => mul_le_mul_of_nonneg_right ?_ (hp d))).trans hl
   exact_mod_cast centered_overlap_lower hd
 
-theorem boxVariance_pos (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
+theorem boxVariance_pos (hν : IsFreeBoundaryState β ν) (R : ℕ) :
     0 < boxVariance ν R := by
   have h := input_of_free hν
   have hp : 0 < boxSum ν R := susceptibility_pos h.positive.twoPoint_nonneg R
@@ -100,12 +100,12 @@ theorem boxDeficit_eq_sum (ν : ProbabilityMeasure (SpinConfiguration 2)) (R : �
     (box_pairing_sum ν R (Equiv.refl _)).symm (box_pairing_sum ν R (Equiv.swap 1 2)).symm)
     (box_pairing_sum ν R ((Equiv.swap 1 3).trans (Equiv.swap 1 2))).symm) rfl
 
-theorem latticeCumulant_nonpos_of_free (hν : IsFreeBoundaryState betaChi ν) :
+theorem latticeCumulant_nonpos_of_free (hν : IsFreeBoundaryState β ν) :
     ∀ x, latticeCumulant ν x ≤ 0 := by
-  rw [StatisticalMechanics.free_unique hν Threshold.free_at_chi]
-  exact free_latticeCumulant_nonpos Threshold.betaChi_pos.le
+  rw [StatisticalMechanics.free_unique hν Threshold.free_boundary]
+  exact free_latticeCumulant_nonpos Threshold.beta_pos.le
 
-theorem boxDeficit_nonneg (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
+theorem boxDeficit_nonneg (hν : IsFreeBoundaryState β ν) (R : ℕ) :
     0 ≤ boxDeficit ν R := by
   rw [boxDeficit_eq_sum]
   exact Finset.sum_nonneg fun _ _ => neg_nonneg.mpr (latticeCumulant_nonpos_of_free hν _)

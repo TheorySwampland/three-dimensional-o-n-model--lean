@@ -15,7 +15,7 @@ open QFTInfra.LatticeMaximalCorrelation (exists_dist_eq_coord)
 open XY (evaluation)
 open Bridge.Arm (labels_cons labels_nil)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
 private theorem single_value (ν : ProbabilityMeasure (SpinConfiguration 2)) (s : ℕ)
     (x : Site) (b : Slot) :
@@ -26,7 +26,7 @@ private theorem single_value (ν : ProbabilityMeasure (SpinConfiguration 2)) (s 
   simp only [value, reading, sample_cons, sample_nil, avg_window, doubles, labels_cons,
     labels_nil, mul_one, div_one, h]
 
-theorem single_bound (hν : IsFreeBoundaryState betaChi ν) :
+theorem single_bound (hν : IsFreeBoundaryState β ν) :
     ∃ K : ℝ, 0 < K ∧ ∀ s : ℕ, 0 < s → ∀ x : Site, ∀ b : Slot, Apart s (.fixed x) b →
       value ν s [x] [] [] [b,.window x] ≤ K * magnetic ν s * Real.sqrt (harmonic ν s) := by
   obtain ⟨A,hA,ha⟩ := shifted_leg hν 1
@@ -50,7 +50,7 @@ theorem single_bound (hν : IsFreeBoundaryState betaChi ν) :
         by gcongr; exact le_max_right _ _
       _ = _ := by unfold magnetic; field_simp
 
-private theorem reflected_double (hν : IsFreeBoundaryState betaChi ν) :
+private theorem reflected_double (hν : IsFreeBoundaryState β ν) :
     ∃ K : ℝ, 0 < K ∧ ∀ s : ℕ, 0 < s →
       Reflection.squareBound ν (2*s) ≤ K * (box s).card * boxSum ν s * harmonic ν s := by
   obtain ⟨A,hA,ha⟩ := variance_seven hν
@@ -79,7 +79,7 @@ private theorem double_value (ν : ProbabilityMeasure (SpinConfiguration 2)) (s 
     mul_one,he,← Finset.sum_div]
   rw [Finset.sum_comm]
 
-theorem double_bound (hν : IsFreeBoundaryState betaChi ν) :
+theorem double_bound (hν : IsFreeBoundaryState β ν) :
     ∃ K : ℝ, 0 < K ∧ ∀ s : ℕ, 0 < s → ∀ x y : Site, Far (2*s) x y →
       value ν s [x] [y] [.window y] [.window x] ≤ K * magnetic ν s * harmonic ν s := by
   obtain ⟨K,hK,h⟩ := reflected_double hν

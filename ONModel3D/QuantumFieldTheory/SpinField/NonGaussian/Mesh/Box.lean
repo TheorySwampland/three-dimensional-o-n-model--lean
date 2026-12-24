@@ -15,12 +15,12 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Mesh
 open Critical Filter MeasureTheory
 open scoped Topology
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
   {F : Spacing → SpinConfiguration 2 → Field 2}
 
 /-- Restrict the nonnegative series for the plateau deficit to the
 ordered tuples lying entirely in the box. The plateau equals one there. -/
-theorem boxDeficit_le_plateau (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
+theorem boxDeficit_le_plateau (hν : IsFreeBoundaryState β ν) (hF : IsNormalized ν F)
     {a : Spacing} (ha : a.val ≤ 1) {R : ℕ} (hR : meshRadius a = R) :
     boxDeficit ν R / ((R:ℝ)^3 * boxSum ν R)^2 ≤
       -fourthCumulant (ν.map (F a)) (EuclideanSpace.single (0 : Fin 2) 1)
@@ -58,7 +58,7 @@ theorem boxDeficit_le_plateau (hν : IsFreeBoundaryState betaChi ν) (hF : IsNor
 
 /-- All integer radii are obtained at reciprocal lattice spacings.
 Only the plateau instance of the vanishing hypothesis is used. -/
-theorem boxDeficit_tendsto (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
+theorem boxDeficit_tendsto (hν : IsFreeBoundaryState β ν) (hF : IsNormalized ν F)
     (hW : VanishingFourth ν F) :
     Tendsto (fun R : ℕ => boxDeficit ν R / ((R:ℝ)^3 * boxSum ν R)^2) atTop (𝓝 0) := by
   apply (tendsto_add_atTop_iff_nat 1).mp
@@ -71,7 +71,7 @@ theorem boxDeficit_tendsto (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormal
     inv_le_one_of_one_le₀ (by exact_mod_cast Nat.succ_pos r)
   exact boxDeficit_le_plateau hν hF ha (meshRadius_reciprocal _ (Nat.succ_pos r))
 
-theorem boxRatio_le (hν : IsFreeBoundaryState betaChi ν) {R : ℕ} (hR : 0 < R) :
+theorem boxRatio_le (hν : IsFreeBoundaryState β ν) {R : ℕ} (hR : 0 < R) :
     boxDeficit ν R / (boxVariance ν R)^2 ≤
       4 * (boxDeficit ν R / ((R:ℝ)^3 * boxSum ν R)^2) := by
   have h := input_of_free hν
@@ -87,7 +87,7 @@ theorem boxRatio_le (hν : IsFreeBoundaryState betaChi ν) {R : ℕ} (hR : 0 < R
         (pow_le_pow_left₀ (by positivity) hv 2)
     _ = _ := by rw [div_pow,div_div_eq_mul_div]; ring
 
-theorem boxRatio_tendsto (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
+theorem boxRatio_tendsto (hν : IsFreeBoundaryState β ν) (hF : IsNormalized ν F)
     (hW : VanishingFourth ν F) :
     Tendsto (fun R : ℕ => boxDeficit ν R / (boxVariance ν R)^2) atTop (𝓝 0) := by
   have hlim := (boxDeficit_tendsto hν hF hW).const_mul 4

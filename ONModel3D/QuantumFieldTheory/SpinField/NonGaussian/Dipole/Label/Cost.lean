@@ -13,7 +13,8 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole.Lab
 
 open MeasureTheory
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {s r m n : ℕ} {C K : ℝ}
+variable {β : ℝ} [IsBoundaryPhase β]
+  {ν : ProbabilityMeasure (SpinConfiguration 2)} {s r m n : ℕ} {C K : ℝ}
   {X Y U V : List Site} {P N R S : List Slot}
 
 def cost (ν : ProbabilityMeasure (SpinConfiguration 2)) (s m n : ℕ) : ℝ :=
@@ -34,7 +35,7 @@ theorem Bound.flip (h : Bound ν s C X Y P N) : Bound ν s C Y X N P := by
   rw [value_flip, Nat.add_comm Y.length, Nat.add_comm N.length]
   exact h
 
-theorem Bound.product (hν : IsFreeBoundaryState betaChi ν) {j : ℕ}
+theorem Bound.product (hν : IsFreeBoundaryState β ν) {j : ℕ}
     (h : Bound ν s C X Y P N) (g : Bound ν s C U V R S)
     (hm : X.length + Y.length + (U.length + V.length) = m)
     (hn : P.length + N.length + (R.length + S.length) = n + 2*j) :
@@ -65,7 +66,7 @@ def Level (ν : ProbabilityMeasure (SpinConfiguration 2)) (s r m n : ℕ) (C : �
 theorem Level.mono (h : Level ν s r m n C) (hk : C ≤ K) : Level ν s r m n K :=
   fun X Y P N hd ho hv => (h X Y P N hd ho hv).mono hk
 
-theorem base_level (hν : IsFreeBoundaryState betaChi ν) (n : ℕ) :
+theorem base_level (hν : IsFreeBoundaryState β ν) (n : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ s : ℕ, 0 < s → ∀ r : ℕ, s ≤ r → Level ν s r 0 n C := by
   obtain ⟨B,hB,h⟩ := ordinary_bound hν
   have hb : 0 < B := zero_lt_one.trans_le hB
@@ -93,7 +94,7 @@ structure Terminal (ν : ProbabilityMeasure (SpinConfiguration 2)) (s : ℕ) (C 
 theorem Terminal.mono (h : Terminal ν s C) (hk : C ≤ K) : Terminal ν s K :=
   ⟨fun x b hb => (h.single x b hb).mono hk,fun x y hy => (h.pair x y hy).mono hk⟩
 
-theorem terminal_bound (hν : IsFreeBoundaryState betaChi ν) :
+theorem terminal_bound (hν : IsFreeBoundaryState β ν) :
     ∃ C : ℝ, 0 < C ∧ ∀ s : ℕ, 0 < s → Terminal ν s C := by
   obtain ⟨A,hA,ha⟩ := single_bound hν
   obtain ⟨B,_,hb⟩ := double_bound hν

@@ -16,9 +16,10 @@ open XY (evaluation)
 open QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Threshold
 open scoped Topology
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {D : Finset Site} {C : ℝ}
+variable {β : ℝ} [IsBoundaryPhase β]
+  {ν : ProbabilityMeasure (SpinConfiguration 2)} {D : Finset Site} {C : ℝ}
 
-theorem uniform_translation (hν : IsFreeBoundaryState betaChi ν) (D : Finset Site) :
+theorem uniform_translation (hν : IsFreeBoundaryState β ν) (D : Finset Site) :
     ∃ C : ℝ, 0 < C ∧ ∀ z ∈ D, ∀ x, twoPoint ν (x-z) ≤ C * twoPoint ν x := by
   have he : ∀ᶠ x in cofinite, ∀ z ∈ D, twoPoint ν (x-z) / twoPoint ν x < 2 := by
     refine (eventually_all_finset D).mpr fun z _ => ?_
@@ -35,7 +36,7 @@ theorem uniform_translation (hν : IsFreeBoundaryState betaChi ν) (D : Finset S
     exact (le_abs_self _).trans (abs_spinTwoPoint_le_one ν _)
   exact le_max_of_le_left ((not_not.mp hx) z hz).le
 
-private theorem remote_leg (hν : IsFreeBoundaryState betaChi ν)
+private theorem remote_leg (hν : IsFreeBoundaryState β ν)
     (hc : ∀ z ∈ D, ∀ x, twoPoint ν (x-z) ≤ C * twoPoint ν x)
     (P R : List Site) (hp : ∀ z ∈ P, z ∈ D) (y : Site) :
     corr ν (evaluation y * labels R / labels P) ≤ P.length * (C * twoPoint ν y) := by
@@ -48,7 +49,7 @@ private theorem remote_leg (hν : IsFreeBoundaryState betaChi ν)
   rw [one_mul,corr_dipole hν]
   exact (mul_le_of_le_one_left (twoPoint_nonneg hν _) (corr_le_one _ _)).trans (hc z (hp z hz) y)
 
-private theorem upper (hν : IsFreeBoundaryState betaChi ν)
+private theorem upper (hν : IsFreeBoundaryState β ν)
     (hc : ∀ z ∈ D, ∀ x, twoPoint ν (x-z) ≤ C * twoPoint ν x)
     {p : XY.Charge Site} {P N : List Site} (he : p = labels P / labels N)
     (hp : ∀ z ∈ P, z ∈ D) (hn : ∀ z ∈ N, z ∈ D) (x y : Site) :
@@ -85,7 +86,7 @@ private theorem upper (hν : IsFreeBoundaryState betaChi ν)
     unfold t
     ring
 
-theorem cluster (hν : IsFreeBoundaryState betaChi ν)
+theorem cluster (hν : IsFreeBoundaryState β ν)
     (hc : ∀ z ∈ D, ∀ x, twoPoint ν (x-z) ≤ C * twoPoint ν x)
     {p : XY.Charge Site} {P N : List Site} (he : p = labels P / labels N)
     (hp : ∀ z ∈ P, z ∈ D) (hn : ∀ z ∈ N, z ∈ D) (x y : Site) :

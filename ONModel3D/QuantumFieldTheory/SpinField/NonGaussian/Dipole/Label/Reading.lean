@@ -14,7 +14,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole.Lab
 open MeasureTheory StatisticalMechanics.PhaseDiagram Bridge.Arm
 open XY (evaluation)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {s : ℕ}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)} {s : ℕ}
 
 def reading (ν : ProbabilityMeasure (SpinConfiguration 2)) (s : ℕ)
     (q : XY.Charge Site) (P N : List Slot) : ℝ :=
@@ -26,11 +26,11 @@ def value (ν : ProbabilityMeasure (SpinConfiguration 2)) (s : ℕ)
     (X Y : List Site) (P N : List Slot) : ℝ :=
   reading ν s (doubles X Y) P N
 
-theorem reading_nonneg (hν : IsFreeBoundaryState betaChi ν) (s : ℕ)
+theorem reading_nonneg (hν : IsFreeBoundaryState β ν) (s : ℕ)
     (q : XY.Charge Site) (P N : List Slot) : 0 ≤ reading ν s q P N :=
   sample_nonneg fun _ => sample_nonneg fun _ => corr_nonneg hν _
 
-theorem value_nonneg (hν : IsFreeBoundaryState betaChi ν) (s : ℕ)
+theorem value_nonneg (hν : IsFreeBoundaryState β ν) (s : ℕ)
     (X Y : List Site) (P N : List Slot) : 0 ≤ value ν s X Y P N :=
   reading_nonneg hν _ _ _ _
 
@@ -85,12 +85,12 @@ theorem reading_fixed (ν : ProbabilityMeasure (SpinConfiguration 2)) (s : ℕ)
     | cons a L ih => simp only [List.map_cons, sample_cons, avg_fixed, ih]
   simp only [reading,h]
 
-theorem reading_pair (hν : IsFreeBoundaryState betaChi ν) (s : ℕ) (a b : Slot) :
+theorem reading_pair (hν : IsFreeBoundaryState β ν) (s : ℕ) (a b : Slot) :
     reading ν s 1 [a] [b] = avg s a fun x => avg s b fun y => twoPoint ν (x-y) := by
   rw [reading_pos]
   simp only [reading_neg, reading_empty, one_mul, corr_dipole hν]
 
-theorem reading_diagonal (hν : IsFreeBoundaryState betaChi ν) (s : ℕ) (x : Site) :
+theorem reading_diagonal (hν : IsFreeBoundaryState β ν) (s : ℕ) (x : Site) :
     reading ν s 1 [.window x] [.fixed x] = magnetic ν s := by
   rw [reading_pair hν, avg_window, magnetic]
   simp only [avg_fixed, add_sub_cancel_left, boxSum]

@@ -14,6 +14,8 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge
 open Filter MeasureTheory StatisticalMechanics StatisticalMechanics.PhaseDiagram XY
 open scoped Topology
 
+variable {β : ℝ} [IsBoundaryPhase β]
+
 namespace Separation
 
 theorem reach (x : Site) :
@@ -45,13 +47,13 @@ theorem reach (x : Site) :
   exact h.exists
 
 theorem visit_limit (x : Site) :
-    ∃ a : ℝ, Tendsto (fun b => Arm.visitMoment (freeState betaChi) x b /
-      spinTwoPoint (freeState betaChi) b) cofinite (𝓝 a) := by
+    ∃ a : ℝ, Tendsto (fun b => Arm.visitMoment (freeState β) x b /
+      spinTwoPoint (freeState β) b) cofinite (𝓝 a) := by
   obtain ⟨L,m,hm⟩ := reach x
-  obtain ⟨a,ha⟩ := source_limit L (m+m)
+  obtain ⟨a,ha⟩ := source_limit (β := β) L (m+m)
   refine ⟨a,ha.congr fun b => ?_⟩
   rw [source,sector_add,hm]
-  refine congrArg (· / twoPoint (freeState betaChi) b) ?_
+  refine congrArg (· / twoPoint (freeState β) b) ?_
   rw [show evaluation x / evaluation (0:Site) * (evaluation x / evaluation 0) *
       (evaluation 0 / evaluation b) = evaluation x ^ 2 / (evaluation 0 * evaluation b) by
     rw [sq]
@@ -62,8 +64,11 @@ theorem visit_limit (x : Site) :
 
 end Separation
 
-theorem Arm.exists_visit : ∃ P, Arm.IsVisit betaChi P := by
-  choose P h using Separation.visit_limit
+variable (β) in
+theorem Arm.boundary_visit : ∃ P, Arm.IsVisit β P := by
+  choose P h using Separation.visit_limit (β := β)
   exact ⟨P,h⟩
+
+theorem Arm.exists_visit : ∃ P, Arm.IsVisit betaChi P := Arm.boundary_visit betaChi
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge

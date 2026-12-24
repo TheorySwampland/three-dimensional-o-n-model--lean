@@ -13,20 +13,20 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Charge
 
 open MeasureTheory
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
   {r R L : ℕ} {ε C : ℝ}
 
-theorem kernel_le_one (hν : IsFreeBoundaryState betaChi ν) (x : Site) :
+theorem kernel_le_one (hν : IsFreeBoundaryState β ν) (x : Site) :
     kernel ν x ≤ 1 := by
   have hz : axial ν 0 = 1 := by simp [axial]
   exact (kernel_le_axial hν x 0).trans ((axial_antitone hν (Nat.zero_le _)).trans_eq hz)
 
-theorem mass_le_card (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
+theorem mass_le_card (hν : IsFreeBoundaryState β ν) (R : ℕ) :
     mass ν R ≤ (box R).card := by
   simpa only [mass,nsmul_eq_mul,mul_one] using
     Finset.sum_le_card_nsmul (box R) (kernel ν) 1 (fun x _ => kernel_le_one hν x)
 
-theorem axial_upper_of_le_mul (hν : IsFreeBoundaryState betaChi ν)
+theorem axial_upper_of_le_mul (hν : IsFreeBoundaryState β ν)
     (hL : 0 < L) (hr : r ≤ R) (h : R ≤ L*r) :
     axial ν r ≤ 125 * (L : ℝ)^3 * (mass ν R / (box R).card) := by
   have hu := mean_le_of_card hν hr (Cube.card_le_mul hL h)
@@ -34,7 +34,7 @@ theorem axial_upper_of_le_mul (hν : IsFreeBoundaryState betaChi ν)
   rw [mul_assoc]
   exact (axial_upper hν r).trans (mul_le_mul_of_nonneg_left hu (by norm_num))
 
-theorem kernel_upper_of_scale (hν : IsFreeBoundaryState betaChi ν)
+theorem kernel_upper_of_scale (hν : IsFreeBoundaryState β ν)
     (hL : 0 < L) {x : Site} (h : R ≤ L * Finset.univ.sup fun i => (x i).natAbs) :
     kernel ν x ≤ 125 * (L : ℝ)^3 * (mass ν R / (box R).card) := by
   let r := Finset.univ.sup fun i => (x i).natAbs
@@ -45,7 +45,7 @@ theorem kernel_upper_of_scale (hν : IsFreeBoundaryState betaChi ν)
     (axial_upper_of_le_mul hν hL (min_le_left R r) hr))
 
 /-- The sum in a larger box is bounded by a cubic volume factor. -/
-theorem mass_upper_of_scale (hν : IsFreeBoundaryState betaChi ν)
+theorem mass_upper_of_scale (hν : IsFreeBoundaryState β ν)
     (hL : 0 < L) (hr : r ≤ R) (h : R ≤ L*r) :
     mass ν R ≤ (1 + 125 * (L : ℝ)^3) * mass ν r := by
   have hs := Finset.sum_sdiff (f := kernel ν) (Critical.Cut.box_subset hr)
@@ -64,13 +64,13 @@ theorem mass_upper_of_scale (hν : IsFreeBoundaryState betaChi ν)
     field_simp
   linarith only [he,hs,ht]
 
-theorem mass_doubling (hν : IsFreeBoundaryState betaChi ν) (r : ℕ) :
+theorem mass_doubling (hν : IsFreeBoundaryState β ν) (r : ℕ) :
     mass ν (2*r) ≤ 1001 * mass ν r := by
   convert mass_upper_of_scale hν (L := 2) (by decide) (r := r)
     (R := 2*r) (by omega) le_rfl using 1
   norm_num
 
-theorem kernel_lower_regular (hν : IsFreeBoundaryState betaChi ν)
+theorem kernel_lower_regular (hν : IsFreeBoundaryState β ν)
     (hε : 0 < ε) (hC : 1 ≤ C) (T : ℕ) :
     ∃ (L : ℕ) (c : ℝ), 0 < L ∧ 0 < c ∧ ∀ R, L ≤ R → Regular (mass ν) ε C R →
       ∀ x ∈ box (T*R), c * (mass ν R / (box R).card) ≤ kernel ν x := by

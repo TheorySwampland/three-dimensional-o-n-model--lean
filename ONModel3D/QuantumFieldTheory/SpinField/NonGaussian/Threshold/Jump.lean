@@ -16,9 +16,9 @@ open ArmLoss (Good)
 open Budget (dyadicLog)
 open Critical (pointDecayConstant pointDecayConstant_pos)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {δ : ℝ} {j : ℕ}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)} {δ : ℝ} {j : ℕ}
 
-theorem boxSum_of_good (hν : IsFreeBoundaryState betaChi ν)
+theorem boxSum_of_good (hν : IsFreeBoundaryState β ν)
     (hj : Good (dyadicLog (boxSum ν)) δ (j+1)) :
     boxSum ν (2^j) ≤ ((2 : ℝ)^δ)⁻¹ * boxSum ν (2^(j+1)) := by
   rw [inv_mul_eq_div,le_div_iff₀ (by positivity)]
@@ -29,7 +29,7 @@ theorem boxSum_of_good (hν : IsFreeBoundaryState betaChi ν)
 
 /-- A single positive jump gives all fixed multiples, including the
 first dyadic step where the quarter radius is not a lattice radius. -/
-theorem axial_lower_good (hν : IsFreeBoundaryState betaChi ν) (hδ : 0 < δ) (L : ℕ) :
+theorem axial_lower_good (hν : IsFreeBoundaryState β ν) (hδ : 0 < δ) (L : ℕ) :
     ∃ c : ℝ, 0 < c ∧ ∀ j, Good (dyadicLog (boxSum ν)) δ j →
       c * boxDensity ν (2^j) ≤ axial ν (L * 2^j) := by
   have hC := pointDecayConstant_pos
@@ -58,14 +58,14 @@ theorem axial_lower_good (hν : IsFreeBoundaryState betaChi ν) (hδ : 0 < δ) (
   rw [hr] at hp hl
   exact h (2^k) _ hp (by simpa only [Nat.cast_ofNat,boxDensity] using hu) hl
 
-theorem axial_lower_good_one (hν : IsFreeBoundaryState betaChi ν) (hδ : 0 < δ) :
+theorem axial_lower_good_one (hν : IsFreeBoundaryState β ν) (hδ : 0 < δ) :
     ∃ c : ℝ, 0 < c ∧ ∀ j, Good (dyadicLog (boxSum ν)) δ j →
       c * boxDensity ν (2^j) ≤ axial ν (2^j) := by
   simpa only [one_mul] using axial_lower_good hν hδ 1
 
 /-- The visit coefficient cancels in the change of normalization.
 The bound is uniform over all choices of P. -/
-theorem compare (hν : IsFreeBoundaryState betaChi ν) (hδ : 0 < δ) :
+theorem compare (hν : IsFreeBoundaryState β ν) (hδ : 0 < δ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (P : Site → ℝ) (j : ℕ), Good (dyadicLog (boxSum ν)) δ j →
       axialLog ν P j - visitLog ν P j ≤ C := by
   obtain ⟨c,hc,h⟩ := axial_lower_good_one hν hδ

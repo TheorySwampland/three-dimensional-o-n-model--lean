@@ -14,10 +14,10 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole
 
 open MeasureTheory StatisticalMechanics StatisticalMechanics.PhaseDiagram
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
   {l R : ℕ} {x y : Site} {i : Fin 3} {D : Finset Site}
 
-theorem far_point (hν : IsFreeBoundaryState betaChi ν) (hxy : l ≤ (y i-x i).natAbs)
+theorem far_point (hν : IsFreeBoundaryState β ν) (hxy : l ≤ (y i-x i).natAbs)
     {u : Site} (hu : u-x ∉ box (l/2)) :
     Bridge.fourPoint ν x x y u ≤ 4 * Real.sqrt (Charge.axial ν (l/8)) *
       (Threshold.axial ν l + twoPoint ν (u-x)) := by
@@ -29,12 +29,12 @@ theorem far_point (hν : IsFreeBoundaryState betaChi ν) (hxy : l ≤ (y i-x i).
     exact ⟨j,by omega⟩
   have hm : twoPoint ν (y-x) ≤ Threshold.axial ν l :=
     (Threshold.twoPoint_le_axial hν (y-x) i).trans (Threshold.axial_antitone hν hxy)
-  rw [free_unique hν Threshold.free_at_chi] at hm ⊢
+  rw [free_unique hν Threshold.free_boundary] at hm ⊢
   rw [Residence.fourPoint_center]
   exact (Residence.point_bound ⟨i,hy⟩ hv).trans (mul_le_mul_of_nonneg_left
     (add_le_add_left hm _) (by positivity))
 
-private theorem sum_row (hν : IsFreeBoundaryState betaChi ν) {B : ℝ} (hR : 0 < R)
+private theorem sum_row (hν : IsFreeBoundaryState β ν) {B : ℝ} (hR : 0 < R)
     (hb : ∀ r : ℕ, 0 < r → ∀ x y : Site,
       (∑ z ∈ box r, twoPoint ν (x-(y+z))) ≤ B * boxSum ν r) (x : Site)
     (hD : D ⊆ box R) :
@@ -45,7 +45,7 @@ private theorem sum_row (hν : IsFreeBoundaryState betaChi ν) {B : ℝ} (hR : 0
   simp only [zero_add] at h
   exact (Finset.sum_congr rfl fun u _ => by rw [← neg_sub x u,Threshold.twoPoint_neg hν]).trans_le h
 
-theorem far_leg (hν : IsFreeBoundaryState betaChi ν) (M : ℕ) :
+theorem far_leg (hν : IsFreeBoundaryState β ν) (M : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ l R : ℕ, 0 < l → l ≤ R → R ≤ M*l →
       ∀ (x y : Site) (i : Fin 3), l ≤ (y i-x i).natAbs →
       ∀ D : Finset Site, D ⊆ box R → (∀ u ∈ D, u-x ∉ box (l/2)) →

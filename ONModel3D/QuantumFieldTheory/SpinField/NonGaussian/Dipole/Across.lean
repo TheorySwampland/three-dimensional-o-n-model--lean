@@ -16,7 +16,8 @@ open QFTInfra.LatticeMaximalCorrelation (Normal exists_dist_eq_coord coord_le_di
 open Label (Far)
 open scoped ComplexConjugate
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {r : ℕ} {x u : Site}
+variable {β : ℝ} [IsBoundaryPhase β]
+  {ν : ProbabilityMeasure (SpinConfiguration 2)} {r : ℕ} {x u : Site}
 
 private def observable (x u : Site) (σ : SpinConfiguration 2) : ℂ :=
   (((XY.point (σ x) / XY.point (σ u))^2 : Circle) : ℂ)
@@ -73,7 +74,7 @@ private theorem dist_coord (hr : (r:ℝ) = dist x u) {k : ℤ}
   have he : (r:ℤ) = |x i - u i| := by exact_mod_cast hr
   exact he.trans_le (h i).le
 
-theorem across_bound (hν : IsFreeBoundaryState betaChi ν) : Charge.AcrossBound ν := by
+theorem across_bound (hν : IsFreeBoundaryState β ν) : Charge.AcrossBound ν := by
   obtain ⟨C,hC,h⟩ := four_double_le hν
   refine ⟨C,hC,?_⟩
   intro m R D E hs x hx u hu y hy v hv r s hr ht

@@ -3,15 +3,23 @@ module
 public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Definition
 public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Threshold.Free
 
-/-! Free XY at the susceptibility threshold of infrared/scale.md.
+/-! Free XY on the phase boundary of infrared/scale.md: zero magnetization
+and a divergent susceptibility. The susceptibility threshold is one instance.
 Only a one-sided comparison with the onset of magnetization is used. -/
 
 public section
-namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Threshold
+namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian
 
 open MeasureTheory StatisticalMechanics StatisticalMechanics.PhaseDiagram
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+/-- The free state has zero magnetization and a divergent susceptibility.
+The temperatures of this kind form an interval starting at `betaChi`. -/
+class IsBoundaryPhase (β : ℝ) : Prop where
+  state : PhaseDiagram.Threshold.BoundaryState β (XY.freeState β)
+
+namespace Threshold
+
+variable {β : ℝ} {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
 theorem twoPoint_eq (ν : ProbabilityMeasure (SpinConfiguration 2)) :
     twoPoint ν = spinTwoPoint ν := rfl
@@ -50,12 +58,31 @@ theorem state_at_chi :
   rw [betaChi_eq]
   exact PhaseDiagram.Threshold.state_at_chi
 
-theorem state_of_free (hν : IsFreeBoundaryState betaChi ν) :
-    PhaseDiagram.Threshold.BoundaryState betaChi ν :=
-  free_unique hν free_at_chi ▸ state_at_chi
+instance : IsBoundaryPhase betaChi := ⟨state_at_chi⟩
 
-theorem not_summable (hν : IsFreeBoundaryState betaChi ν) :
+/-- Zero magnetization and a divergent susceptibility suffice at any
+positive inverse temperature. -/
+theorem boundaryPhase_of_divergent (hb : 0 < β) (hm : spontaneousMagnetization 2 β = 0)
+    (hν : IsFreeBoundaryState β ν) (hs : ¬ Summable (twoPoint ν)) : IsBoundaryPhase β := by
+  have he := XY.freeState_eq_isotropic hb.le (uniqueIsotropic_two hb)
+  rw [free_unique hν (XY.freeState_free hb.le),he] at hs
+  exact ⟨he ▸ PhaseDiagram.Threshold.boundary_state (by decide)
+    ((PhaseDiagram.Threshold.unbounded_iff (by decide)).mpr ⟨hb,hs⟩) hm⟩
+
+variable [IsBoundaryPhase β]
+
+theorem beta_pos : 0 < β := IsBoundaryPhase.state.pos
+
+theorem free_boundary : IsFreeBoundaryState β (XY.freeState β) :=
+  XY.freeState_free beta_pos.le
+
+theorem state_of_free (hν : IsFreeBoundaryState β ν) :
+    PhaseDiagram.Threshold.BoundaryState β ν :=
+  free_unique hν free_boundary ▸ IsBoundaryPhase.state
+
+theorem not_summable (hν : IsFreeBoundaryState β ν) :
     ¬ Summable (twoPoint ν) :=
   (state_of_free hν).divergent
 
-end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Threshold
+end Threshold
+end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian

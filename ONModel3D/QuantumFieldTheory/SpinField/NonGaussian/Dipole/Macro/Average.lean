@@ -14,9 +14,10 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole.Mac
 
 open MeasureTheory StatisticalMechanics.PhaseDiagram
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {l : ℕ} {x y : Site}
+variable {β : ℝ} [IsBoundaryPhase β]
+  {ν : ProbabilityMeasure (SpinConfiguration 2)} {l : ℕ} {x y : Site}
 
-theorem sum_block_le (hν : IsFreeBoundaryState betaChi ν) (r : ℕ) {D : Finset Site}
+theorem sum_block_le (hν : IsFreeBoundaryState β ν) (r : ℕ) {D : Finset Site}
     (h : ∀ x ∈ D, ∀ y ∈ D, x-y ∈ box l) :
     (∑ x ∈ D, ∑ y ∈ D, block ν r x y) ≤
       9 * Charge.variance ν r * (D.card * Charge.mass ν l) := by
@@ -45,7 +46,7 @@ private theorem short (hx : x ∈ box (l/6)) (hy : y ∈ box (l/6)) :
     have := h i
     omega
 
-private theorem inner (hν : IsFreeBoundaryState betaChi ν) (r : ℕ)
+private theorem inner (hν : IsFreeBoundaryState β ν) (r : ℕ)
     (hx : x ∈ box (l/6)) (hy : y ∈ box (l/6)) :
     block ν r 0 (Pi.single 0 (l : ℤ)) ≤ 64 * block ν (r+5*l) x y := by
   refine (axis_block hν (short hx hy).1 r).trans (mul_le_mul_of_nonneg_left
@@ -62,7 +63,7 @@ def averageConstant : ℝ := 64 * 9 * 11^3
 
 theorem averageConstant_pos : 0 < averageConstant := by unfold averageConstant; positivity
 
-theorem axis_average (hν : IsFreeBoundaryState betaChi ν) (r l : ℕ) :
+theorem axis_average (hν : IsFreeBoundaryState β ν) (r l : ℕ) :
     block ν r 0 (Pi.single 0 (l : ℤ)) ≤
       averageConstant * Charge.variance ν (r+5*l) * harmonic ν l := by
   let D := box (l/6)

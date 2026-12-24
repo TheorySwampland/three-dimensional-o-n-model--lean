@@ -12,7 +12,8 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole.Ref
 
 open MeasureTheory StatisticalMechanics.PhaseDiagram
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {x y : Site} {l : ℕ}
+variable {β : ℝ} [IsBoundaryPhase β]
+  {ν : ProbabilityMeasure (SpinConfiguration 2)} {x y : Site} {l : ℕ}
 
 /-- A function whose support and reflected norm are controlled from
 both sides. The width parameter is twice the distance to the plane. -/
@@ -25,7 +26,7 @@ structure LocalBound (ν : ProbabilityMeasure (SpinConfiguration 2))
 
 variable {F G : SpinConfiguration 2 → ℂ} {b c : ℝ}
 
-private theorem ordered (hν : IsFreeBoundaryState betaChi ν) (i : Fin 3)
+private theorem ordered (hν : IsFreeBoundaryState β ν) (i : Fin 3)
     (hxy : (l : ℤ) ≤ y i - x i)
     (hf : LocalBound ν x l F b) (hg : LocalBound ν y l G c) :
     realPair ν F G ^ 2 ≤ b*c := by
@@ -53,7 +54,7 @@ private theorem ordered (hν : IsFreeBoundaryState betaChi ν) (i : Fin 3)
     hA hAs hB hBs hf.continuous hFl hg.continuous hGl).trans
       (mul_le_mul hf' hg' hq (hp.trans hf'))
 
-theorem LocalBound.pair (hν : IsFreeBoundaryState betaChi ν) (i : Fin 3)
+theorem LocalBound.pair (hν : IsFreeBoundaryState β ν) (i : Fin 3)
     (hxy : l ≤ (y i - x i).natAbs)
     (hf : LocalBound ν x l F b) (hg : LocalBound ν y l G c) :
     realPair ν F G ^ 2 ≤ b*c := by
@@ -62,7 +63,7 @@ theorem LocalBound.pair (hν : IsFreeBoundaryState betaChi ν) (i : Fin 3)
   · rw [realPair_comm, mul_comm]
     exact ordered hν i (by omega) hg hf
 
-theorem bound_single (hν : IsFreeBoundaryState betaChi ν) (x : Site) (l : ℕ) :
+theorem bound_single (hν : IsFreeBoundaryState β ν) (x : Site) (l : ℕ) :
     LocalBound ν x l (single x) (Threshold.axial ν l) where
   continuous := continuous_single _
   support := by
@@ -75,7 +76,7 @@ theorem bound_single (hν : IsFreeBoundaryState betaChi ν) (x : Site) (l : ℕ)
 def squareBound (ν : ProbabilityMeasure (SpinConfiguration 2)) (l : ℕ) : ℝ :=
   Macro.averageConstant * Charge.variance ν (7*l) * harmonic ν l
 
-theorem bound_dressed (hν : IsFreeBoundaryState betaChi ν) {D : Finset Site}
+theorem bound_dressed (hν : IsFreeBoundaryState β ν) {D : Finset Site}
     (h : ∀ u ∈ D, u-x ∈ box (l/2)) :
     LocalBound ν x l (dressed x D) (squareBound ν l) where
   continuous := continuous_dressed _ _
@@ -92,7 +93,7 @@ theorem bound_dressed (hν : IsFreeBoundaryState betaChi ν) {D : Finset Site}
     dsimp only at hu
     rwa [hl,show l+6*l = 7*l by omega] at hu
 
-theorem near_sq (hν : IsFreeBoundaryState betaChi ν) (i : Fin 3)
+theorem near_sq (hν : IsFreeBoundaryState β ν) (i : Fin 3)
     (hxy : l ≤ (y i - x i).natAbs) {D : Finset Site}
     (h : ∀ u ∈ D, u-x ∈ box (l/2)) :
     (∑ u ∈ D, Bridge.fourPoint ν x x y u)^2 ≤
@@ -100,7 +101,7 @@ theorem near_sq (hν : IsFreeBoundaryState betaChi ν) (i : Fin 3)
   rw [← pair_window]
   exact (bound_dressed hν h).pair hν i hxy (bound_single hν y l)
 
-theorem two_windows (hν : IsFreeBoundaryState betaChi ν) (i : Fin 3)
+theorem two_windows (hν : IsFreeBoundaryState β ν) (i : Fin 3)
     (hxy : l ≤ (y i - x i).natAbs) {D E : Finset Site}
     (hD : ∀ u ∈ D, u-x ∈ box (l/2)) (hE : ∀ v ∈ E, v-y ∈ box (l/2)) :
     (∑ u ∈ D, ∑ v ∈ E, mixed ν x y v u) ≤ squareBound ν l := by

@@ -17,10 +17,10 @@ open Bridge.Arm (IsVisit)
 open Budget (dyadicLog)
 open ArmLoss (Good)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {P : Site → ℝ}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)} {P : Site → ℝ}
   {F : Spacing → SpinConfiguration 2 → Field 2} {δ : ℝ}
 
-theorem near (hν : IsFreeBoundaryState betaChi ν) (hp : IsVisit betaChi P)
+theorem near (hν : IsFreeBoundaryState β ν) (hp : IsVisit β P)
     (hw : WindowBound ν) (hF : IsNormalized ν F) (hW : VanishingFourth ν F)
     (hδ : 0 < δ) :
     ∃ k : ℝ, 0 < k ∧ ∀ M : ℕ, 0 < M → ∃ B : ℕ, ∀ i j : ℕ,
@@ -33,8 +33,8 @@ theorem near (hν : IsFreeBoundaryState betaChi ν) (hp : IsVisit betaChi P)
   refine ⟨gain a c d (d/2),gain_pos ha hc hd (half_pos hd),?_⟩
   intro M _
   have hn (o z x y : Site) : 0 ≤ Bridge.deficit ν o z x y := by
-    rw [free_unique hν free_at_chi]
-    exact Bridge.deficit_nonneg betaChi_pos.le o z x y
+    rw [free_unique hν free_boundary]
+    exact Bridge.deficit_nonneg beta_pos.le o z x y
   have hsmall := Average.eventually_small hn (Average.deficit_shift hν) (boxSum_pos hν)
     (Charge.boxDeficit_three hν hF hW) M hc hb (show 0 < (d*a)^2/2 by positivity)
   have ht : Tendsto (fun n : ℕ => (2:ℕ)^n) atTop atTop :=
@@ -78,7 +78,7 @@ theorem near (hν : IsFreeBoundaryState betaChi ν) (hp : IsVisit betaChi P)
   exact window_gain hν hp hw hθ' ha hc hd (half_pos hd) zero_le_one le_rfl hu huv hg'
     (hT x hx).norm_lower (hT y hy).norm_lower hyl hcard hs (by rw [mul_one]; exact hl')
 
-theorem steps (hν : IsFreeBoundaryState betaChi ν) (hp : IsVisit betaChi P)
+theorem steps (hν : IsFreeBoundaryState β ν) (hp : IsVisit β P)
     (hw : WindowBound ν) (hF : IsNormalized ν F) (hW : VanishingFourth ν F) :
     ArmLoss.Steps (dyadicLog (boxSum ν)) (visitLog ν P) (axialLog ν P) :=
   fun _ hδ _ => of_estimates hν hp.pos hδ (far hν hp hw hδ) (near hν hp hw hF hW hδ)

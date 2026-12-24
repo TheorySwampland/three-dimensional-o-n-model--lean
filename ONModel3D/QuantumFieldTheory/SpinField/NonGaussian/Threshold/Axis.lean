@@ -16,19 +16,19 @@ open MeasureTheory ProbabilityTheory StatisticalMechanics StatisticalMechanics.P
 open Critical (spinSignal spinSignal_local)
 open QFTInfra.LatticeMaximalCorrelation (Normal IsReflectionPositiveState axisReflection)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
 /-- The full spin correlation at distance r on the first coordinate axis. -/
 def axial (ν : ProbabilityMeasure (SpinConfiguration 2)) (r : ℕ) : ℝ :=
   twoPoint ν (Pi.single 0 (r : ℤ))
 
-theorem reflected (hν : IsFreeBoundaryState betaChi ν) :
+theorem reflected (hν : IsFreeBoundaryState β ν) :
     IsReflectionPositiveState ν.toMeasure ∧ Critical.IsSpinSymmetric ν ∧
       Critical.HasPositiveSpinMoments ν := by
   have h := state_of_free hν
   exact PhaseDiagram.Threshold.signed_input h.pos h.zero h.stationary h.gibbs
 
-theorem axial_nonneg (hν : IsFreeBoundaryState betaChi ν) (r : ℕ) :
+theorem axial_nonneg (hν : IsFreeBoundaryState β ν) (r : ℕ) :
     0 ≤ axial ν r := twoPoint_nonneg hν _
 
 private theorem mirror_sub (x : Site) (i : Fin 3) (k : ℤ) :
@@ -42,7 +42,7 @@ private theorem mirror_sub (x : Site) (i : Fin 3) (k : ℤ) :
   · simp [axisReflection,h]
 
 /-- Reflect the two sites separately in a plane lying between them. -/
-theorem twoPoint_sq_le_mirror (hν : IsFreeBoundaryState betaChi ν)
+theorem twoPoint_sq_le_mirror (hν : IsFreeBoundaryState β ν)
     (x : Site) (i : Fin 3) {k : ℤ} (hk : 0 ≤ k) (hx : k ≤ 2 * x i) :
     twoPoint ν x ^ 2 ≤
       twoPoint ν (Pi.single i (2 * x i - k)) * twoPoint ν (Pi.single i k) := by
@@ -65,7 +65,7 @@ theorem twoPoint_sq_le_mirror (hν : IsFreeBoundaryState betaChi ν)
     spinTwoPoint_neg hr.stationary] at h
   exact h
 
-theorem axial_antitone (hν : IsFreeBoundaryState betaChi ν) : Antitone (axial ν) := by
+theorem axial_antitone (hν : IsFreeBoundaryState β ν) : Antitone (axial ν) := by
   obtain ⟨hr,hs,_⟩ := reflected hν
   have h := (Normal.axis 0).pair_antitone hr (k := 0) (Set.finite_singleton (0 : Site))
     (Set.singleton_subset_iff.mpr (show (0 : ℤ) ≤ (Normal.axis 0).ht 0 by simp))
@@ -76,14 +76,14 @@ theorem axial_antitone (hν : IsFreeBoundaryState betaChi ν) : Antitone (axial 
   simp only [Pi.zero_apply,mul_zero,zero_sub,neg_neg] at he
   exact he
 
-theorem axial_logConvex (hν : IsFreeBoundaryState betaChi ν) (m n : ℕ) :
+theorem axial_logConvex (hν : IsFreeBoundaryState β ν) (m n : ℕ) :
     axial ν (m+n) ^ 2 ≤ axial ν m * axial ν (m+2*n) := by
   have h := twoPoint_sq_le_mirror hν (Pi.single 0 ((m+n : ℕ) : ℤ)) 0
     (Int.natCast_nonneg m) (by rw [Pi.single_eq_same]; omega)
   rw [Pi.single_eq_same,show (2 : ℤ) * ↑(m+n) - m = ↑(m+2*n) by omega,mul_comm] at h
   exact h
 
-theorem axial_eq (hν : IsFreeBoundaryState betaChi ν) (i : Fin 3) (r : ℕ) :
+theorem axial_eq (hν : IsFreeBoundaryState β ν) (i : Fin 3) (r : ℕ) :
     twoPoint ν (Pi.single i (r : ℤ)) = axial ν r := by
   have hc : Critical.HasCubicSymmetry ν := (reflected hν).1.cubic
   have he : (fun j => (Pi.single i (r : ℤ) : Site) (Equiv.swap 0 i j)) =
@@ -98,7 +98,7 @@ theorem axial_eq (hν : IsFreeBoundaryState betaChi ν) (i : Fin 3) (r : ℕ) :
   rw [he] at h
   exact h.symm
 
-theorem twoPoint_le_axial (hν : IsFreeBoundaryState betaChi ν) (x : Site) (i : Fin 3) :
+theorem twoPoint_le_axial (hν : IsFreeBoundaryState β ν) (x : Site) (i : Fin 3) :
     twoPoint ν x ≤ axial ν (x i).natAbs := by
   have ha (y : Site) (hy : 0 ≤ y i) : twoPoint ν y ≤ axial ν (y i).natAbs := by
     have h := twoPoint_sq_le_mirror hν y i hy (by omega)
@@ -112,14 +112,14 @@ theorem twoPoint_le_axial (hν : IsFreeBoundaryState betaChi ν) (x : Site) (i :
       Int.natAbs_neg] at he
     exact he
 
-theorem twoPoint_le_axial_of_notMem (hν : IsFreeBoundaryState betaChi ν)
+theorem twoPoint_le_axial_of_notMem (hν : IsFreeBoundaryState β ν)
     {x : Site} {r : ℕ} (hx : x ∉ box r) : twoPoint ν x ≤ axial ν r := by
   obtain ⟨i,hi⟩ : ∃ i, r < (x i).natAbs := by
     by_contra! h
     exact hx (Fintype.mem_piFinset.mpr fun i => Finset.mem_Icc.mpr (by specialize h i; omega))
   exact (twoPoint_le_axial hν x i).trans (axial_antitone hν hi.le)
 
-theorem axial_upper (hν : IsFreeBoundaryState betaChi ν) {r : ℕ} (hr : 0 < r) :
+theorem axial_upper (hν : IsFreeBoundaryState β ν) {r : ℕ} (hr : 0 < r) :
     axial ν r ≤ Critical.pointDecayConstant * boxSum ν r / (r : ℝ)^3 := by
   obtain ⟨h,hσ,_⟩ := reflected hν
   refine Critical.spinTwoPoint_decay h hσ (twoPoint_nonneg hν) hr ?_

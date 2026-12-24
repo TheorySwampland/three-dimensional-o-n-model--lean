@@ -13,7 +13,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Sep
 
 open MeasureTheory StatisticalMechanics StatisticalMechanics.PhaseDiagram XY XY.Current
 
-variable {I E : Type} [Fintype E]
+variable {β : ℝ} [IsBoundaryPhase β] {I E : Type} [Fintype E]
 
 def character (p : Charge I) : C(I → Circle,ℝ) :=
   ⟨fun x => re (p x),continuous_re.comp (map_continuous p)⟩
@@ -50,23 +50,25 @@ abbrev Counts (L : Finset LatticeBond) := Arrow ↥L → ℕ
 def sector (L : Finset LatticeBond) (m : Counts L) : Charge Site :=
   monomial (direction (bond L)) m
 
-def half (L : Finset LatticeBond) : ↥L → ℝ := fun _ => betaChi / 2
+variable (β) in
+def half (L : Finset LatticeBond) : ↥L → ℝ := fun _ => β / 2
 
+variable (β) in
 def factor {L : Finset LatticeBond} (m : Counts L) : ℝ :=
-  Current.weight (rate (half L)) m
+  Current.weight (rate (half β L)) m
 
-theorem factor_pos {L : Finset LatticeBond} (m : Counts L) : 0 < factor m := by
-  have hb := Threshold.betaChi_pos
+theorem factor_pos {L : Finset LatticeBond} (m : Counts L) : 0 < factor β m := by
+  have hb := Threshold.beta_pos (β := β)
   unfold factor Current.weight rate half
   exact Finset.prod_pos fun _ _ => by positivity
 
 theorem abs_negative {L : Finset LatticeBond} (m : Counts L) :
-    |Current.weight (rate (-half L)) m| = factor m := by
-  have hb := Threshold.betaChi_pos
+    |Current.weight (rate (-half β L)) m| = factor β m := by
+  have hb := Threshold.beta_pos (β := β)
   rw [factor,Current.weight,Current.weight,Finset.abs_prod]
   refine Finset.prod_congr rfl fun a _ => ?_
   rw [abs_div,abs_pow,abs_of_pos (by positivity : (0:ℝ) < (m a).factorial)]
-  simp only [rate,Pi.neg_apply,neg_div,abs_neg,abs_of_pos (show 0 < half L a.1 / 2
+  simp only [rate,Pi.neg_apply,neg_div,abs_neg,abs_of_pos (show 0 < half β L a.1 / 2
     from by unfold half; positivity)]
 
 def field : C(SpinConfiguration 2,Site → Circle) :=
@@ -83,29 +85,32 @@ theorem law_apply (ν : ProbabilityMeasure (SpinConfiguration 2)) (F : C(Site �
 theorem law_charge (ν : ProbabilityMeasure (SpinConfiguration 2)) (p : Charge Site) :
     law ν (character p) = Dipole.corr ν p := by rw [law_apply]; rfl
 
+variable (β) in
 def weakened (ν : ProbabilityMeasure (SpinConfiguration 2)) (L : Finset LatticeBond)
-    (p : Charge Site) : ℝ := law ν (character p * interaction (bond L) (-half L))
+    (p : Charge Site) : ℝ := law ν (character p * interaction (bond L) (-half β L))
 
+omit [IsBoundaryPhase β] in
 theorem remove (ν : ProbabilityMeasure (SpinConfiguration 2)) (L : Finset LatticeBond)
     (p : Charge Site) :
-    HasSum (fun m => Current.weight (rate (-half L)) m * Dipole.corr ν (p * sector L m))
-      (weakened ν L p) := by
+    HasSum (fun m => Current.weight (rate (-half β L)) m * Dipole.corr ν (p * sector L m))
+      (weakened β ν L p) := by
   simp_rw [← law_charge]
-  exact expansion (bond L) (-half L) p (law ν)
+  exact expansion (bond L) (-half β L) p (law ν)
 
+omit [IsBoundaryPhase β] in
 theorem return_bonds (ν : ProbabilityMeasure (SpinConfiguration 2)) (L : Finset LatticeBond)
     (p : Charge Site) :
-    HasSum (fun m => factor m * weakened ν L (p * sector L m)) (Dipole.corr ν p) := by
-  let W := interaction (bond L) (-half L)
+    HasSum (fun m => factor β m * weakened β ν L (p * sector L m)) (Dipole.corr ν p) := by
+  let W := interaction (bond L) (-half β L)
   let T := (law ν).comp (ContinuousLinearMap.mul ℝ C(Site → Circle,ℝ) W)
-  have he : W * interaction (bond L) (half L) = 1 := by
+  have he : W * interaction (bond L) (half β L) = 1 := by
     ext x
     simp only [W,interaction,ContinuousMap.mul_apply,ContinuousMap.coe_mk,angleWeight,
       Pi.neg_apply,neg_mul,Finset.sum_neg_distrib,← Real.exp_add,neg_add_cancel,Real.exp_zero,
       ContinuousMap.one_apply]
-  have h := expansion (bond L) (half L) p T
+  have h := expansion (bond L) (half β L) p T
   have ht (f) : T f = law ν (f * W) := congrArg (law ν) (mul_comm W f)
-  simp only [ht,mul_assoc,mul_comm (interaction (bond L) (half L)) W,he,mul_one,law_charge] at h
+  simp only [ht,mul_assoc,mul_comm (interaction (bond L) (half β L)) W,he,mul_one,law_charge] at h
   exact h
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Separation

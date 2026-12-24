@@ -14,7 +14,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole.Mix
 open MeasureTheory StatisticalMechanics.PhaseDiagram
 open scoped ComplexConjugate
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
 def insertPair (D : Finset Site) (q : Site → XY.Charge Site) (T : XY.Charge Site → ℝ)
     (p : XY.Charge Site) : ℝ :=
@@ -23,7 +23,7 @@ def insertPair (D : Finset Site) (q : Site → XY.Charge Site) (T : XY.Charge Si
 def power (ν : ProbabilityMeasure (SpinConfiguration 2)) (D E : Finset Site) (n : ℕ) : ℝ :=
   insertPair E (fun x => XY.evaluation x ^ 2) ((insertPair D XY.evaluation)^[n] (corr ν)) 1
 
-theorem power_zero (hν : IsFreeBoundaryState betaChi ν) (D E : Finset Site) :
+theorem power_zero (hν : IsFreeBoundaryState β ν) (D E : Finset Site) :
     power ν D E 0 = ∑ x ∈ E, ∑ y ∈ E, Charge.kernel ν (x-y) := by
   simp only [power, insertPair, Function.iterate_zero_apply, one_mul]
   refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_

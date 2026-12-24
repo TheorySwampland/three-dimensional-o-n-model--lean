@@ -17,7 +17,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Charge.Low
 open MeasureTheory StatisticalMechanics StatisticalMechanics.PhaseDiagram
 open scoped ComplexConjugate
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
 def row (ν : ProbabilityMeasure (SpinConfiguration 2)) (R : ℕ) (x : Site) : ℝ :=
   ∑ i ∈ box R, twoPoint ν (i-x)
@@ -28,23 +28,23 @@ def cost (ν : ProbabilityMeasure (SpinConfiguration 2)) (R : ℕ) (x y : Site) 
 def leg (ν : ProbabilityMeasure (SpinConfiguration 2)) (R : ℕ) (x y : Site) : ℝ :=
   ∑ i ∈ box R, Bridge.fourPoint ν x x y i
 
-theorem row_nonneg (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) (x : Site) :
+theorem row_nonneg (hν : IsFreeBoundaryState β ν) (R : ℕ) (x : Site) :
     0 ≤ row ν R x := Finset.sum_nonneg fun _ _ => Threshold.twoPoint_nonneg hν _
 
-theorem cost_nonneg (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) (x y : Site) :
+theorem cost_nonneg (hν : IsFreeBoundaryState β ν) (R : ℕ) (x y : Site) :
     0 ≤ cost ν R x y := by
-  rw [free_unique hν Threshold.free_at_chi]
+  rw [free_unique hν Threshold.free_boundary]
   exact Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
-    Bridge.deficit_nonneg Threshold.betaChi_pos.le _ _ _ _
+    Bridge.deficit_nonneg Threshold.beta_pos.le _ _ _ _
 
-theorem leg_nonneg (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) (x y : Site) :
+theorem leg_nonneg (hν : IsFreeBoundaryState β ν) (R : ℕ) (x y : Site) :
     0 ≤ leg ν R x y := by
   apply Finset.sum_nonneg
   intro i _
   rw [Bridge.fourPoint_swap]
   exact Encounter.point_fusion_nonneg hν _ _ _
 
-theorem kernel_eq_corr (hν : IsFreeBoundaryState betaChi ν) (x y : Site) :
+theorem kernel_eq_corr (hν : IsFreeBoundaryState β ν) (x y : Site) :
     kernel ν (x-y) =
       Dipole.corr ν (XY.evaluation x ^ 2 / XY.evaluation y ^ 2) := by
   rw [← integral_kernel hν]
@@ -53,7 +53,7 @@ theorem kernel_eq_corr (hν : IsFreeBoundaryState betaChi ν) (x y : Site) :
   rw [div_pow]
   rfl
 
-theorem exchange (hν : IsFreeBoundaryState betaChi ν) (x y i j : Site) :
+theorem exchange (hν : IsFreeBoundaryState β ν) (x y i j : Site) :
     kernel ν (x-y) * Bridge.fourPoint ν x i y j ≤
       twoPoint ν (x-y) * Dipole.mixed ν x y i j +
         Bridge.fourPoint ν x x y j * Bridge.fourPoint ν y y x i := by
@@ -61,9 +61,9 @@ theorem exchange (hν : IsFreeBoundaryState betaChi ν) (x y i j : Site) :
       ∫ σ, XY.re (XY.point (σ x) / XY.point (σ y) * (XY.point (σ i) / XY.point (σ j)))
         ∂ν.toMeasure := by
     simp only [Bridge.fourPoint, div_mul_div_comm]
-  rw [he, kernel_eq_corr hν, ← Dipole.corr_dipole hν, free_unique hν Threshold.free_at_chi]
+  rw [he, kernel_eq_corr hν, ← Dipole.corr_dipole hν, free_unique hν Threshold.free_boundary]
   simp only [Bridge.fourPoint,← sq]
-  exact Bridge.freeState_six_le Threshold.betaChi_pos.le x y i j
+  exact Bridge.freeState_six_le Threshold.beta_pos.le x y i j
 
 theorem mixed_sum (ν : ProbabilityMeasure (SpinConfiguration 2)) (R : ℕ) (x y : Site) :
     mixed ν R x y = weight ν R ^ 2 *
@@ -97,7 +97,7 @@ theorem mixed_sum (ν : ProbabilityMeasure (SpinConfiguration 2)) (R : ℕ) (x y
   simp only [mixed,window,norm_mul,mul_pow,Complex.norm_real,Real.norm_eq_abs,sq_abs,
     mul_assoc,integral_const_mul,A,z,div_pow]
 
-theorem kernel_le_mixed (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) (x y : Site) :
+theorem kernel_le_mixed (hν : IsFreeBoundaryState β ν) (R : ℕ) (x y : Site) :
     kernel ν (x-y) ≤ mixed ν R x y := by
   have h (i j : Site) :
       2 * kernel ν (x-y) * spinTwoPoint ν (j-i) ≤

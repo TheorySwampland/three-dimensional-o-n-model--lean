@@ -90,7 +90,7 @@ theorem site_free (hν : IsFreeBoundaryState betaChi ν) (hρ : 0 ≤ ρ) (hρ' 
   have hone (y : Site) (hy : y ∈ frame 0 v) : P ≤ ∑ a ∈ D, ∑ b ∈ D, fourPoint ν y y a b / 2 := by
     have ht (a b : Site) : fourPoint ν 0 0 a b = fourPoint ν y y (a+y) (b+y) := by
       rw [StatisticalMechanics.free_unique hν free_at_chi]
-      have := Residence.fourPoint_translate 0 0 a b y
+      have := Residence.fourPoint_translate (β := betaChi) 0 0 a b y
       rw [zero_add] at this
       exact this.symm
     calc P = ∑ a ∈ box (32*2^v), ∑ b ∈ box (32*2^v), fourPoint ν y y (a+y) (b+y) / 2 := by simp only [P,ht]

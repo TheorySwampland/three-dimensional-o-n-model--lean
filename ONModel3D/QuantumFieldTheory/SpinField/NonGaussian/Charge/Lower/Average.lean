@@ -11,12 +11,13 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Charge.Low
 
 open MeasureTheory
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {R M : ℕ} {D E : Finset Site}
+variable {β : ℝ} [IsBoundaryPhase β]
+  {ν : ProbabilityMeasure (SpinConfiguration 2)} {R M : ℕ} {D E : Finset Site}
 
 def productCov (ν : ProbabilityMeasure (SpinConfiguration 2)) (R : ℕ) (D E : Finset Site) : ℝ :=
   cov ν (square ν R) (fun σ => average ν R D σ * average ν R E σ)
 
-theorem sum_mixed_sub (hν : IsFreeBoundaryState betaChi ν) (hs : Separated ν M R D E) :
+theorem sum_mixed_sub (hν : IsFreeBoundaryState β ν) (hs : Separated ν M R D E) :
     (∑ x ∈ D, ∑ y ∈ E, (mixed ν R x y - kernel ν (x-y))) =
     4 * (mass ν R / (box R).card) * D.card * E.card * productCov ν R D E := by
   have hd : 0 < (D.card : ℝ) := Nat.cast_pos.mpr hs.left_pos
@@ -24,7 +25,7 @@ theorem sum_mixed_sub (hν : IsFreeBoundaryState betaChi ν) (hs : Separated ν 
   have hb := scale_pos hν R
   rw [productCov,cov_square_average_mul hν,← scale_sq hν,mul_div_cancel₀ _ (by positivity)]
 
-theorem cost_le (hν : IsFreeBoundaryState betaChi ν) (hs : Separated ν M R D E) :
+theorem cost_le (hν : IsFreeBoundaryState β ν) (hs : Separated ν M R D E) :
     (∑ x ∈ D, ∑ y ∈ E, cost ν R x y) ≤ 2 * variance ν R ^ 2 * gap ν R := by
   rw [← sum_cost hν]
   have hh (x : Site) := Finset.sum_le_sum_of_subset_of_nonneg hs.right
@@ -33,7 +34,7 @@ theorem cost_le (hν : IsFreeBoundaryState betaChi ν) (hs : Separated ν M R D 
     (Finset.sum_le_sum_of_subset_of_nonneg hs.left fun _ _ _ =>
       Finset.sum_nonneg fun _ _ => cost_nonneg hν _ _ _)
 
-theorem summed (hν : IsFreeBoundaryState betaChi ν) (hs : Separated ν M R D E)
+theorem summed (hν : IsFreeBoundaryState β ν) (hs : Separated ν M R D E)
     {A : ℝ} (hA : 0 < A)
     (hleg : ∀ x ∈ D, ∀ y ∈ E, leg ν R y x ≤ A * boxSum ν R * scale ν R) :
     (D.card : ℝ) * (E.card * (mass ν R / (box R).card * (boxSum ν R)^2 / 128)) ≤

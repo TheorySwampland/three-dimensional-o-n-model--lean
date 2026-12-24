@@ -12,6 +12,8 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole.Lab
 
 open MeasureTheory
 
+variable {β : ℝ} [IsBoundaryPhase β]
+
 def Far (r : ℕ) (x y : Site) : Prop := (r:ℝ) ≤ dist x y
 
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {r s : ℕ} {x y : Site}
@@ -32,7 +34,7 @@ theorem Far.shift {L : ℕ} (h : Far ((L+1)*s) x y) {z : Site} (hz : z ∈ box s
   push_cast at h ⊢
   linarith only [dist_triangle x (x+z) y, hd, h]
 
-theorem far_magnetic (hν : IsFreeBoundaryState betaChi ν) {ε : ℝ} (he : 0 < ε) :
+theorem far_magnetic (hν : IsFreeBoundaryState β ν) {ε : ℝ} (he : 0 < ε) :
     ∃ L : ℕ, 0 < L ∧ ∀ s : ℕ, 0 < s → ∀ x y, Far (L*s) x y →
       twoPoint ν (x-y) ≤ ε * magnetic ν s := by
   obtain ⟨A,hA,ha⟩ := magnetic_scale hν
@@ -50,7 +52,7 @@ theorem far_magnetic (hν : IsFreeBoundaryState betaChi ν) {ε : ℝ} (he : 0 <
   have hi := (div_lt_iff₀ he).mp hl
   exact (mul_le_mul_of_nonneg_right hi.le (Nat.cast_nonneg s)).trans_eq (by ring)
 
-theorem far_pair (hν : IsFreeBoundaryState betaChi ν) {ε : ℝ} (he : 0 < ε) :
+theorem far_pair (hν : IsFreeBoundaryState β ν) {ε : ℝ} (he : 0 < ε) :
     ∃ L : ℕ, 2 ≤ L ∧ ∀ s : ℕ, 0 < s → ∀ x y, Far (L*s) x y →
       reading ν s 1 [.fixed x] [.fixed y] ≤ ε * magnetic ν s ∧
       reading ν s 1 [.window x] [.fixed y] ≤ ε * magnetic ν s := by

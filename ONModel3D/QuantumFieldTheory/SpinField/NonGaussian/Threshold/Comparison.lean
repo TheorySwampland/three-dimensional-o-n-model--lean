@@ -13,6 +13,8 @@ open MeasureTheory
 open Budget (dyadicLog IsRecord)
 open Critical (pointDecayConstant pointDecayConstant_pos)
 
+variable {β : ℝ} [IsBoundaryPhase β]
+
 /-- A midpoint inequality extends one lower estimate to any fixed
 multiple, using only the upper estimate at half the initial radius. -/
 theorem propagate_lower {g : ℕ → ℝ} (hg : ∀ n, 0 ≤ g n) (hm : Antitone g)
@@ -44,7 +46,7 @@ theorem propagate_lower {g : ℕ → ℝ} (hg : ∀ n, 0 ≤ g n) (hm : Antitone
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
 /-- Uniform comparison at a fixed integer multiple of the outer radius. -/
-theorem axial_lower_record (hν : IsFreeBoundaryState betaChi ν) (L : ℕ) :
+theorem axial_lower_record (hν : IsFreeBoundaryState β ν) (L : ℕ) :
     ∃ c : ℝ, 0 < c ∧ ∀ j : ℕ, 3 ≤ j → IsRecord (dyadicLog (boxSum ν)) (5 / 6) j →
       c * (boxSum ν (2^j) / (2 : ℝ)^(3*j)) ≤ axial ν (L * 2^j) := by
   have hC := pointDecayConstant_pos
@@ -65,7 +67,7 @@ theorem axial_lower_record (hν : IsFreeBoundaryState betaChi ν) (L : ℕ) :
   have hpos := boxSum_pos hν (8 * 2^k)
   exact h (2^k) _ (by positivity) (by simpa only [Nat.cast_ofNat] using hu) hl
 
-theorem axial_lower (hν : IsFreeBoundaryState betaChi ν) :
+theorem axial_lower (hν : IsFreeBoundaryState β ν) :
     ∃ c : ℝ, 0 < c ∧ ∀ j : ℕ, 3 ≤ j → IsRecord (dyadicLog (boxSum ν)) (5 / 6) j →
       c * (boxSum ν (2^j) / (2 : ℝ)^(3*j)) ≤ axial ν (2^j) := by
   simpa only [one_mul] using axial_lower_record hν 1

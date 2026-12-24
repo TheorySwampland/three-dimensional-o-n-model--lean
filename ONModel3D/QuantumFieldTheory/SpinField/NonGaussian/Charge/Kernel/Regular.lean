@@ -13,9 +13,10 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Charge
 
 open Filter MeasureTheory
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {R r N : ℕ} {ε C : ℝ}
+variable {β : ℝ} [IsBoundaryPhase β]
+  {ν : ProbabilityMeasure (SpinConfiguration 2)} {R r N : ℕ} {ε C : ℝ}
 
-theorem axial_lower_of_half (hν : IsFreeBoundaryState betaChi ν) (hr : r ≤ R)
+theorem axial_lower_of_half (hν : IsFreeBoundaryState β ν) (hr : r ≤ R)
     (h : mass ν r ≤ mass ν R / 2) :
     mass ν R / (box R).card / 2 ≤ axial ν r := by
   have hs := Finset.sum_sdiff (f := kernel ν) (Critical.Cut.box_subset hr)
@@ -29,7 +30,7 @@ theorem axial_lower_of_half (hν : IsFreeBoundaryState betaChi ν) (hr : r ≤ R
   rw [div_right_comm,div_le_iff₀ (Nat.cast_pos.mpr (Cube.card_pos R))]
   linarith only [hs,ht,h]
 
-theorem Regular.half (h : Regular (mass ν) ε C R) (hν : IsFreeBoundaryState betaChi ν)
+theorem Regular.half (h : Regular (mass ν) ε C R) (hν : IsFreeBoundaryState β ν)
     (hε : 0 < ε) (hC : 1 ≤ C) (hN : 0 < N) (hpow : 2*C ≤ (N : ℝ)^ε)
     (hr : 0 < r) (hsmall : N*r ≤ R) : mass ν r ≤ mass ν R / 2 := by
   have hrR := (Nat.le_mul_of_pos_left r hN).trans hsmall
@@ -67,7 +68,7 @@ theorem exists_inner_radius (hN : 0 < N) (hR : 14*N ≤ R) :
     _ ≤ 2*r*(14*N) := Nat.mul_le_mul_right _ (by omega)
     _ = _ := by ring
 
-theorem axial_lower_regular (hν : IsFreeBoundaryState betaChi ν)
+theorem axial_lower_regular (hν : IsFreeBoundaryState β ν)
     (hε : 0 < ε) (hC : 1 ≤ C) :
     ∃ L : ℕ, 0 < L ∧ ∀ R, L ≤ R → Regular (mass ν) ε C R →
       ∃ r : ℕ, 0 < r ∧ 14*r ≤ R ∧ R ≤ L*r ∧

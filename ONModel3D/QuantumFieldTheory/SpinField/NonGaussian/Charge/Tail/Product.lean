@@ -13,7 +13,8 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Charge.Tai
 
 open MeasureTheory StatisticalMechanics.PhaseDiagram
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {R M : ℕ} {D E : Finset Site}
+variable {β : ℝ} [IsBoundaryPhase β]
+  {ν : ProbabilityMeasure (SpinConfiguration 2)} {R M : ℕ} {D E : Finset Site}
   {A ε C : ℝ}
 
 /-- The pointwise conclusion of the reflection argument (9), on this
@@ -25,7 +26,7 @@ def Across (ν : ProbabilityMeasure (SpinConfiguration 2)) (D E : Finset Site) (
         (XY.point (σ x') * XY.point (σ y')))^2) ∂ν.toMeasure) ≤
         A * (mass ν r / (box r).card) * (mass ν s / (box s).card)
 
-theorem pair_sum_le (hν : IsFreeBoundaryState betaChi ν) (he : 0 < ε) (hc : 1 ≤ C)
+theorem pair_sum_le (hν : IsFreeBoundaryState β ν) (he : 0 < ε) (hc : 1 ≤ C)
     (h : Regular (mass ν) ε C R) (hd : (box R).card ≤ M * D.card)
     (hs : ∀ x ∈ D, ∀ y ∈ D, x - y ∈ box R) :
     ∑ x ∈ D, ∑ x' ∈ D, envelope ν (x - x') ≤
@@ -45,7 +46,7 @@ theorem integral_product_le (h : Across ν D E A) :
     Finset.sum_le_sum fun y hy => Finset.sum_le_sum fun y' hy' => ?_
   exact h x hx x' hx' y hy y' hy' _ _ (radius_sub x x') (radius_sub y y')
 
-theorem complex_product_le (hν : IsFreeBoundaryState betaChi ν) (he : 0 < ε) (hc : 1 ≤ C)
+theorem complex_product_le (hν : IsFreeBoundaryState β ν) (he : 0 < ε) (hc : 1 ≤ C)
     (h : Regular (mass ν) ε C R) (hd : Separated ν M R D E) (ha : 0 ≤ A)
     (hp : Across ν D E A) :
     (∫ σ, ‖complexAverage ν R D σ * complexAverage ν R E σ‖^2 ∂ν.toMeasure) ≤
@@ -84,7 +85,7 @@ theorem real_le_complex (ν : ProbabilityMeasure (SpinConfiguration 2)) (R : ℕ
   exact mul_le_mul (average_sq_le ν R D σ) (average_sq_le ν R E σ) (sq_nonneg _) (sq_nonneg _)
 
 /-- (8) with an explicit constant independent of R, D and E. -/
-theorem product_le (hν : IsFreeBoundaryState betaChi ν) (he : 0 < ε) (hc : 1 ≤ C)
+theorem product_le (hν : IsFreeBoundaryState β ν) (he : 0 < ε) (hc : 1 ≤ C)
     (h : Regular (mass ν) ε C R) (hd : Separated ν M R D E) (ha : 0 ≤ A)
     (hp : Across ν D E A) :
     (∫ σ, (average ν R D σ)^2 * (average ν R E σ)^2 ∂ν.toMeasure) ≤

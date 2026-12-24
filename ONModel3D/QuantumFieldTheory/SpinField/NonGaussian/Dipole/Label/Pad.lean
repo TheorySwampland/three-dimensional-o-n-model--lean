@@ -12,7 +12,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole.Lab
 
 open MeasureTheory
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
 def pad (ν : ProbabilityMeasure (SpinConfiguration 2)) (s : ℕ) (Y : List Site) : ℝ :=
   reading ν s 1 (Y.map Slot.window) (Y.map Slot.fixed)
@@ -37,7 +37,7 @@ private theorem small_error (n : ℕ) {C ε : ℝ} (hc : 1 ≤ C) (he : 0 < ε) 
     _ ≤ B * (ε/B * a^(j+1)) := mul_le_mul_of_nonneg_right h (by positivity)
     _ = _ := by field_simp
 
-theorem add_dipole (hν : IsFreeBoundaryState betaChi ν) (n : ℕ)
+theorem add_dipole (hν : IsFreeBoundaryState β ν) (n : ℕ)
     {ε : ℝ} (he : 0 < ε) :
     ∃ L : ℕ, 2 ≤ L ∧ ∀ s : ℕ, 0 < s → ∀ (x : Site) (Y : List Site), Y.length ≤ n →
       (∀ y ∈ Y, Far (L*s) x y) →
@@ -72,7 +72,7 @@ theorem add_dipole (hν : IsFreeBoundaryState betaChi ν) (n : ℕ)
   rw [reading_flip,inv_one,reading_diagonal hν]
 
 private theorem induct_count {s n : ℕ} {ε : ℝ}
-    (hν : IsFreeBoundaryState betaChi ν)
+    (hν : IsFreeBoundaryState β ν)
     {R : ℕ}
     (h : ∀ (x : Site) (Y : List Site), Y.length ≤ n → (∀ y ∈ Y, Far R x y) →
       pad ν s Y * magnetic ν s ≤ pad ν s (x::Y) + ε * magnetic ν s ^ (Y.length+1))
@@ -89,7 +89,7 @@ private theorem induct_count {s n : ℕ} {ε : ℝ}
     rw [pow_succ] at hu
     linarith only [hk,hu]
 
-theorem auxiliary_lower (hν : IsFreeBoundaryState betaChi ν) (n : ℕ) :
+theorem auxiliary_lower (hν : IsFreeBoundaryState β ν) (n : ℕ) :
     ∃ L : ℕ, 2 ≤ L ∧ ∀ s : ℕ, 0 < s → ∀ (x : Site) (Y : List Site), Y.length ≤ n →
       (x::Y).Pairwise (Far (L*s)) →
         magnetic ν s ^ (Y.length+1) / 2 ≤ auxiliary ν s x Y := by

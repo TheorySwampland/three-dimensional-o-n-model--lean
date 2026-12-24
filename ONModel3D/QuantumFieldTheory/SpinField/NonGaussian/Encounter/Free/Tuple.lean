@@ -11,11 +11,11 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Encounter.
 
 open MeasureTheory
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {m : ℕ}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)} {m : ℕ}
 
-theorem tuple_bound (hν : IsFreeBoundaryState betaChi ν) (hm : Odd m) :
+theorem tuple_bound (hν : IsFreeBoundaryState β ν) (hm : Odd m) :
     ∃ B : ℝ, 0 < B ∧ ∀ (Λ : Finset Site) (a b c d : ↥Λ)
-      (W : (Sample → ℝ) →ₗ[ℝ] ℝ), Graph.Pairing (graph Λ) (location Λ) a b c d W →
+      (W : (Sample → ℝ) →ₗ[ℝ] ℝ), Graph.Pairing (graph β Λ) (location Λ) a b c d W →
       ∀ l : ℕ, 1 ≤ l → ∀ X : Fin m → ↥Λ,
         W (chain l (location Λ ∘ X)) ≤ B * Dipole.harmonic ν (radius l)^m *
           Dipole.magnetic ν (radius l)^2 := by

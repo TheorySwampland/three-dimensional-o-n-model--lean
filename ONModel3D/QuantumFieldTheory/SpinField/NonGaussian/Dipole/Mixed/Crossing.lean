@@ -18,7 +18,8 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole.Mix
 open MeasureTheory StatisticalMechanics.PhaseDiagram Bridge.Arm
 open XY (evaluation)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {D : Finset Site} {n : ℕ}
+variable {β : ℝ} [IsBoundaryPhase β]
+  {ν : ProbabilityMeasure (SpinConfiguration 2)} {D : Finset Site} {n : ℕ}
 
 private theorem sum_fill {A : Type} [Fintype A] (i : Fin (n+1))
     (F : (Fin (n+1) → A) → ℝ) :
@@ -69,7 +70,7 @@ private theorem iterate_eq (ν : ProbabilityMeasure (SpinConfiguration 2)) (D : 
     exact (sum_subtype D (fun a b =>
       (insertPair D evaluation)^[n] (corr ν) (q * (evaluation a / evaluation b)))).symm
 
-private theorem cross (hν : IsFreeBoundaryState betaChi ν) (x y : Site)
+private theorem cross (hν : IsFreeBoundaryState β ν) (x y : Site)
     (f g : Fin 3 → ↥D) :
     let p := word (evaluation x ^ 2 / evaluation y ^ 2) f g
     corr ν p ≤ ∑ i, ∑ j, corr ν (p * evaluation (g j).val / evaluation (f i).val) *
@@ -86,7 +87,7 @@ private theorem cross (hν : IsFreeBoundaryState betaChi ν) (x y : Site)
   simpa only [corr_one, mul_one, one_mul, corr_dipole hν, legSum_cons, legSum_nil, add_zero,
     Fin.sum_univ_three, add_assoc] using h
 
-private theorem cross_sum (hν : IsFreeBoundaryState betaChi ν) (R : ℕ)
+private theorem cross_sum (hν : IsFreeBoundaryState β ν) (R : ℕ)
     (q : XY.Charge Site) (i j : Fin (n+1)) :
     (∑ f : Fin (n+1) → ↥(box R), ∑ g : Fin (n+1) → ↥(box R),
       corr ν (word q f g * evaluation (g j).val / evaluation (f i).val) *
@@ -114,7 +115,7 @@ private theorem sum_swap {A B : Type} [Fintype A] [Fintype B] (F : A → A → B
   rw [Finset.sum_comm]
   simp only [Fintype.sum_prod_type]
 
-theorem power_three_le (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) (E : Finset Site) :
+theorem power_three_le (hν : IsFreeBoundaryState β ν) (R : ℕ) (E : Finset Site) :
     power ν (box R) E 3 ≤ 9 * Charge.variance ν R * power ν (box R) E 2 := by
   unfold power
   rw [insertPair, insertPair]
@@ -128,7 +129,7 @@ theorem power_three_le (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) (E : Fin
   norm_num
   ring
 
-theorem power_one_le_variance (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) (E : Finset Site) :
+theorem power_one_le_variance (hν : IsFreeBoundaryState β ν) (R : ℕ) (E : Finset Site) :
     power ν (box R) E 1 ≤ 9 * Charge.variance ν R * power ν (box R) E 0 :=
   power_one_le _ _ _ (mul_nonneg (by norm_num) (Charge.variance_pos hν R).le)
     (power_three_le hν R E)

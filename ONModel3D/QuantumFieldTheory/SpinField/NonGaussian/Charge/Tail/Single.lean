@@ -12,9 +12,10 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Charge.Tai
 
 open MeasureTheory StatisticalMechanics.PhaseDiagram
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {R M : ℕ} {D E : Finset Site}
+variable {β : ℝ} [IsBoundaryPhase β]
+  {ν : ProbabilityMeasure (SpinConfiguration 2)} {R M : ℕ} {D E : Finset Site}
 
-theorem card_mass_le (hν : IsFreeBoundaryState betaChi ν)
+theorem card_mass_le (hν : IsFreeBoundaryState β ν)
     (hd : (box R).card ≤ M * D.card) :
     (D.card : ℝ) * mass ν R ≤ M * (scale ν R * D.card)^2 := by
   have he : scale ν R ^ 2 * (box R).card = mass ν R := by
@@ -26,7 +27,7 @@ theorem card_mass_le (hν : IsFreeBoundaryState betaChi ν)
       mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hv (sq_nonneg _)) (Nat.cast_nonneg _)
     _ = _ := by ring
 
-theorem kernel_row_le (hν : IsFreeBoundaryState betaChi ν) {x : Site}
+theorem kernel_row_le (hν : IsFreeBoundaryState β ν) {x : Site}
     (hd : ∀ y ∈ D, x - y ∈ box R) :
     ∑ y ∈ D, kernel ν (x - y) ≤ mass ν R := by
   have hinj : Set.InjOn (fun y => x - y) (D : Set Site) :=
@@ -43,7 +44,7 @@ theorem complexAverage_norm_sq (ν : ProbabilityMeasure (SpinConfiguration 2))
   rw [complexAverage, norm_div, div_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]
   rfl
 
-theorem average_second (hν : IsFreeBoundaryState betaChi ν)
+theorem average_second (hν : IsFreeBoundaryState β ν)
     (hd : (box R).card ≤ M * D.card) (hs : ∀ x ∈ D, ∀ y ∈ D, x - y ∈ box R) :
     (∫ σ, (average ν R D σ)^2 ∂ν.toMeasure) ≤ M := by
   have hpos : 0 < D.card := Nat.pos_of_ne_zero fun h =>
@@ -60,7 +61,7 @@ theorem average_second (hν : IsFreeBoundaryState betaChi ν)
   rw [← nsmul_eq_mul]
   exact Finset.sum_le_card_nsmul _ _ _ fun x hx => kernel_row_le hν (hs x hx)
 
-theorem average_second_pair (hν : IsFreeBoundaryState betaChi ν) (h : Separated ν M R D E) :
+theorem average_second_pair (hν : IsFreeBoundaryState β ν) (h : Separated ν M R D E) :
     (∫ σ, (average ν R D σ)^2 ∂ν.toMeasure) ≤ M ∧
     (∫ σ, (average ν R E σ)^2 ∂ν.toMeasure) ≤ M :=
   ⟨average_second hν h.card_left (fun x hx y hy => (h.diam_left x hx y hy).1),

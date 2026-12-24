@@ -11,10 +11,10 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Charge
 open MeasureTheory
 open Critical (pointDecayConstant)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
   {r R L M : ℕ} {ε C : ℝ}
 
-theorem separated_of_radius (hν : IsFreeBoundaryState betaChi ν)
+theorem separated_of_radius (hν : IsFreeBoundaryState β ν)
     (hposition : ∀ x : Site, axial ν (∑ i, (x i).natAbs) ≤ kernel ν x)
     (hr : 0 < r) (hrR : 14*r ≤ R) (hL : 0 < L) (h : R ≤ L*r)
     (hLM : L ≤ M) (hvol : L^3 ≤ M) (hmag : 27 * pointDecayConstant * (L : ℝ)^3 ≤ M)
@@ -48,7 +48,7 @@ theorem separated_of_radius (hν : IsFreeBoundaryState betaChi ν)
     have hz := (Cube.cross hx hy).1
     exact magnetic_upper_of_coordinate hν hr (by omega) h hmag (by omega)
 
-theorem exists_separated_of_position (hν : IsFreeBoundaryState betaChi ν)
+theorem exists_separated_of_position (hν : IsFreeBoundaryState β ν)
     (hposition : ∀ x : Site, axial ν (∑ i, (x i).natAbs) ≤ kernel ν x)
     (hε : 0 < ε) (hC : 1 ≤ C) :
     ∃ M : ℕ, 0 < M ∧ ∀ R, M ≤ R → Regular (mass ν) ε C R →

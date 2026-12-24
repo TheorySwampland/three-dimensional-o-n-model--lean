@@ -13,9 +13,10 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Threshold.
 open MeasureTheory
 open Critical (pointDecayConstant pointDecayConstant_pos slidingConstant slidingConstant_pos)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {v B : ℕ} {a : ℝ}
+variable {β : ℝ} [IsBoundaryPhase β]
+  {ν : ProbabilityMeasure (SpinConfiguration 2)} {v B : ℕ} {a : ℝ}
 
-theorem axial_multiple_upper (hν : IsFreeBoundaryState betaChi ν) (hv : 0 < v) (hB : 0 < B) :
+theorem axial_multiple_upper (hν : IsFreeBoundaryState β ν) (hv : 0 < v) (hB : 0 < B) :
     axial ν (B*v) ≤ (pointDecayConstant * slidingConstant / (B : ℝ)) *
       (boxSum ν v / (v : ℝ)^3) := by
   have hC := pointDecayConstant_pos
@@ -29,7 +30,7 @@ theorem axial_multiple_upper (hν : IsFreeBoundaryState betaChi ν) (hv : 0 < v)
       mul_le_mul_of_nonneg_left h (by positivity)
     _ = _ := by rw [Nat.cast_mul]; field_simp
 
-theorem exists_half_drop (hν : IsFreeBoundaryState betaChi ν) (ha : 0 < a) :
+theorem exists_half_drop (hν : IsFreeBoundaryState β ν) (ha : 0 < a) :
     ∃ B : ℕ, 0 < B ∧ ∀ v : ℕ, 0 < v → a * (boxSum ν v / (v : ℝ)^3) ≤ axial ν v →
       axial ν (B*v) ≤ axial ν v / 2 := by
   have hC := pointDecayConstant_pos
@@ -47,7 +48,7 @@ theorem exists_half_drop (hν : IsFreeBoundaryState betaChi ν) (ha : 0 < a) :
   rw [div_mul_eq_mul_div]
   exact div_le_div_of_nonneg_right h (by norm_num)
 
-theorem axial_drop_antitone (hν : IsFreeBoundaryState betaChi ν) :
+theorem axial_drop_antitone (hν : IsFreeBoundaryState β ν) :
     Antitone fun n => axial ν n - axial ν (n+1) := by
   apply antitone_nat_of_succ_le
   intro n
@@ -57,7 +58,7 @@ theorem axial_drop_antitone (hν : IsFreeBoundaryState betaChi ν) :
     nlinarith only [h,sq_nonneg (axial ν n - axial ν (n+2))]
   linarith only [h']
 
-private theorem right_secant (hν : IsFreeBoundaryState betaChi ν) (v j : ℕ) :
+private theorem right_secant (hν : IsFreeBoundaryState β ν) (v j : ℕ) :
     axial ν v - axial ν (v+j) ≤ (j : ℝ) * (axial ν v - axial ν (v+1)) := by
   induction j with
   | zero => simp
@@ -66,7 +67,7 @@ private theorem right_secant (hν : IsFreeBoundaryState betaChi ν) (v j : ℕ) 
     rw [← Nat.add_assoc,Nat.cast_succ]
     linarith only [ih,h]
 
-private theorem left_secant (hν : IsFreeBoundaryState betaChi ν) (i j : ℕ) :
+private theorem left_secant (hν : IsFreeBoundaryState β ν) (i j : ℕ) :
     (j : ℝ) * (axial ν (i+j) - axial ν (i+j+1)) ≤ axial ν i - axial ν (i+j) := by
   induction j with
   | zero => simp
@@ -77,7 +78,7 @@ private theorem left_secant (hν : IsFreeBoundaryState betaChi ν) (i j : ℕ) :
 
 /-- The gain is uniform for all integer shifts towards the origin.
 The estimate needs comparability only at the outer radius. -/
-theorem exists_axial_gain (hν : IsFreeBoundaryState betaChi ν) (ha : 0 < a) :
+theorem exists_axial_gain (hν : IsFreeBoundaryState β ν) (ha : 0 < a) :
     ∃ b : ℝ, 0 < b ∧ ∀ v : ℕ, 0 < v → a * (boxSum ν v / (v : ℝ)^3) ≤ axial ν v →
       ∀ k : ℕ, k ≤ v →
         b * ((k : ℝ) / v) * axial ν v ≤ axial ν (v-k) - axial ν v := by

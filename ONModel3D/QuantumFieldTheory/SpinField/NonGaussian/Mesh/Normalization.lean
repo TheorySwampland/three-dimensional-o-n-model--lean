@@ -20,7 +20,8 @@ theorem input_at_betaChi : Input (XY.freeState betaChi) := by
   rw [Threshold.betaChi_eq]
   exact input_at_chi
 
-theorem input_of_free (hν : IsFreeBoundaryState betaChi ν) : Input ν := by
+theorem input_of_free {β : ℝ} [IsBoundaryPhase β]
+    (hν : IsFreeBoundaryState β ν) : Input ν := by
   have hb := Threshold.state_of_free hν
   exact Input.of_zero (by decide) hb.pos hb.zero hb.stationary hb.gibbs
 

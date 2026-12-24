@@ -11,7 +11,8 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole.Lab
 
 open MeasureTheory
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {s r m n : ℕ} {C : ℝ}
+variable {β : ℝ} [IsBoundaryPhase β]
+  {ν : ProbabilityMeasure (SpinConfiguration 2)} {s r m n : ℕ} {C : ℝ}
   {x y : Site} {X Y Z : List Site} {P N Q : List Slot} {b : Slot}
 
 structure Previous (ν : ProbabilityMeasure (SpinConfiguration 2)) (s r m n : ℕ) (C : ℝ) :
@@ -63,7 +64,7 @@ private theorem window_bound_second (g : Previous ν s r m n C)
   simp only [List.length_map,List.length_cons,List.length_nil]
   omega
 
-theorem transfer_bound (hν : IsFreeBoundaryState betaChi ν) (g : Previous ν s r m n C)
+theorem transfer_bound (hν : IsFreeBoundaryState β ν) (g : Previous ν s r m n C)
     (h : Admissible r (x::X) Y P N) (hm : X.length + Y.length ≤ m)
     (hn : P.length + N.length ≤ n) :
     value ν s (x::X) Y P N * auxiliary ν s x Y ≤

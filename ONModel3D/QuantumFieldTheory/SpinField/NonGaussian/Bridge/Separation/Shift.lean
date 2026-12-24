@@ -17,14 +17,14 @@ open Critical (spinTwoPoint_displacement spinTwoPoint_decay pointDecayConstant
 open Charge.Tail (radius radius_le radius_sub)
 open scoped Topology
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
 theorem escaping : Tendsto radius cofinite atTop := by
   refine tendsto_atTop.mpr fun n => ?_
   change {z | n ≤ radius z}ᶜ.Finite
   exact (box n).finite_toSet.subset fun z hz => radius_le.mp (le_of_not_ge hz)
 
-theorem remote_zero (hν : IsFreeBoundaryState betaChi ν) :
+theorem remote_zero (hν : IsFreeBoundaryState β ν) :
     Tendsto (twoPoint ν) cofinite (𝓝 0) := by
   have ht : Tendsto (fun z => 1 + (radius z:ℝ)) cofinite atTop :=
     tendsto_atTop_mono (fun _ => le_add_of_nonneg_left zero_le_one)
@@ -33,7 +33,7 @@ theorem remote_zero (hν : IsFreeBoundaryState betaChi ν) :
   intro z
   simpa only [← radius_sub,sub_zero,twoPoint_eq] using ((state_of_free hν).point z).2
 
-private theorem difference (hν : IsFreeBoundaryState betaChi ν)
+private theorem difference (hν : IsFreeBoundaryState β ν)
     {w b : Site} {n : ℕ} (hn : 0 < n) (hb : 4*(n:ℝ) + 10 * dist w 0 ≤ dist b 0) :
     |twoPoint ν (b+w) - twoPoint ν b| ≤
       (5 * dist w 0 * pointDecayConstant + 1) * (boxSum ν n / (n:ℝ)^4) := by
@@ -51,7 +51,7 @@ private theorem difference (hν : IsFreeBoundaryState betaChi ν)
       unfold M; field_simp
     _ ≤ _ := mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one) (by positivity)
 
-theorem shift (hν : IsFreeBoundaryState betaChi ν) (w : Site) :
+theorem shift (hν : IsFreeBoundaryState β ν) (w : Site) :
     Tendsto (fun b => twoPoint ν (b+w) / twoPoint ν b) cofinite (𝓝 1) := by
   let K := 5 * dist w 0 * pointDecayConstant + 1
   have hp := pointDecayConstant_pos

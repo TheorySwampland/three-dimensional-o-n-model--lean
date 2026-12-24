@@ -15,7 +15,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole.Lab
 open MeasureTheory StatisticalMechanics.PhaseDiagram Bridge.Arm
 open XY (evaluation)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
 private theorem cut_append (P Q : List Site) (F : Site → ℝ) :
     legSum (P++Q) F = legSum P F + legSum Q F := by simp [legSum]
@@ -28,7 +28,7 @@ local macro "collect_ends" : tactic =>
              simp only [ofMul_div,ofMul_mul]
              abel))
 
-theorem site_exchange (hν : IsFreeBoundaryState betaChi ν)
+theorem site_exchange (hν : IsFreeBoundaryState β ν)
     (A B : XY.Charge Site) (x : Site) (X Y : List Site)
     (h : A / B = evaluation x * labels X / labels Y) (p n r t : List Site) :
     atSites ν A p n * atSites ν B r t ≤
@@ -104,7 +104,7 @@ private theorem both_right (ν : ProbabilityMeasure (SpinConfiguration 2)) (s : 
   simp only [reading, atSites, sample_cons, avg_sample]
   rfl
 
-theorem exchange (hν : IsFreeBoundaryState betaChi ν) (s : ℕ)
+theorem exchange (hν : IsFreeBoundaryState β ν) (s : ℕ)
     (A B : XY.Charge Site) (x : Site) (X Y : List Site)
     (h : A / B = evaluation x * labels X / labels Y) (P N R S : List Slot) :
     reading ν s A P N * reading ν s B R S ≤

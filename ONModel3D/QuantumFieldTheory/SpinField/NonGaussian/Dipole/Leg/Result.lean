@@ -13,9 +13,9 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole
 
 open MeasureTheory StatisticalMechanics
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
-theorem fixed_average (hν : IsFreeBoundaryState betaChi ν) (M : ℕ) :
+theorem fixed_average (hν : IsFreeBoundaryState β ν) (M : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ R : ℕ, 0 < R → ∀ x y : Site, (R : ℝ) ≤ M * dist x y →
       fixedAverage ν R x y ≤ C * Real.sqrt (magnetic ν R) * Real.sqrt (harmonic ν R) := by
   obtain ⟨A,hA,ha⟩ := near_leg hν (M+1)
@@ -31,12 +31,12 @@ theorem fixed_average (hν : IsFreeBoundaryState betaChi ν) (M : ℕ) :
     mul_add, add_mul, add_mul]
   exact add_le_add hs ht
 
-theorem fixed_leg_bound (hν : IsFreeBoundaryState betaChi ν) : Charge.FixedLegBound ν := by
+theorem fixed_leg_bound (hν : IsFreeBoundaryState β ν) : Charge.FixedLegBound ν := by
   intro M
   obtain ⟨C,hC,h⟩ := fixed_average hν M
   exact ⟨C,hC,fun R hR x _ y _ => h R hR x y⟩
 
-theorem shifted_leg (hν : IsFreeBoundaryState betaChi ν) (M : ℕ) :
+theorem shifted_leg (hν : IsFreeBoundaryState β ν) (M : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ R : ℕ, 0 < R → ∀ x y p : Site, (R : ℝ) ≤ M * dist x y →
       (∑ u ∈ box R, Bridge.fourPoint ν x x y (p+u)) ≤
         C * boxSum ν R * Real.sqrt (harmonic ν R) := by
@@ -46,7 +46,7 @@ theorem shifted_leg (hν : IsFreeBoundaryState betaChi ν) (M : ℕ) :
   have hs := ha R hR (x-p) (y-p) (by rwa [dist_sub_right])
   have he (u : Site) : Bridge.fourPoint ν (x-p) (x-p) (y-p) u =
       Bridge.fourPoint ν x x y (p+u) := by
-    rw [free_unique hν Threshold.free_at_chi]
+    rw [free_unique hν Threshold.free_boundary]
     simpa only [sub_add_cancel, add_comm u p] using
       (Residence.fourPoint_translate (x-p) (x-p) (y-p) u p).symm
   simp only [fixedAverage, he, Charge.weight, inv_mul_le_iff₀

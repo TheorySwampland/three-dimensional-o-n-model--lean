@@ -14,9 +14,9 @@ open MeasureTheory StatisticalMechanics.PhaseDiagram
 open Budget (dyadicLog IsRecord)
 open Critical (pointDecayConstant pointDecayConstant_pos)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {r R j : ℕ}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)} {r R j : ℕ}
 
-theorem boxSum_quarter_le_half (hν : IsFreeBoundaryState betaChi ν)
+theorem boxSum_quarter_le_half (hν : IsFreeBoundaryState β ν)
     (hj : IsRecord (dyadicLog (boxSum ν)) (5 / 6) (j+3)) :
     boxSum ν (2 * 2^j) ≤ boxSum ν (8 * 2^j) / 2 := by
   have h := hj (j+1) (by omega)
@@ -32,7 +32,7 @@ theorem boxSum_quarter_le_half (hν : IsFreeBoundaryState betaChi ν)
 
 /-- A lower bound on the fraction of mass in a shell gives a lower
 bound at the inner axial point. -/
-theorem axial_lower_of_shell (hν : IsFreeBoundaryState betaChi ν)
+theorem axial_lower_of_shell (hν : IsFreeBoundaryState β ν)
     (hR : 0 < R) (hr : r ≤ R) {q : ℝ} (h : boxSum ν r ≤ q * boxSum ν R) :
     ((1 - q) / 27) * (boxSum ν R / (R : ℝ)^3) ≤ axial ν r := by
   have hcard : ((box R).card : ℝ) ≤ 27 * (R : ℝ)^3 := by
@@ -53,14 +53,14 @@ theorem axial_lower_of_shell (hν : IsFreeBoundaryState betaChi ν)
   rw [← mul_div_assoc,div_le_iff₀ (by positivity)]
   linarith only [h,hs,ht]
 
-theorem axial_lower_of_half (hν : IsFreeBoundaryState betaChi ν)
+theorem axial_lower_of_half (hν : IsFreeBoundaryState β ν)
     (hR : 0 < R) (hr : r ≤ R) (h : boxSum ν r ≤ boxSum ν R / 2) :
     (1 / 54) * (boxSum ν R / (R : ℝ)^3) ≤ axial ν r := by
   rw [show (1 : ℝ) / 54 = (1 - 1/2) / 27 by norm_num]
   exact axial_lower_of_shell hν hR hr (by linarith only [h])
 
 /-- Upper bound at a comparable inner radius, with no record assumption. -/
-theorem axial_upper_of_le_mul (hν : IsFreeBoundaryState betaChi ν)
+theorem axial_upper_of_le_mul (hν : IsFreeBoundaryState β ν)
     {M : ℕ} (hr : 0 < r) (hrR : r ≤ R) (h : R ≤ M * r) :
     axial ν r ≤ pointDecayConstant * (M : ℝ)^3 * (boxSum ν R / (R : ℝ)^3) := by
   have hR := hr.trans_le hrR

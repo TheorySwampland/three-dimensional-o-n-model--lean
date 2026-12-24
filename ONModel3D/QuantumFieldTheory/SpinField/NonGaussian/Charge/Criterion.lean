@@ -16,7 +16,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Charge
 open Filter MeasureTheory Critical
 open scoped Topology
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
   {F : Spacing → SpinConfiguration 2 → Field 2} {ε C : ℝ}
 
 /-- One fixed and one averaged ordinary leg at a separated double insertion. -/
@@ -66,7 +66,7 @@ private theorem positive_gap {A B K m : ℝ} (hA : 0 < A) (hB : 0 < B) (hK : 0 <
         (mul_le_mul_of_nonneg_left hs hm) (sq_nonneg _)) le_rfl))) hA.le
   exact hc'.not_ge (hl.trans hup)
 
-theorem regular_gap (hν : IsFreeBoundaryState betaChi ν) (he : 0 < ε)
+theorem regular_gap (hν : IsFreeBoundaryState β ν) (he : 0 < ε)
     (hc : 1 ≤ C) (hf : FixedLegBound ν) (hx : AcrossBound ν)
     (ho : EncounterBound ν ε C) :
     ∃ c : ℝ, 0 < c ∧ ∀ᶠ R in atTop, Regular (mass ν) ε C R → c ≤ gap ν R := by
@@ -83,7 +83,7 @@ theorem regular_gap (hν : IsFreeBoundaryState betaChi ν) (he : 0 < ε)
 
 /-- Arbitrarily late records force the exact integer-radius regularity
 condition. The power comparison is local to the chosen outer radius. -/
-theorem dyadic_mass_bound (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
+theorem dyadic_mass_bound (hν : IsFreeBoundaryState β ν) (hF : IsNormalized ν F)
     (hW : VanishingFourth ν F) (he : 0 < ε)
     (hb : ∃ c : ℝ, 0 < c ∧ ∀ᶠ R in atTop,
       Regular (mass ν) ε ((2:ℝ)^ε) R → c ≤ gap ν R) :
@@ -108,7 +108,7 @@ theorem dyadic_mass_bound (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormali
 /-- The three finite-scale estimates force subpower growth in the
 diagonal Wick case. No fixed lower growth exponent for the charge mass
 is part of the conclusion or its assumptions. -/
-theorem subpower (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
+theorem subpower (hν : IsFreeBoundaryState β ν) (hF : IsNormalized ν F)
     (hW : VanishingFourth ν F) (hf : FixedLegBound ν) (hx : AcrossBound ν)
     (ho : ∀ p : ℝ, 0 < p → EncounterBound ν p ((2:ℝ)^p)) :
     ∀ p : ℝ, 0 < p → ∃ K : ℝ, ∀ n : ℕ, Real.logb 2 (mass ν (2^n)) ≤ p * n + K :=

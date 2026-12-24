@@ -61,21 +61,21 @@ theorem Input.cumulant_nonpos (h : Input ν) (hF : IsNormalized ν F)
   exact neg_nonneg.mp ((abs_nonneg _).trans (h.cumulant_domination hF hL h4 hd))
 
 /-- In the actual free state this bound applies in every unit direction. -/
-theorem cumulant_domination_of_free (hν : IsFreeBoundaryState betaChi ν)
+theorem cumulant_domination_of_free {β : ℝ} [IsBoundaryPhase β] (hν : IsFreeBoundaryState β ν)
     (hF : IsNormalized ν F) (hL : IsSpinLimit ν F a μ S W)
     {e : SpinSpace 2} (he : ‖e‖ = 1) (hfg : ∀ i x, |f i x| ≤ g i x) :
     |fourthCumulant μ e f| ≤ -fourthCumulant μ e g := by
   have h := input_of_free hν
   have h4 : ∀ x, latticeCumulant ν x ≤ 0 := by
-    rw [StatisticalMechanics.free_unique hν Threshold.free_at_chi]
-    exact free_latticeCumulant_nonpos Threshold.betaChi_pos.le
+    rw [StatisticalMechanics.free_unique hν Threshold.free_boundary]
+    exact free_latticeCumulant_nonpos Threshold.beta_pos.le
   have heq := Ratio.fourthCumulant_eq_component h.symmetric
     ((Tendsto.eventually_le_const zero_lt_one hL.mesh).mono fun _ hj =>
       eq_latticeField h.positive.twoPoint_nonneg hF hj) hL.convergence 0 he
   rw [heq f, heq g]
   exact h.cumulant_domination hF hL h4 hfg
 
-theorem cumulant_nonpos_of_free (hν : IsFreeBoundaryState betaChi ν)
+theorem cumulant_nonpos_of_free {β : ℝ} [IsBoundaryPhase β] (hν : IsFreeBoundaryState β ν)
     (hF : IsNormalized ν F) (hL : IsSpinLimit ν F a μ S W)
     {e : SpinSpace 2} (he : ‖e‖ = 1) (f : Fin 4 → RealTest) (hf : IsQuartet f) :
     fourthCumulant μ e f ≤ 0 := by

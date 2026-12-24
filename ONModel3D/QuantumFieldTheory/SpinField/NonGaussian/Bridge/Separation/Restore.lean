@@ -12,7 +12,8 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Sep
 open Filter MeasureTheory
 open scoped Topology
 
-variable {ι : Type} {G : Site → ℝ} {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β]
+  {ι : Type} {G : Site → ℝ} {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
 private theorem fixed_sum {α : Type} {p : Filter α} [p.NeBot] {t : ℝ}
     {f : ι → α → ℝ} {a B : ι → ℝ} (hB : Summable B)
@@ -62,7 +63,7 @@ theorem Shells.exact_sum (S : Shells G) {f : ι → Site → ℝ} {B : ι → �
 /-- Apply the lower bound simultaneously with the same shell family.
 The scalar is the strictly positive coefficient times the background
 normalization, with the common partition factor absorbed. -/
-theorem restore (hν : IsFreeBoundaryState betaChi ν)
+theorem restore (hν : IsFreeBoundaryState β ν)
     {f : ι → Site → ℝ} {B : ι → ℝ} {t : ℝ}
     (hB : Summable B) (hb : ∀ i x, 0 ≤ f i x ∧ f i x ≤ B i)
     (hf : ∀ x, HasSum (fun i => f i x) t)

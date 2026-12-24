@@ -14,6 +14,8 @@ open Filter MeasureTheory StatisticalMechanics.PhaseDiagram
 open QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Threshold
 open scoped Topology
 
+variable {β : ℝ} [IsBoundaryPhase β]
+
 structure Localized (G : Site → ℝ) (K : Site → Site → ℝ) : Prop where
   nonneg : ∀ x y, 0 ≤ K x y
   sharp : ∀ b, Sharp G K 0 b
@@ -28,7 +30,7 @@ theorem bounded_limit {ι : Type} (U : Ultrafilter ι) {f : ι → ℝ} {C : ℝ
 
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {K : Site → Site → ℝ}
 
-theorem Localized.column (hν : IsFreeBoundaryState betaChi ν)
+theorem Localized.column (hν : IsFreeBoundaryState β ν)
     (h : Localized (twoPoint ν) K) (U : Ultrafilter Site) (hu : (U : Filter Site) ≤ cofinite) :
     ∃ (C : ℝ) (r : Site → ℝ), Column (twoPoint ν) (relative (twoPoint ν) K) r C ∧
       ∀ x, Tendsto (relative (twoPoint ν) K x) U (𝓝 (r x)) := by
@@ -70,7 +72,7 @@ theorem Localized.column (hν : IsFreeBoundaryState betaChi ν)
     change k x y ≤ G (y-x) / G y + (A+1) * G x
     linarith only [(abs_le.mp (close x y)).2,hg x]
 
-theorem Localized.lower (hν : IsFreeBoundaryState betaChi ν) (h : Localized (twoPoint ν) K)
+theorem Localized.lower (hν : IsFreeBoundaryState β ν) (h : Localized (twoPoint ν) K)
     (S : Shells (twoPoint ν)) (U : Ultrafilter Site) (hu : (U : Filter Site) ≤ cofinite)
     (V : Ultrafilter ℕ) (hv : (V : Filter ℕ) ≤ atTop) :
     let f := relative (twoPoint ν) K 0

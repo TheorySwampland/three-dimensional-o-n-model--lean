@@ -12,11 +12,11 @@ open MeasureTheory Filter
 open QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Threshold
 open Critical (slidingConstant slidingConstant_pos)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
 /-- If the scaled susceptibility is bounded below, a sufficiently large
 fixed dilation leaves at least half of the mass outside the inner box. -/
-private theorem dense (hν : IsFreeBoundaryState betaChi ν) {c : ℝ} (hc : 0 < c)
+private theorem dense (hν : IsFreeBoundaryState β ν) {c : ℝ} (hc : 0 < c)
     (hl : ∀ m : ℕ, 0 < m → c ≤ boxSum ν m / (m:ℝ)^2) :
     ∃ d : ℝ, 0 < d ∧ ∀ n : ℕ, 0 < n → ∀ x ∈ box (16*n), d ≤ n * twoPoint ν x := by
   let B := slidingConstant * boxSum ν 1
@@ -47,7 +47,7 @@ private theorem dense (hν : IsFreeBoundaryState betaChi ν) {c : ℝ} (hc : 0 <
       rw [Nat.cast_mul]; field_simp
     _ ≤ _ := by gcongr
 
-theorem small_density (hν : IsFreeBoundaryState betaChi ν) {ε : ℝ} (he : 0 < ε) :
+theorem small_density (hν : IsFreeBoundaryState β ν) {ε : ℝ} (he : 0 < ε) :
     ∀ᶠ n : ℕ in atTop, ∀ x ∈ box (16*n),
       boxSum ν n / (n:ℝ)^4 < ε * twoPoint ν x := by
   obtain ⟨C,hC,hcut⟩ := box_cut hν

@@ -16,6 +16,8 @@ open QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Threshold
 open Critical (slidingConstant slidingConstant_pos)
 open scoped Topology
 
+variable {β : ℝ} [IsBoundaryPhase β]
+
 structure Shells (G : Site → ℝ) where
   s : ℕ → Finset Site
   pos : ∀ x, 0 < G x
@@ -26,7 +28,7 @@ structure Shells (G : Site → ℝ) where
 
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
-private theorem translated (hν : IsFreeBoundaryState betaChi ν)
+private theorem translated (hν : IsFreeBoundaryState β ν)
     {r : ℕ} (hr : 0 < r) {s : Finset Site} (hs : s ⊆ box r) {z : Site} (hz : z ∈ s) :
     ∑ x ∈ s, twoPoint ν (x-z) ≤ 4 * slidingConstant * boxSum ν r := by
   have hu : ∑ x ∈ s, twoPoint ν (x-z) ≤ boxSum ν (2*r) := by
@@ -42,7 +44,7 @@ private theorem translated (hν : IsFreeBoundaryState betaChi ν)
   rw [div_le_iff₀ (by positivity),Nat.cast_mul,Nat.cast_two] at h
   exact hu.trans (h.trans_eq (by field_simp; ring))
 
-theorem exists_shells (hν : IsFreeBoundaryState betaChi ν) :
+theorem exists_shells (hν : IsFreeBoundaryState β ν) :
     Nonempty (Shells (twoPoint ν)) := by
   obtain ⟨j,hj,hr⟩ := exists_seq_forall_of_frequently
     ((frequently_record hν (by norm_num : (5:ℝ)/6 < 1)).and_eventually (eventually_ge_atTop 3))

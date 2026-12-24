@@ -19,18 +19,18 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole
 open MeasureTheory StatisticalMechanics.PhaseDiagram
 open Critical (slidingConstant slidingConstant_pos pointDecayConstant pointDecayConstant_pos)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
 private theorem volume_pos (r : ℕ) : 0 < ((box r).card : ℝ) :=
   Nat.cast_pos.mpr (lt_of_lt_of_le (by positivity) (Critical.succ_cube_le_card_box r))
 
-theorem magnetic_pos (hν : IsFreeBoundaryState betaChi ν) (l : ℕ) : 0 < magnetic ν l :=
+theorem magnetic_pos (hν : IsFreeBoundaryState β ν) (l : ℕ) : 0 < magnetic ν l :=
   div_pos (Threshold.boxSum_pos hν l) (volume_pos l)
 
-theorem harmonic_pos (hν : IsFreeBoundaryState betaChi ν) (l : ℕ) : 0 < harmonic ν l :=
+theorem harmonic_pos (hν : IsFreeBoundaryState β ν) (l : ℕ) : 0 < harmonic ν l :=
   div_pos (Charge.mass_pos hν l) (volume_pos l)
 
-private theorem density_le (hν : IsFreeBoundaryState betaChi ν) {r : ℕ} (hr : 0 < r) :
+private theorem density_le (hν : IsFreeBoundaryState β ν) {r : ℕ} (hr : 0 < r) :
     boxSum ν r / (r : ℝ)^3 ≤ 27 * magnetic ν r := by
   have hcard : ((box r).card : ℝ) ≤ 27 * (r : ℝ)^3 := by
     rw [Pressure.box_card]
@@ -43,7 +43,7 @@ private theorem density_le (hν : IsFreeBoundaryState betaChi ν) {r : ℕ} (hr 
 
 /-- In the exact cube-volume normalization, going from s to l costs a
 factor at most a constant times s/l, uniformly in the two radii. -/
-theorem magnetic_scale (hν : IsFreeBoundaryState betaChi ν) :
+theorem magnetic_scale (hν : IsFreeBoundaryState β ν) :
     ∃ C : ℝ, 0 < C ∧ ∀ s l : ℕ, 0 < s → s ≤ l →
       magnetic ν l ≤ C * ((s : ℝ) / l) * magnetic ν s := by
   have hC := slidingConstant_pos
@@ -78,17 +78,17 @@ private theorem average_le_mul {X : ℕ → ℝ} (hx : Monotone X) (hp : ∀ r, 
   rw [← mul_div_assoc, div_le_div_iff₀ (volume_pos r) (volume_pos l)]
   exact (mul_le_mul (hx hrl) hc (volume_pos l).le (hp l).le).trans_eq (by ring)
 
-theorem magnetic_le_mul (hν : IsFreeBoundaryState betaChi ν) (M : ℕ) :
+theorem magnetic_le_mul (hν : IsFreeBoundaryState β ν) (M : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ r l : ℕ, 0 < r → r ≤ l → l ≤ M*r →
       magnetic ν r ≤ C * magnetic ν l :=
   average_le_mul (Threshold.boxSum_mono hν) (Threshold.boxSum_pos hν) M
 
-theorem harmonic_le_mul (hν : IsFreeBoundaryState betaChi ν) (M : ℕ) :
+theorem harmonic_le_mul (hν : IsFreeBoundaryState β ν) (M : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ r l : ℕ, 0 < r → r ≤ l → l ≤ M*r →
       harmonic ν r ≤ C * harmonic ν l :=
   average_le_mul (Charge.mass_mono hν) (Charge.mass_pos hν) M
 
-theorem magnetic_far (hν : IsFreeBoundaryState betaChi ν) (M : ℕ) :
+theorem magnetic_far (hν : IsFreeBoundaryState β ν) (M : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ l : ℕ, 0 < l → ∀ x y : Site, (l : ℝ) ≤ M * dist x y →
       twoPoint ν (x-y) ≤ C * magnetic ν l := by
   have hp := pointDecayConstant_pos
@@ -103,7 +103,7 @@ theorem magnetic_far (hν : IsFreeBoundaryState betaChi ν) (M : ℕ) :
 
 /-- The row bound is uniform in the center of the averaging box and in
 the other endpoint, which need not be separated. -/
-theorem magnetic_sum (hν : IsFreeBoundaryState betaChi ν) :
+theorem magnetic_sum (hν : IsFreeBoundaryState β ν) :
     ∃ C : ℝ, 0 < C ∧ ∀ l : ℕ, 0 < l → ∀ x y : Site,
       (∑ z ∈ box l, twoPoint ν (x-(y+z))) ≤ C * boxSum ν l := by
   have hp := slidingConstant_pos

@@ -14,11 +14,11 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Charge
 
 open MeasureTheory Truncation
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {ε C : ℝ}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)} {ε C : ℝ}
 
 /-- At each regular radius the covariance of the product is small when the
 overlap is small. The comparison constant is fixed before choosing k. -/
-theorem covariance_upper (hν : IsFreeBoundaryState betaChi ν) (he : 0 < ε)
+theorem covariance_upper (hν : IsFreeBoundaryState β ν) (he : 0 < ε)
     (hc : 1 ≤ C) (M : ℕ)
     (hcross : ∃ A : ℝ, 0 < A ∧ ∀ {m R : ℕ} {D E : Finset Site},
       Separated ν m R D E → Tail.Across ν D E A) :

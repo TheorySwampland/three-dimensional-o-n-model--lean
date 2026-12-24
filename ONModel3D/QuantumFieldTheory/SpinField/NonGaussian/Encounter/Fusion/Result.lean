@@ -11,10 +11,10 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Encounter
 
 open MeasureTheory StatisticalMechanics.PhaseDiagram
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {R : ℕ}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)} {R : ℕ}
 
 /-- Enlarge the unnormalized magnetic window before translating its legs. -/
-theorem variance_triple_le (hν : IsFreeBoundaryState betaChi ν) (hR : 1 ≤ R) :
+theorem variance_triple_le (hν : IsFreeBoundaryState β ν) (hR : 1 ≤ R) :
     Charge.variance ν (3*R) ≤
       (216 * 36 * Critical.slidingConstant) * Charge.variance ν R := by
   have hx := Threshold.boxSum_pos hν R
@@ -51,7 +51,7 @@ theorem variance_triple_le (hν : IsFreeBoundaryState betaChi ν) (hR : 1 ≤ R)
     _ = (216 * 36 * Critical.slidingConstant) * (((R : ℝ)+1)^3 * boxSum ν R) := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_left hv (by positivity)
 
-theorem total_fourth_le (hν : IsFreeBoundaryState betaChi ν) (n : ℕ) :
+theorem total_fourth_le (hν : IsFreeBoundaryState β ν) (n : ℕ) :
     (∫ σ, ‖Charge.total n σ‖^4 ∂ν.toMeasure) ≤ 2 * (Charge.variance ν n)^2 := by
   have hv := Charge.variance_pos hν n
   have hg := Charge.gap_nonneg hν n
@@ -60,7 +60,7 @@ theorem total_fourth_le (hν : IsFreeBoundaryState betaChi ν) (n : ℕ) :
 
 /-- The constant is independent of the box, the observation site and
 any record or regularity conditions on the second harmonic. -/
-theorem fusion_sq_le (hν : IsFreeBoundaryState betaChi ν) :
+theorem fusion_sq_le (hν : IsFreeBoundaryState β ν) :
     ∃ K : ℝ, 0 < K ∧ ∀ R : ℕ, 1 ≤ R → ∀ x ∈ box R,
       Charge.fusion ν R x ^ 2 ≤ K * (Charge.mass ν R / (box R).card) := by
   let A := 216 * 36 * Critical.slidingConstant

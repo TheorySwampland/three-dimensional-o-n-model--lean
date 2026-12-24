@@ -18,52 +18,54 @@ open Bridge.Arm (labels relabel relabel_labels relabel_evaluation)
 open Bridge.Orientation (four)
 open Dipole.Label (Far)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {Λ : Finset Site}
+variable {β : ℝ} [IsBoundaryPhase β]
+  {ν : ProbabilityMeasure (SpinConfiguration 2)} {Λ : Finset Site}
 
-abbrev graph (Λ : Finset Site) := freeGraph Threshold.betaChi_pos.le Λ
+variable (β) in
+abbrev graph (Λ : Finset Site) := freeGraph (Threshold.beta_pos (β := β)).le Λ
 
 def location (Λ : Finset Site) : ↥Λ ↪ Site := ⟨Subtype.val,Subtype.val_injective⟩
 
 theorem response_eq (a b : ↥Λ) :
-    Graph.coefficient (graph Λ) (evaluation a / evaluation b) =
-      freeResponse Threshold.betaChi_pos.le Λ a.val b.val := by
+    Graph.coefficient (graph β Λ) (evaluation a / evaluation b) =
+      freeResponse (Threshold.beta_pos (β := β)).le Λ a.val b.val := by
   rw [freeResponse,dite_eq_left ⟨a.property,b.property⟩,Bridge.response_one]
   rfl
 
 theorem four_eq (a b c d : ↥Λ) :
-    Graph.coefficient (graph Λ) (four a b c d) =
-      fourPoint (freeLaw betaChi Λ) a.val b.val c.val d.val :=
-  Bridge.freeGraph_fourPoint Threshold.betaChi_pos.le Λ a b c d
+    Graph.coefficient (graph β Λ) (four a b c d) =
+      fourPoint (freeLaw β Λ) a.val b.val c.val d.val :=
+  Bridge.freeGraph_fourPoint Threshold.beta_pos.le Λ a b c d
 
 theorem event_eq (a b c d : ↥Λ) :
-    Graph.event (graph Λ) a b c d = connection Λ a.val c.val b.val d.val := by
+    Graph.event (graph β Λ) a b c d = connection β Λ a.val c.val b.val d.val := by
   simp only [Graph.event,connection,response_eq,four_eq]
 
-theorem coefficient_le (hν : IsFreeBoundaryState betaChi ν) (p : XY.Charge ↥Λ) :
-    Graph.coefficient (graph Λ) p ≤ Dipole.corr ν (relabel Subtype.val p) := by
-  have h := readings_le_free_cluster Threshold.betaChi_pos.le le_rfl (Finset.Subset.refl Λ)
-    eventually_subset_box (freeState_cluster betaChi) p 1
-  rw [readings_charge_one,readings_charge_one,← Bridge.freeGraph_fourier Threshold.betaChi_pos.le,
+theorem coefficient_le (hν : IsFreeBoundaryState β ν) (p : XY.Charge ↥Λ) :
+    Graph.coefficient (graph β Λ) p ≤ Dipole.corr ν (relabel Subtype.val p) := by
+  have h := readings_le_free_cluster Threshold.beta_pos.le le_rfl (Finset.Subset.refl Λ)
+    eventually_subset_box (freeState_cluster β) p 1
+  rw [readings_charge_one,readings_charge_one,← Bridge.freeGraph_fourier Threshold.beta_pos.le,
     ← Bridge.Arm.readCharge_moment] at h
-  rw [free_unique hν Threshold.free_at_chi]
+  rw [free_unique hν Threshold.free_boundary]
   exact h
 
-theorem coefficient_nonneg (p : XY.Charge ↥Λ) : 0 ≤ Graph.coefficient (graph Λ) p :=
-  fourier_nonneg _ (graph Λ).nonneg _
+theorem coefficient_nonneg (p : XY.Charge ↥Λ) : 0 ≤ Graph.coefficient (graph β Λ) p :=
+  fourier_nonneg _ (graph β Λ).nonneg _
 
-theorem four_le (hν : IsFreeBoundaryState betaChi ν) (a b c d : ↥Λ) :
-    Graph.coefficient (graph Λ) (four a b c d) ≤
+theorem four_le (hν : IsFreeBoundaryState β ν) (a b c d : ↥Λ) :
+    Graph.coefficient (graph β Λ) (four a b c d) ≤
       fourPoint ν a.val b.val c.val d.val := by
   have h := coefficient_le hν (four a b c d)
   simp only [four,map_div,map_mul,relabel_evaluation] at h
   exact h
 
-theorem source_le (hν : IsFreeBoundaryState betaChi ν) (m : ℕ) :
+theorem source_le (hν : IsFreeBoundaryState β ν) (m : ℕ) :
     ∃ K : ℝ, 0 < K ∧ ∀ (Λ : Finset Site) (l : ℕ), 1 ≤ l →
       ∀ (X : Fin m → ↥Λ) (a c : ↥Λ), Odd m →
       Pairwise (fun i j => (l:ℝ) ≤ dist (X i).val (X j).val) →
       (∀ i, Far (radius l) (X i).val a.val ∧ Far (radius l) (X i).val c.val) →
-      Graph.coefficient (graph Λ) (Graph.source a c (List.ofFn X)) ≤
+      Graph.coefficient (graph β Λ) (Graph.source a c (List.ofFn X)) ≤
         K * Real.sqrt (Dipole.harmonic ν (radius l)) ^ m * Dipole.magnetic ν (radius l) := by
   obtain ⟨K,hK,h⟩ := Dipole.odd_le hν m
   refine ⟨K,hK,fun Λ l hl X a c hm hx he => ?_⟩

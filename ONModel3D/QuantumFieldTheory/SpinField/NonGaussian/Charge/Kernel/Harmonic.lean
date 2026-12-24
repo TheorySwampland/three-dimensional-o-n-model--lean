@@ -58,16 +58,16 @@ theorem harmonic_same_side (hβ : 0 ≤ β) (hν : IsFreeBoundaryState β ν)
   rw [← pairReading_eq_harmonic hβ hν,← pairReading_eq_harmonic hβ hν]
   exact pairReading_le F hL hβ hν hn hn hs
 
-theorem kernel_same_side (hν : IsFreeBoundaryState betaChi ν)
+theorem kernel_same_side [IsBoundaryPhase β] (hν : IsFreeBoundaryState β ν)
     (F : Bridge.Position.Fold Site) (hL : F.Lattice) (hs : F.commonSide u v) :
     kernel ν (u - F.mirror v) ≤ kernel ν (u - v) :=
-  harmonic_same_side Threshold.betaChi_pos.le hν (.inr rfl) F hL hs
+  harmonic_same_side Threshold.beta_pos.le hν (.inr rfl) F hL hs
 
-theorem twoPoint_same_side (hν : IsFreeBoundaryState betaChi ν)
+theorem twoPoint_same_side [IsBoundaryPhase β] (hν : IsFreeBoundaryState β ν)
     (F : Bridge.Position.Fold Site) (hL : F.Lattice) (hs : F.commonSide u v) :
     twoPoint ν (u - F.mirror v) ≤ twoPoint ν (u - v) := by
   simpa only [harmonic_one] using
-    harmonic_same_side Threshold.betaChi_pos.le hν (.inl rfl) F hL hs
+    harmonic_same_side Threshold.beta_pos.le hν (.inl rfl) F hL hs
 
 theorem harmonic_axis (hβ : 0 ≤ β) (hν : IsFreeBoundaryState β ν)
     (hn : n = 1 ∨ n = 2) (i : Fin 3) (k : ℤ)

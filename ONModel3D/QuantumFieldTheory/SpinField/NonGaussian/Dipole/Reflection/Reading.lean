@@ -16,7 +16,7 @@ open MeasureTheory StatisticalMechanics.PhaseDiagram
 open QFTInfra.LatticeMaximalCorrelation (Normal)
 open scoped ComplexConjugate
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
 def single (x : Site) (σ : SpinConfiguration 2) : ℂ := XY.point (σ x)
 
@@ -42,7 +42,7 @@ theorem dressed_local (x : Site) (D : Finset Site) (σ τ : SpinConfiguration 2)
   refine Finset.sum_congr rfl fun u hu => ?_
   rw [h (Finset.mem_insert_self _ _), h (Finset.mem_insert_of_mem hu)]
 
-theorem pair_single (hν : IsFreeBoundaryState betaChi ν) (x y : Site) :
+theorem pair_single (hν : IsFreeBoundaryState β ν) (x y : Site) :
     realPair ν (single x) (single y) = twoPoint ν (x-y) := by
   rw [← corr_dipole hν]
   apply integral_congr_ae

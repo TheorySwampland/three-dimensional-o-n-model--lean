@@ -14,7 +14,7 @@ noncomputable section
 namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Arm
 
 open Filter MeasureTheory StatisticalMechanics.PhaseDiagram XY
-open QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Threshold (betaChi_pos)
+open QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Threshold (beta_pos)
 open scoped Topology
 
 variable {β : ℝ} {P : Site → ℝ}
@@ -55,22 +55,22 @@ theorem finite_sink_triangle (hβ : 0 < β) (y z b : Site) :
     abs_sub_le_iff, ← sub_div, ← sub_div, div_le_iff₀ hb, div_le_iff₀ hb]
   exact ⟨⟨by linarith only [hz], by linarith only [hy]⟩, origin_triangle hβ.le z y b⟩
 
-theorem IsVisit.triangle (hP : IsVisit betaChi P) (y z : Site) :
-    |P z - spinTwoPoint (freeState betaChi) z * P y / spinTwoPoint (freeState betaChi) y| ≤
-      background (freeState betaChi) y 0 z ∧
-    background (freeState betaChi) y 0 z ≤
-      P z + spinTwoPoint (freeState betaChi) z * P y / spinTwoPoint (freeState betaChi) y := by
-  obtain ⟨b,hb,hshift⟩ := exists_shift_sequence
-  let G := spinTwoPoint (freeState betaChi)
+theorem IsVisit.triangle [IsBoundaryPhase β] (hP : IsVisit β P) (y z : Site) :
+    |P z - spinTwoPoint (freeState β) z * P y / spinTwoPoint (freeState β) y| ≤
+      background (freeState β) y 0 z ∧
+    background (freeState β) y 0 z ≤
+      P z + spinTwoPoint (freeState β) z * P y / spinTwoPoint (freeState β) y := by
+  obtain ⟨b,hb,hshift⟩ := boundary_shift_sequence β
+  let G := spinTwoPoint (freeState β)
   have hz := (hP.tendsto_origin hb z (hshift (-z))).mul_const (G y)
   have hy := (hP.tendsto_origin hb y (hshift (-y))).mul_const (G z)
   have hlo := le_of_tendsto (hz.sub hy).abs (Eventually.of_forall fun n =>
-    (finite_sink_triangle betaChi_pos y z (b n)).1)
+    (finite_sink_triangle beta_pos y z (b n)).1)
   have hhi := ge_of_tendsto (hz.add hy) (Eventually.of_forall fun n =>
-    (finite_sink_triangle betaChi_pos y z (b n)).2)
-  have hp : 0 < G y := spinTwoPoint_pos betaChi_pos _
-  change |P z - G z * P y / G y| ≤ fourPoint (freeState betaChi) 0 0 z y / G y ∧
-    fourPoint (freeState betaChi) 0 0 z y / G y ≤ P z + G z * P y / G y
+    (finite_sink_triangle beta_pos y z (b n)).2)
+  have hp : 0 < G y := spinTwoPoint_pos beta_pos _
+  change |P z - G z * P y / G y| ≤ fourPoint (freeState β) 0 0 z y / G y ∧
+    fourPoint (freeState β) 0 0 z y / G y ≤ P z + G z * P y / G y
   rw [mul_comm (G z), sub_div' hp.ne', add_div' _ _ _ hp.ne',
     abs_div, abs_of_pos hp]
   exact ⟨div_le_div_of_nonneg_right hlo hp.le, div_le_div_of_nonneg_right hhi hp.le⟩

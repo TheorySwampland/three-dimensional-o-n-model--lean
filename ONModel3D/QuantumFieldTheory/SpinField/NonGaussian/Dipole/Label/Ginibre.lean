@@ -14,9 +14,9 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole.Lab
 open MeasureTheory StatisticalMechanics.PhaseDiagram Bridge.Arm
 open XY (evaluation)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
-private theorem site_ginibre (hν : IsFreeBoundaryState betaChi ν)
+private theorem site_ginibre (hν : IsFreeBoundaryState β ν)
     (x y : Site) (p n : List Site) :
     2 * atSites ν 1 p n * twoPoint ν (x-y) ≤
       atSites ν 1 (x::p) (y::n) + atSites ν 1 (y::p) (x::n) := by
@@ -24,7 +24,7 @@ private theorem site_ginibre (hν : IsFreeBoundaryState betaChi ν)
   refine (corr_ginibre hν _ _).trans_eq ?_
   congr 2 <;> apply Additive.ofMul.injective <;> simp only [ofMul_div,ofMul_mul] <;> abel
 
-theorem reading_ginibre (hν : IsFreeBoundaryState betaChi ν)
+theorem reading_ginibre (hν : IsFreeBoundaryState β ν)
     (s : ℕ) (a b : Slot) (P N : List Slot) :
     2 * reading ν s 1 P N * reading ν s 1 [a] [b] ≤
       reading ν s 1 (a::P) (b::N) + reading ν s 1 (b::P) (a::N) := by
@@ -40,7 +40,7 @@ theorem reading_ginibre (hν : IsFreeBoundaryState betaChi ν)
   · rw [avg_comm]
     simp only [reading, sample_cons, avg_sample, atSites]
 
-theorem reading_lower (hν : IsFreeBoundaryState betaChi ν)
+theorem reading_lower (hν : IsFreeBoundaryState β ν)
     (s : ℕ) (a b : Slot) (P N : List Slot) :
     reading ν s 1 P N * reading ν s 1 [a] [b] ≤
       reading ν s 1 (a::P) (b::N) + cut N (fun c Q =>
@@ -50,7 +50,7 @@ theorem reading_lower (hν : IsFreeBoundaryState betaChi ν)
   rw [cut_cons, reading_flip ν s 1 [b] [a], inv_one] at hr
   linarith only [h, hr]
 
-theorem lower_step (hν : IsFreeBoundaryState betaChi ν) {s : ℕ} {T d : ℝ}
+theorem lower_step (hν : IsFreeBoundaryState β ν) {s : ℕ} {T d : ℝ}
     (ht : 0 ≤ T) (a b : Slot) (P N : List Slot)
     (hl : P.length = N.length)
     (hp : ∀ u ∈ P, ∀ v ∈ a::N, reading ν s 1 [u] [v] ≤ T)

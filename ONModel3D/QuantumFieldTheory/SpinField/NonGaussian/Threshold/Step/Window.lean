@@ -19,7 +19,7 @@ open Bridge.Arm (IsVisit)
 open Region (InCone)
 open Window (columnFactor pointFactor)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {P : Site → ℝ}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)} {P : Site → ℝ}
   {θ a c d e q : ℝ} {u v : ℕ}
 
 /-- A second-moment estimate for the directed kernel with a fixed pair
@@ -49,7 +49,7 @@ theorem gain_pos (ha : 0 < a) (hc : 0 < c) (hd : 0 < d) (he : 0 < e) :
   unfold gain
   positivity
 
-theorem window_gain (hν : IsFreeBoundaryState betaChi ν) (hp : IsVisit betaChi P)
+theorem window_gain (hν : IsFreeBoundaryState β ν) (hp : IsVisit β P)
     (hw : WindowBound ν) (hθ : θ ≤ 1/100)
     (ha : 0 < a) (hc : 0 < c) (hd : 0 < d) (he : 0 < e)
     (hq : 0 ≤ q) (hq₁ : q ≤ 1) (hu : 0 < u) (huv : u ≤ v)
@@ -66,8 +66,8 @@ theorem window_gain (hν : IsFreeBoundaryState betaChi ν) (hp : IsVisit betaChi
   have hQ := visitRatio_pos hν hp.pos hu
   by_cases h : axialRatio ν P v ≤ d / (2 * pointFactor) * visitRatio ν P u
   · have hn (i j : Site) : 0 ≤ background ν y i j := by
-      rw [free_unique hν free_at_chi]
-      exact Bridge.background_nonneg betaChi_pos y i j
+      rw [free_unique hν free_boundary]
+      exact Bridge.background_nonneg beta_pos y i j
     have hs' (z) (hz : z ∈ S) := And.intro (hs z hz).norm_lower ((hs z hz).norm_upper hθ)
     have hlow (z) (hz : z ∈ S) := Window.signal_lower hν hp hu hd hyl
       (hp.le_axis hy) (hs z hz).norm_lower (hp.axis_le (cone_one_norm (hs z hz) hθ)) h

@@ -13,16 +13,16 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Residence
 
 open MeasureTheory Bridge.Arm
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {P : Site → ℝ}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)} {P : Site → ℝ}
 
-theorem axial_square_bound (hν : IsFreeBoundaryState betaChi ν) (hp : IsVisit betaChi P) :
+theorem axial_square_bound (hν : IsFreeBoundaryState β ν) (hp : IsVisit β P) :
     ∃ B : ℝ, 0 < B ∧ ∀ n : ℕ,
       axialSquare P n ≤ B * ((n:ℝ)+1)^2 * Charge.mass ν (2^n) := by
-  rw [StatisticalMechanics.free_unique hν Threshold.free_at_chi]
+  rw [StatisticalMechanics.free_unique hν Threshold.free_boundary]
   exact square_of_position hp hp.axis_le hp.le_axis
 
 /-- This bound applies throughout the exterior of each dyadic box. -/
-theorem visit_le (hν : IsFreeBoundaryState betaChi ν) (hp : IsVisit betaChi P) :
+theorem visit_le (hν : IsFreeBoundaryState β ν) (hp : IsVisit β P) :
     ∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ) (x : Site), (2:ℝ)^n ≤ ‖x‖ →
       P x ≤ C * ((n:ℝ)+1) * Real.sqrt (Charge.mass ν (2^n)) / Real.sqrt ((2:ℝ)^(3*n)) := by
   obtain ⟨B,hB,h⟩ := axial_square_bound hν hp
@@ -34,7 +34,7 @@ theorem visit_le (hν : IsFreeBoundaryState betaChi ν) (hp : IsVisit betaChi P)
     Real.sq_sqrt (Charge.mass_pos hν _).le,mul_comm _ ((2:ℝ)^(3*n))]
   exact h n
 
-theorem visitBound (hν : IsFreeBoundaryState betaChi ν) (hp : IsVisit betaChi P)
+theorem visitBound (hν : IsFreeBoundaryState β ν) (hp : IsVisit β P)
     (hY : ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, ∀ n : ℕ,
       Real.logb 2 (Charge.mass ν (2^n)) ≤ ε * n + C) :
     ArmLoss.VisitBound (ArmLoss.pointLog P) :=

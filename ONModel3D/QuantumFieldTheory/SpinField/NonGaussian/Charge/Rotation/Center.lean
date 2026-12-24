@@ -12,9 +12,9 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Charge
 
 open Critical MeasureTheory
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
-theorem weight_pos (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) : 0 < weight ν R :=
+theorem weight_pos (hν : IsFreeBoundaryState β ν) (R : ℕ) : 0 < weight ν R :=
   inv_pos.mpr (Real.sqrt_pos.mpr (variance_pos hν R))
 
 theorem square_eq_weightedSpin (ν : ProbabilityMeasure (SpinConfiguration 2)) (R : ℕ)
@@ -23,7 +23,7 @@ theorem square_eq_weightedSpin (ν : ProbabilityMeasure (SpinConfiguration 2)) (
   rw [square_eq, weightedSpin_apply, ← Finset.mul_sum, mul_pow]
   rfl
 
-theorem integral_square_pow_le (hν : IsFreeBoundaryState betaChi ν) (R k : ℕ) :
+theorem integral_square_pow_le (hν : IsFreeBoundaryState β ν) (R k : ℕ) :
     (∫ σ, (square ν R σ)^k ∂ν.toMeasure) ≤
       ((2*k).factorial : ℝ) / (2^k * k.factorial) * (1/2)^k := by
   have hw := (Pairing.opposite_of_free hν).wick (Mesh.input_of_free hν).symmetric
@@ -32,7 +32,7 @@ theorem integral_square_pow_le (hν : IsFreeBoundaryState betaChi ν) (R k : ℕ
   simp only [square_eq_weightedSpin, ← pow_mul]
   exact hw
 
-theorem integral_square_fourth_le (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
+theorem integral_square_fourth_le (hν : IsFreeBoundaryState β ν) (R : ℕ) :
     (∫ σ, (square ν R σ)^4 ∂ν.toMeasure) ≤ 105 / 16 := by
   exact (integral_square_pow_le hν R 4).trans_eq (by norm_num [Nat.factorial])
 
@@ -45,7 +45,7 @@ private theorem fourth_sub_half {x : ℝ} (hx : 0 ≤ x) :
     exact (pow_le_pow_left₀ (sub_nonneg.mpr h) (sub_le_self _ hx) _).trans
       (le_add_of_nonneg_left (by positivity))
 
-theorem centered_square_fourth_le (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
+theorem centered_square_fourth_le (hν : IsFreeBoundaryState β ν) (R : ℕ) :
     (∫ σ, (square ν R σ - (∫ ω, square ν R ω ∂ν.toMeasure))^4 ∂ν.toMeasure) ≤ 53 / 8 := by
   have hc := continuous_square ν R
   have hi : Integrable (fun σ => (square ν R σ)^4) ν.toMeasure :=
@@ -60,7 +60,7 @@ theorem centered_square_fourth_le (hν : IsFreeBoundaryState betaChi ν) (R : �
       rw [integral_add hi (integrable_const _), integral_const, probReal_univ, one_smul]
     _ ≤ _ := by linarith only [integral_square_fourth_le hν R]
 
-theorem exists_centered_square_fourth_bound (hν : IsFreeBoundaryState betaChi ν) :
+theorem exists_centered_square_fourth_bound (hν : IsFreeBoundaryState β ν) :
     ∃ K : ℝ, 0 < K ∧ ∀ R : ℕ,
       (∫ σ, (square ν R σ - (∫ ω, square ν R ω ∂ν.toMeasure))^4 ∂ν.toMeasure) ≤ K :=
   ⟨53 / 8, by norm_num, centered_square_fourth_le hν⟩

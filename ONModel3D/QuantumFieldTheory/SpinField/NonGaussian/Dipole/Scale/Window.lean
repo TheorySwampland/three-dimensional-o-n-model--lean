@@ -17,14 +17,14 @@ open MeasureTheory StatisticalMechanics.PhaseDiagram
 open Charge (variance variance_pos)
 open QFTInfra.LatticeMaximalCorrelation (exists_dist_eq_coord)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {r l R : ℕ}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)} {r l R : ℕ}
 
-theorem volume_sum_le (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
+theorem volume_sum_le (hν : IsFreeBoundaryState β ν) (R : ℕ) :
     (box R).card * boxSum ν R ≤ 8 * variance ν R := by
   have h := Finset.sum_le_sum (s := box R) fun _ hx => Charge.Lower.row_lower hν hx
   rwa [Finset.sum_const, nsmul_eq_mul, ← Finset.mul_sum, Charge.Lower.rows hν] at h
 
-theorem weight_sum_le (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
+theorem weight_sum_le (hν : IsFreeBoundaryState β ν) (R : ℕ) :
     Charge.weight ν R * boxSum ν R ≤ Real.sqrt 8 * Real.sqrt (magnetic ν R) := by
   have hp := variance_pos hν R
   have hx := Threshold.boxSum_pos hν R
@@ -37,7 +37,7 @@ theorem weight_sum_le (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
     (box R).card * boxSum ν R * boxSum ν R)).trans
     ((mul_le_mul_of_nonneg_right (volume_sum_le hν R) hx.le).trans_eq (by ring))
 
-theorem variance_mono (hν : IsFreeBoundaryState betaChi ν) : Monotone (variance ν) := by
+theorem variance_mono (hν : IsFreeBoundaryState β ν) : Monotone (variance ν) := by
   intro r R hr
   rw [Charge.variance_eq_sum hν, Charge.variance_eq_sum hν]
   have hs := Critical.Cut.box_subset hr
@@ -47,7 +47,7 @@ theorem variance_mono (hν : IsFreeBoundaryState betaChi ν) : Monotone (varianc
   exact Finset.sum_le_sum_of_subset_of_nonneg hs fun _ _ _ =>
     Finset.sum_nonneg fun _ _ => Threshold.twoPoint_nonneg hν _
 
-theorem variance_seven (hν : IsFreeBoundaryState betaChi ν) :
+theorem variance_seven (hν : IsFreeBoundaryState β ν) :
     ∃ C : ℝ, 0 < C ∧ ∀ R : ℕ, 0 < R → ∀ l : ℕ, l ≤ R →
       variance ν (7*l) ≤ C * variance ν R := by
   let B := 216 * 36 * Critical.slidingConstant
@@ -58,7 +58,7 @@ theorem variance_seven (hν : IsFreeBoundaryState betaChi ν) :
     ((Encounter.variance_triple_le hν (R := 3*R) (by omega)).trans
       (mul_le_mul_of_nonneg_left (Encounter.variance_triple_le hν hR) hb.le))
 
-theorem axial_eighth (hν : IsFreeBoundaryState betaChi ν) (M : ℕ) :
+theorem axial_eighth (hν : IsFreeBoundaryState β ν) (M : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ l R : ℕ, l ≤ R → R ≤ M*l →
       Real.sqrt (Charge.axial ν (l/8)) ≤ C * Real.sqrt (harmonic ν R) := by
   let N := (M+1)^3 * 15^3

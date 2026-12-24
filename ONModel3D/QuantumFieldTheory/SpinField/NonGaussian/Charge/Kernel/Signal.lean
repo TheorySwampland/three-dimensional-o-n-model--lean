@@ -14,7 +14,7 @@ open MeasureTheory ProbabilityTheory StatisticalMechanics StatisticalMechanics.P
 open Critical (rotate)
 open QFTInfra.LatticeMaximalCorrelation (IsLocalL2)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
 def realHarmonic (x : Site) (σ : SpinConfiguration 2) : ℝ := XY.re (XY.point (σ x) ^ 2)
 
@@ -37,7 +37,7 @@ private theorem realHarmonic_rotate (z : Circle) (x : Site) (σ : SpinConfigurat
   change XY.re (XY.point (rotateSpin (XY.spinMul z) (σ x)) ^ 2) = _
   rw [XY.point_rotate,mul_pow,sq z]
 
-theorem integral_realHarmonic (hν : IsFreeBoundaryState betaChi ν) (x : Site) :
+theorem integral_realHarmonic (hν : IsFreeBoundaryState β ν) (x : Site) :
     (∫ σ, realHarmonic x σ ∂ν.toMeasure) = 0 := by
   obtain ⟨z,hz⟩ := XY.exists_square_root (-1)
   have he (σ : SpinConfiguration 2) :
@@ -48,7 +48,7 @@ theorem integral_realHarmonic (hν : IsFreeBoundaryState betaChi ν) (x : Site) 
   simp only [he,integral_neg] at h
   linarith only [h]
 
-theorem integral_realHarmonic_mul (hν : IsFreeBoundaryState betaChi ν) (x y : Site) :
+theorem integral_realHarmonic_mul (hν : IsFreeBoundaryState β ν) (x y : Site) :
     (∫ σ, realHarmonic x σ * realHarmonic y σ ∂ν.toMeasure) = kernel ν (x-y) / 2 := by
   let u : Circle := ⟨Complex.I,by
     change Complex.I ∈ Metric.sphere (0 : ℂ) 1
@@ -71,7 +71,7 @@ theorem integral_realHarmonic_mul (hν : IsFreeBoundaryState betaChi ν) (x y : 
   simp only [Pi.mul_apply] at hk
   linarith only [hk,h]
 
-theorem covariance_realHarmonic (hν : IsFreeBoundaryState betaChi ν) (x y : Site) :
+theorem covariance_realHarmonic (hν : IsFreeBoundaryState β ν) (x y : Site) :
     covariance (realHarmonic x) (realHarmonic y) ν.toMeasure = kernel ν (x-y) / 2 := by
   rw [covariance_eq_sub (realHarmonic_local ν x).memLp (realHarmonic_local ν y).memLp,
     integral_realHarmonic hν,zero_mul,sub_zero]

@@ -11,11 +11,11 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Charge.Tai
 
 open MeasureTheory
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {ε C : ℝ}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)} {ε C : ℝ}
 
 /-- Uniform version of (8). The supplied reflection estimate is used
 only on the pair of cubes at the current radius. -/
-theorem uniform_product_le (hν : IsFreeBoundaryState betaChi ν) (he : 0 < ε) (hc : 1 ≤ C)
+theorem uniform_product_le (hν : IsFreeBoundaryState β ν) (he : 0 < ε) (hc : 1 ≤ C)
     (M : ℕ) (hcross : ∃ A : ℝ, 0 < A ∧ ∀ {m R : ℕ} {D E : Finset Site},
       Separated ν m R D E → Across ν D E A) :
     ∃ K : ℝ, 0 < K ∧ ∀ {R : ℕ} {D E : Finset Site},
@@ -27,7 +27,7 @@ theorem uniform_product_le (hν : IsFreeBoundaryState betaChi ν) (he : 0 < ε) 
 
 /-- Both single readings and their product have bounded second moment
 with the same constant. This is the form for a truncation argument. -/
-theorem uniform_second (hν : IsFreeBoundaryState betaChi ν) (he : 0 < ε) (hc : 1 ≤ C)
+theorem uniform_second (hν : IsFreeBoundaryState β ν) (he : 0 < ε) (hc : 1 ≤ C)
     (M : ℕ) (hcross : ∃ A : ℝ, 0 < A ∧ ∀ {m R : ℕ} {D E : Finset Site},
       Separated ν m R D E → Across ν D E A) :
     ∃ K : ℝ, 0 < K ∧ ∀ {R : ℕ} {D E : Finset Site},

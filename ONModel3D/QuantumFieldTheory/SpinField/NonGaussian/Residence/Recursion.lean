@@ -13,6 +13,8 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Residence
 open MeasureTheory StatisticalMechanics.PhaseDiagram
 open Bridge.Arm (IsVisit)
 
+variable {β : ℝ} [IsBoundaryPhase β]
+
 private theorem reading_bound {A T Y C D m : ℝ}
     (hC : 0 < C) (hD : 1 ≤ D) (hm : 1 ≤ m) (hy : 0 ≤ Y)
     (h : A ≤ C * (Y + T)) (ht : T ≤ D * m^2 * Y) :
@@ -65,24 +67,24 @@ theorem close_square {A T Y : ℕ → ℝ} {C : ℝ}
     reading_bound hC hd (le_add_of_nonneg_left (Nat.cast_nonneg _))
       (zero_le_one.trans (hY n)) (h n) (ht n)⟩
 
-local notation "μ" => XY.freeState betaChi
+local notation "μ" => XY.freeState β
 
 variable {P : Site → ℝ}
 
-theorem square_of_position (hp : IsVisit betaChi P)
+theorem square_of_position (hp : IsVisit β P)
     (hl : ∀ {u : ℕ} {z : Site}, (∑ i, (z i).natAbs) ≤ u → P (Pi.single 0 (u:ℤ)) ≤ P z)
     (hu : ∀ {v : ℕ} {x : Site}, (v:ℝ) ≤ ‖x‖ → P x ≤ P (Pi.single 0 (v:ℤ))) :
     ∃ B : ℝ, 0 < B ∧ ∀ n : ℕ,
       axialSquare P n ≤ B * ((n:ℝ)+1)^2 * Charge.mass μ (2^n) := by
-  have hν := Threshold.free_at_chi
+  have hν := Threshold.free_boundary (β := β)
   let C := max 65536 (∑ j ∈ Finset.range 4, axialSquare P j)
   have hc : 65536 ≤ C := le_max_left _ _
-  refine close_square (T := mixedSum P) (by exact lt_of_lt_of_le (by norm_num) hc)
+  refine close_square (T := mixedSum β P) (by exact lt_of_lt_of_le (by norm_num) hc)
     (axialSquare_nonneg P) (fun n => Charge.one_le_mass hν _)
     (fun _ _ h => Charge.mass_mono hν (Nat.pow_le_pow_right (by decide) h)) ?_
     (mixedSum_step hp hu)
   intro n
-  have hm : 1 ≤ Charge.mass μ (2^n) + mixedSum P n :=
+  have hm : 1 ≤ Charge.mass μ (2^n) + mixedSum β P n :=
     (Charge.one_le_mass hν _).trans (le_add_of_nonneg_right (mixedSum_nonneg hp _))
   by_cases hn : 4 ≤ n
   · exact (axial_square_le axis_lower hp hl hn).trans
@@ -93,15 +95,15 @@ theorem square_of_position (hp : IsVisit betaChi P)
       (le_mul_of_one_le_right (by linarith only [hc] : 0 ≤ C) hm)
 
 theorem visitBound_of_position {ν : ProbabilityMeasure (SpinConfiguration 2)}
-    (hν : IsFreeBoundaryState betaChi ν) (hp : IsVisit betaChi P)
+    (hν : IsFreeBoundaryState β ν) (hp : IsVisit β P)
     (hl : ∀ {u : ℕ} {z : Site}, (∑ i, (z i).natAbs) ≤ u → P (Pi.single 0 (u:ℤ)) ≤ P z)
     (hu : ∀ {v : ℕ} {x : Site}, (v:ℝ) ≤ ‖x‖ → P x ≤ P (Pi.single 0 (v:ℤ)))
     (hY : ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, ∀ n : ℕ,
       Real.logb 2 (Charge.mass ν (2^n)) ≤ ε * n + C) :
     ArmLoss.VisitBound (ArmLoss.pointLog P) := by
-  rw [StatisticalMechanics.free_unique hν Threshold.free_at_chi] at hY
+  rw [StatisticalMechanics.free_unique hν Threshold.free_boundary] at hY
   obtain ⟨B,hB,hs⟩ := square_of_position hp hl hu
-  exact visitBound_of_square Threshold.free_at_chi hp.pos hB hs hY
+  exact visitBound_of_square Threshold.free_boundary hp.pos hB hs hY
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Residence
 end

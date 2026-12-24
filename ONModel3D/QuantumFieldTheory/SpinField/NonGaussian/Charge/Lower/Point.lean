@@ -14,9 +14,10 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Charge.Low
 
 open MeasureTheory StatisticalMechanics.PhaseDiagram
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {R M : ℕ} {D E : Finset Site}
+variable {β : ℝ} [IsBoundaryPhase β]
+  {ν : ProbabilityMeasure (SpinConfiguration 2)} {R M : ℕ} {D E : Finset Site}
 
-theorem sum_cost (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
+theorem sum_cost (hν : IsFreeBoundaryState β ν) (R : ℕ) :
     (∑ x ∈ box R, ∑ y ∈ box R, cost ν R x y) = 2 * variance ν R ^ 2 * gap ν R := by
   have hf : (∫ σ, ‖window ν R σ‖^4 ∂ν.toMeasure) =
       (variance ν R)⁻¹ ^ 2 * ∫ σ, ‖total R σ‖^4 ∂ν.toMeasure := by
@@ -29,13 +30,13 @@ theorem sum_cost (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
   rw [he,sum_deficit hν,gap,hf]
   field_simp
 
-theorem sum_legs (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) (x : Site) :
+theorem sum_legs (hν : IsFreeBoundaryState β ν) (R : ℕ) (x : Site) :
     (∑ y ∈ box R, leg ν R x y) = variance ν R * fusion ν R x := by
   rw [Encounter.fusion_eq_div hν, mul_div_cancel₀ _ (variance_pos hν _).ne']
   exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
     Bridge.fourPoint_swap ν x x i j
 
-theorem sum_pair (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) (x y : Site) :
+theorem sum_pair (hν : IsFreeBoundaryState β ν) (R : ℕ) (x y : Site) :
     (∑ i ∈ box R, ∑ j ∈ box R, Bridge.fourPoint ν x i y j) =
       twoPoint ν (x-y) * variance ν R + row ν R y * row ν R x - cost ν R x y := by
   have hs (a b : Site) : spinTwoPoint ν (b-a) = twoPoint ν (a-b) := by
@@ -50,7 +51,7 @@ theorem sum_pair (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) (x y : Site) :
   simp only [h,Finset.sum_sub_distrib,Finset.sum_add_distrib,← Finset.mul_sum,
     ← Finset.sum_mul,variance_eq_sum hν,row,cost]
 
-theorem exchange_box (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) (x y : Site) :
+theorem exchange_box (hν : IsFreeBoundaryState β ν) (R : ℕ) (x y : Site) :
     kernel ν (x-y) * (row ν R x * row ν R y) ≤
       kernel ν (x-y) * cost ν R x y +
         twoPoint ν (x-y) * variance ν R * (mixed ν R x y - kernel ν (x-y)) +
@@ -70,7 +71,7 @@ theorem exchange_box (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) (x y : Sit
   simp only [← Finset.mul_sum,hJ,sum_pair hν] at h
   linarith only [h]
 
-theorem separated_point (hν : IsFreeBoundaryState betaChi ν)
+theorem separated_point (hν : IsFreeBoundaryState β ν)
     (hs : Separated ν M R D E) {x y : Site} (hx : x ∈ D) (hy : y ∈ E) :
     mass ν R / (box R).card * (boxSum ν R)^2 / 128 ≤
       (M * (mass ν R / (box R).card)) * cost ν R x y +

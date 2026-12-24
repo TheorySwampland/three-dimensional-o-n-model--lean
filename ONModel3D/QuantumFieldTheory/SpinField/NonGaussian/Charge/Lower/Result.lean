@@ -11,7 +11,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Charge
 
 open MeasureTheory Lower
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
 private theorem combine {a b c d z w : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
     (hd : 0 ≤ d) (hz : 0 ≤ z) (hw : 0 ≤ w) :
@@ -23,7 +23,7 @@ private theorem combine {a b c d z w : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 
       (mul_le_mul_of_nonneg_left hw' hb)) (mul_le_mul_of_nonneg_left hz' hc)).trans
     (by linarith only [hd,hz,hw])
 
-theorem covariance_lower (hν : IsFreeBoundaryState betaChi ν) (M : ℕ)
+theorem covariance_lower (hν : IsFreeBoundaryState β ν) (M : ℕ)
     (hleg : ∃ A : ℝ, 0 < A ∧ ∀ R : ℕ, 0 < R → ∀ x ∈ box R, ∀ y ∈ box R,
       (R : ℝ) ≤ M * dist x y →
         Dipole.fixedAverage ν R x y ≤ A * Real.sqrt (Dipole.magnetic ν R) *

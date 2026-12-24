@@ -15,15 +15,18 @@ open StatisticalMechanics.PhaseDiagram
 open Bridge.Arm (IsVisit)
 open Charge.Cube (diff l1_le)
 
-local notation "μ" => XY.freeState betaChi
+variable {β : ℝ} [IsBoundaryPhase β]
 
+local notation "μ" => XY.freeState β
+
+variable (β) in
 def mixedSum (P : Site → ℝ) (n : ℕ) : ℝ :=
-  ∑ w ∈ box (2^n), envelope w * P w
+  ∑ w ∈ box (2^n), envelope β w * P w
 
 variable {P : Site → ℝ}
 
-theorem mixedSum_nonneg (hp : IsVisit betaChi P) (n : ℕ) :
-    0 ≤ mixedSum P n :=
+theorem mixedSum_nonneg (hp : IsVisit β P) (n : ℕ) :
+    0 ≤ mixedSum β P n :=
   Finset.sum_nonneg fun w _ => mul_nonneg (envelope_nonneg w) (hp.pos w).le
 
 def cube (r : ℕ) : Finset Site :=
@@ -58,36 +61,36 @@ private theorem row_sum {r : ℕ} (x : Site) (hx : x ∈ cube r)
   obtain ⟨y,hy,rfl⟩ := Finset.mem_image.mp hw
   exact diff (by omega) hx hy
 
-theorem cube_sum_bound (hg : AxisLower) (hp : IsVisit betaChi P) (r : ℕ) :
+theorem cube_sum_bound (hg : AxisLower β) (hp : IsVisit β P) (r : ℕ) :
     (∑ x ∈ cube r, P x)^2 ≤
       2 * ((cube r).card : ℝ) * (2 * Charge.mass μ (16*r) +
-        8 * (∑ w ∈ box (16*r), envelope w * P w)) := by
+        8 * (∑ w ∈ box (16*r), envelope β w * P w)) := by
   refine (window_bound hg hp (cube r) (fun _ hx _ hy => cube_narrow hx hy)).trans ?_
   rw [mul_assoc]
   apply mul_le_mul_of_nonneg_left _ zero_le_two
   rw [← nsmul_eq_mul,← Finset.sum_const]
   refine Finset.sum_le_sum fun x hx => ?_
-  have hK := row_sum x hx (Charge.kernel μ) (Charge.kernel_nonneg Threshold.free_at_chi)
-  have hP := row_sum x hx (fun w => envelope w * P w)
+  have hK := row_sum x hx (Charge.kernel μ) (Charge.kernel_nonneg Threshold.free_boundary)
+  have hP := row_sum x hx (fun w => envelope β w * P w)
     (fun w => mul_nonneg (envelope_nonneg _) (hp.pos _).le)
   simp only [Finset.sum_add_distrib,← Finset.sum_mul,mul_assoc,← Finset.mul_sum,Charge.mass]
   linarith only [hK,hP]
 
-theorem axial_square_cube (hg : AxisLower) (hp : IsVisit betaChi P)
+theorem axial_square_cube (hg : AxisLower β) (hp : IsVisit β P)
     (hl : ∀ {u : ℕ} {z : Site}, (∑ i, (z i).natAbs) ≤ u → P (Pi.single 0 (u:ℤ)) ≤ P z)
     (r : ℕ) :
     ((16:ℝ)*r)^3 * P (Pi.single 0 ((16*r:ℕ):ℤ))^2 ≤
-      65536 * (Charge.mass μ (16*r) + ∑ w ∈ box (16*r), envelope w * P w) := by
+      65536 * (Charge.mass μ (16*r) + ∑ w ∈ box (16*r), envelope β w * P w) := by
   let a := P (Pi.single 0 ((16*r:ℕ):ℤ))
   let c : ℝ := (cube r).card
   let Y := Charge.mass μ (16*r)
-  let T := ∑ w ∈ box (16*r), envelope w * P w
+  let T := ∑ w ∈ box (16*r), envelope β w * P w
   have hc : 0 < c := by
     unfold c
     rw [cube_card]
     exact Nat.cast_pos.mpr (Charge.Cube.card_pos _)
   have ha : 0 < a := hp.pos _
-  have hy : 0 < Y := Charge.mass_pos Threshold.free_at_chi _
+  have hy : 0 < Y := Charge.mass_pos Threshold.free_boundary _
   have h₁ : c * a ≤ ∑ x ∈ cube r, P x := by
     dsimp only [c]
     rw [← nsmul_eq_mul,← Finset.sum_const]
@@ -106,10 +109,10 @@ theorem axial_square_cube (hg : AxisLower) (hp : IsVisit betaChi P)
   change _ * a^2 ≤ 65536 * (Y + T)
   linarith only [h₂,mul_le_mul_of_nonneg_right h₃ (sq_nonneg a)]
 
-theorem axial_square_le (hg : AxisLower) (hp : IsVisit betaChi P)
+theorem axial_square_le (hg : AxisLower β) (hp : IsVisit β P)
     (hl : ∀ {u : ℕ} {z : Site}, (∑ i, (z i).natAbs) ≤ u → P (Pi.single 0 (u:ℤ)) ≤ P z)
     {n : ℕ} (hn : 4 ≤ n) :
-    axialSquare P n ≤ 65536 * (Charge.mass μ (2^n) + mixedSum P n) := by
+    axialSquare P n ≤ 65536 * (Charge.mass μ (2^n) + mixedSum β P n) := by
   obtain ⟨j,rfl⟩ : ∃ j, n = j + 4 := ⟨_, (Nat.sub_add_cancel hn).symm⟩
   have hpow : (2:ℕ)^(j+4) = 16*2^j := by ring
   have hvol : (2:ℝ)^(3*(j+4)) = ((16:ℝ) * (↑(2^j:ℕ) : ℝ))^3 := by

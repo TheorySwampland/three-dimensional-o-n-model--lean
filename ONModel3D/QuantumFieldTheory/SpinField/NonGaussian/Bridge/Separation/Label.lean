@@ -12,7 +12,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Sep
 
 open MeasureTheory StatisticalMechanics StatisticalMechanics.PhaseDiagram XY XY.Current Arm
 
-variable {L : Finset LatticeBond}
+variable {β : ℝ} [IsBoundaryPhase β] {L : Finset LatticeBond}
 
 def sites (L : Finset LatticeBond) : Finset Site := L.image Prod.fst ∪ L.image target
 
@@ -33,9 +33,10 @@ theorem copies_le (m : Counts L) : (copies m:ℝ) * copies m ≤ major m := by
 theorem major_add (u m : Counts L) : major (u+m) = major u * major m := by
   simp only [major,copies,Pi.add_apply,Finset.sum_add_distrib,Nat.cast_add,mul_add,Real.exp_add]
 
+omit [IsBoundaryPhase β] in
 theorem summable_major (L : Finset LatticeBond) :
-    Summable (fun m : Counts L => factor m * major m) := by
-  refine (summable_weight (rate (bias (half L) (fun _ => 2)))).congr fun m => ?_
+    Summable (fun m : Counts L => factor β m * major m) := by
+  refine (summable_weight (rate (bias (half β L) (fun _ => 2)))).congr fun m => ?_
   rw [weight_bias,exponent_eq,major,copies,Nat.cast_sum,← Finset.sum_mul,
     mul_comm (∑ _, _),mul_comm (Real.exp _)]
   rfl
@@ -86,7 +87,7 @@ theorem sector_labels (m : Counts L) :
 
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
-theorem sector_cluster (hν : IsFreeBoundaryState betaChi ν) (L : Finset LatticeBond) :
+theorem sector_cluster (hν : IsFreeBoundaryState β ν) (L : Finset LatticeBond) :
     ∃ A : ℝ, 0 < A ∧ ∀ (m : Counts L) (x y : Site),
       |Dipole.corr ν (sector L m * (evaluation x / evaluation y)) -
         Dipole.corr ν (sector L m) * twoPoint ν (y-x)| ≤

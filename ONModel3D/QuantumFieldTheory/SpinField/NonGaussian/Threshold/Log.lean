@@ -13,6 +13,8 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Threshold
 
 open MeasureTheory StatisticalMechanics
 
+variable {β : ℝ} [IsBoundaryPhase β]
+
 variable (ν : ProbabilityMeasure (SpinConfiguration 2)) (P : Site → ℝ)
 
 def boxDensity (r : ℕ) : ℝ := boxSum ν r / (r : ℝ)^3
@@ -41,22 +43,22 @@ theorem axialLog_eq (j : ℕ) :
 
 variable {ν P}
 
-theorem twoPoint_pos (hν : IsFreeBoundaryState betaChi ν) (x : Site) :
+theorem twoPoint_pos (hν : IsFreeBoundaryState β ν) (x : Site) :
     0 < twoPoint ν x := by
-  rw [free_unique hν free_at_chi]
-  exact Bridge.Arm.spinTwoPoint_pos betaChi_pos x
+  rw [free_unique hν free_boundary]
+  exact Bridge.Arm.spinTwoPoint_pos beta_pos x
 
-theorem axial_pos (hν : IsFreeBoundaryState betaChi ν) (r : ℕ) :
+theorem axial_pos (hν : IsFreeBoundaryState β ν) (r : ℕ) :
     0 < axial ν r := twoPoint_pos hν _
 
-theorem boxDensity_pos (hν : IsFreeBoundaryState betaChi ν) {r : ℕ} (hr : 0 < r) :
+theorem boxDensity_pos (hν : IsFreeBoundaryState β ν) {r : ℕ} (hr : 0 < r) :
     0 < boxDensity ν r := div_pos (boxSum_pos hν r) (by positivity)
 
-theorem visitRatio_pos (hν : IsFreeBoundaryState betaChi ν)
+theorem visitRatio_pos (hν : IsFreeBoundaryState β ν)
     (hp : ∀ x, 0 < P x) {r : ℕ} (hr : 0 < r) :
     0 < visitRatio ν P r := div_pos (hp _) (boxDensity_pos hν hr)
 
-theorem axialRatio_pos (hν : IsFreeBoundaryState betaChi ν)
+theorem axialRatio_pos (hν : IsFreeBoundaryState β ν)
     (hp : ∀ x, 0 < P x) (r : ℕ) :
     0 < axialRatio ν P r := div_pos (hp _) (axial_pos hν r)
 

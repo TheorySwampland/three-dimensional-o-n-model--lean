@@ -12,6 +12,8 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Charge.Tai
 open MeasureTheory StatisticalMechanics.PhaseDiagram
 open scoped ComplexConjugate
 
+variable {β : ℝ} [IsBoundaryPhase β]
+
 def harmonicSum (D : Finset Site) (σ : SpinConfiguration 2) : ℂ :=
   ∑ x ∈ D, (XY.point (σ x) : ℂ)^2
 
@@ -51,7 +53,7 @@ private theorem integral_two_sums (D : Finset Site)
   rw [integral_finsetSum _ (fun x _ => integrable_finsetSum _ (fun y _ => hi x y))]
   exact Finset.sum_congr rfl fun x _ => integral_finsetSum _ (fun y _ => hi x y)
 
-theorem integral_harmonicSum_sq (hν : IsFreeBoundaryState betaChi ν) (D : Finset Site) :
+theorem integral_harmonicSum_sq (hν : IsFreeBoundaryState β ν) (D : Finset Site) :
     (∫ σ, ‖harmonicSum D σ‖^2 ∂ν.toMeasure) = ∑ x ∈ D, ∑ x' ∈ D, kernel ν (x - x') := by
   simp only [harmonicSum_sq, integral_two_sums D _ continuous_dipole, integral_kernel hν]
 

@@ -14,19 +14,21 @@ open MeasureTheory StatisticalMechanics.PhaseDiagram
 open Bridge (fourPoint)
 open Bridge.Orientation (four)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {Λ : Finset Site} {R : ℕ}
+variable {β : ℝ} [IsBoundaryPhase β]
+  {ν : ProbabilityMeasure (SpinConfiguration 2)} {Λ : Finset Site} {R : ℕ}
 
+variable (β) in
 structure Family (Λ : Finset Site) (R : ℕ) where
   site : Site → ↥Λ
   atBox : ∀ x ∈ box R, (site x).val = x
   reading : Site → Site → Site → Site → (Sample → ℝ) →ₗ[ℝ] ℝ
-  law : ∀ a b c d, Graph.Pairing (graph Λ) (location Λ)
+  law : ∀ a b c d, Graph.Pairing (graph β Λ) (location Λ)
     (site a) (site b) (site c) (site d) (reading a b c d)
 
-theorem exists_family (hΛ : box R ⊆ Λ) : Nonempty (Family Λ R) := by
+theorem exists_family (hΛ : box R ⊆ Λ) : Nonempty (Family β Λ R) := by
   have hz : (0 : Site) ∈ Λ := hΛ (by rw [Critical.mem_box_norm,norm_zero]; positivity)
   let f := Bridge.Arm.retract hz
-  choose W hW using fun a b c d => Graph.exists_pairing (graph Λ)
+  choose W hW using fun a b c d => Graph.exists_pairing (graph β Λ)
     (location Λ) (f a) (f b) (f c) (f d)
   exact ⟨⟨f, fun _ hx => Bridge.Arm.retract_val hz (hΛ hx), W,hW⟩⟩
 
@@ -49,7 +51,7 @@ theorem fourSum_square (R : ℕ) (F : Site → Site → ℝ) :
   rw [fourSum,sq]
   simp only [← Finset.mul_sum,← Finset.sum_mul]
 
-variable (f : Family Λ R)
+variable (f : Family β Λ R)
 
 def Family.window (ν : ProbabilityMeasure (SpinConfiguration 2)) : (Sample → ℝ) →ₗ[ℝ] ℝ :=
   (Charge.variance ν R ^ 2)⁻¹ •
@@ -66,7 +68,7 @@ theorem Family.mono (ν : ProbabilityMeasure (SpinConfiguration 2)) : Monotone (
     (f.law a b c d).mono h) (sq_nonneg _)
 
 theorem Family.total (ν : ProbabilityMeasure (SpinConfiguration 2)) :
-    f.window ν 1 = eventMass ν R Λ := by
+    f.window ν 1 = eventMass β ν R Λ := by
   rw [window_apply,eventMass,fourSum]
   apply congrArg (fun t : ℝ => t / Charge.variance ν R ^ 2)
   refine Finset.sum_congr rfl fun a ha => Finset.sum_congr rfl fun c hc =>
@@ -75,15 +77,15 @@ theorem Family.total (ν : ProbabilityMeasure (SpinConfiguration 2)) :
 
 theorem Family.raw_eq (x : Site) (hx : x ∈ box R) :
     (∑ a ∈ box R, ∑ c ∈ box R,
-      Graph.coefficient (graph Λ) (four (f.site a) (f.site c) (f.site x) (f.site x))) =
-      rawFusion (XY.freeLaw betaChi Λ) R x := by
+      Graph.coefficient (graph β Λ) (four (f.site a) (f.site c) (f.site x) (f.site x))) =
+      rawFusion (XY.freeLaw β Λ) R x := by
   refine Finset.sum_congr rfl fun a ha => Finset.sum_congr rfl fun c hc => ?_
   rw [four_eq, f.atBox _ ha,f.atBox _ hc,f.atBox _ hx]
 
 theorem Family.point (ν : ProbabilityMeasure (SpinConfiguration 2)) (x : Site) (hx : x ∈ box R) :
-    rawFusion (XY.freeLaw betaChi Λ) R x ^ 2 / Charge.variance ν R ^ 2 ≤
+    rawFusion (XY.freeLaw β Λ) R x ^ 2 / Charge.variance ν R ^ 2 ≤
       12 * f.window ν (visit x) ∧ f.window ν (visit x) ≤
-        rawFusion (XY.freeLaw betaChi Λ) R x ^ 2 / Charge.variance ν R ^ 2 := by
+        rawFusion (XY.freeLaw β Λ) R x ^ 2 / Charge.variance ν R ^ 2 := by
   have he : location Λ (f.site x) = x := f.atBox x hx
   rw [← f.raw_eq x hx,← fourSum_square,window_apply,← mul_div_assoc]
   constructor
@@ -101,7 +103,7 @@ theorem Family.point (ν : ProbabilityMeasure (SpinConfiguration 2)) (x : Site) 
     exact h.trans (half_le_self (mul_nonneg (coefficient_nonneg _) (coefficient_nonneg _)))
 
 theorem Family.lower (ν : ProbabilityMeasure (SpinConfiguration 2)) :
-    markedMass ν R Λ ≤ 12 * f.window ν (count (box R)) := by
+    markedMass β ν R Λ ≤ 12 * f.window ν (count (box R)) := by
   rw [markedMass,count_eq,map_sum,Finset.sum_div,Finset.mul_sum]
   exact Finset.sum_le_sum fun x hx => (f.point ν x hx).1
 

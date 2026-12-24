@@ -15,7 +15,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole.Ref
 open MeasureTheory StatisticalMechanics.PhaseDiagram
 open QFTInfra.LatticeMaximalCorrelation (Normal axisReflection signedPermutation)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {r : ℕ}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)} {r : ℕ}
 
 private theorem displacement (i : Fin 3) (k : ℤ) (x : Site) :
     (Normal.axis i).mirror k x - x = Pi.single i (k - 2*x i) := by
@@ -27,7 +27,7 @@ private theorem displacement (i : Fin 3) (k : ℤ) (x : Site) :
     ring
   · simp [axisReflection,h]
 
-theorem mirror_single (hν : IsFreeBoundaryState betaChi ν) (i : Fin 3) (k : ℤ) (x : Site) :
+theorem mirror_single (hν : IsFreeBoundaryState β ν) (i : Fin 3) (k : ℤ) (x : Site) :
     mirrorPair ν i k (single x) = Threshold.axial ν (k-2*x i).natAbs := by
   rw [mirrorPair, realPair_comm]
   change realPair ν (single ((Normal.axis i).mirror k x)) (single x) = _
@@ -37,7 +37,7 @@ theorem mirror_single (hν : IsFreeBoundaryState betaChi ν) (i : Fin 3) (k : �
   · rw [abs_of_nonpos h, Pi.single_neg]
     exact (Threshold.twoPoint_neg hν _).symm
 
-private theorem site_block (hν : IsFreeBoundaryState betaChi ν) (i : Fin 3) (t : ℤ)
+private theorem site_block (hν : IsFreeBoundaryState β ν) (i : Fin 3) (t : ℤ)
     (r : ℕ) :
     Macro.block ν r 0 (Pi.single i t) ≤ Macro.block ν r 0 (Pi.single 0 (t.natAbs : ℤ)) := by
   let s : ℤ := if 0 ≤ t then 1 else -1
@@ -66,7 +66,7 @@ private theorem reindex {f : Site → ℝ}
   exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.image_subset_iff.mpr h)
     (fun u _ _ => hf u)
 
-private theorem window_le (hν : IsFreeBoundaryState betaChi ν) (x y : Site)
+private theorem window_le (hν : IsFreeBoundaryState β ν) (x y : Site)
     {D E : Finset Site} {T : Site → Site} (hT : Function.Injective T)
     (hD : ∀ u ∈ D, u-x ∈ box r) (hE : ∀ v ∈ E, T v-x ∈ box r) :
     (∑ u ∈ D, ∑ v ∈ E, mixed ν x y (T v) u) ≤ Macro.block ν r 0 (y-x) := by
@@ -83,7 +83,7 @@ private theorem window_le (hν : IsFreeBoundaryState betaChi ν) (x y : Site)
     (fun z => Finset.sum_nonneg fun u _ => Macro.nonneg hν _ _ _ _)
     (g := fun v => T v-x) (fun _ _ h => hT (sub_left_injective h)) hE
 
-theorem mirror_dressed_le (hν : IsFreeBoundaryState betaChi ν) (i : Fin 3) (k : ℤ)
+theorem mirror_dressed_le (hν : IsFreeBoundaryState β ν) (i : Fin 3) (k : ℤ)
     (x : Site) {D : Finset Site} (hD : ∀ u ∈ D, u-x ∈ box r) :
     let l := (k-2*x i).natAbs
     mirrorPair ν i k (dressed x D) ≤

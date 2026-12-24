@@ -48,18 +48,18 @@ theorem harmonic_axis_le (hβ : 0 ≤ β) (hν : IsFreeBoundaryState β ν)
     harmonic ν n (Pi.single 0 (r : ℤ)) ≤ harmonic ν n x :=
   (harmonic_mirrorOrder hβ hν hn).axis_le h
 
-theorem kernel_axis_le (hν : IsFreeBoundaryState betaChi ν) {u : ℕ} {z : Site}
+theorem kernel_axis_le [IsBoundaryPhase β] (hν : IsFreeBoundaryState β ν) {u : ℕ} {z : Site}
     (h : (∑ i, (z i).natAbs) ≤ u) : kernel ν (Pi.single 0 (u : ℤ)) ≤ kernel ν z :=
-  harmonic_axis_le Threshold.betaChi_pos.le hν (.inr rfl) h
+  harmonic_axis_le Threshold.beta_pos.le hν (.inr rfl) h
 
-theorem twoPoint_axis_le (hν : IsFreeBoundaryState betaChi ν) {u : ℕ} {z : Site}
+theorem twoPoint_axis_le [IsBoundaryPhase β] (hν : IsFreeBoundaryState β ν) {u : ℕ} {z : Site}
     (h : (∑ i, (z i).natAbs) ≤ u) : twoPoint ν (Pi.single 0 (u : ℤ)) ≤ twoPoint ν z := by
-  simpa only [harmonic_one] using harmonic_axis_le Threshold.betaChi_pos.le hν (.inl rfl) h
+  simpa only [harmonic_one] using harmonic_axis_le Threshold.beta_pos.le hν (.inl rfl) h
 
-theorem axial_le_kernel (hν : IsFreeBoundaryState betaChi ν) (x : Site) :
+theorem axial_le_kernel [IsBoundaryPhase β] (hν : IsFreeBoundaryState β ν) (x : Site) :
     axial ν (∑ i, (x i).natAbs) ≤ kernel ν x := kernel_axis_le hν le_rfl
 
-theorem kernel_bounds (hν : IsFreeBoundaryState betaChi ν) (x : Site) :
+theorem kernel_bounds [IsBoundaryPhase β] (hν : IsFreeBoundaryState β ν) (x : Site) :
     axial ν (∑ i, (x i).natAbs) ≤ kernel ν x ∧
       kernel ν x ≤ axial ν (Finset.univ.sup fun i => (x i).natAbs) :=
   ⟨axial_le_kernel hν x,kernel_le_axial_sup hν x⟩

@@ -14,7 +14,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole.Lab
 open MeasureTheory StatisticalMechanics.PhaseDiagram Bridge.Arm
 open XY (evaluation)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
 local macro "balance" : tactic =>
   `(tactic| (apply Additive.ofMul.injective
@@ -56,7 +56,7 @@ private theorem fixed_second (ν : ProbabilityMeasure (SpinConfiguration 2)) (s 
   funext u
   rw [reading_pos,avg_fixed,mul_right_comm]
 
-theorem transfer (hν : IsFreeBoundaryState betaChi ν) (s : ℕ)
+theorem transfer (hν : IsFreeBoundaryState β ν) (s : ℕ)
     (x : Site) (X Y : List Site) (P N : List Slot) :
     value ν s (x::X) Y P N * auxiliary ν s x Y ≤
       cut Y (fun y Z => value ν s X Z (.fixed x::P) (.fixed y::N) *

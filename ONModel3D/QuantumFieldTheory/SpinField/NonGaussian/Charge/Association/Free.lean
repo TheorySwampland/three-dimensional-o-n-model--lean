@@ -63,7 +63,7 @@ theorem square_amplitude_association (hβ : 0 ≤ β) (hν : IsFreeBoundaryState
 
 /-- The averages may overlap. A zero cardinality gives the constant zero
 average, so no nonemptiness or geometric hypothesis is needed. -/
-theorem square_average_association (hν : IsFreeBoundaryState betaChi ν)
+theorem square_average_association [IsBoundaryPhase β] (hν : IsFreeBoundaryState β ν)
     (R : ℕ) (D E : Finset Site) (g : ℝ → ℝ → ℝ)
     (hg : Continuous (Function.uncurry g)) (hg₁ : ∀ y, Monotone (fun x => g x y))
     (hg₂ : ∀ x, Monotone (g x)) :
@@ -81,7 +81,7 @@ theorem square_average_association (hν : IsFreeBoundaryState betaChi ν)
   have he (S) (σ) : average ν R S σ = A S (firstSquares σ) := by
     simp only [average,A,q_firstSquares]
   simp only [he]
-  refine square_amplitude_association NonGaussian.Threshold.betaChi_pos.le hν R
+  refine square_amplitude_association NonGaussian.Threshold.beta_pos.le hν R
     (B := fun u => g (A D u) (A E u)) (hg.comp ((ha D).prodMk (ha E))) ?_
   intro u v huv
   exact (hg₁ (A E u) (hm D huv)).trans (hg₂ (A D v) (hm E huv))

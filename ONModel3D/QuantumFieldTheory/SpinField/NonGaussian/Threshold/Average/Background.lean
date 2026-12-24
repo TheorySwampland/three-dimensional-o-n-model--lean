@@ -13,9 +13,9 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Threshold.
 
 open MeasureTheory StatisticalMechanics StatisticalMechanics.PhaseDiagram
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
-theorem deficit_shift (hν : IsFreeBoundaryState betaChi ν) (o z x y : Site) :
+theorem deficit_shift (hν : IsFreeBoundaryState β ν) (o z x y : Site) :
     Bridge.deficit ν o (o+z) (o+x) (o+y) = Bridge.deficit ν 0 z x y := by
   have hp (i : Site) : Continuous fun σ : SpinConfiguration 2 => XY.point (σ i) :=
     XY.point.continuous.comp (continuous_apply i)
@@ -29,7 +29,7 @@ theorem deficit_shift (hν : IsFreeBoundaryState betaChi ν) (o z x y : Site) :
 
 /-- Sum over the inner window before spending half of the guaranteed
 pairing on the deficit. No individual smallness at each site is needed. -/
-theorem background_sum_lower (hν : IsFreeBoundaryState betaChi ν) {v : ℕ} (hv : 0 < v)
+theorem background_sum_lower (hν : IsFreeBoundaryState β ν) {v : ℕ} (hv : 0 < v)
     {a d : ℝ} (ha : 0 < a) (hd : 0 < d) (hg : a * boxDensity ν v ≤ axial ν v)
     {S : Finset Site} {x y : Site} (hy : d * axial ν v ≤ twoPoint ν y)
     (hx : ∀ z ∈ S, d * axial ν v ≤ twoPoint ν (x-z))
@@ -53,8 +53,8 @@ theorem background_sum_lower (hν : IsFreeBoundaryState betaChi ν) {v : ℕ} (h
     have he : Bridge.background ν y z x = twoPoint ν (x-z) +
         twoPoint ν x * twoPoint ν (y-z) / twoPoint ν y -
         Bridge.deficit ν 0 z x y / twoPoint ν y := by
-      rw [free_unique hν free_at_chi]
-      exact Bridge.background_eq_sub_deficit betaChi_pos y z x
+      rw [free_unique hν free_boundary]
+      exact Bridge.background_eq_sub_deficit beta_pos y z x
     rw [he,sub_add_cancel]
     exact (hx z hz).trans (le_add_of_nonneg_right (div_nonneg
       (mul_nonneg (twoPoint_nonneg hν _) (twoPoint_nonneg hν _)) hY.le))

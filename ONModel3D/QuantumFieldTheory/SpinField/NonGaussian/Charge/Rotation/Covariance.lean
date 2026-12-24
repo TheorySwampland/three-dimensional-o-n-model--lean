@@ -15,7 +15,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Charge
 open Critical MeasureTheory StatisticalMechanics.PhaseDiagram
 open scoped ComplexConjugate
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
 theorem continuous_square (ν : ProbabilityMeasure (SpinConfiguration 2)) (R : ℕ) :
     Continuous (square ν R) :=
@@ -26,7 +26,7 @@ theorem square_eq (ν : ProbabilityMeasure (SpinConfiguration 2)) (R : ℕ)
     square ν R σ = (weight ν R)^2 * (Mesh.boxReading R σ)^2 := by
   rw [square, window, Complex.re_ofReal_mul, total_re, mul_pow]
 
-theorem integral_square (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
+theorem integral_square (hν : IsFreeBoundaryState β ν) (R : ℕ) :
     (∫ σ, square ν R σ ∂ν.toMeasure) = 1 / 2 := by
   simp only [square_eq, integral_const_mul, weight_sq hν, variance_eq hν]
   change (2 * Mesh.boxVariance ν R)⁻¹ * Mesh.boxVariance ν R = _
@@ -87,7 +87,7 @@ private theorem integral_orbit (hs : IsSpinSymmetric ν) {A B : SpinConfiguratio
   ring
 
 /-- First identity in (10), using the zero mean of the second harmonic. -/
-theorem cov_square_q (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) (x : Site) :
+theorem cov_square_q (hν : IsFreeBoundaryState β ν) (R : ℕ) (x : Site) :
     cov ν (square ν R) (fun σ => q σ x) = fusion ν R x / 4 := by
   have hq : (∫ σ, q σ x ∂ν.toMeasure) = 0 := integral_realHarmonic hν x
   rw [cov, hq, mul_zero, sub_zero, fusion]
@@ -101,7 +101,7 @@ theorem cov_square_q (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) (x : Site)
 
 /-- Second identity in (10). The product of the two harmonics retains
 only its charge-zero part after multiplication by the magnetic square. -/
-theorem cov_square_q_mul (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) (x y : Site) :
+theorem cov_square_q_mul (hν : IsFreeBoundaryState β ν) (R : ℕ) (x y : Site) :
     cov ν (square ν R) (fun σ => q σ x * q σ y) =
       (mixed ν R x y - kernel ν (x-y)) / 4 := by
   have hq : (∫ σ, q σ x * q σ y ∂ν.toMeasure) = kernel ν (x-y) / 2 :=

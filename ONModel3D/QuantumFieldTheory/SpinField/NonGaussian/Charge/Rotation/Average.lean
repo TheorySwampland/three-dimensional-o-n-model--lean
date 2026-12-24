@@ -11,7 +11,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Charge
 
 open MeasureTheory
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
   {f : SpinConfiguration 2 → ℝ}
 
 theorem cov_div_right (ν : ProbabilityMeasure (SpinConfiguration 2))
@@ -31,14 +31,14 @@ theorem cov_sum_right {ι : Type} (ν : ProbabilityMeasure (SpinConfiguration 2)
   rw [integral_finsetSum _ (fun i _ => hj i), integral_finsetSum _ (fun i _ => hi i),
     Finset.mul_sum]
 
-theorem cov_square_average (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) (D : Finset Site) :
+theorem cov_square_average (hν : IsFreeBoundaryState β ν) (R : ℕ) (D : Finset Site) :
     cov ν (square ν R) (average ν R D) =
       (∑ x ∈ D, fusion ν R x) / (4 * scale ν R * D.card) := by
   unfold average
   rw [cov_div_right, cov_sum_right ν (continuous_square ν R) D (fun x σ => q σ x) continuous_q]
   simp only [cov_square_q hν, ← Finset.sum_div, div_div, mul_assoc]
 
-theorem cov_square_average_mul (hν : IsFreeBoundaryState betaChi ν) (R : ℕ)
+theorem cov_square_average_mul (hν : IsFreeBoundaryState β ν) (R : ℕ)
     (D E : Finset Site) :
     cov ν (square ν R) (fun σ => average ν R D σ * average ν R E σ) =
       (∑ x ∈ D, ∑ y ∈ E, (mixed ν R x y - kernel ν (x-y))) /

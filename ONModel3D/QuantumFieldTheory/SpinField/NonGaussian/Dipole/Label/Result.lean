@@ -12,7 +12,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole.Lab
 
 open MeasureTheory StatisticalMechanics.PhaseDiagram Bridge.Arm
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {l s L : ℕ}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)} {l s L : ℕ}
 
 theorem Admissible.mono {X Y : List Site} {P N : List Slot} (h : Admissible l X Y P N)
     (hs : s ≤ l) : Admissible s X Y P N where
@@ -23,7 +23,7 @@ theorem Admissible.mono {X Y : List Site} {P N : List Slot} (h : Admissible l X 
     neg := fun x hx b hb => (h.layout.neg x hx b hb).mono hs
     ordinary := h.layout.ordinary.mono hs }
 
-private theorem zero_cost (hν : IsFreeBoundaryState betaChi ν) (m n : ℕ) :
+private theorem zero_cost (hν : IsFreeBoundaryState β ν) (m n : ℕ) :
     1 ≤ cost ν 0 m n := by
   have hb : 1 ≤ harmonic ν 0 := by
     simpa only [harmonic,Pressure.box_card,Nat.mul_zero,Nat.zero_add,one_pow,Nat.cast_one,div_one]
@@ -41,7 +41,7 @@ private theorem small_cube (hL : 0 < L) (l : ℕ) :
   apply Nat.pow_le_pow_left
   nlinarith only [ht,Nat.zero_le (l/L * L)]
 
-private theorem scale_cost (hν : IsFreeBoundaryState betaChi ν) (hL : 0 < L) (l m n : ℕ) :
+private theorem scale_cost (hν : IsFreeBoundaryState β ν) (hL : 0 < L) (l m n : ℕ) :
     cost ν (l/L) m n ≤ Real.sqrt (((2*L)^3 : ℕ):ℝ) ^ (m+n) * cost ν l m n := by
   let B : ℝ := ((2*L)^3 : ℕ)
   have hb : 0 ≤ B := by unfold B; positivity
@@ -63,7 +63,7 @@ private theorem scale_cost (hν : IsFreeBoundaryState betaChi ν) (hL : 0 < L) (
   rw [pow_add, mul_pow, mul_pow]
   ring
 
-theorem separated (hν : IsFreeBoundaryState betaChi ν) (m n : ℕ) :
+theorem separated (hν : IsFreeBoundaryState β ν) (m n : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (l : ℕ) (X Y P N : List Site),
       X.length+Y.length = m → P.length+N.length = n →
       Admissible l X Y (P.map Slot.fixed) (N.map Slot.fixed) →

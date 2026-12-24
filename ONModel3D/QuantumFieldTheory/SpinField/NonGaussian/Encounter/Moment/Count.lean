@@ -14,7 +14,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Encounter
 open MeasureTheory Dipole
 open scoped Classical
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {R m L l r : ℕ}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)} {R m L l r : ℕ}
   {W : (Sample → ℝ) →ₗ[ℝ] ℝ} {ε C K : ℝ}
 
 theorem count_eq (D : Finset Site) : count D = ∑ x ∈ D, visit x := by
@@ -35,7 +35,7 @@ theorem tuples_eq (D : Finset Site) (m l : ℕ) :
   simp only [Finset.mem_filter,Fintype.mem_piFinset,Finset.mem_inter,forall_and]
   tauto
 
-theorem count_cube_le (hν : IsFreeBoundaryState betaChi ν) (hR : 1 ≤ R) (hk : 0 < K)
+theorem count_cube_le (hν : IsFreeBoundaryState β ν) (hR : 1 ≤ R) (hk : 0 < K)
     (h : ∀ x ∈ box R, W (visit x) ≤ K * harmonic ν R) (o : Site) (r : ℕ) :
     W (count (cube o r ∩ box R)) ≤ K * ((r:ℝ)/R)^3 * Charge.mass ν R := by
   rw [count_eq,map_sum]
@@ -54,7 +54,7 @@ theorem count_cube_le (hν : IsFreeBoundaryState betaChi ν) (hR : 1 ≤ R) (hk 
   exact (mul_le_mul hc (mul_le_mul_of_nonneg_left hb hk.le) (by positivity)
     (by positivity)).trans_eq (by rw [div_pow]; ring)
 
-theorem tuples_cube_le (hν : IsFreeBoundaryState betaChi ν)
+theorem tuples_cube_le (hν : IsFreeBoundaryState β ν)
     (hc : ScaleChoice ε m L) (hC : 1 ≤ C) (hreg : Charge.Regular (Charge.mass ν) ε C R)
     (hk : 0 < K) (hl : 1 ≤ l) (hr : L*l ≤ R)
     (h : ∀ t : Fin m → Site, (∀ i, t i ∈ box R) →

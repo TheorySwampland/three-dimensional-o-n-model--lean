@@ -13,7 +13,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole.Lab
 open MeasureTheory StatisticalMechanics.PhaseDiagram
 open XY (evaluation)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {s : ℕ}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)} {s : ℕ}
 
 /-- Only fixed opposite ends need a separation condition. -/
 def Apart (s : ℕ) : Slot → Slot → Prop
@@ -29,7 +29,7 @@ def Ordinary (s : ℕ) (P N : List Slot) : Prop :=
 theorem Ordinary.symm {P N : List Slot} (h : Ordinary s P N) : Ordinary s N P :=
   fun b hb a ha => (h a ha b hb).symm
 
-theorem reading_exchange (hν : IsFreeBoundaryState betaChi ν)
+theorem reading_exchange (hν : IsFreeBoundaryState β ν)
     (s : ℕ) (a : Slot) (P N : List Slot) :
     reading ν s 1 (a::P) N ≤ cut N (fun b Q =>
       reading ν s 1 P Q * reading ν s 1 [a] [b]) := by
@@ -46,7 +46,7 @@ theorem reading_exchange (hν : IsFreeBoundaryState betaChi ν)
   simp only [one_mul]
 
 /-- This estimate needs no hypothesis on the two centers. -/
-theorem window_pair (hν : IsFreeBoundaryState betaChi ν) :
+theorem window_pair (hν : IsFreeBoundaryState β ν) :
     ∃ C : ℝ, 0 < C ∧ ∀ s : ℕ, 0 < s → ∀ (a : Slot) (p : Site),
       reading ν s 1 [a] [.window p] ≤ C * magnetic ν s := by
   obtain ⟨C,hC,h⟩ := magnetic_sum hν
@@ -57,7 +57,7 @@ theorem window_pair (hν : IsFreeBoundaryState betaChi ν) :
   rw [avg_window, magnetic, ← mul_div_assoc]
   exact div_le_div_of_nonneg_right (h s hs x p) (volume_pos _).le
 
-theorem pair_bound (hν : IsFreeBoundaryState betaChi ν) :
+theorem pair_bound (hν : IsFreeBoundaryState β ν) :
     ∃ C : ℝ, 1 ≤ C ∧ ∀ s : ℕ, 0 < s → ∀ a b : Slot, Apart s a b →
       reading ν s 1 [a] [b] ≤ C * magnetic ν s := by
   obtain ⟨A,_,ha⟩ := window_pair hν
@@ -80,7 +80,7 @@ theorem pair_bound (hν : IsFreeBoundaryState betaChi ν) :
       exact (hb s hs x y (by rw [Nat.cast_one, one_mul]; exact h)).trans
         (mul_le_mul_of_nonneg_right ((le_max_right _ _).trans (le_max_right _ _)) hm)
 
-theorem ordinary_of_pairs (hν : IsFreeBoundaryState betaChi ν) {T : ℝ} (ht : 0 ≤ T)
+theorem ordinary_of_pairs (hν : IsFreeBoundaryState β ν) {T : ℝ} (ht : 0 ≤ T)
     {P N : List Slot} (h : ∀ a ∈ P, ∀ b ∈ N, reading ν s 1 [a] [b] ≤ T)
     (hl : P.length = N.length) :
     reading ν s 1 P N ≤ P.length.factorial * T ^ P.length := by
@@ -101,7 +101,7 @@ theorem ordinary_of_pairs (hν : IsFreeBoundaryState betaChi ν) {T : ℝ} (ht :
     · rw [← hl, List.length_cons]
       ring
 
-theorem ordinary_bound (hν : IsFreeBoundaryState betaChi ν) :
+theorem ordinary_bound (hν : IsFreeBoundaryState β ν) :
     ∃ C : ℝ, 1 ≤ C ∧ ∀ s : ℕ, 0 < s → ∀ P N : List Slot, Ordinary s P N →
       P.length = N.length →
       reading ν s 1 P N ≤ P.length.factorial * (C * magnetic ν s) ^ P.length := by

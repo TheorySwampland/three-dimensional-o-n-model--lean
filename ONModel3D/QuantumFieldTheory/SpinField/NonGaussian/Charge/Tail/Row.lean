@@ -14,7 +14,8 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Charge.Tai
 
 open MeasureTheory StatisticalMechanics.PhaseDiagram
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {R : ℕ} {ε C : ℝ}
+variable {β : ℝ} [IsBoundaryPhase β]
+  {ν : ProbabilityMeasure (SpinConfiguration 2)} {R : ℕ} {ε C : ℝ}
 
 def radius (z : Site) : ℕ := ⌈‖z‖⌉₊
 
@@ -29,7 +30,7 @@ theorem radius_le {z : Site} {n : ℕ} : radius z ≤ n ↔ z ∈ box n := by
 def envelope (ν : ProbabilityMeasure (SpinConfiguration 2)) (z : Site) : ℝ :=
   mass ν (radius z) / (box (radius z)).card
 
-theorem envelope_nonneg (hν : IsFreeBoundaryState betaChi ν) (z : Site) :
+theorem envelope_nonneg (hν : IsFreeBoundaryState β ν) (z : Site) :
     0 ≤ envelope ν z := div_nonneg (mass_pos hν _).le (Nat.cast_nonneg _)
 
 /-- The side of the enclosing cube is at most twice the side used in B. -/
@@ -39,7 +40,7 @@ theorem volume_shell {z : Site} {n : ℕ} (hz : z ∉ box (n / 2)) :
   rw [Pressure.box_card, Pressure.box_card, show 8 = 2^3 by decide, ← mul_pow]
   exact Nat.pow_le_pow_left (by omega) _
 
-theorem shell_le (hν : IsFreeBoundaryState betaChi ν) (n : ℕ) :
+theorem shell_le (hν : IsFreeBoundaryState β ν) (n : ℕ) :
     ∑ z ∈ box n \ box (n/2), envelope ν z ≤ 8 * mass ν n := by
   have hc : 0 < ((box n).card : ℝ) := Nat.cast_pos.mpr (card_box_pos _)
   have hm := (mass_pos hν n).le
@@ -59,7 +60,7 @@ theorem shell_le (hν : IsFreeBoundaryState betaChi ν) (n : ℕ) :
     (Nat.cast_le.mpr (Finset.card_le_card Finset.sdiff_subset)) (by positivity)).trans ?_
   rw [mul_div_cancel₀ _ hc.ne']
 
-theorem sum_box_le (hν : IsFreeBoundaryState betaChi ν) (he : 0 < ε) (hc : 1 ≤ C)
+theorem sum_box_le (hν : IsFreeBoundaryState β ν) (he : 0 < ε) (hc : 1 ≤ C)
     (h : Regular (mass ν) ε C R) :
     ∑ z ∈ box R, envelope ν z ≤ rowConstant ε C * mass ν R := by
   apply dyadic_sum (F := fun n => ∑ z ∈ box n, envelope ν z) he hc (mass_pos hν R).le h
@@ -72,7 +73,7 @@ theorem sum_box_le (hν : IsFreeBoundaryState betaChi ν) (he : 0 < ε) (hc : 1 
     rw [← Finset.sum_sdiff (Critical.Cut.box_subset (Nat.div_le_self n 2))]
     exact add_le_add_left (shell_le hν n) _
 
-theorem row_le (hν : IsFreeBoundaryState betaChi ν) (he : 0 < ε) (hc : 1 ≤ C)
+theorem row_le (hν : IsFreeBoundaryState β ν) (he : 0 < ε) (hc : 1 ≤ C)
     (h : Regular (mass ν) ε C R) {D : Finset Site} {x : Site}
     (hd : ∀ y ∈ D, x - y ∈ box R) :
     ∑ y ∈ D, envelope ν (x - y) ≤ rowConstant ε C * mass ν R := by

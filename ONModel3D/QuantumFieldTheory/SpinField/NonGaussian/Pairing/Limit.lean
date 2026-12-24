@@ -16,17 +16,17 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Pairing
 open Critical Filter MeasureTheory StatisticalMechanics.PhaseDiagram
 open scoped Topology
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
   {F : Spacing → SpinConfiguration 2 → Field 2} {a : ℕ → Spacing}
   {μ : FieldLaw 2} {n : ℕ}
 
-theorem opposite_of_free (hν : IsFreeBoundaryState betaChi ν) : OppositeAxes ν 0 1 := by
-  rw [StatisticalMechanics.free_unique hν Threshold.free_at_chi]
-  exact Bridge.freeState_opposite Threshold.betaChi_pos.le
+theorem opposite_of_free (hν : IsFreeBoundaryState β ν) : OppositeAxes ν 0 1 := by
+  rw [StatisticalMechanics.free_unique hν Threshold.free_boundary]
+  exact Bridge.freeState_opposite Threshold.beta_pos.le
 
 /-- Equation (2) with the manuscript's dot-product convention for G.
 Repeated sites, including a pair at distance zero, are allowed. -/
-theorem spinMoment_bound (hν : IsFreeBoundaryState betaChi ν)
+theorem spinMoment_bound (hν : IsFreeBoundaryState β ν)
     (l : Fin n → Fin 2) (z : Fin n → Site) :
     0 ≤ spinMoment ν l z ∧
     spinMoment ν l z ≤ pairSum (sameColor l (fun i j => twoPoint ν (z j - z i) / 2)) Finset.univ := by
@@ -69,20 +69,20 @@ theorem lattice_wordBound (hs : IsSpinSymmetric ν) (hp : HasPositiveSpinMoments
       (tendsto_sameColor l ht Finset.univ) (Eventually.of_forall fun S =>
         weighted_le_sameColor hs hp ho (S := S) (c := c) (fun i x _ => hc i x) l Finset.univ)
 
-theorem grid_wordBound (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
+theorem grid_wordBound (hν : IsFreeBoundaryState β ν) (hF : IsNormalized ν F)
     {b : Spacing} (hb : b.val ≤ 1) : WordBound (ν.map (F b)) := by
   have h := Mesh.input_of_free hν
   rw [Mesh.eq_latticeField h.positive.twoPoint_nonneg hF hb]
   exact lattice_wordBound h.symmetric h.positive (opposite_of_free hν) (isLatticeField _) b
 
 /-- The same field law and the same mesh as the original mixed-moment limit. -/
-theorem limit_wordBound (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
+theorem limit_wordBound (hν : IsFreeBoundaryState β ν) (hF : IsNormalized ν F)
     (ha : Vanishing a) (hl : HasFieldLimit atTop (fun j => ν.map (F (a j))) μ) :
     WordBound μ :=
   WordBound.of_tendsto hl ((Tendsto.eventually_le_const zero_lt_one ha).mono
     fun _ hb => grid_wordBound hν hF hb)
 
-theorem mixedMoment_bound (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
+theorem mixedMoment_bound (hν : IsFreeBoundaryState β ν) (hF : IsNormalized ν F)
     (ha : Vanishing a) (hl : HasFieldLimit atTop (fun j => ν.map (F (a j))) μ)
     (l : Fin n → Fin 2) {f : Fin n → RealTest} (hf : ∀ i x, 0 ≤ f i x) :
     0 ≤ mixedMoment μ (fun i => componentTest (l i) (f i)) ∧

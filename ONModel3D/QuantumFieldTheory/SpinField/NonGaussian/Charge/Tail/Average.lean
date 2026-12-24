@@ -13,7 +13,8 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Charge
 
 open MeasureTheory StatisticalMechanics.PhaseDiagram
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {R M : ℕ} {D E : Finset Site}
+variable {β : ℝ} [IsBoundaryPhase β]
+  {ν : ProbabilityMeasure (SpinConfiguration 2)} {R M : ℕ} {D E : Finset Site}
 
 theorem card_box_pos (R : ℕ) : 0 < (box R).card := by
   rw [Pressure.box_card]
@@ -31,10 +32,10 @@ theorem Separated.right_pos (h : Separated ν M R D E) : 0 < E.card :=
     rw [he, mul_zero] at h'
     exact (card_box_pos R).not_ge h'
 
-theorem scale_pos (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) : 0 < scale ν R :=
+theorem scale_pos (hν : IsFreeBoundaryState β ν) (R : ℕ) : 0 < scale ν R :=
   Real.sqrt_pos.mpr (div_pos (mass_pos hν R) (Nat.cast_pos.mpr (card_box_pos R)))
 
-theorem scale_sq (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) :
+theorem scale_sq (hν : IsFreeBoundaryState β ν) (R : ℕ) :
     scale ν R ^ 2 = mass ν R / (box R).card :=
   Real.sq_sqrt (div_nonneg (mass_pos hν R).le (Nat.cast_nonneg _))
 

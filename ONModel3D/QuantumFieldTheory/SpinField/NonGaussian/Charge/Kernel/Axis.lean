@@ -14,15 +14,15 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Charge
 open MeasureTheory ProbabilityTheory
 open QFTInfra.LatticeMaximalCorrelation (Normal axisReflection signedPermutation)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
 def axial (ν : ProbabilityMeasure (SpinConfiguration 2)) (r : ℕ) : ℝ :=
   kernel ν (Pi.single 0 (r : ℤ))
 
-theorem axial_nonneg (hν : IsFreeBoundaryState betaChi ν) (r : ℕ) :
+theorem axial_nonneg (hν : IsFreeBoundaryState β ν) (r : ℕ) :
     0 ≤ axial ν r := kernel_nonneg hν _
 
-theorem kernel_cubic (hν : IsFreeBoundaryState betaChi ν)
+theorem kernel_cubic (hν : IsFreeBoundaryState β ν)
     (π : Equiv.Perm (Fin 3)) (ε : Fin 3 → ℤ) (hε : ∀ i, ε i = 1 ∨ ε i = -1) (x : Site) :
     kernel ν (signedPermutation π ε x) = kernel ν x := by
   have h := (Threshold.reflected hν).1.cubic π ε hε
@@ -33,7 +33,7 @@ theorem kernel_cubic (hν : IsFreeBoundaryState betaChi ν)
   simp only [Function.comp_apply,ht] at he
   exact he.symm
 
-theorem axial_eq (hν : IsFreeBoundaryState betaChi ν) (i : Fin 3) (r : ℕ) :
+theorem axial_eq (hν : IsFreeBoundaryState β ν) (i : Fin 3) (r : ℕ) :
     kernel ν (Pi.single i (r : ℤ)) = axial ν r := by
   have he : signedPermutation (Equiv.swap 0 i) 1 (Pi.single i (r : ℤ)) =
       Pi.single 0 (r : ℤ) := by
@@ -57,7 +57,7 @@ private theorem mirror_sub (x : Site) (i : Fin 3) (k : ℤ) :
     ring
   · simp [axisReflection,h]
 
-theorem kernel_sq_le_mirror (hν : IsFreeBoundaryState betaChi ν)
+theorem kernel_sq_le_mirror (hν : IsFreeBoundaryState β ν)
     (x : Site) (i : Fin 3) {k : ℤ} (hk : 0 ≤ k) (hx : k ≤ 2 * x i) :
     kernel ν x ^ 2 ≤
       kernel ν (Pi.single i (2 * x i - k)) * kernel ν (Pi.single i k) := by
@@ -79,7 +79,7 @@ theorem kernel_sq_le_mirror (hν : IsFreeBoundaryState betaChi ν)
   simp only [sub_zero,Pi.zero_apply,mul_zero,zero_sub,Pi.single_neg,kernel_neg hν] at h
   linarith only [h]
 
-theorem axial_antitone (hν : IsFreeBoundaryState betaChi ν) : Antitone (axial ν) := by
+theorem axial_antitone (hν : IsFreeBoundaryState β ν) : Antitone (axial ν) := by
   have hr := (Threshold.reflected hν).1
   have h := (Normal.axis 0).pair_antitone hr (k := 0) (Set.finite_singleton (0 : Site))
     (Set.singleton_subset_iff.mpr (show (0 : ℤ) ≤ (Normal.axis 0).ht 0 by simp))
@@ -95,14 +95,14 @@ theorem axial_antitone (hν : IsFreeBoundaryState betaChi ν) : Antitone (axial 
   rw [he,he] at hl
   linarith only [hl]
 
-theorem axial_logConvex (hν : IsFreeBoundaryState betaChi ν) (m n : ℕ) :
+theorem axial_logConvex (hν : IsFreeBoundaryState β ν) (m n : ℕ) :
     axial ν (m+n) ^ 2 ≤ axial ν m * axial ν (m+2*n) := by
   have h := kernel_sq_le_mirror hν (Pi.single 0 ((m+n : ℕ) : ℤ)) 0
     (Int.natCast_nonneg m) (by rw [Pi.single_eq_same]; omega)
   rw [Pi.single_eq_same,show (2 : ℤ) * ↑(m+n) - m = ↑(m+2*n) by omega,mul_comm] at h
   exact h
 
-theorem kernel_le_axial (hν : IsFreeBoundaryState betaChi ν) (x : Site) (i : Fin 3) :
+theorem kernel_le_axial (hν : IsFreeBoundaryState β ν) (x : Site) (i : Fin 3) :
     kernel ν x ≤ axial ν (x i).natAbs := by
   have ha (y : Site) (hy : 0 ≤ y i) : kernel ν y ≤ axial ν (y i).natAbs := by
     have h := kernel_sq_le_mirror hν y i hy (by omega)
@@ -115,14 +115,14 @@ theorem kernel_le_axial (hν : IsFreeBoundaryState betaChi ν) (x : Site) (i : F
     rw [kernel_neg hν,Pi.neg_apply,Int.natAbs_neg] at he
     exact he
 
-theorem kernel_le_axial_sup (hν : IsFreeBoundaryState betaChi ν) (x : Site) :
+theorem kernel_le_axial_sup (hν : IsFreeBoundaryState β ν) (x : Site) :
     kernel ν x ≤ axial ν (Finset.univ.sup fun i => (x i).natAbs) := by
   obtain ⟨i,_,hi⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
     (fun i => (x i).natAbs)
   rw [hi]
   exact kernel_le_axial hν x i
 
-theorem kernel_le_axial_of_notMem (hν : IsFreeBoundaryState betaChi ν)
+theorem kernel_le_axial_of_notMem (hν : IsFreeBoundaryState β ν)
     {x : Site} {r : ℕ} (hx : x ∉ box r) : kernel ν x ≤ axial ν r := by
   obtain ⟨i,hi⟩ : ∃ i, r < (x i).natAbs := by
     by_contra! h

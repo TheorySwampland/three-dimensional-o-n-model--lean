@@ -13,11 +13,11 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Arm
 
 open Filter MeasureTheory StatisticalMechanics.PhaseDiagram XY
 open QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Threshold
-  (betaChi_pos free_at_chi reflected)
+  (beta_pos free_boundary reflected)
 open QFTInfra.LatticeMaximalCorrelation (signedPermutation)
 open scoped Topology
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {P : Site → ℝ}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)} {P : Site → ℝ}
 
 theorem fourPoint_origin_eq_visitMoment (ht : IsTranslationInvariant ν)
     (hc : Critical.HasCubicSymmetry ν) (x b : Site) :
@@ -38,22 +38,22 @@ theorem fourPoint_origin_eq_visitMoment (ht : IsTranslationInvariant ν)
 
 /-- Reuse the same remote sequence for all fixed sites of a comparison.
 Only the fixed displacement at the indicated site is needed here. -/
-theorem IsVisit.tendsto_origin (hP : IsVisit betaChi P) {b : ℕ → Site}
+theorem IsVisit.tendsto_origin (hP : IsVisit β P) {b : ℕ → Site}
     (hb : Tendsto b atTop cofinite) (x : Site)
-    (hshift : Tendsto (fun n => spinTwoPoint (freeState betaChi) (b n + -x) /
-      spinTwoPoint (freeState betaChi) (b n)) atTop (𝓝 1)) :
-    Tendsto (fun n => fourPoint (freeState betaChi) 0 0 x (b n) /
-      spinTwoPoint (freeState betaChi) (b n)) atTop (𝓝 (P x)) := by
+    (hshift : Tendsto (fun n => spinTwoPoint (freeState β) (b n + -x) /
+      spinTwoPoint (freeState β) (b n)) atTop (𝓝 1)) :
+    Tendsto (fun n => fourPoint (freeState β) 0 0 x (b n) /
+      spinTwoPoint (freeState β) (b n)) atTop (𝓝 (P x)) := by
   have hj : Function.Injective (fun a : Site => x - a) := fun _ _ h => sub_right_inj.mp h
   have ht := ((hP x).comp (hj.tendsto_cofinite.comp hb)).mul hshift
   rw [mul_one] at ht
-  obtain ⟨hr,_,_⟩ := reflected free_at_chi
+  obtain ⟨hr,_,_⟩ := reflected (free_boundary (β := β))
   refine ht.congr' (Eventually.of_forall fun n => ?_)
   simp only [Function.comp_apply]
-  have he : spinTwoPoint (freeState betaChi) (b n + -x) =
-      spinTwoPoint (freeState betaChi) (x - b n) := by
+  have he : spinTwoPoint (freeState β) (b n + -x) =
+      spinTwoPoint (freeState β) (x - b n) := by
     rw [← sub_eq_add_neg, ← neg_sub x (b n), spinTwoPoint_neg hr.stationary]
-  rw [he, div_mul_div_cancel₀ (spinTwoPoint_pos betaChi_pos _).ne',
+  rw [he, div_mul_div_cancel₀ (spinTwoPoint_pos beta_pos _).ne',
     fourPoint_origin_eq_visitMoment hr.stationary hr.cubic]
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Arm

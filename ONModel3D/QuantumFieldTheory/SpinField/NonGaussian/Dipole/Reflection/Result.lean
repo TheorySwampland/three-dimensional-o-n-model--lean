@@ -1,5 +1,6 @@
 module
 
+public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Threshold.State
 public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole.Reflection.Scalar
 import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Threshold.Axis
 
@@ -19,7 +20,7 @@ open MeasureTheory
 open QFTInfra.LatticeMaximalCorrelation (Normal IsLocalL2)
 open scoped ComplexConjugate
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {A B : Set Site}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)} {A B : Set Site}
   {F G : SpinConfiguration 2 → ℂ} {k j : ℤ}
 
 /-- The real inner product of two complex-valued observables. -/
@@ -63,7 +64,7 @@ private theorem parts_local (ν : ProbabilityMeasure (SpinConfiguration 2)) (hF 
     ⟨hi.measurable, hi.memLp_of_hasCompactSupport (.of_compactSpace _),
       fun σ τ h => congrArg Complex.im (hFl σ τ h)⟩⟩
 
-private theorem mirrorPair_nonneg (hν : IsFreeBoundaryState betaChi ν) (i : Fin 3)
+private theorem mirrorPair_nonneg (hν : IsFreeBoundaryState β ν) (i : Fin 3)
     (hA : A.Finite) (hAs : A ⊆ {x | 2 * x i ≤ k} ∨ A ⊆ {x | k ≤ 2 * x i})
     (hF : Continuous F) (hFl : ∀ σ τ, Set.EqOn σ τ A → F σ = F τ) :
     0 ≤ mirrorPair ν i k F := by
@@ -73,19 +74,19 @@ private theorem mirrorPair_nonneg (hν : IsFreeBoundaryState betaChi ν) (i : Fi
   exact add_nonneg (Reflection.scalar_nonneg hp (Normal.axis i) hA hAs hr)
     (Reflection.scalar_nonneg hp (Normal.axis i) hA hAs hi)
 
-theorem mirrorPair_nonneg_left (hν : IsFreeBoundaryState betaChi ν) (i : Fin 3)
+theorem mirrorPair_nonneg_left (hν : IsFreeBoundaryState β ν) (i : Fin 3)
     (hA : A.Finite) (hAs : A ⊆ {x | 2 * x i ≤ k}) (hF : Continuous F)
     (hFl : ∀ σ τ, Set.EqOn σ τ A → F σ = F τ) : 0 ≤ mirrorPair ν i k F :=
   mirrorPair_nonneg hν i hA (.inl hAs) hF hFl
 
-theorem mirrorPair_nonneg_right (hν : IsFreeBoundaryState betaChi ν) (i : Fin 3)
+theorem mirrorPair_nonneg_right (hν : IsFreeBoundaryState β ν) (i : Fin 3)
     (hB : B.Finite) (hBs : B ⊆ {x | j ≤ 2 * x i}) (hG : Continuous G)
     (hGl : ∀ σ τ, Set.EqOn σ τ B → G σ = G τ) : 0 ≤ mirrorPair ν i j G :=
   mirrorPair_nonneg hν i hB (.inr hBs) hG hGl
 
 /-- Two-plane reflection Cauchy–Schwarz, with each observable paired
 across its own near plane. No centering or strict separation is required. -/
-theorem reflection_sq_le (hν : IsFreeBoundaryState betaChi ν) (i : Fin 3) {k j : ℤ}
+theorem reflection_sq_le (hν : IsFreeBoundaryState β ν) (i : Fin 3) {k j : ℤ}
     (hk : k ≤ j) {A B : Set Site} {F G : SpinConfiguration 2 → ℂ}
     (hA : A.Finite) (hAs : A ⊆ {x | 2 * x i ≤ k})
     (hB : B.Finite) (hBs : B ⊆ {x | j ≤ 2 * x i})

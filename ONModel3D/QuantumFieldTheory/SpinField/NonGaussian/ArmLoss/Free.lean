@@ -15,6 +15,8 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.ArmLoss
 
 open Budget Filter MeasureTheory Threshold
 
+variable {β : ℝ} [IsBoundaryPhase β]
+
 /-- Log₂ of the axial visit probability at the dyadic radius 2^j. -/
 def pointLog (P : Site → ℝ) (j : ℕ) : ℝ :=
   Real.logb 2 (P (Pi.single 0 (↑(2^j : ℕ) : ℤ)))
@@ -30,7 +32,7 @@ theorem eventually_visit_ne_zero (hy : VisitBound (pointLog P)) :
   rw [pointLog, h] at hj
   simp at hj
 
-theorem eventually_visitLog_eq (hν : IsFreeBoundaryState betaChi ν)
+theorem eventually_visitLog_eq (hν : IsFreeBoundaryState β ν)
     (hy : VisitBound (pointLog P)) :
     ∀ᶠ j in atTop, visitLog ν P j = pointLog P j - dyadicLog (boxSum ν) j + 3 * j := by
   filter_upwards [eventually_visit_ne_zero hy] with j hj
@@ -40,13 +42,13 @@ theorem eventually_visitLog_eq (hν : IsFreeBoundaryState betaChi ν)
   push_cast
   ring
 
-theorem eventually_axialLog_eq (hν : IsFreeBoundaryState betaChi ν)
+theorem eventually_axialLog_eq (hν : IsFreeBoundaryState β ν)
     (hy : VisitBound (pointLog P)) :
     ∀ᶠ j in atTop, axialLog ν P j = pointLog P j - dyadicLog (axial ν) j := by
   filter_upwards [eventually_visit_ne_zero hy] with j hj
   exact Real.logb_div hj (axial_pos hν _).ne'
 
-theorem eventually_five_thirds (hν : IsFreeBoundaryState betaChi ν)
+theorem eventually_five_thirds (hν : IsFreeBoundaryState β ν)
     (hs : Steps (dyadicLog (boxSum ν)) (visitLog ν P) (axialLog ν P))
     (hy : VisitBound (pointLog P)) (he : 0 < ε) :
     ∀ᶠ n in atTop, IsRecord (dyadicLog (boxSum ν)) (5/6) n →
@@ -54,7 +56,7 @@ theorem eventually_five_thirds (hν : IsFreeBoundaryState betaChi ν)
   hs.five_thirds (dyadic_bounds (state_of_free hν)).2 hy
     ((eventually_visitLog_eq hν hy).mono fun _ h => h.le) he
 
-theorem eventually_seven_fourths (hν : IsFreeBoundaryState betaChi ν)
+theorem eventually_seven_fourths (hν : IsFreeBoundaryState β ν)
     (hs : Steps (dyadicLog (boxSum ν)) (visitLog ν P) (axialLog ν P))
     (hy : VisitBound (pointLog P)) :
     ∀ᶠ n in atTop, IsRecord (dyadicLog (boxSum ν)) (5/6) n →
@@ -64,7 +66,7 @@ theorem eventually_seven_fourths (hν : IsFreeBoundaryState betaChi ν)
 
 /-- A common unbounded set of outer exponents for the two-length
 budget. No record above slope five-sixths is required. -/
-theorem frequently_outer (hν : IsFreeBoundaryState betaChi ν)
+theorem frequently_outer (hν : IsFreeBoundaryState β ν)
     (hs : Steps (dyadicLog (boxSum ν)) (visitLog ν P) (axialLog ν P))
     (hy : VisitBound (pointLog P)) :
     ∃ᶠ n in atTop, IsRecord (dyadicLog (boxSum ν)) (5/6) n ∧

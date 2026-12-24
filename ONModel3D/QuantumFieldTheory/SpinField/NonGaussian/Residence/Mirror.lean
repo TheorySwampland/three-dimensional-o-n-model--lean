@@ -14,7 +14,9 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Residence
 open MeasureTheory ProbabilityTheory StatisticalMechanics.PhaseDiagram Bridge
 open QFTInfra.LatticeMaximalCorrelation (Normal axisReflection signedPermutation)
 
-local notation "μ" => XY.freeState betaChi
+variable {β : ℝ} [IsBoundaryPhase β]
+
+local notation "μ" => XY.freeState β
 local notation "G" => spinTwoPoint μ
 local notation "g" => Threshold.axial μ
 local notation "K" => Charge.axial μ
@@ -22,8 +24,8 @@ local notation "K" => Charge.axial μ
 private theorem reflected_leg (i : Fin 3) {p q : Site} {h r : ℕ}
     (hp : (h:ℤ) + r ≤ 2 * p i) (hq : (h:ℤ) + r ≤ 2 * q i) :
     G ((Normal.axis i).mirror h p - q) ≤ g r := by
-  refine (Threshold.twoPoint_le_axial Threshold.free_at_chi _ i).trans
-    (Threshold.axial_antitone Threshold.free_at_chi ?_)
+  refine (Threshold.twoPoint_le_axial Threshold.free_boundary _ i).trans
+    (Threshold.axial_antitone Threshold.free_boundary ?_)
   rw [Pi.sub_apply,Normal.axis_mirror,axisReflection,Function.update_self]
   omega
 
@@ -31,13 +33,13 @@ private theorem reflected_fourPoint (i : Fin 3) {p q : Site} {h r : ℕ}
     (hp : (h:ℤ) + r ≤ 2 * p i) (hq : (h:ℤ) + r ≤ 2 * q i) :
     fourPoint μ p q ((Normal.axis i).mirror h p) ((Normal.axis i).mirror h q) ≤
       2 * g r ^ 2 := by
-  have h := deficit_nonneg Threshold.betaChi_pos.le p q
+  have h := deficit_nonneg (Threshold.beta_pos (β := β)).le p q
     ((Normal.axis i).mirror h p) ((Normal.axis i).mirror h q)
   unfold Bridge.deficit at h
   refine (sub_nonneg.mp h).trans ?_
   rw [two_mul,sq]
-  have hn := Threshold.axial_nonneg Threshold.free_at_chi r
-  have hm (x : Site) : 0 ≤ G x := Threshold.twoPoint_nonneg Threshold.free_at_chi _
+  have hn := Threshold.axial_nonneg (Threshold.free_boundary (β := β)) r
+  have hm (x : Site) : 0 ≤ G x := Threshold.twoPoint_nonneg Threshold.free_boundary _
   exact add_le_add
     (mul_le_mul (reflected_leg i hp hp) (reflected_leg i hq hq) (hm _) hn)
     (mul_le_mul (reflected_leg i hq hp) (reflected_leg i hp hq) (hm _) hn)
@@ -45,7 +47,7 @@ private theorem reflected_fourPoint (i : Fin 3) {p q : Site} {h r : ℕ}
 theorem mirror_bound (i : Fin 3) {p q : Site} {h r : ℕ}
     (hp : (h:ℤ) + r ≤ 2 * p i) (hq : (h:ℤ) + r ≤ 2 * q i) :
     fourPoint μ 0 0 p q ≤ 2 * Real.sqrt (K h) * g r := by
-  have hν := Threshold.free_at_chi
+  have hν := Threshold.free_boundary (β := β)
   have hr := (Threshold.reflected hν).1
   let n := Normal.axis i
   have hm : ({p,q} : Set Site) ⊆ {z | (h:ℤ) ≤ n.ht z} := by
@@ -80,7 +82,7 @@ theorem mirror_bound (i : Fin 3) {p q : Site} {h r : ℕ}
   have hk := Charge.axial_nonneg hν h
   have hg := Threshold.axial_nonneg hν r
   have hupper := mul_le_mul_of_nonneg_right
-    (reflected_fourPoint i hp hq) hk
+    (reflected_fourPoint (β := β) i hp hq) hk
   apply le_of_sq_le_sq _ (by positivity)
   rw [mul_pow,mul_pow,Real.sq_sqrt hk]
   have hnon := mul_nonneg (sq_nonneg (g r)) hk
@@ -89,7 +91,7 @@ theorem mirror_bound (i : Fin 3) {p q : Site} {h r : ℕ}
 
 theorem fourPoint_neg (p q : Site) :
     fourPoint μ 0 0 (-p) (-q) = fourPoint μ 0 0 p q := by
-  have hc := (Threshold.reflected Threshold.free_at_chi).1.cubic
+  have hc := (Threshold.reflected (Threshold.free_boundary (β := β))).1.cubic
     (Equiv.refl _) (fun _ => -1) (fun _ => Or.inr rfl)
   have he : signedPermutation (Equiv.refl _) (fun _ => -1) = (fun z : Site => -z) := by
     funext z i

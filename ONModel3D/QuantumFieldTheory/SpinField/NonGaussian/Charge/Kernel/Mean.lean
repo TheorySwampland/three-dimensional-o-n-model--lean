@@ -13,10 +13,10 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Charge
 open MeasureTheory StatisticalMechanics.PhaseDiagram
 open Critical (pointDecayConstant pointDecayConstant_pos)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
   {r R L M : ℕ} {z : Site}
 
-theorem mean_le_of_card (hν : IsFreeBoundaryState betaChi ν)
+theorem mean_le_of_card (hν : IsFreeBoundaryState β ν)
     (hr : r ≤ R) (hcard : (box R).card ≤ M * (box r).card) :
     mass ν r / (box r).card ≤ M * (mass ν R / (box R).card) := by
   rw [← mul_div_assoc,div_le_div_iff₀ (Nat.cast_pos.mpr (Cube.card_pos r))
@@ -25,7 +25,7 @@ theorem mean_le_of_card (hν : IsFreeBoundaryState betaChi ν)
   exact (mul_le_mul (mass_mono hν hr) hc (by positivity) (mass_pos hν R).le).trans_eq
     (by ring)
 
-theorem axial_le_mean_of_position (hν : IsFreeBoundaryState betaChi ν)
+theorem axial_le_mean_of_position (hν : IsFreeBoundaryState β ν)
     (hposition : ∀ x : Site, axial ν (∑ i, (x i).natAbs) ≤ kernel ν x) (r : ℕ) :
     axial ν (3*r) ≤ mass ν r / (box r).card := by
   have hs := Finset.sum_le_sum (s := box r) (f := fun _ => axial ν (3*r))
@@ -33,7 +33,7 @@ theorem axial_le_mean_of_position (hν : IsFreeBoundaryState betaChi ν)
   rw [Finset.sum_const,nsmul_eq_mul,mul_comm] at hs
   exact (le_div_iff₀ (Nat.cast_pos.mpr (Cube.card_pos r))).mpr hs
 
-theorem axial_upper_of_position (hν : IsFreeBoundaryState betaChi ν)
+theorem axial_upper_of_position (hν : IsFreeBoundaryState β ν)
     (hposition : ∀ x : Site, axial ν (∑ i, (x i).natAbs) ≤ kernel ν x) (R : ℕ) :
     axial ν R ≤ 125 * (mass ν R / (box R).card) := by
   have hc : (box R).card ≤ 125 * (box (R/3)).card := by
@@ -43,7 +43,7 @@ theorem axial_upper_of_position (hν : IsFreeBoundaryState betaChi ν)
   refine (axial_le_mean_of_position hν hposition _).trans ?_
   simpa only [Nat.cast_ofNat] using mean_le_of_card hν (by omega) hc
 
-theorem charge_upper_of_position (hν : IsFreeBoundaryState betaChi ν)
+theorem charge_upper_of_position (hν : IsFreeBoundaryState β ν)
     (hposition : ∀ x : Site, axial ν (∑ i, (x i).natAbs) ≤ kernel ν x)
     (hr : r ≤ R) (hc : (box R).card ≤ M * (box r).card)
     (hz : 3*r ≤ (z 0).natAbs) :
@@ -51,7 +51,7 @@ theorem charge_upper_of_position (hν : IsFreeBoundaryState betaChi ν)
   (kernel_le_axial hν z 0).trans ((axial_antitone hν hz).trans
     ((axial_le_mean_of_position hν hposition r).trans (mean_le_of_card hν hr hc)))
 
-theorem magnetic_upper_of_coordinate (hν : IsFreeBoundaryState betaChi ν)
+theorem magnetic_upper_of_coordinate (hν : IsFreeBoundaryState β ν)
     (hr : 0 < r) (hrR : r ≤ R) (h : R ≤ L*r)
     (hM : 27 * pointDecayConstant * (L : ℝ)^3 ≤ M) (hz : r ≤ (z 0).natAbs) :
     twoPoint ν z ≤ M * (boxSum ν R / (box R).card) := by

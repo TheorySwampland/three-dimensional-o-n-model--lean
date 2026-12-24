@@ -15,7 +15,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Encounter
 open MeasureTheory StatisticalMechanics StatisticalMechanics.PhaseDiagram
 open scoped ComplexConjugate
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
 /-- The unnormalized one-visit insertion. -/
 def rawFusion (ν : ProbabilityMeasure (SpinConfiguration 2)) (R : ℕ) (x : Site) : ℝ :=
@@ -52,20 +52,20 @@ theorem fusion_eq_sum (ν : ProbabilityMeasure (SpinConfiguration 2)) (R : ℕ) 
   simp only [Charge.fusion, Charge.window, mul_pow, ← Complex.ofReal_pow, mul_assoc,
     Complex.re_ofReal_mul, integral_const_mul]
 
-theorem fusion_eq_div (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) (x : Site) :
+theorem fusion_eq_div (hν : IsFreeBoundaryState β ν) (R : ℕ) (x : Site) :
     Charge.fusion ν R x = rawFusion ν R x / Charge.variance ν R := by
   rw [fusion_eq_sum, Charge.weight_sq hν, div_eq_inv_mul, rawFusion]
 
-theorem point_fusion_nonneg (hν : IsFreeBoundaryState betaChi ν) (a c x : Site) :
+theorem point_fusion_nonneg (hν : IsFreeBoundaryState β ν) (a c x : Site) :
     0 ≤ Bridge.fourPoint ν a c x x := by
-  rw [free_unique hν Threshold.free_at_chi]
-  exact Bridge.fourPoint_nonneg Threshold.betaChi_pos.le a c x x
+  rw [free_unique hν Threshold.free_boundary]
+  exact Bridge.fourPoint_nonneg Threshold.beta_pos.le a c x x
 
-theorem rawFusion_nonneg (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) (x : Site) :
+theorem rawFusion_nonneg (hν : IsFreeBoundaryState β ν) (R : ℕ) (x : Site) :
     0 ≤ rawFusion ν R x :=
   Finset.sum_nonneg fun a _ => Finset.sum_nonneg fun c _ => point_fusion_nonneg hν a c x
 
-theorem fusion_nonneg (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) (x : Site) :
+theorem fusion_nonneg (hν : IsFreeBoundaryState β ν) (R : ℕ) (x : Site) :
     0 ≤ Charge.fusion ν R x := by
   rw [fusion_eq_div hν]
   exact div_nonneg (rawFusion_nonneg hν R x) (Charge.variance_pos hν R).le

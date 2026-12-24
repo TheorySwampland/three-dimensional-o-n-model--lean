@@ -12,9 +12,9 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole
 open MeasureTheory StatisticalMechanics.PhaseDiagram Bridge.Arm
 open Label (Far)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
+variable {β : ℝ} [IsBoundaryPhase β] {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
-theorem odd_le (hν : IsFreeBoundaryState betaChi ν) (m : ℕ) :
+theorem odd_le (hν : IsFreeBoundaryState β ν) (m : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (l : ℕ) (X Y : List Site) (a c : Site),
       X.length + Y.length = m → X.length + 1 = Y.length →
       (X++Y).Pairwise (Far l) → (∀ x ∈ X++Y, Far l x a ∧ Far l x c) →
@@ -35,7 +35,7 @@ theorem odd_le (hν : IsFreeBoundaryState betaChi ν) (m : ℕ) :
   simpa only [Label.doubles, labels_cons, labels_nil, mul_one, div_one, Label.cost,
     Real.sq_sqrt (magnetic_pos hν l).le,mul_assoc] using hu
 
-theorem four_double_le (hν : IsFreeBoundaryState betaChi ν) :
+theorem four_double_le (hν : IsFreeBoundaryState β ν) :
     ∃ C : ℝ, 0 < C ∧ ∀ (l : ℕ) (x y u v : Site),
       [x,y,u,v].Pairwise (Far l) → doublePair ν x y u v ≤ C * harmonic ν l ^ 2 := by
   obtain ⟨C,hC,h⟩ := Label.separated hν 4 0
