@@ -23,7 +23,7 @@ structure Tuned (β γ : ℝ) (T m : ℕ) (α κ : ℝ) : Prop where
   kappa : 0 < κ
   first : κ ≤ α
   event : κ ≤ γ/4
-  apart : ∀ t : ℕ, ((((2:ℝ)^t)^(-α))^(m+1))⁻¹ * (((2:ℝ)^(t/T))^(3*(m+2)) * ((2:ℝ)^t)^12 *
+  apart : ∀ t : ℕ, ((((2:ℝ)^t)^(-α))^(m+1))⁻¹ * (((2:ℝ)^(t/T))^(3*(m+2)) * ((2:ℝ)^t)^24 *
     ((2:ℝ)^t)^(-(γ/2*m))) ≤ ((2:ℝ)^t)^(-κ)
   close : ∀ t : ℕ, ((((2:ℝ)^t)^(-α))^(m+1))⁻¹ * ((2:ℝ)^(t/T))^(-β) ≤ (2:ℝ)^β * ((2:ℝ)^t)^(-κ)
 
@@ -35,10 +35,10 @@ theorem exists_tuned (hβ : 0 < β) (hγ : 0 < γ) (hγ' : γ ≤ 1) :
   have hTγ : 24 ≤ γ*T := by
     have h₁ : 24/γ ≤ (T:ℝ) := hT₀.trans (by simp only [T]; push_cast; linarith)
     rwa [div_le_iff₀ hγ,mul_comm] at h₁
-  obtain ⟨m₀,hm₀⟩ := exists_nat_ge (60/γ)
+  obtain ⟨m₀,hm₀⟩ := exists_nat_ge (120/γ)
   let m := 2*m₀+1
-  have hm : 60 ≤ γ*m := by
-    have h₁ : 60/γ ≤ (m:ℝ) := hm₀.trans (by simp only [m]; push_cast; linarith [(Nat.cast_nonneg m₀ : (0:ℝ) ≤ m₀)])
+  have hm : 120 ≤ γ*m := by
+    have h₁ : 120/γ ≤ (m:ℝ) := hm₀.trans (by simp only [m]; push_cast; linarith [(Nat.cast_nonneg m₀ : (0:ℝ) ≤ m₀)])
     rwa [div_le_iff₀ hγ,mul_comm] at h₁
   have hm₁ : (0:ℝ) < (m:ℝ)+1 := by positivity
   let α := min (γ/8) (β/(2*T*((m:ℝ)+1)))
@@ -77,11 +77,11 @@ theorem exists_tuned (hβ : 0 < β) (hγ : 0 < γ) (hγ' : γ ≤ 1) :
       push_cast
       ring
     rw [hinv]
-    calc _ ≤ ((2:ℝ)^t)^(α*((m:ℝ)+1)) * (((2:ℝ)^t)^(3*((m:ℝ)+2)/T) * ((2:ℝ)^t)^((12:ℕ):ℝ) *
+    calc _ ≤ ((2:ℝ)^t)^(α*((m:ℝ)+1)) * (((2:ℝ)^t)^(3*((m:ℝ)+2)/T) * ((2:ℝ)^t)^((24:ℕ):ℝ) *
           ((2:ℝ)^t)^(-(γ/2*m))) := by
           rw [Real.rpow_natCast]
           gcongr
-      _ = ((2:ℝ)^t)^(α*((m:ℝ)+1) + (3*((m:ℝ)+2)/T + ((12:ℕ):ℝ) + -(γ/2*m))) := by
+      _ = ((2:ℝ)^t)^(α*((m:ℝ)+1) + (3*((m:ℝ)+2)/T + ((24:ℕ):ℝ) + -(γ/2*m))) := by
           rw [← Real.rpow_add (hp t),← Real.rpow_add (hp t),← Real.rpow_add (hp t)]
       _ ≤ _ := by
           refine Real.rpow_le_rpow_of_exponent_le (hU t) ?_
@@ -140,11 +140,11 @@ theorem rate_le (hγ : 0 < γ) {t : ℕ} {x : ℝ} (hx : 0 ≤ x) (hx' : x ≤ 2
   have h₅ := h.close t
   unfold rate
   have hz : 0 ≤ ((((2:ℝ)^t)^(-α))^(m+1))⁻¹ := by positivity
-  have h₆ : ((((2:ℝ)^t)^(-α))^(m+1))⁻¹ * (((2:ℝ)^(t/T))^(3*(m+2)) * ((2:ℝ)^t)^12 * (x^(m+1) + x^m)) ≤
+  have h₆ : ((((2:ℝ)^t)^(-α))^(m+1))⁻¹ * (((2:ℝ)^(t/T))^(3*(m+2)) * ((2:ℝ)^t)^24 * (x^(m+1) + x^m)) ≤
       3*2^m * ((2:ℝ)^t)^(-κ) := by
-    calc _ ≤ ((((2:ℝ)^t)^(-α))^(m+1))⁻¹ * (((2:ℝ)^(t/T))^(3*(m+2)) * ((2:ℝ)^t)^12 *
+    calc _ ≤ ((((2:ℝ)^t)^(-α))^(m+1))⁻¹ * (((2:ℝ)^(t/T))^(3*(m+2)) * ((2:ℝ)^t)^24 *
           (3*2^m * ((2:ℝ)^t)^(-(γ/2*m)))) := by gcongr
-      _ = 3*2^m * (((((2:ℝ)^t)^(-α))^(m+1))⁻¹ * (((2:ℝ)^(t/T))^(3*(m+2)) * ((2:ℝ)^t)^12 *
+      _ = 3*2^m * (((((2:ℝ)^t)^(-α))^(m+1))⁻¹ * (((2:ℝ)^(t/T))^(3*(m+2)) * ((2:ℝ)^t)^24 *
           ((2:ℝ)^t)^(-(γ/2*m)))) := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_left h₄ (by positivity)
   rw [mul_add]
@@ -171,15 +171,19 @@ theorem bed_le (hγ : 0 < γ) {ν : MeasureTheory.ProbabilityMeasure (SpinConfig
     nlinarith [pow_nonneg hx m]
   have h₄ := h.apart v
   have h₅ := h.close v
-  have h₇ : (amplitude ν (2^v))⁻¹ ≤ B * ((2:ℝ)^v)^12 :=
-    hb.trans (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hU (by norm_num)) hB)
+  have h₇ : ((2:ℝ)^v)^12 * (amplitude ν (2^v))⁻¹ ≤ B * ((2:ℝ)^v)^24 := by
+    calc _ ≤ ((2:ℝ)^v)^12 * (B * ((2:ℝ)^v)^3) := mul_le_mul_of_nonneg_left hb (by positivity)
+      _ = B * ((2:ℝ)^v)^15 := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hU (by norm_num)) hB
   unfold bedRate
   have hz : 0 ≤ ((((2:ℝ)^v)^(-α))^(m+1))⁻¹ := by positivity
-  have h₆ : ((((2:ℝ)^v)^(-α))^(m+1))⁻¹ * (((2:ℝ)^(v/T))^(3*(m+2)) * (amplitude ν (2^v))⁻¹ * x^(m+1)) ≤
+  have h₆ : ((((2:ℝ)^v)^(-α))^(m+1))⁻¹ * (((2:ℝ)^(v/T))^(3*(m+2)) * ((2:ℝ)^v)^12 * (amplitude ν (2^v))⁻¹ * x^(m+1)) ≤
       2*2^m*B * ((2:ℝ)^v)^(-κ) := by
-    calc _ ≤ ((((2:ℝ)^v)^(-α))^(m+1))⁻¹ * (((2:ℝ)^(v/T))^(3*(m+2)) * (B * ((2:ℝ)^v)^12) *
+    calc _ = ((((2:ℝ)^v)^(-α))^(m+1))⁻¹ * (((2:ℝ)^(v/T))^(3*(m+2)) *
+          (((2:ℝ)^v)^12 * (amplitude ν (2^v))⁻¹) * x^(m+1)) := by ring
+      _ ≤ ((((2:ℝ)^v)^(-α))^(m+1))⁻¹ * (((2:ℝ)^(v/T))^(3*(m+2)) * (B * ((2:ℝ)^v)^24) *
           (2*2^m * ((2:ℝ)^v)^(-(γ/2*m)))) := by gcongr
-      _ = 2*2^m*B * (((((2:ℝ)^v)^(-α))^(m+1))⁻¹ * (((2:ℝ)^(v/T))^(3*(m+2)) * ((2:ℝ)^v)^12 *
+      _ = 2*2^m*B * (((((2:ℝ)^v)^(-α))^(m+1))⁻¹ * (((2:ℝ)^(v/T))^(3*(m+2)) * ((2:ℝ)^v)^24 *
           ((2:ℝ)^v)^(-(γ/2*m)))) := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_left h₄ (by positivity)
   rw [mul_add]

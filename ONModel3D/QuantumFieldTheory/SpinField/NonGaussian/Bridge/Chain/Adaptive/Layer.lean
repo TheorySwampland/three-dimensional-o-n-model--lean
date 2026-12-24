@@ -16,13 +16,35 @@ open QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Threshold (axia
 
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
+/-- A price for the separated tuples of a pool of sites with the end t, in all radii below q. The
+number x compares the end with a local one. -/
+def Priced (ν : ProbabilityMeasure (SpinConfiguration 2)) (ρ : ℝ) (m D : ℕ) (C : ℝ) {Λ : Finset Site}
+    (h0 : (0:Site) ∈ Λ) (q : ↥Λ → ℝ) (Pool : Set ↥Λ) (t : ↥Λ) (ℓ j : ℕ) (x : ℝ) : Prop :=
+  ∀ {r : ↥Λ → ℝ} {w : List ↥Λ} {u : ↥Λ} {f : Site → Site}, 0 ≤ r → r ≤ q → w.length = m →
+    (∀ z ∈ w, z ∈ Pool) → Spaced (w.map Subtype.val) t.val (D*ℓ) ℓ →
+    (∀ z ∈ w, f z.val ∈ Λ ∧ ‖f z.val - z.val‖ = (2:ℝ)^j) →
+    (∀ z ∈ w, axial ν (2^j) / 4 ≤ (state r h0).pair z.val (f z.val)) →
+    ∫ h, (w.map fun x => lapse r x h).prod ∂Marked.law (freeGraph betaChi_pos.le Λ) r u t ≤
+      x * (4^m / axial ν (2^j) * tupleCost ν ρ m ℓ j C) *
+        weakPrice (state r h0) f (w.map Subtype.val) u.val (Real.sqrt (r u)) (padUnit ν ρ j C)
+
+/-- A local end has the price one. -/
+theorem priced_local (hν : IsFreeBoundaryState betaChi ν) {ρ : ℝ} (hρ : 0 ≤ ρ) (hρ' : ρ < 3)
+    (m : ℕ) (hm : Odd m) : ∃ (D : ℕ) (C : ℝ), 0 < D ∧ 0 < C ∧ ∀ {Λ : Finset Site} (h0 : (0:Site) ∈ Λ)
+      {q : ↥Λ → ℝ}, q ≤ 1 → ∀ (t : ↥Λ) (ℓ j : ℕ), 4 * 2^j ≤ ℓ →
+        Priced ν ρ m D C h0 q Set.univ t ℓ j 1 := by
+  obtain ⟨D,C,hD,hC,ht⟩ := tuple_bound hν hρ hρ' m
+  refine ⟨D,C,hD,hC,fun h0 q hq t ℓ j hj r w u f hr hrq hw _ hs hf hd => ?_⟩
+  rw [one_mul]
+  exact ht h0 hr (hrq.trans hq) hw hm hs hj hf hd
+
 open scoped Classical in
 /-- All separated tuples of later marks in a set of good sites, for one terminal vertex. -/
-theorem separated_sum (hν : IsFreeBoundaryState betaChi ν) {ρ : ℝ} (hρ : 0 ≤ ρ) (hρ' : ρ < 3)
-    (m : ℕ) (hm : Odd (m+2)) :
-    ∃ (D : ℕ) (C : ℝ), 0 < D ∧ 0 < C ∧ ∀ {Λ : Finset Site} {r : ↥Λ → ℝ} (h0 : (0:Site) ∈ Λ)
-      {A : Finset ↥Λ} {t u : ↥Λ} {f : Site → Site} {ℓ j : ℕ} {wt : ↥Λ → ℝ} {ω : ℝ},
-      0 ≤ r → r ≤ 1 → 4 * 2^j ≤ ℓ →
+theorem separated_sum (hν : IsFreeBoundaryState betaChi ν) {ρ : ℝ} (m : ℕ) {D : ℕ} {C : ℝ}
+    (hC : 0 < C) {Λ : Finset Site} {q r : ↥Λ → ℝ} (h0 : (0:Site) ∈ Λ) {Pool : Set ↥Λ}
+      {A : Finset ↥Λ} {t u : ↥Λ} {f : Site → Site} {ℓ j : ℕ} {wt : ↥Λ → ℝ} {ω x : ℝ} (hx : 0 ≤ x)
+      (ht : Priced ν ρ (m+2) D C h0 q Pool t ℓ j x) (hAP : ∀ z ∈ A, z ∈ Pool) :
+      0 ≤ r → r ≤ q → q ≤ 1 →
       (∀ x ∈ A, f x.val ∈ Λ ∧ ‖f x.val - x.val‖ = (2:ℝ)^j ∧
         axial ν (2^j) / 4 ≤ response (freeGraph betaChi_pos.le Λ) r x (retract h0 (f x.val))) →
       (∀ x, 0 ≤ wt x) → (∀ x ∈ A, wt x ≤ ω) →
@@ -30,12 +52,11 @@ theorem separated_sum (hν : IsFreeBoundaryState betaChi ν) {ρ : ℝ} (hρ : 0
           Spaced (List.ofFn fun k => (s k).val.val) t.val (D*ℓ) ℓ),
         (∏ k, wt (s k).val) * ∫ h, ((List.ofFn fun k => (s k).val).map fun x => lapse r x h).prod
           ∂Marked.law (freeGraph betaChi_pos.le Λ) r u t ≤
-        ω^(m+2) * (4^(m+2) / axial ν (2^j) * tupleCost ν ρ (m+2) ℓ j C) *
+        ω^(m+2) * (x * (4^(m+2) / axial ν (2^j) * tupleCost ν ρ (m+2) ℓ j C)) *
           ∑ s : Fin (m+2) → ↥A, weakPrice (state r h0) f (List.ofFn fun k => (s k).val.val) u.val
             (Real.sqrt (r u)) (padUnit ν ρ j C) := by
-  obtain ⟨D,C,hD,hC,ht⟩ := tuple_bound hν hρ hρ' (m+2)
-  refine ⟨D,C,hD,hC,?_⟩
-  intro Λ r h0 A t u f ℓ j wt ω hr0 hr1 hj hA hw hω
+  intro hr0 hrq hq hA hw hω
+  have hr1 := hrq.trans hq
   have hU := Threshold.axial_pos hν (2^j)
   have hV : 0 ≤ padUnit ν ρ j C := (div_pos (mul_pos (mul_pos hC
     (Threshold.boxDensity_pos hν (by positivity))) (NearLeg.width_pos hν ρ j)) hU).le
@@ -49,7 +70,7 @@ theorem separated_sum (hν : IsFreeBoundaryState betaChi ν) {ρ : ℝ} (hρ : 0
       exact div_nonneg (Threshold.boxSum_pos hν ℓ).le (by positivity)
     unfold tupleCost
     positivity
-  have hκ : 0 ≤ 4^(m+2) / axial ν (2^j) * tupleCost ν ρ (m+2) ℓ j C := by positivity
+  have hκ : 0 ≤ x * (4^(m+2) / axial ν (2^j) * tupleCost ν ρ (m+2) ℓ j C) := by positivity
   have hω0 : 0 ≤ ω ∨ A = ∅ := by
     by_cases he : A = ∅
     · exact .inr he
@@ -61,7 +82,7 @@ theorem separated_sum (hν : IsFreeBoundaryState betaChi ν) {ρ : ℝ} (hρ : 0
       (hs : Spaced (List.ofFn fun k => (s k).val.val) t.val (D*ℓ) ℓ) :
       (∏ k, wt (s k).val) * ∫ h, ((List.ofFn fun k => (s k).val).map fun x => lapse r x h).prod
           ∂Marked.law (freeGraph betaChi_pos.le Λ) r u t ≤
-        ω^(m+2) * (4^(m+2) / axial ν (2^j) * tupleCost ν ρ (m+2) ℓ j C) *
+        ω^(m+2) * (x * (4^(m+2) / axial ν (2^j) * tupleCost ν ρ (m+2) ℓ j C)) *
           weakPrice (state r h0) f (List.ofFn fun k => (s k).val.val) u.val
             (Real.sqrt (r u)) (padUnit ν ρ j C) := by
     have hmem (z : ↥Λ) (hz : z ∈ List.ofFn fun k => (s k).val) : ∃ x ∈ A, x = z := by
@@ -69,8 +90,10 @@ theorem separated_sum (hν : IsFreeBoundaryState betaChi ν) {ρ : ℝ} (hρ : 0
       exact ⟨(s k).val,(s k).property,rfl⟩
     have hmap : (List.ofFn fun k => (s k).val).map Subtype.val = List.ofFn fun k => (s k).val.val := by
       rw [List.map_ofFn]; rfl
-    have hi := ht h0 (w := List.ofFn fun k => (s k).val) (t := t) (u := u) (f := f) (ℓ := ℓ) (j := j)
-      hr0 hr1 (List.length_ofFn) hm (by rwa [hmap]) hj
+    have hi := ht (w := List.ofFn fun k => (s k).val) (u := u) (f := f) hr0 hrq (List.length_ofFn)
+      (fun z hz => by
+        obtain ⟨x,hx,rfl⟩ := hmem z hz
+        exact hAP x hx) (by rwa [hmap])
       (fun z hz => by
         obtain ⟨x,hx,rfl⟩ := hmem z hz
         exact ⟨(hA x hx).1,(hA x hx).2.1⟩)

@@ -55,11 +55,13 @@ theorem measurable_ballClock (q : ↥Λ → ℝ) (Ball : Finset ↥Λ) : Measura
 open scoped Classical in
 /-- One layer of good sites with at most n sites, against readings of the whole path. -/
 theorem stage (hν : IsFreeBoundaryState betaChi ν) {ρ : ℝ} (hρ : 0 ≤ ρ) (hρ' : ρ < 3)
-    (m : ℕ) (hm : Odd (m+2)) :
-    ∃ (D : ℕ) (C C' : ℝ), 0 < D ∧ 0 < C ∧ 0 < C' ∧ ∀ {Λ : Finset Site} {q : ↥Λ → ℝ}
-      (h0 : (0:Site) ∈ Λ) {σ τ : ↥Λ → ℝ≥0∞} {l : List (↥Λ → ℝ≥0∞)} {P : (↥Λ → ℝ) → Set ↥Λ}
-      {Ball Pn : Finset ↥Λ} {φ : ↥Λ → ℝ} {ω R ε : ℝ} {ℓ j n ic nc ic' nc' : ℕ} {o : Site}
-      {c : ℝ≥0∞}, 0 ≤ q → q ≤ 1 → Seen P → 4 * 2^j ≤ ℓ → 0 < ℓ → 0 < R → 0 ≤ φ → 0 ≤ ω →
+    (m : ℕ) :
+    ∃ C' : ℝ, 0 < C' ∧ ∀ {D : ℕ} {C : ℝ}, 0 < D → 0 < C → ∀ {Λ : Finset Site} {q : ↥Λ → ℝ}
+      (h0 : (0:Site) ∈ Λ) {Pool : Set ↥Λ} {σ τ : ↥Λ → ℝ≥0∞} {l : List (↥Λ → ℝ≥0∞)}
+      {P : (↥Λ → ℝ) → Set ↥Λ} {Ball Pn : Finset ↥Λ} {φ lam : ↥Λ → ℝ} {ω R ε : ℝ}
+      {ℓ j n ic nc ic' nc' : ℕ} {o : Site} {c : ℝ≥0∞}, 0 ≤ lam →
+      (∀ b, τ b ≠ 0 → Priced ν ρ (m+2) D C h0 q Pool b ℓ j (lam b)) → (∀ r, ∀ x ∈ P r, x ∈ Pool) →
+      0 ≤ q → q ≤ 1 → Seen P → 0 < ℓ → 0 < R → 0 ≤ φ → 0 ≤ ω →
       (∀ x, φ x ≤ ω) → 0 < ε →
       (∀ r, 0 ≤ r → r ≤ q → GoodPads ν r h0 (Finset.univ.filter (· ∈ P r)) (axisPad ν r h0 j) j ∧
         (∀ x ∈ P r, R ≤ around (freeGraph betaChi_pos.le Λ) (ring Λ j) r x) ∧ ∀ x ∈ P r, x ∈ Ball) →
@@ -70,7 +72,7 @@ theorem stage (hν : IsFreeBoundaryState betaChi ν) {ρ : ℝ} (hρ : 0 ≤ ρ)
       mass (freeGraph betaChi_pos.le Λ) σ l (fun u r => ∑ y, (P r).indicator
           (fun y => ENNReal.ofReal (φ y) * beat (freeGraph betaChi_pos.le Λ) τ u y r) y) q ≤
         ENNReal.ofReal ε * load (freeGraph betaChi_pos.le Λ) σ l τ q +
-          ENNReal.ofReal (ε^(m+1))⁻¹ * ((∑ b, τ b) *
+          ENNReal.ofReal (ε^(m+1))⁻¹ * ((∑ b, τ b * ENNReal.ofReal (lam b)) *
               (ENNReal.ofReal (legCoef ν ρ C C' ω R m n ℓ j) *
                   load (freeGraph betaChi_pos.le Λ) σ l (onSet Pn) q +
                 54 * ENNReal.ofReal (ringCoef ν ρ C ω R m n ℓ j) *
@@ -84,12 +86,13 @@ theorem stage (hν : IsFreeBoundaryState betaChi ν) {ρ : ℝ} (hρ : 0 ≤ ρ)
             c⁻¹ * final (freeGraph betaChi_pos.le Λ) σ l τ
               (fun s => lag (fun y => ENNReal.ofReal (φ y)) q s *
                 lag (fun y => ENNReal.ofReal (φ y)) q s) q) := by
-  obtain ⟨D,C,C',hD,hC,hC',hap⟩ := apart hν hρ hρ' m hm
-  refine ⟨D,C,C',hD,hC,hC',?_⟩
-  intro Λ q h0 σ τ l P Ball Pn φ ω R ε ℓ j n ic nc ic' nc' o c hq hq1 hP hℓ hℓ0 hR hφ hω hφω hε
+  obtain ⟨C',hC',hap⟩ := apart hν hρ hρ' m
+  refine ⟨C',hC',?_⟩
+  intro D C hD hC Λ q h0 Pool σ τ l P Ball Pn φ lam ω R ε ℓ j n ic nc ic' nc' o c hlam hT hPool hq hq1
+    hP hℓ0 hR hφ hω hφω hε
     hgood hBP hring hpad hic hblock hic' hblock' hc hc'
   set G := freeGraph betaChi_pos.le Λ
-  set Φ : ↥Λ → Reading ↥Λ := fun u r => (∑ b, τ b) *
+  set Φ : ↥Λ → Reading ↥Λ := fun u r => (∑ b, τ b * ENNReal.ofReal (lam b)) *
       (ENNReal.ofReal (legCoef ν ρ C C' ω R m n ℓ j) * leg G (onSet Pn) u r +
         54 * ENNReal.ofReal (ringCoef ν ρ C ω R m n ℓ j) *
           (stop G (onSet Pn) (fun s => cellMax o ic nc s * Z G s) u r / Z G r) +
@@ -113,8 +116,8 @@ theorem stage (hν : IsFreeBoundaryState betaChi ν) {ρ : ℝ} (hρ : 0 ≤ ρ)
       ∑ b, τ b * ENNReal.ofReal (∑ t : Fin (m+2) → ↥Λ, (∏ k, (P r).indicator φ (t k)) *
         ∫ h, ((List.ofFn t).map fun x => lapse r x h).prod ∂Marked.law G r u b) ≤ Φ u r := by
     obtain ⟨hpads,hrg,hball⟩ := hgood r hr hrq
-    refine (hap h0 (P := P r) (Ball := Ball) (u := u) (τ := τ) (φ := φ) (ω := ω) (R := R) (ℓ := ℓ)
-      (j := j) (n := n) (ic := ic') (nc := nc') (o := o) hr hrq hq1 hℓ hℓ0 hR hφ hω hφω hpads hrg
+    refine (hap hD hC h0 (Pool := Pool) (lam := lam) (P := P r) (Ball := Ball) (u := u) (τ := τ) (φ := φ) (ω := ω) (R := R) (ℓ := ℓ)
+      (j := j) (n := n) (ic := ic') (nc := nc') (o := o) hlam hT (hPool r) hr hrq hq1 hℓ0 hR hφ hω hφω hpads hrg
       hball hn hic' hblock').trans (add_le_add ?_ ?_)
     · refine mul_le_mul' le_rfl ?_
       refine (owed_split hν hC hC'.le hω hR hr h0 Ball u m n ℓ j).trans ?_
@@ -166,8 +169,8 @@ theorem stage (hν : IsFreeBoundaryState betaChi ν) {ρ : ℝ} (hρ : 0 ≤ ρ)
   set A : ↥Λ → Reading ↥Λ := fun u r => c₁ * L₁ u r + c₂ * L₂ u r + c₃ * L₃ u r
   have hA : ∀ u, Measurable (A u) := fun u =>
     (((h₁ u).const_mul c₁).add ((h₂ u).const_mul c₂)).add ((h₃ u).const_mul c₃)
-  have eΦ : Φ = fun u r => (∑ b, τ b) * A u r + ENNReal.ofReal (ω^(m+2)) * L₄ u r := rfl
-  rw [eΦ,mass_add G (Φ := fun u r => (∑ b, τ b) * A u r) (fun u => (hA u).const_mul _),
+  have eΦ : Φ = fun u r => (∑ b, τ b * ENNReal.ofReal (lam b)) * A u r + ENNReal.ofReal (ω^(m+2)) * L₄ u r := rfl
+  rw [eΦ,mass_add G (Φ := fun u r => (∑ b, τ b * ENNReal.ofReal (lam b)) * A u r) (fun u => (hA u).const_mul _),
     mass_scale G (Φ := A) hA,mass_scale G (Φ := L₄) hm₄]
   have eA : mass G σ l A q = c₁ * mass G σ l L₁ q + c₂ * mass G σ l L₂ q + c₃ * mass G σ l L₃ q := by
     rw [mass_add G (Φ := fun u r => c₁ * L₁ u r + c₂ * L₂ u r) (fun u =>

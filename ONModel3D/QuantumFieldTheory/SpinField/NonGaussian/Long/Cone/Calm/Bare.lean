@@ -47,25 +47,22 @@ def bareCoef (ν : ProbabilityMeasure (SpinConfiguration 2)) (C ω : ℝ) (m n l
   ω^(m+2) * (C * (72 * Qualification.amplitude ν (l/4))^(m+1) * axial ν l) * (((m:ℝ)+2) * (n:ℝ)^(m+1))
 
 open scoped Classical in
-theorem bare (hν : IsFreeBoundaryState betaChi ν) (m : ℕ) (hm : Odd (m+2)) :
-    ∃ (D : ℕ) (C : ℝ), 0 < D ∧ 0 < C ∧ ∀ {Λ : Finset Site} {q r : ↥Λ → ℝ}
-      (_ : (0:Site) ∈ Λ) {P : Set ↥Λ} {Ball : Finset ↥Λ} {u : ↥Λ} {τ : ↥Λ → ℝ≥0∞}
-      {φ : ↥Λ → ℝ} {ω : ℝ} {l n ic nc : ℕ} {o : Site},
+theorem bare (hν : IsFreeBoundaryState betaChi ν) (m : ℕ) {D : ℕ} {C : ℝ} (hD : 0 < D) (hC : 0 < C)
+      {Λ : Finset Site} {q r : ↥Λ → ℝ} {Pool P : Set ↥Λ} {Ball : Finset ↥Λ} {u : ↥Λ}
+      {τ : ↥Λ → ℝ≥0∞} {φ lam : ↥Λ → ℝ} {ω : ℝ} {l n ic nc : ℕ} {o : Site} (hlam : 0 ≤ lam)
+      (hT : ∀ b, τ b ≠ 0 → Paired ν (m+2) D C q Pool b l (lam b)) (hPool : ∀ x ∈ P, x ∈ Pool) :
       0 ≤ r → r ≤ q → q ≤ 1 → 0 < l → 0 ≤ φ → 0 ≤ ω → (∀ x, φ x ≤ ω) → (∀ x ∈ P, x ∈ Ball) →
       (Finset.univ.filter (· ∈ P)).card ≤ n → D*l + 2*l ≤ 2^ic →
       (∀ y ∈ Ball, y.val ∈ block o (ic+nc)) →
       ∑ b, τ b * ENNReal.ofReal (∑ t : Fin (m+2) → ↥Λ, (∏ k, P.indicator φ (t k)) *
           ∫ h, ((List.ofFn t).map fun x => lapse r x h).prod
             ∂Marked.law (freeGraph betaChi_pos.le Λ) r u b) ≤
-        (∑ b, τ b) * (ENNReal.ofReal (bareCoef ν C ω m n l) *
+        (∑ b, τ b * ENNReal.ofReal (lam b)) * (ENNReal.ofReal (bareCoef ν C ω m n l) *
             ∑ x ∈ Ball, ENNReal.ofReal (response (freeGraph betaChi_pos.le Λ) r u x)) +
           ENNReal.ofReal (ω^(m+2)) * ∑ b, τ b * ∫⁻ h, crossing q Ball o ic nc m (h 0)
             ∂Marked.law (freeGraph betaChi_pos.le Λ) r u b := by
-  obtain ⟨D,C,hD,hC,hpl⟩ := plain_bound hν (m+2)
-  refine ⟨D,C,hD,hC,?_⟩
-  intro Λ q r h0 P Ball u τ φ ω l n ic nc o hr hrq hq hl hφ hω hφω hball hn hic hblock
+  intro hr hrq hq hl hφ hω hφω hball hn hic hblock
   set G := freeGraph betaChi_pos.le Λ
-  have hr1 := hrq.trans hq
   set A := Finset.univ.filter (· ∈ P)
   set a : ↥Λ → ℝ≥0∞ := fun x => if x ∈ A then 1 else 0
   set c := C * (72 * Qualification.amplitude ν (l/4))^(m+1) * axial ν l
@@ -75,16 +72,16 @@ theorem bare (hν : IsFreeBoundaryState betaChi ν) (m : ℕ) (hm : Odd (m+2)) :
   have hw (x : ↥Λ) : 0 ≤ P.indicator φ x := Set.indicator_nonneg (fun y _ => hφ y) x
   have hint (b : ↥Λ) (t : Fin (m+2) → ↥Λ) : 0 ≤ ∫ h, ((List.ofFn t).map fun x => lapse r x h).prod
       ∂Marked.law G r u b := integral_nonneg fun h => lapse_product_nonneg r _ h
-  have hb (b : ↥Λ) : ENNReal.ofReal (∑ t : Fin (m+2) → ↥Λ, (∏ k, P.indicator φ (t k)) *
+  have hb (b : ↥Λ) (hτb : τ b ≠ 0) : ENNReal.ofReal (∑ t : Fin (m+2) → ↥Λ, (∏ k, P.indicator φ (t k)) *
       ∫ h, ((List.ofFn t).map fun x => lapse r x h).prod ∂Marked.law G r u b) ≤
-      ENNReal.ofReal (bareCoef ν C ω m n l) * ∑ x ∈ Ball, ENNReal.ofReal (response G r u x) +
-        ENNReal.ofReal (ω^(m+2)) * ∫⁻ h, crossing q Ball o ic nc m (h 0) ∂Marked.law G r u b := by
+      ENNReal.ofReal (lam b) * (ENNReal.ofReal (bareCoef ν C ω m n l) *
+        ∑ x ∈ Ball, ENNReal.ofReal (response G r u x)) + ENNReal.ofReal (ω^(m+2)) * ∫⁻ h, crossing q Ball o ic nc m (h 0) ∂Marked.law G r u b := by
     rw [ENNReal.ofReal_sum_of_nonneg fun t _ => mul_nonneg (Finset.prod_nonneg fun k _ => hw _) (hint b t)]
     set T := (Fintype.piFinset fun _ : Fin (m+2) => Ball).filter
       (fun t => ¬ Spaced (List.ofFn fun j => (t j).val) b.val (D*l) l)
     have hpt (t : Fin (m+2) → ↥Λ) : ENNReal.ofReal ((∏ k, P.indicator φ (t k)) *
         ∫ h, ((List.ofFn t).map fun x => lapse r x h).prod ∂Marked.law G r u b) ≤
-        ENNReal.ofReal (ω^(m+2)*c) * ∑ j, (∏ k, a (t k)) * ENNReal.ofReal (response G r u (t j)) +
+        ENNReal.ofReal (lam b) * (ENNReal.ofReal (ω^(m+2)*c)) * ∑ j, (∏ k, a (t k)) * ENNReal.ofReal (response G r u (t j)) +
           ENNReal.ofReal (ω^(m+2)) * (if t ∈ T then
             ∫⁻ h, ∏ j, ENNReal.ofReal (q (t j) - h 0 (t j)) ∂Marked.law G r u b else 0) := by
       by_cases hA : ∀ k, t k ∈ P
@@ -97,13 +94,15 @@ theorem bare (hν : IsFreeBoundaryState betaChi ν) (m : ℕ) (hm : Odd (m+2)) :
           simp only [a,A,Finset.mem_filter,Finset.mem_univ,true_and,hA k,ite_true]
         by_cases hs : Spaced (List.ofFn fun j => (t j).val) b.val (D*l) l
         · refine le_add_right ?_
-          have hp := hpl h0 (w := List.ofFn t) (t := b) (u := u) (l := l) hr hr1 List.length_ofFn hm
-            (by rw [List.map_ofFn]; exact hs)
+          have hp := hT b hτb (w := List.ofFn t) (u := u) hr hrq List.length_ofFn (fun z hz => by
+            obtain ⟨k,rfl⟩ := List.mem_ofFn.mp hz
+            exact hPool _ (hA k)) (by rw [List.map_ofFn]; exact hs)
           rw [show m+2-1 = m+1 by omega,List.map_ofFn,List.sum_ofFn] at hp
           simp only [Function.comp_def] at hp
           simp only [ha,one_mul]
-          rw [← ENNReal.ofReal_sum_of_nonneg fun j _ => hres _,← ENNReal.ofReal_mul (by positivity),mul_assoc]
-          exact ENNReal.ofReal_le_ofReal (mul_le_mul hpr hp (hint b t) (by positivity))
+          rw [← ENNReal.ofReal_sum_of_nonneg fun j _ => hres _,← ENNReal.ofReal_mul (hlam b),
+            ← ENNReal.ofReal_mul (mul_nonneg (hlam b) (by positivity))]
+          exact ENNReal.ofReal_le_ofReal ((mul_le_mul hpr hp (hint b t) (by positivity)).trans_eq (by ring))
         · refine le_add_left ?_
           have ht : t ∈ T := Finset.mem_filter.mpr ⟨Fintype.mem_piFinset.mpr fun k => hball _ (hA k),hs⟩
           simp only [ht,ite_true]
@@ -116,7 +115,9 @@ theorem bare (hν : IsFreeBoundaryState betaChi ν) (m : ℕ) (hm : Odd (m+2)) :
     refine (Finset.sum_le_sum fun t _ => hpt t).trans ?_
     rw [Finset.sum_add_distrib,← Finset.mul_sum,← Finset.mul_sum]
     refine add_le_add ?_ (mul_le_mul' le_rfl ?_)
-    · rw [Finset.sum_comm]
+    · rw [mul_assoc]
+      refine mul_le_mul' le_rfl ?_
+      rw [Finset.sum_comm]
       simp only [sum_weight_coord a (fun x => ENNReal.ofReal (response G r u x)),Finset.sum_const,
         Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]
       have h₁ : ∑ x, a x * ENNReal.ofReal (response G r u x) ≤ ∑ x ∈ Ball, ENNReal.ofReal (response G r u x) := by
@@ -146,9 +147,14 @@ theorem bare (hν : IsFreeBoundaryState betaChi ν) (m : ℕ) (hm : Odd (m+2)) :
       refine lintegral_mono_ae ?_
       filter_upwards [Marked.law_bound G u b hr] with h hh
       exact collide (hh.2.trans hrq) hq hl hD hic hblock b (m+1)
-  refine (Finset.sum_le_sum fun b _ => mul_le_mul' le_rfl (hb b)).trans_eq ?_
+  refine (Finset.sum_le_sum fun b _ => show _ ≤ τ b * (ENNReal.ofReal (lam b) *
+    (ENNReal.ofReal (bareCoef ν C ω m n l) * ∑ x ∈ Ball, ENNReal.ofReal (response G r u x)) +
+      ENNReal.ofReal (ω^(m+2)) * ∫⁻ h, crossing q Ball o ic nc m (h 0) ∂Marked.law G r u b) from by
+    by_cases hτb : τ b = 0
+    · rw [hτb,zero_mul,zero_mul]
+    · exact mul_le_mul' le_rfl (hb b hτb)).trans_eq ?_
   simp only [mul_add,Finset.sum_add_distrib,Finset.sum_mul]
-  congr 1
+  refine congrArg₂ _ (Finset.sum_congr rfl fun b _ => by ring) ?_
   rw [Finset.mul_sum]
   exact Finset.sum_congr rfl fun b _ => by ring
 

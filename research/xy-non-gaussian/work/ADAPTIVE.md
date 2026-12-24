@@ -1,6 +1,6 @@
 # 前缀之后自选集上的时间：大奇数阶路线
 
-**推导草稿，待复核。** 每个不等式标出库中来源（文件:名字），没有来源的标 **新**。若一步不成立，在该处写明。本页不用新假设修补。
+**§1–§9 已在 Lean 中证完**，结论是 Long/Cone/Calm/Result:ways_state。§2–§8 保留推导时的写法，实现与它不同的地方列在 §10；§9 按实现重写。每个不等式标出库中来源（文件:名字），推导时没有来源的标 **新**。
 
 ## 0 记号与单位
 
@@ -104,158 +104,50 @@ P := (C₁V+K)/U ≲ b_l^{m−1}(b_ς g_l/g_ς + b_l)·poly，Q := (C₁ + K/V)/
 
 所需的小胞高阶矩已有：Bridge/Chain/Adaptive/Sparse:sparse。对任意 K 有 m ≥ K，2 ≤ m，3 < (3−ρ)m，使得对任意起点、Pristine 块中的终点和任意格胞，stay 的 m 阶矩 ≤ C·scale ν ρ m i'·Σ_{x∈胞} response(a,x)，C 与深度无关，对 0 ≤ q ≤ 1 成立。对胞求和后，再用 Hölder 和 powers 处理 T_D 与时钟，得碰撞 ≲ (l/s)^{c'}。✓
 
-Calm.fixed：在 (★) 中取常值 B ≡ T；前缀时钟用 Hölder。behind 的 fixed 由 ahead 的 fixed 得到：先把路径反向（Order/Total:load_reverse），有序读数不超过时钟积，再在其余时钟取大值处截断（二阶矩有界），于是只需要 l = [] 的情形。
+Calm.fixed：在 (★) 中取常值 B ≡ T。
 
 ## 9 behind（终点为弱顶点）
 
-终点 t 只出现在 C₁ = sup_z read(source X Y z t) 和 K = sup read(source X Y (f z) t) 中，它们取未损伤的半径 q，因此不需要两个弱价的乘积。对 t = a，在 q 中再用一次 split_price，交换腿是 a（pad 与全格界同 §3，另一端 z 为本地点），得
+终点 a 不是本地点，σ = raw f，τ = source = row⁻¹·1_a。整条路径上的读数（负载、时钟、碰撞、坏点体积）都用 Order/Total:final_reverse 反向，成为从 a 到面板的读数，与 ahead 相同。只有分离元组的价要在 a 处重新估计。
 
-  C₁, K ≲ C b_l^{m−1}·A_a(X∪Y)，A_a(S) = Σ_{x∈S} response_q(a,x)·(体积单位) + V⁻¹ Σ_{x,y∈S} visit_q(x;a,f y)。
+**轻点**（Calm/Light:light）。对 w > 0，球内的点 x 称为轻点，如果在未损伤的半径 q 中
 
-A_a 与前缀无关。先去掉重点 x，即 a 的腿 pull(x) 或标记 drag(x)（Order/Dominate）超过其平均的 H 倍的点：这是路径之前固定的集合，由 Markov 体积小，归入 fixed。在轻点上，腿项 A_a ≤ C H·row(a)。visit 项对第二个自由坐标求和（powers，k = 1），至多多付两个 n/N，m 大时无害。于是 behind 等于本地终点的估计乘以 H·row(a)；同一个 a 的价再乘以尖端 u 处的 Σ_z pair_r(z,u)，与本地终点完全一样。单位：只用 §3 的量，没有 g/b 的绝对因子。✓
+- response_q(a,x) ≤ w·row/N，
+- Σ_{z∈面板} pairResponse_q(a,z,x) ≤ w·b_s·row。
+
+**轻点元组的价**。读数对半径单调（Adaptive/Far:read_mono），所以 C₁ 和 K 可以在 q 中估计，与前缀无关。在 q 中对腿 a 再交换一次（Adaptive/Rear:rear），只需要两个量：√q_a·pair_q(x,a) ≤ H 和 √q_a·visit_q(x;a,tip) ≤ 72 b_{l/4}·H，tip 是 x 在轴上距离 l 的平移。第二个量由同号三角在 x 周围的环上求和得到（Adaptive/Lamp:lamp），它把 visit 换成 a 的腿和 a 的平均标记。对轻点，H = K (s/l)^6·w·row/N（Calm/Light:light_lit）。结果是本地终点的价乘以
+
+  C(72 b_{l/4}/g_l + 1)·H/g_l ≤ C'(s/l)^9·w·row/(N g_s)
+
+（Adaptive/Distant:priced_far，Calm/Light:distance_le）。raw f 的流入 ≤ C N² g_s，乘以 row⁻¹ 和上面的因子后得 C''w (s/l)^9 N，与本地终点的总量只差多项式因子，由大的 m 吸收。没有 g/b 的绝对因子：b ≤ √2 g 只用在有利的方向。于是轻点上的 (★) 成立（Calm/Return:settle_far）。
+
+**其余的点**（Calm/Dark）。球内不是轻点的集合 T 在路径之前固定，且 size T ≤ K/w（size_dark）。令 ψ = 1_T·mark φ。part 不超过反向路径上的 final(tally L·lag ψ)，再逐点用
+
+  tally L·lag ψ ≤ Q·lag ψ + Q⁻¹·(tally L)²·lag (mark φ)。
+
+第二项有界。第一项是从 a 出发的一枚标记，由 ahead 的 (★)（l = []，常值集合）得 ≤ Q(ε' + C(ε')·size T·F)，其中 f ≤ F。选取顺序是 ε → Q → ε' → C(ε') → w → 轻点估计的常数 → δ 和 v₀。
 
 ## 10 模块
 
-已完成（均在 Bridge/Chain/Adaptive）：
+主要定理：Long/Cone/Calm/Result:ways_state 给出 Local/Result:Ways 的三条 Calm，取 ρ = 9，公理只有 propext、Classical.choice、Quot.sound。
 
-- M1 Square：charge_axial_le、charge_kernel_le、amplitude_le（b ≤ √2 g）。
-- M2 Later：odd_lapse。陈述用续段时间 lapse q x u = max 0 (q x − u 0 x)，而不是从半径 1 起算的 time；后者在 q x < 1 时多出 (1 − q x) 项，原陈述不成立。
-- M3 Pad：pad_ratio、pad_ratio_exists。
-- M4 Auxiliary：auxiliary_short、auxiliary_full，以及全格 State（lattice，读数为 corr）。
-- M5 Window：near_visit、local_row、local_row_far。
-- M7 Sparse：sparse。
-- M8 Count：sum_one、sum_two、sum_pairs。
-- 窗口好点 Good：around、good、bad，环 ring Λ i x（2^i ≤ |z − x| ≤ 2·2^i），层尺度 ς = 2^i。
+实现与 §2–§8 的不同：
 
-进行中：M6 Volume（坏点体积，带前缀时钟）；M9 Chosen、chosen_calm（Long/Cone/Calm）；分离元组的交换（§3–§5）、碰撞（§8）、(★) 对 middle、ahead、behind，以及 Order/Followed:Central 的三条 Calm。
+- 层用二进尺度 2^{v−t}。好点要求环和轴窗口都保留一半质量（Calm/Place:sound）；pad 取轴上的两个邻点之一（Adaptive/Axis）。
+- 第一层 t = a 用 δ 付费，其余各层和最后一层用坏点体积付费，对 t 几何求和。
+- 标记数是 m + 2，为奇数。指数由 Calm/Decay:Tuned 统一选取：先有碰撞的 β 和坏点体积的 γ，再取分离比 T、m、α、κ。
+- 层的估计对任意终点权重陈述，所需输入合成 Calm/Stack:Terminal；本地终点和弱顶点各验证一次。
+- odd_lapse 用续段时间 lapse q x u = max 0 (q x − u 0 x)。从半径 1 起算的 time 在 q x < 1 时多出 (1 − q x)，原陈述不成立。
 
-M2 的陈述：
-
-```lean
-theorem odd_lapse (h₀ : 0 ≤ q) (a b : I) (w : List I) (hw : Odd w.length)
-    {B : ℝ} (hp : 0 ≤ B) (h : ∀ X Y : List I, w.Perm (X++Y) → X.length = Y.length+1 →
-      Real.sqrt (q a) * Real.sqrt (q b) * ((X++Y).map q).prod * XY.fourier g.charge (g.weaken q)
-        ((labels X / labels Y)^2 / (evaluation a * evaluation b)) ≤ B) :
-    (∫ u, (w.map fun x => lapse q x u).prod ∂Marked.law g q a b) ≤ B
-```
-
-其余模块的陈述（作为 Prop 在库上编译通过）：
-```lean
-noncomputable section
-namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Marked
-open Filter MeasureTheory Occupation Sector Arm
-open StatisticalMechanics.PhaseDiagram XY XY.Current
-/-- M2 -/
-def OddRadii : Prop :=
-  ∀ {I E : Type} [Fintype I] [Fintype E] [DecidableEq I] (g : Graph I E) {q : I → ℝ},
-    0 ≤ q → q ≤ 1 → ∀ (a b : I) (w : List I), Odd w.length → ∀ {B : ℝ}, 0 ≤ B →
-    (∀ X Y : List I, w.Perm (X++Y) → X.length = Y.length+1 →
-      Real.sqrt (q a) * Real.sqrt (q b) * ((X++Y).map q).prod *
-        XY.fourier g.charge (g.weaken q) ((labels X / labels Y)^2 / (evaluation a * evaluation b)) ≤ B) →
-    (∫ u, (w.map fun x => time x u).prod ∂law g q a b) ≤ B
-end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Marked
-
-namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Relative.Weak
-/-- M3 -/
-def PadRatio : Prop :=
-  ∀ (c : ℝ), 0 < c → c ≤ 1 → ∀ m : ℕ, ∃ δ : ℝ, 0 < δ ∧
-    ∀ {J : State} {f : Site → Site} {X : List Site} {U : ℝ}, 0 < U → X.Nodup → X.length ≤ m →
-      (∀ z ∈ X, c * U ≤ J.pair z (f z)) → (∀ z ∈ X, ∀ y ∈ X, J.pair z (f y) ≤ U) →
-      (∀ z ∈ X, ∀ y ∈ X, z ≠ y → J.pair z y ≤ U) →
-      (∀ z ∈ X, ∀ y ∈ X, z ≠ y → J.pair (f z) (f y) ≤ δ * U) →
-      (c * U / 4)^X.length ≤ J.read (pad f X)
-/-- M5a -/
-def NearVisit : Prop :=
-  ∀ (J : State) (x u v : Site) (Q : Finset Site) {A W : ℝ}, J.pair x v ≤ A →
-    ∑ z ∈ Q, J.visit x v z ≤ W →
-    (∑ z ∈ Q, J.pair x z) * J.visit x u v ≤ A * ∑ z ∈ Q, J.visit x u z + W * J.pair x u
-end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Relative.Weak
-
-namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Chain.Adaptive
-open MeasureTheory Filter Bridge Threshold Qualification
-open scoped ENNReal Topology
-variable (ν : ProbabilityMeasure (SpinConfiguration 2))
-/-- M1 -/
-def ChargeSquare : Prop := IsFreeBoundaryState betaChi ν → ∀ r : ℕ, Charge.axial ν r ≤ 2 * axial ν r ^ 2
-/-- M4 -/
-def AuxiliaryShort (ρ : ℝ) (m : ℕ) : Prop :=
-  ∃ (D : ℕ) (C : ℝ), 0 < D ∧ 0 < C ∧ ∀ (r i : ℕ) (X Y : List Site) (z t e : Site),
-    Relative.Weak.Spaced (X++Y) t (D*r) r → X.length + Y.length = m → X.length = Y.length + 1 →
-    z ∈ X → (2:ℝ)^i ≤ ‖e‖ → ‖e‖ ≤ 2*(2:ℝ)^i → 4*2^i ≤ r →
-      Dipole.corr ν (Relative.Weak.source X Y (z+e) t) ≤
-        C * (72 * amplitude ν (r/4))^(m-1) *
-          (72 * amplitude ν (r/4) * axial ν (2^i) + NearLeg.width ν ρ i * boxDensity ν r)
-/-- M5b -/
-def LocalRow (ρ : ℝ) : Prop :=
-  ∃ C : ℝ, 0 < C ∧ ∀ (i : ℕ) (x v : Site), (2:ℝ)^i ≤ ‖v - x‖ → ‖v - x‖ ≤ 2*(2:ℝ)^i →
-    ∑ z ∈ (box (2*2^i)).image (x + ·), Bridge.fourPoint ν x x v z ≤
-      C * NearLeg.width ν ρ i * ((2:ℝ)^i)^3 * boxDensity ν (2^i)
-/-- M6 -/
-def LossPair : Prop :=
-  ∀ {I E : Type} [Fintype I] [Fintype E] [DecidableEq I] (g : Graph I E) {q : I → ℝ},
-    0 ≤ q → q ≤ 1 → ∀ w b x v : I,
-    2 * (response g q w b * response g q x v - ∫ t, response g (t 0) x v ∂Marked.law g q w b) ≤
-      response g q w x * response g q b v + response g q w v * response g q b x
-/-- M7 -/
-def SparseCell (ρ : ℝ) (k : ℕ) : Prop :=
-  ∃ C : ℝ, 0 < C ∧ ∀ {Λ : Finset Site} {q : ↥Λ → ℝ} {D E : Finset ↥Λ} {o o' : Site} {i j : ℕ},
-    (0:Site) ∈ Λ → 0 ≤ q → q ≤ 1 → Relative.Pristine ν q D → Relative.points D = Relative.block o (j+i) →
-    Relative.points E = Relative.block o' i → E ⊆ D → ∀ a : ↥Λ,
-      (∑ b ∈ D, Marked.total (freeGraph betaChi_pos.le Λ) q a b
-        (fun r => ENNReal.ofReal (Marked.unitTime E (Relative.duration ν ρ i) r ^ k))) ≤
-      ENNReal.ofReal (C * (boxSum ν (2^(j+i)) / boxSum ν (2^i)) *
-        ∑ y ∈ D.filter (fun y => ∃ x ∈ E, dist y.val x.val ≤ 4 * (2:ℝ)^i),
-          response (freeGraph betaChi_pos.le Λ) q a y)
-end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Chain.Adaptive
-
-noncomputable section
-namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Cone.Order
-open MeasureTheory Filter Bridge Bridge.Chain Threshold
-open State (Window Arrival)
-open scoped ENNReal Topology
-
-/-- M9a: the estimate (★) for sets chosen after the prefix. -/
-def Chosen {ι : Type*} (𝒰 : Filter ι) (M : ι → Medium) (ρ : ℝ) (σ τ : ∀ i, (M i).I → ℝ≥0∞) : Prop :=
-  ∀ l φ, Windows l ρ → Window φ ρ → ∀ ε : ℝ≥0∞, ε ≠ 0 → ∃ δ : ℝ≥0∞, δ ≠ 0 ∧ ∀ᶠ i in 𝒰,
-    ∀ B : ((M i).I → ℝ) → Set (M i).I, Seen B → (∀ r, ∀ y ∈ B r, ‖(M i).place y‖ ≤ ρ) →
-    mass (M i).graph (σ i) (l.map (M i).mark)
-      (fun u r => (M i).size (B r) * leg (M i).graph (τ i) u r) (M i).q ≤ δ →
-    part (M i).graph (σ i) (l.map (M i).mark) ((M i).mark φ) (τ i) B (M i).q ≤ ε
-
-/-- M9b: (★) gives Calm. -/
-def ChosenCalm : Prop :=
-  ∀ {ν : ProbabilityMeasure (SpinConfiguration 2)} {η p C ρ : ℝ} {v : ℕ → ℕ} {S : ℕ → Arrival}
-    {M : ℕ} {𝒰 : Filter ℕ} (hν : IsFreeBoundaryState betaChi ν) (hS : ∀ i, (S i).Ready M (v i))
-    (σ τ : ∀ i, (media hν v S fun i => (hS i).intact.nonneg) i |>.I → ℝ≥0∞),
-    Harmonic.Limit.Joint ν η atTop v → 0 ≤ η → 𝒰 ≤ atTop → ρ < 16 → 0 ≤ C →
-    (∀ ε : ℝ, 0 < ε → ∀ᶠ i in 𝒰, (S i).Small ν p (v i) ε) →
-    (∀ᶠ i in 𝒰, NearLeg.width ν p (v i) ≤ C * Qualification.amplitude ν (2^(v i))) →
-    Chosen 𝒰 (media hν v S fun i => (hS i).intact.nonneg) ρ σ τ →
-    Calm 𝒰 (media hν v S fun i => (hS i).intact.nonneg) ρ σ τ
-
-/-- M9c: (★) for the local start and for the active vertex, with a local end. -/
-def ChosenMiddleAhead : Prop :=
-  ∀ {ν : ProbabilityMeasure (SpinConfiguration 2)} {F : Critical.Spacing → SpinConfiguration 2 → Field 2}
-    {η ρ : ℝ} {v : ℕ → ℕ} {S : ℕ → Arrival} {M : ℕ} {𝒰 : Filter ℕ}
-    (hν : IsFreeBoundaryState betaChi ν), IsNormalized ν F → VanishingFourth ν F → 0 < η → η < 1/8 →
-    Harmonic.Limit.Joint ν η atTop v → 𝒰 ≤ atTop → ∀ hS : ∀ i, (S i).Ready M (v i),
-    16 ≤ M → ρ < 16 → (∀ i, Relative.Pristine ν (S i).q ((S i).panel (v i))) →
-    (∀ κ f, Window κ ρ → Window f ρ → Chosen 𝒰 (media hν v S fun i => (hS i).intact.nonneg) ρ
-      (fun i => ((media hν v S fun i => (hS i).intact.nonneg) i).spot κ)
-      (fun i => ((media hν v S fun i => (hS i).intact.nonneg) i).raw f)) ∧
-    (∀ f, Window f ρ → Chosen 𝒰 (media hν v S fun i => (hS i).intact.nonneg) ρ
-      (source hν v S fun i => (hS i).intact.nonneg)
-      (fun i => ((media hν v S fun i => (hS i).intact.nonneg) i).raw f))
-end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Cone.Order
-
-namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Relative
-open scoped Classical
-/-- M8: two distinguished labels. -/
-def SumPairs : Prop :=
-  ∀ (B : Finset Site) (p : Site → Site → ℝ) (m : ℕ),
-    ∑ t : Fin (m+2) → ↥B, ∑ i, ∑ j ∈ Finset.univ.erase i, p (t i).val (t j).val =
-      ((m:ℝ)+2) * ((m:ℝ)+1) * (B.card:ℝ)^m * ∑ x ∈ B, ∑ y ∈ B, p x y
-end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Relative
-```
-
-说明：M4、M5 的陈述另加 hν、0 ≤ ρ、ρ < 3；M9b 需要 Order/Loss:source_lost 的假设（Small、width ≤ C·amplitude）；M9c 需要 hF、hW（U1）。
+| 部分 | 模块 |
+| --- | --- |
+| §3 交换与价 | Adaptive：Square、Later、Pad、Auxiliary、Lapse、Receive、Damage、Separate、Tuple、Cost、Layer |
+| §4 近腿项 | Adaptive：Window、Convert、Owed、Response |
+| §5 计数与读数 | Adaptive：Count；Calm：Tariff、Whole、Tide |
+| §6 坏点体积 | Adaptive：Good、Axis、AxisMean、VolumeMean；Calm：Volume、Coarse、Place、Shed |
+| §7 最后一层 | Adaptive：Plain；Calm：Bare、Bed |
+| §8 碰撞 | Adaptive：Sparse；Calm：Linear、Piece、Young、Moment、Collide、Cleave |
+| 一层与求和 | Calm：Apart、Stop、Pay、Stage、Rung、Decay、Stack、Settle |
+| 本地终点 | Calm：Near（settle）、Ahead（chosen_local） |
+| §9 弱顶点 | Adaptive：Ends、Rear、Far、Distant、Lamp；Calm：Light、Return、Dark |
+| Calm | Calm：Chosen、Quiet、Middle、Result |

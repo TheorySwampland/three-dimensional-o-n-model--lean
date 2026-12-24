@@ -33,25 +33,25 @@ def owedBound (ν : ProbabilityMeasure (SpinConfiguration 2)) (ρ C : ℝ) {Λ :
 open scoped Classical in
 /-- The tuples of marks on good sites, split into separated tuples and the rest. -/
 theorem cleave (hν : IsFreeBoundaryState betaChi ν) {ρ : ℝ} (hρ : 0 ≤ ρ) (hρ' : ρ < 3)
-    (m : ℕ) (hm : Odd (m+2)) :
-    ∃ (D : ℕ) (C C' : ℝ), 0 < D ∧ 0 < C ∧ 0 < C' ∧ ∀ {Λ : Finset Site} {q r : ↥Λ → ℝ}
-      (h0 : (0:Site) ∈ Λ) {A P : Finset ↥Λ} {b u : ↥Λ} {f : Site → Site} {ℓ i : ℕ} {w : ↥Λ → ℝ}
-      {ω R : ℝ}, 0 ≤ r → r ≤ q → q ≤ 1 → 4 * 2^i ≤ ℓ → GoodPads ν r h0 A f i → 0 < R →
+    (m : ℕ) :
+    ∃ C' : ℝ, 0 < C' ∧ ∀ {D : ℕ} {C : ℝ}, 0 < C → ∀ {Λ : Finset Site} {q r : ↥Λ → ℝ}
+      (h0 : (0:Site) ∈ Λ) {Pool : Set ↥Λ} {A P : Finset ↥Λ} {b u : ↥Λ} {f : Site → Site} {ℓ i : ℕ}
+      {w : ↥Λ → ℝ} {ω R x : ℝ}, 0 ≤ x → Priced ν ρ (m+2) D C h0 q Pool b ℓ i x → (∀ z ∈ A, z ∈ Pool) →
+      0 ≤ r → r ≤ q → q ≤ 1 → GoodPads ν r h0 A f i → 0 < R →
       (∀ x ∈ A, R ≤ around (freeGraph betaChi_pos.le Λ) (ring Λ i) r x) → A ⊆ P → 0 ≤ w →
       0 ≤ ω → (∀ x ∈ A, w x ≤ ω) → (∀ x, x ∉ A → w x = 0) →
       ENNReal.ofReal (∑ t : Fin (m+2) → ↥Λ, (∏ j, w (t j)) *
           ∫ h, ((List.ofFn t).map fun x => lapse r x h).prod
             ∂Marked.law (freeGraph betaChi_pos.le Λ) r u b) ≤
-        ENNReal.ofReal (ω^(m+2) * (4^(m+2) / axial ν (2^i) * tupleCost ν ρ (m+2) ℓ i C) *
+        ENNReal.ofReal (ω^(m+2) * (x * (4^(m+2) / axial ν (2^i) * tupleCost ν ρ (m+2) ℓ i C)) *
             owedBound ν ρ C' r h0 A u f i (padUnit ν ρ i C) R m) +
           ENNReal.ofReal (ω^(m+2)) * ∑ t ∈ (Fintype.piFinset fun _ : Fin (m+2) => P).filter
             (fun t => ¬ Spaced (List.ofFn fun j => (t j).val) b.val (D*ℓ) ℓ),
               ∫⁻ h, ∏ j, ENNReal.ofReal (q (t j) - h 0 (t j))
                 ∂Marked.law (freeGraph betaChi_pos.le Λ) r u b := by
-  obtain ⟨D,C,hD,hC,hsep⟩ := separated_sum hν hρ hρ' m hm
   obtain ⟨C',hC',howed⟩ := owed hν hρ hρ'
-  refine ⟨D,C,C',hD,hC,hC',?_⟩
-  intro Λ q r h0 A P b u f ℓ i w ω R hr0 hrq hq1 hℓ hA hR hring hAP hw hω hωA hw0
+  refine ⟨C',hC',?_⟩
+  intro D C hC Λ q r h0 Pool A P b u f ℓ i w ω R x hx hT hPool hr0 hrq hq1 hA hR hring hAP hw hω hωA hw0
   set G := freeGraph betaChi_pos.le Λ
   have hr1 : r ≤ 1 := hrq.trans hq1
   have hfin := Marked.law_finite G u b hr0
@@ -85,10 +85,10 @@ theorem cleave (hν : IsFreeBoundaryState betaChi ν) {ρ : ℝ} (hρ : 0 ≤ ρ
       · rw [Finset.mem_filter] at ht ⊢
         exact ⟨Finset.mem_univ _,ht.2⟩
     rw [hS]
-    refine (hsep h0 (A := A) (t := b) (u := u) (f := f) (ℓ := ℓ) (j := i) (wt := w) (ω := ω)
-      hr0 hr1 hℓ hA hw hωA).trans ?_
-    have hκ : 0 ≤ ω^(m+2) * (4^(m+2) / axial ν (2^i) * tupleCost ν ρ (m+2) ℓ i C) := by
-      refine mul_nonneg (pow_nonneg hω _) (mul_nonneg (div_nonneg (by positivity)
+    refine (separated_sum hν m hC h0 (A := A) (t := b) (u := u) (f := f) (wt := w) (ω := ω)
+      hx hT hPool hr0 hrq hq1 hA hw hωA).trans ?_
+    have hκ : 0 ≤ ω^(m+2) * (x * (4^(m+2) / axial ν (2^i) * tupleCost ν ρ (m+2) ℓ i C)) := by
+      refine mul_nonneg (pow_nonneg hω _) (mul_nonneg hx <| mul_nonneg (div_nonneg (by positivity)
         (Threshold.axial_nonneg hν _)) ?_)
       have := Threshold.axial_nonneg hν ℓ
       have := Threshold.axial_nonneg hν (2^i)

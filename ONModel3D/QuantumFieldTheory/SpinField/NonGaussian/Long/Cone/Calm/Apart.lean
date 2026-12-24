@@ -105,11 +105,12 @@ theorem tupleCost_nonneg (hν : IsFreeBoundaryState betaChi ν) (ρ : ℝ) (k �
 open scoped Classical in
 /-- The tuples of marks on a chosen set of good sites with at most n sites. -/
 theorem apart (hν : IsFreeBoundaryState betaChi ν) {ρ : ℝ} (hρ : 0 ≤ ρ) (hρ' : ρ < 3)
-    (m : ℕ) (hm : Odd (m+2)) :
-    ∃ (D : ℕ) (C C' : ℝ), 0 < D ∧ 0 < C ∧ 0 < C' ∧ ∀ {Λ : Finset Site} {q r : ↥Λ → ℝ}
-      (h0 : (0:Site) ∈ Λ) {P : Set ↥Λ} {Ball : Finset ↥Λ} {u : ↥Λ} {τ : ↥Λ → ℝ≥0∞}
-      {φ : ↥Λ → ℝ} {ω R : ℝ} {ℓ j n ic nc : ℕ} {o : Site},
-      0 ≤ r → r ≤ q → q ≤ 1 → 4 * 2^j ≤ ℓ → 0 < ℓ → 0 < R → 0 ≤ φ → 0 ≤ ω → (∀ x, φ x ≤ ω) →
+    (m : ℕ) :
+    ∃ C' : ℝ, 0 < C' ∧ ∀ {D : ℕ} {C : ℝ}, 0 < D → 0 < C → ∀ {Λ : Finset Site} {q r : ↥Λ → ℝ}
+      (h0 : (0:Site) ∈ Λ) {Pool P : Set ↥Λ} {Ball : Finset ↥Λ} {u : ↥Λ} {τ : ↥Λ → ℝ≥0∞}
+      {φ lam : ↥Λ → ℝ} {ω R : ℝ} {ℓ j n ic nc : ℕ} {o : Site}, 0 ≤ lam →
+      (∀ b, τ b ≠ 0 → Priced ν ρ (m+2) D C h0 q Pool b ℓ j (lam b)) → (∀ x ∈ P, x ∈ Pool) →
+      0 ≤ r → r ≤ q → q ≤ 1 → 0 < ℓ → 0 < R → 0 ≤ φ → 0 ≤ ω → (∀ x, φ x ≤ ω) →
       GoodPads ν r h0 (Finset.univ.filter (· ∈ P)) (axisPad ν r h0 j) j →
       (∀ x ∈ P, R ≤ around (freeGraph betaChi_pos.le Λ) (ring Λ j) r x) → (∀ x ∈ P, x ∈ Ball) →
       (Finset.univ.filter (· ∈ P)).card ≤ n → D*ℓ + 2*ℓ ≤ 2^ic →
@@ -117,15 +118,15 @@ theorem apart (hν : IsFreeBoundaryState betaChi ν) {ρ : ℝ} (hρ : 0 ≤ ρ)
       ∑ b, τ b * ENNReal.ofReal (∑ t : Fin (m+2) → ↥Λ, (∏ k, P.indicator φ (t k)) *
           ∫ h, ((List.ofFn t).map fun x => lapse r x h).prod
             ∂Marked.law (freeGraph betaChi_pos.le Λ) r u b) ≤
-        (∑ b, τ b) * ENNReal.ofReal (ω^(m+2) * (4^(m+2) / axial ν (2^j) *
+        (∑ b, τ b * ENNReal.ofReal (lam b)) * ENNReal.ofReal (ω^(m+2) * (4^(m+2) / axial ν (2^j) *
             tupleCost ν ρ (m+2) ℓ j C) * owedBall ν ρ C' r h0 Ball u j (padUnit ν ρ j C) R m n) +
           ENNReal.ofReal (ω^(m+2)) * ∑ b, τ b * ∫⁻ h, (((((m+1:ℕ):ℝ≥0∞)+1)^2 +
             (((m+1:ℕ):ℝ≥0∞)+1)) * (27 * cellMax o ic nc (h 0)) *
               (∑ x ∈ Ball, ENNReal.ofReal (q x - h 0 x))^(m+1))
                 ∂Marked.law (freeGraph betaChi_pos.le Λ) r u b := by
-  obtain ⟨D,C,C',hD,hC,hC',hcl⟩ := cleave hν hρ hρ' m hm
-  refine ⟨D,C,C',hD,hC,hC',?_⟩
-  intro Λ q r h0 P Ball u τ φ ω R ℓ j n ic nc o hr0 hrq hq1 hℓ hℓ0 hR hφ hω hφω hpads hring hball
+  obtain ⟨C',hC',hcl⟩ := cleave hν hρ hρ' m
+  refine ⟨C',hC',?_⟩
+  intro D C hD hC Λ q r h0 Pool P Ball u τ φ lam ω R ℓ j n ic nc o hlam hT hPool hr0 hrq hq1 hℓ0 hR hφ hω hφω hpads hring hball
     hn hic hblock
   set G := freeGraph betaChi_pos.le Λ
   set A := Finset.univ.filter (· ∈ P)
@@ -140,30 +141,37 @@ theorem apart (hν : IsFreeBoundaryState betaChi ν) {ρ : ℝ} (hρ : 0 ≤ ρ)
   have hκ : 0 ≤ ω^(m+2) * (4^(m+2) / axial ν (2^j) * tupleCost ν ρ (m+2) ℓ j C) :=
     mul_nonneg (pow_nonneg hω _) (mul_nonneg (div_nonneg (by positivity)
       (Threshold.axial_nonneg hν _)) (tupleCost_nonneg hν ρ _ _ _ hC))
-  have hb (b : ↥Λ) : ENNReal.ofReal (∑ t : Fin (m+2) → ↥Λ, (∏ k, P.indicator φ (t k)) *
+  have hb (b : ↥Λ) (hτb : τ b ≠ 0) : ENNReal.ofReal (∑ t : Fin (m+2) → ↥Λ, (∏ k, P.indicator φ (t k)) *
       ∫ h, ((List.ofFn t).map fun x => lapse r x h).prod ∂Marked.law G r u b) ≤
-      ENNReal.ofReal (ω^(m+2) * (4^(m+2) / axial ν (2^j) * tupleCost ν ρ (m+2) ℓ j C) *
-        owedBall ν ρ C' r h0 Ball u j (padUnit ν ρ j C) R m n) +
+      ENNReal.ofReal (lam b) * ENNReal.ofReal (ω^(m+2) * (4^(m+2) / axial ν (2^j) *
+        tupleCost ν ρ (m+2) ℓ j C) * owedBall ν ρ C' r h0 Ball u j (padUnit ν ρ j C) R m n) +
       ENNReal.ofReal (ω^(m+2)) * ∫⁻ h, (((((m+1:ℕ):ℝ≥0∞)+1)^2 + (((m+1:ℕ):ℝ≥0∞)+1)) *
         (27 * cellMax o ic nc (h 0)) * (∑ x ∈ Ball, ENNReal.ofReal (q x - h 0 x))^(m+1))
           ∂Marked.law G r u b := by
-    refine (hcl h0 (A := A) (P := Ball) (b := b) (u := u) (f := axisPad ν r h0 j) (ℓ := ℓ) (i := j)
-      hr0 hrq hq1 hℓ hpads hR (fun x hx => hring x (Finset.mem_filter.mp hx).2) hAB hw hω hwA
+    refine (hcl hC h0 (A := A) (P := Ball) (b := b) (u := u) (f := axisPad ν r h0 j) (ℓ := ℓ) (i := j)
+      (hlam b) (hT b hτb) (fun x hx => hPool x (Finset.mem_filter.mp hx).2) hr0 hrq hq1 hpads hR (fun x hx => hring x (Finset.mem_filter.mp hx).2) hAB hw hω hwA
       hw0).trans (add_le_add ?_ ?_)
-    · exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left (owed_le hν hC'.le hr0 h0 hAB hn u j
-        (padUnit_pos hν ρ j hC) hR m) hκ)
+    · rw [← ENNReal.ofReal_mul (hlam b)]
+      refine ENNReal.ofReal_le_ofReal ?_
+      have := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (owed_le (ρ := ρ) hν hC'.le hr0 h0 hAB hn u j
+        (padUnit_pos hν ρ j hC) hR m) hκ) (hlam b)
+      exact (le_of_eq (by ring)).trans this
     · refine mul_le_mul' le_rfl ?_
       rw [← lintegral_finsetSum _ fun t _ => Finset.measurable_prod _ fun k _ =>
         (show Measurable fun h : History ↥Λ => q (t k) - h 0 (t k) by fun_prop).ennreal_ofReal]
       refine lintegral_mono_ae ?_
       filter_upwards [Marked.law_bound G u b hr0] with h hh
       exact collide (hh.2.trans hrq) hq1 hℓ0 hD hic hblock b (m+1)
-  refine (Finset.sum_le_sum fun b _ => mul_le_mul' le_rfl (hb b)).trans_eq ?_
+  refine (Finset.sum_le_sum fun b _ => show _ ≤ τ b * (ENNReal.ofReal (lam b) *
+    ENNReal.ofReal (ω^(m+2) * (4^(m+2) / axial ν (2^j) * tupleCost ν ρ (m+2) ℓ j C) *
+      owedBall ν ρ C' r h0 Ball u j (padUnit ν ρ j C) R m n) + ENNReal.ofReal (ω^(m+2)) * _) from by
+    by_cases hτb : τ b = 0
+    · rw [hτb,zero_mul,zero_mul]
+    · exact mul_le_mul' le_rfl (hb b hτb)).trans_eq ?_
   simp only [mul_add,Finset.sum_add_distrib,Finset.sum_mul]
-  congr 1
+  refine congrArg₂ _ (Finset.sum_congr rfl fun b _ => by ring) ?_
   rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun b _ => ?_
-  ring
+  exact Finset.sum_congr rfl fun b _ => by ring
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Cone.Calm
 end

@@ -1,6 +1,6 @@
 module
 
-public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Cone.Calm.Settle
+public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Cone.Calm.Near
 public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Cone.Calm.Quiet
 public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Qualification.Free
 public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Threshold.Outer
@@ -14,7 +14,6 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Cone.
 
 open MeasureTheory Filter
 open Bridge Bridge.Chain Bridge.Chain.Marks Bridge.Chain.Adaptive
-open Budget (dyadicLog IsRecord)
 open Critical (pointDecayConstant)
 open Height.Wave (Space)
 open State (Window Arrival place)
@@ -31,7 +30,7 @@ variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {M : ℕ} {ρ p A η : 
 theorem exists_record (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
     (hW : VanishingFourth ν F) (hη : 0 ≤ η) : ∃ p A : ℝ, 0 ≤ p ∧ p < 3 ∧ 0 ≤ A ∧
       ∀ᶠ v : ℕ in atTop, Long.Profile.Selected ν η v →
-        Record ν p A v ∧ 3 ≤ v ∧ IsRecord (dyadicLog (boxSum ν)) (5/6) v := by
+        Record ν p A v ∧ 3 ≤ v := by
   obtain ⟨P,hP⟩ := Bridge.Arm.exists_visit
   obtain ⟨C,hC,hc⟩ := (Qualification.free hν hP (ρ := 11/4) (by norm_num) (by norm_num)).2
     (Threshold.arm_steps hν hP hF hW) (1+η) (by linarith) (by linarith)
@@ -44,7 +43,7 @@ theorem exists_record (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized 
   refine ⟨11/4,A,by norm_num,by norm_num,by linarith,?_⟩
   filter_upwards [hc,eventually_ge_atTop 3] with v hv h3 hs
   have hr := hs.weak hη
-  refine ⟨⟨h₁,fun j t ht => ?_,fun j t ht => ?_,fun j => ?_⟩,h3,hr⟩
+  refine ⟨⟨h₁,fun j t ht => ?_,fun j t ht => ?_,fun j => ?_⟩,h3⟩
   · have hb := (amplitude_pos hν (2^v)).le
     refine (width_ratio (hv hs) (by omega : j ≤ v)).trans ?_
     rw [show (2:ℝ)^v/2^j = 2^t by rw [← ht,pow_add]; field_simp]
@@ -97,8 +96,8 @@ theorem chosen_local (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized �
   refine ⟨δ,ENNReal.div_ne_zero.mpr ⟨hε₁,by simp⟩,?_⟩
   filter_upwards [hu (hj.grows.eventually hrec),hu hj.selected,
     hu (hj.grows.eventually (eventually_ge_atTop v₀)),hσ] with i h₁ h₂ h₃ h₄ B' hB' hball hm
-  obtain ⟨hr,h3,htop⟩ := h₁ h₂
-  have hfit : Fit ν p A M (S i) (v i) := ⟨hS i,hpr i,hr,h3,htop⟩
+  obtain ⟨hr,h3⟩ := h₁ h₂
+  have hfit : Fit ν p A M (S i) (v i) := ⟨hS i,hpr i,hr,h3⟩
   have h := hc (S i) (v i) hfit h₃ (σ i) ((media hν v S (fun i => (hS i).intact.nonneg) i).raw f)
     (raw_panel hρ hf hb) B' hB' fun r y hy => mem_ball.mpr (hball r y hy)
   refine h.trans ?_
