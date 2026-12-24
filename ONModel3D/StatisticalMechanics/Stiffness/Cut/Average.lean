@@ -154,27 +154,35 @@ theorem smooth (h : IsSetting ν CD M n w F Δ)
   · exact fun x σ => HasDerivAt.fun_sum fun S hS =>
       (hd S (h.live_subset hS) x σ).const_mul (w S)
 
+/-- The prediction from each set which occurs is close to the prediction by the plane. -/
+theorem close_single (h : IsSetting ν CD M n w F Δ) (hβ : 0 < β) (hp : IsPhase β ν)
+    (hl : DependsOn F (lower 0 0)) {δ : ℝ}
+    (hδ : gain ν F (upper 0 0) - gain ν F (inner M n) ≤ δ) (hS : S ∈ live M w) :
+    ∫ σ, (predict β ν S F σ - given ν (level 0 0) F σ) ^ 2 ∂ν.toMeasure ≤ δ := by
+  have hF := h.continuous
+  have hup := Markov.given_upper hβ hp 0 0 (hF.integrable_of_hasCompactSupport (.of_compactSpace _))
+    (strongly_of_dependsOn hF hl)
+  have hout : (S : Set Site) ⊆ upper 0 0 := fun x hx =>
+    (rim_le_iff.mp (mem_outer.mp (h.live_subset hS hx))).1
+  have e1 := integral_given_sub_sq (ν := ν) hF hout
+  have e2 := gain_mono (ν := ν) hF (Finset.coe_subset.mpr
+    (h.mixture.inner_subset (ne_zero_of_live hS)))
+  refine le_trans (le_of_eq ?_) (show gain ν F (upper 0 0) - gain ν F S ≤ δ by linarith only [e2, hδ])
+  rw [← e1]
+  refine integral_congr_ae ?_
+  filter_upwards [hup, predict_ae hp.gibbs hF (h.exterior S (h.live_subset hS))] with σ h1 h2
+  rw [h1, h2]
+  ring
+
 /-- The averaged prediction is close to the prediction by the plane. -/
 theorem close (h : IsSetting ν CD M n w F Δ) (hβ : 0 < β) (hp : IsPhase β ν)
     (hl : DependsOn F (lower 0 0)) {δ : ℝ}
     (hδ : gain ν F (upper 0 0) - gain ν F (inner M n) ≤ δ) :
     ∫ σ, (rough β ν M w F σ - given ν (level 0 0) F σ) ^ 2 ∂ν.toMeasure ≤ δ := by
   have hF := h.continuous
-  have hup := Markov.given_upper hβ hp 0 0 (hF.integrable_of_hasCompactSupport (.of_compactSpace _))
-    (strongly_of_dependsOn hF hl)
-  have hout {S : Finset Site} (hS : S ∈ live M w) : (S : Set Site) ⊆ upper 0 0 := fun x hx =>
-    (rim_le_iff.mp (mem_outer.mp (h.live_subset hS hx))).1
   have hb {S : Finset Site} (hS : S ∈ live M w) :
-      ∫ σ, (predict β ν S F σ - given ν (level 0 0) F σ) ^ 2 ∂ν.toMeasure ≤ δ := by
-    have e1 := integral_given_sub_sq (ν := ν) hF (hout hS)
-    have e2 := gain_mono (ν := ν) hF (Finset.coe_subset.mpr
-      (h.mixture.inner_subset (ne_zero_of_live hS)))
-    refine le_trans (le_of_eq ?_) (show gain ν F (upper 0 0) - gain ν F S ≤ δ by linarith only [e2, hδ])
-    rw [← e1]
-    refine integral_congr_ae ?_
-    filter_upwards [hup, predict_ae hp.gibbs hF (h.exterior S (h.live_subset hS))] with σ h1 h2
-    rw [h1, h2]
-    ring
+      ∫ σ, (predict β ν S F σ - given ν (level 0 0) F σ) ^ 2 ∂ν.toMeasure ≤ δ :=
+    h.close_single hβ hp hl hδ hS
   have hm (S : Finset Site) (hS : S ∈ live M w) :
       Integrable (fun σ => (predict β ν S F σ - given ν (level 0 0) F σ) ^ 2) ν.toMeasure := by
     have h1 : MemLp (predict β ν S F) 2 ν.toMeasure :=

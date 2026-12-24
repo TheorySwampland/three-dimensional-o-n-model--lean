@@ -55,7 +55,7 @@
 
 | 目录 | 待证 | 下一步 |
 | --- | --- | --- |
-| `Strip/` | `HasBalance` 的各字段 | 先证 `SmallMeans`，外壳能量用 `Shell.exists_shells` |
-| `Pair/` | `LocalPairing`、`HasCut`、`hasPlaneBound` | `Orbit.exists_flow_nonzero` 已给出刚性。`HasCut` 要求同一组截面与权，需把 `Cut/Assembly` 中的权显式保留 |
+| `Strip/` | `HasBalance` 对一切 $L\ge1$，只剩 `SmallSlabs` 与组装 | 原值与代表点值比较，再用薄带迹与到达估计 |
+| `Pair/` | 无 | `hasPlaneBound_of_inputs` 只以 `Strip` 的结论为假设 |
 
-证完 `hasPlaneBound` 后代入 `stiffness_law_of_plane`，即为 `Stiffness/Result.lean` 中的原声明。
+证完 `HasBalance` 后由 `Pair.hasPlaneBound_of_inputs` 得到平面上界，代入 `stiffness_law_of_plane`，即为 `Stiffness/Result.lean` 中的原声明。

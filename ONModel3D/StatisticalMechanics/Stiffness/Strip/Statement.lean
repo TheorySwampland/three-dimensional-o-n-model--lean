@@ -125,9 +125,10 @@ def TransportsBalanced : Prop :=
             ∫ σ, G (cover E σ) * ((∑ y ∈ box (L * R), sample R g y * ⟪E.q - E.p, (σ y).val⟫_ℝ) /
               (R:ℝ) ^ (5/2 : ℝ)) ∂ν.toMeasure| ≤ e R * B
 
-/-- The short part of the velocity is of order R ^ (-2) and decays away from the source. -/
+/-- The short part of the velocity is of order R ^ (-2) and decays away from the source,
+in every moment of positive order. -/
 def ShortDecay : Prop :=
-  ∀ q : ℕ, ∃ C b : ℝ, 0 < b ∧ ∀ R : ℕ, 1 ≤ R → ∀ g : Site → ℝ, (∀ x, |g x| ≤ 1) → ∀ (x : Site)
+  ∀ q : ℕ, 1 ≤ q → ∃ C b : ℝ, 0 < b ∧ ∀ R : ℕ, 1 ≤ R → ∀ g : Site → ℝ, (∀ x, |g x| ≤ 1) → ∀ (x : Site)
     (l : ℕ), (∀ y ∈ box (L * R), (l:ℝ) ≤ dist x y) →
       Integrable (fun η => |(R:ℝ) ^ 2 * balancedShort β E n c d₀ L R g x η| ^ q)
         (shade E ν).toMeasure ∧

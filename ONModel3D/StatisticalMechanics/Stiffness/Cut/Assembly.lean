@@ -21,20 +21,30 @@ open scoped Topology ENNReal
 
 variable {N : ℕ+} {β : ℝ} {E : Axes N} {ν : ProbabilityMeasure (SpinConfiguration N)}
 
-theorem hasRoughCut_of_cutLaw (hβ : 0 < β) (h : IsPhase β ν) (hd : Disintegrates β 0 E ν)
-    (hs : SignDecay β E ν) (hp : PatchBound ν) {w : ℝ → ℕ → Finset Site → ℝ}
+/-- The budget of one window, for a given weight and given bounds of its constants. -/
+theorem exists_isBudget (hβ : 0 < β) (h : IsPhase β ν) (hd : Disintegrates β 0 E ν)
+    (hs : SignDecay β E ν) {w : ℝ → ℕ → Finset Site → ℝ}
     (hw : ∀ ε ∈ Set.Ioo (0:ℝ) (1/4), ∀ᶠ R in atTop, IsMixture (extent R) (inset ε R) (w ε R))
-    (hj : HasLocalJumps w) : HasRoughCut β E ν := by
-  obtain ⟨CJ, hCJ, p, hj⟩ := hj
-  obtain ⟨CD, hCD, hturn⟩ := exists_turn (hasRotation h.gibbs)
+    {CJ CD C Cf : ℝ} {p : ℕ} (hCJ : 0 ≤ CJ) (hj : ∀ ε ∈ Set.Ioo (0:ℝ) (1/4), ∀ᶠ R : ℕ in atTop,
+      ∀ (W : Finset Site → ℝ) (ω : ℝ),
+        (∀ S T, inner (extent R) (inset ε R) ⊆ S → S ⊆ T → T ⊆ outer (extent R) → W S ≤ W T) →
+        W (outer (extent R)) - W (inner (extent R) (inset ε R)) ≤ ω →
+        ∀ j : ℕ, (2:ℝ) ^ j ≤ (R:ℝ) ^ (1/8 : ℝ) →
+          ∑ x ∈ box (2 * extent R), jump (extent R) (w ε R) W x (2 * 2 ^ j) ^ 2 ≤
+            CJ * (2 ^ j) ^ p * ω / (ε * R) ^ 2)
+    (hCD : 0 ≤ CD) (hturn : ∀ (E : Axes N) (S : Finset Site) (F : SpinConfiguration N → ℝ),
+      Continuous F → DependsOn F ((S : Set Site)ᶜ) → IsTurn β E ν CD S F (turn β E ν CD F S))
+    {K : Site → SpinConfiguration N → ℝ} (hK : IsWeight E ν K) (hC : 0 ≤ C)
+    (hb : ∀ᵐ η ∂(shade E ν).toMeasure, IsSignBound β E (p + 121) C K η)
+    {F : ℕ → SpinConfiguration N → ℝ} (hCf : 1 ≤ Cf)
+    (hgood : ∀ ε ∈ Set.Ioo (0:ℝ) (1/4), ∀ᶠ R in atTop, IsGood ν (F R) Cf ε R) :
+    ∃ B : ℝ, Cf ≤ B ∧ ∀ ε ∈ Set.Ioo (0:ℝ) (1/4), IsBudget β E ν K (w ε) ε B F
+      fun R => slope β E (rough β ν (extent R) (w ε R) (F R))
+        (blend (extent R) (w ε R) (turn β E ν CD (F R))) := by
   have hsign := Sign.hasSignWeight hβ.le hs
-  obtain ⟨K, hK, C, hC, hb⟩ := hsign (p + 121)
-  refine ⟨w, K, hw, hK, fun F hF => ?_⟩
-  obtain ⟨Cf, hCf, hgood⟩ := exists_good hβ h hp hF
   obtain ⟨B, hB, hbudget⟩ := exists_budget (w := w) (Δ := turn β E ν CD) (isReading_score hβ.le) hβ.le
     h.gibbs hd hCD (fun S F hF hS => (hturn E S F hF hS).toIsLoose) hw hCJ hj hK.measurable hK.one_le hC hb le_rfl hCf hgood
-  refine ⟨max Cf B, fun ε hε => ⟨fun R => slope β E (rough β ν (extent R) (w ε R) (F R))
-    (blend (extent R) (w ε R) (turn β E ν CD (F R))), ?_, ?_, ?_, fun P => ?_⟩⟩
+  refine ⟨max Cf B, le_max_left _ _, fun ε hε => ⟨?_, ?_, ?_, fun P => ?_⟩⟩
   · filter_upwards [hgood ε hε, hw ε hε] with R hg hm
     obtain ⟨a1, a2, a3, a4, a5⟩ := (hg.setting (Δ := turn β E ν CD)
       (fun S F hF hS => (hturn E S F hF hS).toIsLoose) hm).smooth
@@ -53,6 +63,18 @@ theorem hasRoughCut_of_cutLaw (hβ : 0 < β) (h : IsPhase β ν) (hd : Disintegr
     exact eventually_outside (Δ := turn β E ν CD) hβ.le h.stationary (isReading_score hβ.le)
       (fun S F hF hS => (hturn E S F hF hS).toIsLoose) hε.1 (hw ε hε) hK' hC' le_rfl hb' hCf
       (hgood ε hε)
+
+theorem hasRoughCut_of_cutLaw (hβ : 0 < β) (h : IsPhase β ν) (hd : Disintegrates β 0 E ν)
+    (hs : SignDecay β E ν) (hp : PatchBound ν) {w : ℝ → ℕ → Finset Site → ℝ}
+    (hw : ∀ ε ∈ Set.Ioo (0:ℝ) (1/4), ∀ᶠ R in atTop, IsMixture (extent R) (inset ε R) (w ε R))
+    (hj : HasLocalJumps w) : HasRoughCut β E ν := by
+  obtain ⟨CJ, hCJ, p, hj⟩ := hj
+  obtain ⟨CD, hCD, hturn⟩ := exists_turn (hasRotation h.gibbs)
+  obtain ⟨K, hK, C, hC, hb⟩ := Sign.hasSignWeight hβ.le hs (p + 121)
+  refine ⟨w, K, hw, hK, fun F hF => ?_⟩
+  obtain ⟨Cf, hCf, hgood⟩ := exists_good hβ h hp hF
+  obtain ⟨B, -, hB⟩ := exists_isBudget hβ h hd hs hw hCJ hj hCD hturn hK hC hb hCf hgood
+  exact ⟨B, fun ε hε => ⟨_, hB ε hε⟩⟩
 
 end QFTModel.ONModel3D.StatisticalMechanics.Stiffness.Cut
 end
