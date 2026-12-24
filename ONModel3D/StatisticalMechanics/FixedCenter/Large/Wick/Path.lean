@@ -6,8 +6,8 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Tactic
 
 /-! Convergence of the open path series and the integral equation at its first
-site, which replaces the matrix identity for `(2Λ - J)⁻¹` in
-uniform-phase-diagram/center/sign.md, lines 37–62. -/
+site, uniform-phase-diagram/center/sign.md, lines 36–42. It is the series of
+continuity/real-wick.md, lines 78–87, at fixed amplitudes. -/
 
 @[expose] public section
 noncomputable section

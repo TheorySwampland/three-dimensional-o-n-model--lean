@@ -5,7 +5,7 @@ public import Mathlib.Analysis.Complex.Basic
 import Mathlib.Tactic
 
 /-! Matching polynomials under a simultaneous shift of the vertex weights and a
-rank-one change of the edge weights, dimer-hit/color-wick.md, lines 214–262. The
+rank-one change of the edge weights, dimer-hit/color-wick.md, lines 67–114. The
 coefficients are the Hermite polynomials, so for a sign `g` the change is linear
 up to third order. -/
 

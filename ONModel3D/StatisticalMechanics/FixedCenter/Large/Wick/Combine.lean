@@ -5,7 +5,7 @@ import Mathlib.Tactic
 
 /-! Linear combinations of open paths, the parity of the sign average and the
 quartic average in a nonnegative and a signed form,
-uniform-phase-diagram/center/sign.md, lines 37–56. -/
+uniform-phase-diagram/center/sign.md, lines 38–56. -/
 
 @[expose] public section
 noncomputable section

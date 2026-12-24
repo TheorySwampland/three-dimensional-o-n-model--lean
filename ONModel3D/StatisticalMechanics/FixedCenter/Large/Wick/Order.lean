@@ -5,8 +5,8 @@ import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Tactic
 
 /-! The covariance bound for real vertex weights and its second-order term at
-zero field, dimer-hit/color-wick.md, lines 301–330, and
-uniform-phase-diagram/center/sign.md, lines 46–56. The moments with zero, one and
+zero field, continuity/real-wick.md, lines 38–49, and
+uniform-phase-diagram/center/sign.md, lines 48–56. The moments with zero, one and
 two factors of the signed form are the first coefficients of the moments in a
 field. -/
 

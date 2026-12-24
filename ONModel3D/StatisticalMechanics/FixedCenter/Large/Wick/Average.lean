@@ -4,7 +4,7 @@ public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Wick.Path
 import Mathlib.Tactic
 
 /-! Integration of one amplitude under the sign average,
-uniform-phase-diagram/center/sign.md, lines 37–62. A factor of the coordinate
+uniform-phase-diagram/center/sign.md, lines 36–42. A factor of the coordinate
 `i` is the starting leg of a path. The two-point and four-point readings solve
 the integral equation of the open paths. -/
 

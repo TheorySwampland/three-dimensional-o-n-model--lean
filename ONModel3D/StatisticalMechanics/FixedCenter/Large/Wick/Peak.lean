@@ -7,8 +7,7 @@ import Mathlib.Analysis.SpecialFunctions.PolynomialExp
 import Mathlib.Tactic
 
 /-! Concentration of the amplitudes. High powers of `r² exp (-r²)` select fixed
-absolute amplitudes, which removes the Gaussian average of
-dimer-hit/color-wick.md, lines 331–352. -/
+absolute amplitudes, continuity/real-wick.md, lines 51–54 and 89–90. -/
 
 @[expose] public section
 noncomputable section

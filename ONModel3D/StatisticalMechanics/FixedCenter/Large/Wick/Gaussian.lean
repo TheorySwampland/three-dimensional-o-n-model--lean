@@ -5,7 +5,7 @@ public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Wick.Trail
 import Mathlib.Tactic
 
 /-! Gaussian moments of products of linear forms and trail sums of quadratic
-moments, dimer-hit/color-wick.md, lines 163–212. Both follow from the same
+moments, continuity/real-wick.md, lines 64–87. Both follow from the same
 integration by parts, solved with the Green function. -/
 
 @[expose] public section

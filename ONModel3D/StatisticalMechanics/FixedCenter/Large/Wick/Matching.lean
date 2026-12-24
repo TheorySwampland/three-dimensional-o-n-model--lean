@@ -5,7 +5,7 @@ public import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic
 
 /-! Matching polynomials with vertex and edge weights, dimer-hit/color-wick.md,
-lines 163–184. They are the Gaussian moments of products of distinct linear
+lines 179–194. They are the Gaussian moments of products of distinct linear
 forms. A vertex is resolved either by its own weight or by an edge. -/
 
 @[expose] public section

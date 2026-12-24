@@ -5,7 +5,7 @@ import Mathlib.Tactic
 
 /-! The normalized two-point and four-leg weights and the derivative of an open
 path in the amplitude of its first site, uniform-phase-diagram/center/sign.md,
-lines 37–62 and 74–93. In the variable `t = r²` the equation for the reading
+lines 36–47 and 58–74. In the variable `t = r²` the equation for the reading
 `r * flux` is `2 ∂ₜ flux = source / r`. -/
 
 @[expose] public section

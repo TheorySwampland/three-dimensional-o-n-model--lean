@@ -8,7 +8,7 @@ import Mathlib.Tactic
 
 /-! Moments of the amplitudes against a Gaussian with quadratic factors.
 Integration by parts in one amplitude turns the first step of an open path into
-one step on the remaining factors, dimer-hit/color-wick.md, lines 163–212. -/
+one step on the remaining factors, continuity/real-wick.md, lines 78–87. -/
 
 @[expose] public section
 noncomputable section

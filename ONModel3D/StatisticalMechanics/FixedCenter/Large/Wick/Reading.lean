@@ -5,7 +5,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Tactic
 
 /-! The two-point reading as an open path and the three connections of four
-legs, uniform-phase-diagram/center/sign.md, lines 37–47. -/
+legs, uniform-phase-diagram/center/sign.md, lines 36–42. -/
 
 @[expose] public section
 noncomputable section

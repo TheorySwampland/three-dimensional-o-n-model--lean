@@ -6,7 +6,7 @@ public import Mathlib.Data.Finset.Sum
 import Mathlib.Tactic
 
 /-! Forms of a polynomial and a conjugate polynomial with a cross weight,
-dimer-hit/color-wick.md, lines 214–262. Without a cross weight they factor. A
+dimer-hit/color-wick.md, lines 81–114. Without a cross weight they factor. A
 nonnegative rank-one part of the cross weight is removed by a complex shift. -/
 
 @[expose] public section

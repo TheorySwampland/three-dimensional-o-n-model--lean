@@ -5,7 +5,7 @@ import Mathlib.Analysis.Normed.Order.Lattice
 import Mathlib.Tactic
 
 /-! The covariance of a positive form is at most its trail sum,
-dimer-hit/color-wick.md, lines 262–330. The steps are refined until the cubic
+dimer-hit/color-wick.md, lines 116–134 and 157–205. The steps are refined until the cubic
 errors vanish, and the residual of the mean stays zero along the descent. -/
 
 @[expose] public section

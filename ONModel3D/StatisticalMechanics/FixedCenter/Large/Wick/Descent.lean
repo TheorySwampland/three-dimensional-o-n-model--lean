@@ -4,7 +4,7 @@ public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Wick.Step
 import Mathlib.Tactic
 
 /-! Descent along a decomposition of the cross weight into nonnegative rank-one
-parts, dimer-hit/color-wick.md, lines 214–310. The stochastic integral of the
+parts, dimer-hit/color-wick.md, lines 81–134. The stochastic integral of the
 manuscript is replaced by a finite sequence of sign steps, so no choice of a
 measurable control is needed. -/
 

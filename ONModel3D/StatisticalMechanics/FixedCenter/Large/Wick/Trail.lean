@@ -6,7 +6,7 @@ public import Mathlib.Analysis.Complex.Basic
 import Mathlib.Tactic
 
 /-! Sums over trails in a finite set of vertices and the determinant bound for a
-single matching polynomial, dimer-hit/color-wick.md, lines 163–212. -/
+single matching polynomial, dimer-hit/color-wick.md, lines 33–38 and 194–205. -/
 
 @[expose] public section
 noncomputable section

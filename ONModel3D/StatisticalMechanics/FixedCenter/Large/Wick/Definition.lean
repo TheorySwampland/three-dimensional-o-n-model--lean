@@ -4,7 +4,7 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-! Marked paths of a one-component spin with prescribed amplitudes,
-uniform-phase-diagram/center/sign.md, lines 37–62. In the squared amplitudes
+uniform-phase-diagram/center/sign.md, lines 36–42. In the squared amplitudes
 the open path from `i` to `k` is the matrix element of the inverse of
 `2Λ - J` under the Laplace transform. In the amplitudes themselves one step of
 the path integrates the coordinate of the current site. -/
@@ -52,7 +52,7 @@ def four (J : V → V → ℝ) (i k j l : V) : (V → ℝ) → ℝ :=
 /-- The two-point function of the signs, with amplitudes. -/
 def kernel (J : V → V → ℝ) (r : V → ℝ) (i j : V) : ℝ := pair J i j r / partition J r
 
-/-- The weight `W_{ik|jl}` of sign.md, line 40. -/
+/-- The weight `W_{ik|jl}` of sign.md, line 36. -/
 def cross (J : V → V → ℝ) (r : V → ℝ) (i k j l : V) : ℝ := four J i k j l r / partition J r
 
 def magnet (J : V → V → ℝ) (a r : V → ℝ) (i : V) : ℝ := ∑ k, a k * kernel J r i k

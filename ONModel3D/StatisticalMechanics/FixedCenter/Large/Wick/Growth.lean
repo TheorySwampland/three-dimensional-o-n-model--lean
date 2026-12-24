@@ -8,7 +8,7 @@ import Mathlib.Tactic
 
 /-! Growth of the sign averages and of the open paths in the amplitudes. Both are
 at most of the order of `exp (∑ κ x r x² / 2)` with `κ x = ∑ y, J x y`, up to an
-arbitrarily small change of `κ`. -/
+arbitrarily small change of `κ`, continuity/real-wick.md, lines 89–90. -/
 
 @[expose] public section
 noncomputable section

@@ -7,7 +7,8 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Tactic
 
 /-! The matrix inequality for Gaussian amplitudes with quadratic factors,
-dimer-hit/color-wick.md, lines 262–330, at second order in the signed field. -/
+continuity/real-wick.md, lines 51–76, at second order in the signed field,
+uniform-phase-diagram/center/sign.md, lines 48–56. -/
 
 @[expose] public section
 noncomputable section

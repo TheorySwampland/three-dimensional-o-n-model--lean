@@ -7,7 +7,7 @@ public import Mathlib.Data.Fintype.Pi
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 import Mathlib.Tactic
 
-/-! Estimates for one complex step, dimer-hit/color-wick.md, lines 214–262. For a
+/-! Estimates for one complex step, dimer-hit/color-wick.md, lines 67–114. For a
 sign the change of all forms is linear up to a cubic error, and a unit phase
 annihilates the linear change of one real functional. -/
 

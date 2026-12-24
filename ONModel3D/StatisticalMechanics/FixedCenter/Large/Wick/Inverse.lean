@@ -7,7 +7,7 @@ import Mathlib.Tactic
 
 /-! The inverse of a strictly diagonally dominant matrix with nonpositive
 off-diagonal entries is a limit of sums of nonnegative rank-one matrices,
-dimer-hit/color-wick.md, lines 185–212. The expansion pairs an even power of the
+continuity/real-wick.md, lines 53–63. The expansion pairs an even power of the
 transfer matrix with the next odd power. -/
 
 @[expose] public section

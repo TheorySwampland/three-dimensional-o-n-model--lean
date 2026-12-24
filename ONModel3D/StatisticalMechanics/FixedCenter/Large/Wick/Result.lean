@@ -5,7 +5,7 @@ public import ONModel3D.StatisticalMechanics.FixedCenter.Large.Wick.Peak
 import Mathlib.Tactic
 
 /-! The positive matrix of one hidden sign,
-uniform-phase-diagram/center/sign.md, lines 46–56, inequality (3). For a
+uniform-phase-diagram/center/sign.md, lines 44–56, inequality (3). For a
 symmetric nonnegative coupling and a nonnegative vector `a`, the matrix
 `split J a r` has nonnegative entries and is at most the square of
 `magnet J a r` as a quadratic form, for every real amplitude `r`. -/
