@@ -113,8 +113,7 @@ theorem mean_place (S : Finset Site) {f : (S × Fin 2 → ℝ) → ℝ} (hf : Co
 
 /-- Disjoint translates of one finite set. -/
 def Separated (p : Site →+ T) (S : Finset Site) (Q : Finset T) : Prop :=
-  ∀ x ∈ Q, ∀ y ∈ Q, x ≠ y →
-    Disjoint (Finset.univ.image (place p S x)) (Finset.univ.image (place p S y))
+  ∀ x ∈ Q, ∀ y ∈ Q, x ≠ y → ∀ d d' : S, place p S x d ≠ place p S y d'
 
 omit [Fintype T] [DecidableEq T] in
 theorem place_injective {S : Finset Site} (hp : Set.InjOn p (S : Set Site)) (x : T) :
@@ -125,7 +124,10 @@ theorem windows_place {Θ : Type} {S : Finset Site} {Q : Finset T} (hQ : Separat
     (τ : T → Θ) (ω : Θ → Wave (S × Fin 2)) {A : ℝ} (hA : ∀ θ u, |(ω θ).value u| ≤ A) :
     Windows Q (fun x => Finset.univ.image (place p S x)) (fun x => (ω (τ x)).push (place p S x))
       S.card A where
-  disjoint := hQ
+  disjoint x hx y hy hxy := Finset.disjoint_left.mpr fun t h1 h2 => by
+    obtain ⟨d, -, hd⟩ := Finset.mem_image.mp h1
+    obtain ⟨d', -, hd'⟩ := Finset.mem_image.mp h2
+    exact hQ x hx y hy hxy d d' (hd.trans hd'.symm)
   card_le x _ := Finset.card_image_le.trans_eq (by simp)
   supported x _ := Wave.push_supported _ _
   bound x _ u := by rw [Wave.push_value]; exact hA _ _
