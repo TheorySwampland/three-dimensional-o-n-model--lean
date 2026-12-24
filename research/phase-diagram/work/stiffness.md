@@ -33,6 +33,8 @@
 | 冻结自由距离次线性、两色逆矩、多中心局部大偏差 | `Stem/` |
 | 边代表及其权：稀疏尾、能量比较、钉扎与导数尾 | `Span/` |
 | 角流的整面预测斜率在各阶矩中趋于常数，且与自旋渐近正交 | `Orbit/` |
+| 增角路径到达保留集、标记势的各阶矩与能量 | `Walk/` |
+| 标记势沿代表点的 $W^{1,p}$ 界、薄带逼近、遍历替换与均值极限 | `Compact/` |
 | 正钉扎代价、两套符号条件独立、对数密度的二阶偏导与局部导数尾 | `Local/` |
 | 坐标整面的条件独立与反射、面片预测误差 $C/D$ | `Markov/` |
 | 任意实场下的协方差上界、同号预测与截面旋转估计 | `Predict/` |
@@ -51,8 +53,6 @@
 
 | 目录 | 待证 | 下一步 |
 | --- | --- | --- |
-| `Walk/` | `Arrives`、`PowerEnergy`、`Compact.Moments`、`Compact.Energy` | 对 `Walks.step_le` 按步数求和，再接 `Retain` 的两环境障碍 |
-| `Compact/` | `Represents`、`LowerTail` 的桥接 | 从 `Retain/Result` 转写，注意环境律与原态的换算 |
 | `Decouple/` | `Sensitivity`、`Physical` | 换单点自旋的有限差分已控制，补一致矩后合成 |
 | `Shell/` | `SmallAverages`、`SmallReplacements`、`SmallSquares`、`Decays` | 核对称性给第一项，再把 `Span` 与 `Retain` 代入 `Posts` |
 | `Strip/` | `HasBalance` 的各字段 | 先证 `SmallMeans` |
