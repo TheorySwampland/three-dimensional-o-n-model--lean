@@ -148,4 +148,29 @@ $\bar f(t)=\limsup_nf_{M_n}(t)$，$M_n=2\cdot n!$。由 Spectrum 与 Charge，$\
 | Charge | 已证。`Charge.chargeBound`（$N\ge852$）、`hasRate`、`rateBounded` |
 | Spectrum | 已证。`Spectrum.frequencyBound`（$N\ge12$，零磁化） |
 | Closure, Result | 已证。`FixedCenter.free_of_zero_of_large` 与 `exists_unique_critical_free_state_of_large`（$N\ge852$） |
-| Result | 待证 |
+
+## 后续批次
+
+登记时分别写明已达范围。第 49 行现为 $N\ge3$、固定逆温度、任意 `Covering`，尚缺 $N=2$ 和逆温度紧区间上的统一常数。第 53 行现只有隐去一整个平面的版本，不计作该行完成。
+
+### 变温幂界
+
+目标是相图第 50 行，$N\ge2$，$K\subset(0,\infty)$ 紧，$\beta,\beta'\in K$ 次序任意，$m_*(\beta)=0$ 时 $m_*(\beta')\le C_K|\beta'-\beta|^{3/314}$。依据 [thermal](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/d2f15a3e53cdcba391420671ad2a771ddcdeace4/research/ising-to-o-n/work/uniform-phase-diagram/arm/thermal.md) (1)–(3)。
+
+* **Diagonal**：arm/diagonal.md (1)，圆周模型的 $D=mm^{\mathsf T}-M$ 在独立点集上满足 $v^{\mathsf T}Dv\ge c\sum_{i\in S}M_{ii}v_i^2$。后续只用于度数为二的新增点。
+* **Lift**：arm/lift.md (1)，由 Projection 的平方恒等式把上式传到 $N\ge3$。
+* **Radial**：arm/radial.md 与 thermal.md 第一、二节，新增 $N$ 维高斯向量，得 $\operatorname{Var}\sum_eb_es_u\cdot s_v\le Ch^{-2/3}\sum b_e^2$，常数在逆温度紧区间上统一。
+* **Circle**：$N=2$ 的正场幂界。取 xy-threshold/field.md 的两场 Gram 向量，沿一条直线望远镜相加，$n\asymp M^{-2}$ 步得到键能差 $\Delta\ge cM^{12}$。与 $\Delta\le Ch^{1/6}\sqrt M$ 合并，$M\le Ch^{1/69}$，强于 $1/125$。
+* **Temperature**：$|\sqrt{M_{\beta'}(h)}-\sqrt{M_\beta(h)}|\le Ch^{-5/6}|\beta'-\beta|$，取 $h=|\beta'-\beta|^{6/(5+3\alpha)}$，$\alpha=1/125$ 给 $6\alpha/(5+3\alpha)=3/314$。同时给出第 49 行的紧区间统一常数。
+
+### 单符号投影
+
+目标是相图第 53 行，[sign](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/d2f15a3e53cdcba391420671ad2a771ddcdeace4/research/ising-to-o-n/work/uniform-phase-diagram/center/sign.md) (1)、(2)。$N\ge2$，边作用 $z_i^{\mathsf T}L_{ij}z_j+J_{ij}T_iT_j$，$\|L_{ij}\|\le J_{ij}$，可见势为光滑凹函数，隐藏轴 $T$ 无场。
+
+* **Wick**：四腿矩阵 $D\succeq0$，用实场配对路界在一分量、任意有符号实场的情形。
+* **Sign**：令 $t_i=1-|z_i|^2$，隐藏维数为 $d$ 时配分关于 $t$ 的 Laplace 变换为 $\det(\Lambda-J/2)^{-d/2}$，标记路对应 $(2\Lambda-J)^{-1}$ 的矩阵元。由此对 $d=1$ 直接写出条件量和两次分部积分，不必在维数上延拓。随后用平方恒等式和 Projection 的像稠密性。
+
+| 模块 | 状态 |
+| --- | --- |
+| Diagonal, Lift, Radial, Circle, Temperature | 进行中 |
+| Wick, Sign | 进行中 |
