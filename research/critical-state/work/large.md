@@ -39,16 +39,9 @@ $m_*=0$ 时，任一 `Covering` 上场强趋零的场态都局部趋于 $\pi$，
       torusGain β (c.map n) i j (t • descend (c.map n) a) ≤
         t^2/2 * card * (每个平移 x mod r 上 l⁻³ (latticeCurvature a_x + a_x ⬝ᵥ Q *ᵥ a_x) 的平均 + C * t^δ)
 
--- Spectrum（合并 Fold 与 Angle）
-∀ a, 0 < a → a < 4/1701 → ∃ δ > 0, ∃ C, ∀ t, 0 < t → t ≤ 1 → ∀ ε > 0,
-  ∀ᶠ k in atTop, ∀ᶠ m in atTop,
-    prismGain β i j (side m) (side k) t ≤ stiffness β i j (side m) (side k) ⌈t^(-a)⌉₊ + C * t^δ + ε
-
--- Charge，852 ≤ N.val，不需要零磁化
-∃ C, ∀ (M q : ℕ) (η ε : ℝ), 1 ≤ q → 2*q ∣ M → 0 < η → η ≤ 1 → 0 < ε → ε ≤ 1/4 →
-  ∀ ε' > 0, ∀ᶠ m in atTop,
-    426 * stiffness β i j (side m) M q ≤ (1+ε) * rate β i j M η + C / (ε^2 * (q*η)^2) + ε'
-Tendsto (fun n => prismGain β i j (n+1) M t) atTop (𝓝 (rate β i j M t))
+-- Spectrum（合并 Fold 与 Angle）：Recursion.lean 的 FrequencyBound β i j
+-- Charge，852 ≤ N.val，不需要零磁化：Recursion.lean 的 ChargeBound β i j、HasRate β i j
+-- 有界性：∃ K, RateBounded β i j K
 
 -- Cylinder，不需要零磁化。cross 是 Prism.Spectrum 中的量
 ∃ C, ∀ (M W : ℕ) (μ : ℝ), W = 2*L+1 → W ∣ M → 0 < μ → μ ≤ 1 → 2 ≤ L →
@@ -147,6 +140,7 @@ $\bar f(t)=\limsup_nf_{M_n}(t)$，$M_n=2\cdot n!$。由 Spectrum 与 Charge，$\
 | 模块 | 状态 |
 | --- | --- |
 | Definition | 已编译 |
+| Iterate, Recursion | 已编译。由 FrequencyBound、ChargeBound、HasRate、RateBounded 得 `exists_section`，即 $b_L\log L\to0$ |
 | Plane, Projection, Response | 待证 |
 | Window, Angle | 待证 |
 | Fold, Spectrum | 待证 |
