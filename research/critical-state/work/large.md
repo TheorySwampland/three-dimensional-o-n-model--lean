@@ -137,6 +137,8 @@ $\bar f(t)=\limsup_nf_{M_n}(t)$，$M_n=2\cdot n!$。由 Spectrum 与 Charge，$\
 
 ## 进度
 
+目标已无条件证完。`lake build ONModel3D.StatisticalMechanics.FixedCenter.Large.Result` 通过，两条终点定理只用 `propext`、`Classical.choice`、`Quot.sound`。未运行 Comparator。$5\le N\le851$ 仍缺数学论证。
+
 | 模块 | 状态 |
 | --- | --- |
 | Definition | 已编译 |
@@ -144,6 +146,6 @@ $\bar f(t)=\limsup_nf_{M_n}(t)$，$M_n=2\cdot n!$。由 Spectrum 与 Charge，$\
 | Plane, Projection, Response, Window, Angle, Fold | 已证，无剩余假设。合并结论在 `Magnetization.lean`（$N\ge3$ 的场响应与压强幂界）和 `Integration.lean`（$p<2/567$ 的角积分上界） |
 | Cylinder | 已证。`rate_of_bounds` 由 Recursion 的四条接口给出中心采样速率 |
 | Charge | 已证。`Charge.chargeBound`（$N\ge852$）、`hasRate`、`rateBounded` |
-| Closure | 已编译。`free_of_frequency` 只差 `FrequencyBound` |
-| Spectrum | 进行中 |
+| Spectrum | 已证。`Spectrum.frequencyBound`（$N\ge12$，零磁化） |
+| Closure, Result | 已证。`FixedCenter.free_of_zero_of_large` 与 `exists_unique_critical_free_state_of_large`（$N\ge852$） |
 | Result | 待证 |
