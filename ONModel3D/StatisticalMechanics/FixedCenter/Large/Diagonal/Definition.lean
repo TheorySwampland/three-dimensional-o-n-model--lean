@@ -67,6 +67,9 @@ def energy (B : V → V → ℝ) (R : V → ℝ) (z : V → Circle) : ℝ :=
 def value (B : V → V → ℝ) (r : V → ℤ) (R : V → ℝ) : ℝ :=
   ∫ z, XY.re (phase r z) * Real.exp (energy B R z) ∂XY.product V
 
+/-- The radii between zero and one. -/
+def box (V : Type) : Set (V → ℝ) := {R | ∀ x, R x ∈ Set.Icc (0 : ℝ) 1}
+
 /-- Symmetric nonnegative couplings without loops. -/
 structure Coupling (B : V → V → ℝ) : Prop where
   symm : ∀ x y, B x y = B y x

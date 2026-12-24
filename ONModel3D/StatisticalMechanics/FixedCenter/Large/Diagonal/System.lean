@@ -14,9 +14,6 @@ open Function
 
 variable {V : Type} [Fintype V] [DecidableEq V]
 
-/-- The radii between zero and one. -/
-def box (V : Type) : Set (V → ℝ) := {R | ∀ x, R x ∈ Set.Icc (0 : ℝ) 1}
-
 /-- A bounded solution of the linear system in all radii, equal to `F` when the radius
 at `g` is zero. -/
 structure Solution (B : V → V → ℝ) (g : V) (u : V → (V → ℤ) → (V → ℝ) → ℝ)
