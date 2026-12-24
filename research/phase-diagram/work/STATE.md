@@ -202,6 +202,10 @@ $$
 * `scalar-variance/signal.md`、`path.md` 的引理一及 `finite.md` 第 (1)–(7) 式。[Signal](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Scalar/Signal.lean) 用中心化指数矩与格点卷积控制自旋偏差，[Overlap](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Scalar/Overlap.lean) 处理双副本乘积。[Spread](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Scalar/Spread.lean) 提取路径上的分散盒族。[BinaryWeight](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Scalar/BinaryWeight.lean) 给出有源和无源二值图的奇偶展开，[BinaryMask](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Scalar/BinaryMask.lean) 再叠加独立开边。[BinaryTone](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Scalar/BinaryTone.lean) 的 `K_mul` 在固定开边图上作副本乘积换元，保留所有触外分量的正号。单个开边因子可为负。先对第一份自旋求和，再由可行换元等权与非负图质量推出 `tone_nonneg`。[Flip](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Scalar/Flip.lean) 用未触外分量的翻号控制避开事件。[ClusterBound](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Scalar/ClusterBound.lean) 在固定有源图后逐盒揭示独立边，[Ordered](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Scalar/Ordered.lean) 的 `plus_rare` 和 `plus_summable` 得到正磁化时的可和界。
 * [Truncated](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Scalar/Truncated.lean) 将二点同值和均值等长合并。[Goldstone](../../../ONModel3D/QuantumFieldTheory/SpinField/OrderedPhase/Goldstone.lean) 的 `scalar_summable` 对任意 $β>0$、均值非零的单分量平移遍历 Gibbs 态给出截断二点绝对可和。由 `scalar_second_le` 对任意实 Schwartz 测试有 $O(R^{-2})$ 二阶矩上界，`scalar_second` 沿所有正实尺度趋零。接 `goldstone_one_of_summable` 与 `goldstone_limit_of_two_le` 得题面原名 `goldstone_limit`，无附加选态、反射正性或温度区间假设。
 
+## 齐次外场选态与响应
+
+[Result](../../../ONModel3D/StatisticalMechanics/ExternalField/Result.lean) 的 `selection_and_response` 对全体 $N\ge2$ 证明原声明。固定正场时平移不变 Gibbs 态唯一、纯，并为全体有限自由区域的极限，横向关联指数衰减。撤场时允许逆温度、方向和场强共同变化。零磁化处的两条幂次界取 $a=1/125$、$b=3/314$。证明路线、模块与范围见[齐次外场](external-field.md)。
+
 ## 核验与接续
 
 `f965776`、`df27466`、`b4d3ca8`、`afc3b29`、`1682dca`、`764b4e6` 和 `b4b9e01` 共 105 个模块。分批以 `#check @`、`#print axioms` 和模块名核对 548 条单分量具名公开声明与两个入口的 8 条声明。同导入两入口，105 个模块全部在依赖链上，逐项核查 1,037 个常量的公理。按[原题](../input/README.md)逐字取类型，分别对相图 $N=1,2$ 和红外极限全部 $N$ 作 `example`，均通过。
