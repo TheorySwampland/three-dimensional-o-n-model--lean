@@ -34,6 +34,10 @@ theorem phase_diagram (N : ℕ+) :
 
 题面固定在 `e769ab6dff60597937133870caa45190b661c19d`，声明指纹 `523f8e95fbb76224`。`QFTModel.ONModel3D.StatisticalMechanics.LeeYang.partition_ne_zero` 已按原量词完整证明，见 [Partition](../../../ONModel3D/StatisticalMechanics/LeeYang/Partition.lean) 和[证明](lee-yang.md)。
 
+## 零场刚度与横向振幅
+
+题面固定在 `e769ab6dff60597937133870caa45190b661c19d`，声明指纹 `5c8fc96260eadcf9`。`QFTModel.ONModel3D.StatisticalMechanics.Stiffness.stiffness_law` 已按原量词完整证明，见 [Result](../../../ONModel3D/StatisticalMechanics/Stiffness/Result.lean) 和[证明](stiffness.md)。
+
 ## 数学输入
 
 以下是现有自有论证尚未解决的问题，待研究端给出本机版本及证明位置。
