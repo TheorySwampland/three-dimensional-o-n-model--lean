@@ -115,13 +115,27 @@ theorem surplus_pure_le (hi : i ∉ S) (hj : j ∉ S) (hij : i ≠ j) (hu : ∀ 
       _ = _ := by simp only [C]; ring
   linarith
 
-/-- The surplus is not positive when the residue vanishes. -/
-theorem surplus_nonpos (hi : i ∉ S) (hj : j ∉ S) (hij : i ≠ j) (hu : ∀ a k, |u a k| ≤ 1)
-    (hu2 : ∀ a, ∑ k, u a k ^ 2 ≤ 1) (c : ℝ) {L : List (τ → ℝ)} (hL : ∀ y ∈ L, ∀ a, 0 ≤ y a)
-    (β : τ → κ → ℂ)
-    (hr : residue S i c (state (reading S u) β (fun _ _ _ _ => 0) (cross (reading S u) L)) = 0) :
-    surplus (fun a b => 2 * blend L a b) S i j c
-      (state (reading S u) β (fun _ _ _ _ => 0) (cross (reading S u) L)) ≤ 0 := by
+/-- A functional of the states is not positive when the residual `ρ` vanishes, provided the
+states without cross weight satisfy the estimate with the square of `ρ`. A relation `V` as in
+`exists_descent_of` may be used. -/
+theorem nonpos_of_pure (V : (τ → κ → ℂ) → (τ → τ → κ → κ → ℂ) → Prop) (G : (τ → ℝ) → Prop)
+    (hV : ∀ y, G y → ∀ (f : κ → ℝ) (g : ℝ) (e : ℂ) β D, V β D →
+      V (fun a k => β a k + g * (e * ((y a * f k : ℝ) : ℂ))) fun a b k l => D a b k l +
+        (1 - e ^ 2) * (((y a * f k : ℝ) : ℂ) * ((y b * f l : ℝ) : ℂ)))
+    (hu : ∀ a k, |u a k| ≤ 1) (hu2 : ∀ a, ∑ k, u a k ^ 2 ≤ 1)
+    (Λ ρ : ((τ → κ → ℤˣ) → Finset (τ ⊕ τ) → ℂ) →ₗ[ℝ] ℝ) {c₀ : ℝ} (hc₀ : 0 ≤ c₀)
+    (hΛ : ∀ p B, (∀ σ T, ‖p σ T‖ ≤ B) → |Λ p| ≤ c₀ * B)
+    (hρ : ∀ p B, (∀ σ T, ‖p σ T‖ ≤ B) → |ρ p| ≤ c₀ * B)
+    {L : List (τ → ℝ)} (hL : ∀ y ∈ L, ∀ a, 0 ≤ y a) (hG : ∀ y ∈ L, ∀ m : ℕ, G fun s => y s / √m)
+    (hp : ∀ K : ℝ, 0 ≤ K → ∃ C : ℝ, 0 ≤ C ∧ ∀ k : ℝ, 0 < k → ∀ (β : τ → κ → ℂ)
+      (D : τ → τ → κ → κ → ℂ), V β D →
+        Fits (reading S u) (fun a b => 2 * blend L a b) K D (fun _ _ => 0) →
+          Λ (state (reading S u) β D fun _ _ _ => 0) ≤
+            1 / k ^ 3 * ρ (state (reading S u) β D fun _ _ _ => 0) ^ 2 +
+              k * C * FixedCenter.Large.Wick.gauge (coordinate β))
+    (β : τ → κ → ℂ) (hβ : V β fun _ _ _ _ => 0)
+    (hr : ρ (state (reading S u) β (fun _ _ _ _ => 0) (cross (reading S u) L)) = 0) :
+    Λ (state (reading S u) β (fun _ _ _ _ => 0) (cross (reading S u) L)) ≤ 0 := by
   let q : τ → τ → ℝ := fun a b => 2 * blend L a b
   have hq0 (a b) : 0 ≤ q a b := mul_nonneg zero_le_two (blend_nonneg hL a b)
   let K := ∑ a, ∑ b, q a b
@@ -136,13 +150,9 @@ theorem surplus_nonpos (hi : i ∉ S) (hj : j ∉ S) (hij : i ≠ j) (hu : ∀ a
   set M : ℝ := ((Fintype.card κ : ℕ) : ℝ) with hM
   have hM0 : 0 ≤ M := Nat.cast_nonneg _
   set N : ℝ := ((Fintype.card ((τ × κ) ⊕ (τ × κ)) : ℕ) : ℝ) with hN
-  let tr := trail q j (fun _ => (1:ℝ)) S i
-  have htr : 0 ≤ tr := trail_nonneg hq0 j (fun _ => zero_le_one) S i
-  let c₀ := 2 + 2 * |c| + tr
-  have hc₀ : 0 ≤ c₀ := by positivity
   let W := FixedCenter.Large.Wick.gauge (coordinate β)
   have hW : 0 ≤ W := gauge_nonneg _
-  obtain ⟨C, hC, hpure⟩ := surplus_pure_le (u := u) hi hj hij hu c hq0 hK
+  obtain ⟨C, hC, hpure⟩ := hp K hK
   obtain ⟨Y₀, hY₀, hLY₀⟩ := exists_bound_list L
   let Y := Y₀ * (M + 1)
   have hY : 0 ≤ Y := by positivity
@@ -151,15 +161,12 @@ theorem surplus_nonpos (hi : i ∉ S) (hj : j ∉ S) (hij : i ≠ j) (hu : ∀ a
   let X := Real.exp (l * ((N * Y) ^ 2 / 2)) * W
   have hX : 0 ≤ X := by positivity
   let p := state (reading S u) β (fun _ _ _ _ => 0) (cross (reading S u) L)
-  have key (k : ℝ) (hk : 0 < k) : surplus q S i j c p ≤ X * (k * C) := by
-    obtain ⟨d, hd, H⟩ := exists_descent (reading S u) (surplus q S i j c) (residue S i c)
-      (c := c₀) (K := K) (A := 1 / k ^ 3) hc₀ hK (by positivity)
-      (fun p B hp => abs_surplus_le hq0 c hp)
-      (fun p B hp => (abs_residue_le c hp).trans (mul_le_mul_of_nonneg_right
-        (by simp only [c₀]; linarith [abs_nonneg c]) ((norm_nonneg _).trans (hp (fun _ _ => 1) ∅))))
+  have key (k : ℝ) (hk : 0 < k) : Λ p ≤ X * (k * C) := by
+    obtain ⟨d, hd, H⟩ := exists_descent_of V G hV (reading S u) Λ ρ
+      (c := c₀) (K := K) (A := 1 / k ^ 3) hc₀ hK (by positivity) hΛ hρ
       (abs_reading_le hu) (fun a b hab f hf => reading_square_le hu2 hab hf)
     have hE : 0 ≤ k * C := by positivity
-    have hbound : ∀ᶠ m : ℕ in atTop, surplus q S i j c p ≤ X * (k * C + l * (d * Y ^ 3) / √m) := by
+    have hbound : ∀ᶠ m : ℕ in atTop, Λ p ≤ X * (k * C + l * (d * Y ^ 3) / √m) := by
       have hlim : Tendsto (fun m : ℕ => Y / √m) atTop (𝓝 0) :=
         tendsto_const_nhds.div_atTop (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop)
       filter_upwards [hlim.eventually (ge_mem_nhds one_pos), eventually_gt_atTop 0] with m hm1 hm0
@@ -181,7 +188,10 @@ theorem surplus_nonpos (hi : i ∉ S) (hj : j ∉ S) (hij : i ≠ j) (hu : ∀ a
           rw [div_mul_eq_mul_div]
           exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (hLY₀ y hy s)
             (by positivity)) hsm.le)
-        β (fun _ _ _ _ => 0) (by rwa [hbl])
+        (fun z hz => by
+          obtain ⟨y, hy, rfl⟩ := mem_refine hz
+          exact hG y hy m)
+        β (fun _ _ _ _ => 0) hβ (by rwa [hbl])
       rw [hcr, hr, length_refine] at h1
       have e1 : ((L.length * m * Fintype.card κ : ℕ) : ℝ) * ((N * (Y / √m)) ^ 2 / 2) =
           l * ((N * Y) ^ 2 / 2) := by
@@ -211,6 +221,25 @@ theorem surplus_nonpos (hi : i ∉ S) (hj : j ∉ S) (hij : i ≠ j) (hu : ∀ a
     ((tendsto_id.mul_const C).const_mul X).mono_left nhdsWithin_le_nhds
   rw [zero_mul, mul_zero] at hl'
   exact ge_of_tendsto hl' (eventually_mem_nhdsWithin.mono fun k hk => key k hk)
+
+/-- The surplus is not positive when the residue vanishes. -/
+theorem surplus_nonpos (hi : i ∉ S) (hj : j ∉ S) (hij : i ≠ j) (hu : ∀ a k, |u a k| ≤ 1)
+    (hu2 : ∀ a, ∑ k, u a k ^ 2 ≤ 1) (c : ℝ) {L : List (τ → ℝ)} (hL : ∀ y ∈ L, ∀ a, 0 ≤ y a)
+    (β : τ → κ → ℂ)
+    (hr : residue S i c (state (reading S u) β (fun _ _ _ _ => 0) (cross (reading S u) L)) = 0) :
+    surplus (fun a b => 2 * blend L a b) S i j c
+      (state (reading S u) β (fun _ _ _ _ => 0) (cross (reading S u) L)) ≤ 0 := by
+  have hq0 (a b) : 0 ≤ 2 * blend L a b := mul_nonneg zero_le_two (blend_nonneg hL a b)
+  let tr := trail (fun a b => 2 * blend L a b) j (fun _ => (1:ℝ)) S i
+  have htr : 0 ≤ tr := trail_nonneg hq0 j (fun _ => zero_le_one) S i
+  have hc₀ : 0 ≤ 2 + 2 * |c| + tr := by positivity
+  exact nonpos_of_pure (fun _ _ => True) (fun _ => True) (fun _ _ _ _ _ _ _ _ => trivial) hu hu2 _ _ hc₀
+    (fun p B hp => abs_surplus_le hq0 c hp)
+    (fun p B hp => (abs_residue_le c hp).trans (mul_le_mul_of_nonneg_right
+      (by linarith [abs_nonneg c]) ((norm_nonneg _).trans (hp (fun _ _ => 1) ∅))))
+    hL (fun _ _ _ => trivial) (fun K hK => by
+      obtain ⟨C, hC, h⟩ := surplus_pure_le (u := u) hi hj hij hu c hq0 hK
+      exact ⟨C, hC, fun k hk β D _ => h k hk β D⟩) β trivial hr
 
 end QFTModel.ONModel3D.StatisticalMechanics.Stiffness.Predict
 end

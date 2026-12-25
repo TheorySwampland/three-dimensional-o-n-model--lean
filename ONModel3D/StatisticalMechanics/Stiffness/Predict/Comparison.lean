@@ -97,6 +97,15 @@ theorem moments_blend_le [Nonempty κ] (hi : i ∉ S) (hj : j ∉ S) (hij : i �
   rw [mul_sub]
   linarith
 
+theorem tendsto_moments {L : ℕ → List (τ → ℝ)}
+    (hC : ∀ a a', Tendsto (fun n => blend (L n) a a') atTop (𝓝 (C a a'))) (X : Finset (τ ⊕ τ)) :
+    Tendsto (fun n => moments S u b (blend (L n)) X) atTop (𝓝 (moments S u b C X)) := by
+  refine (tendsto_finsetSum _ fun σ _ => ?_).div_const _
+  exact tendsto_matching (b' := fun _ s => read (reading S u σ) b (base s))
+    (Q' := fun n s t => blend (L n) (base s) (base t) *
+      ∑ k, reading S u σ (base s) k * reading S u σ (base t) k)
+    (fun _ => tendsto_const_nhds) (fun s t => (hC _ _).mul_const _) X
+
 /-- The covariance bound for a limit of such matrices. -/
 theorem moments_le [Nonempty κ] (hi : i ∉ S) (hj : j ∉ S) (hij : i ≠ j)
     (hu : ∀ a, ∑ k, u a k ^ 2 ≤ 1) {L : ℕ → List (τ → ℝ)} (hL : ∀ n, ∀ y ∈ L n, ∀ a, 0 ≤ y a)
@@ -106,12 +115,8 @@ theorem moments_le [Nonempty κ] (hi : i ∉ S) (hj : j ∉ S) (hij : i ≠ j)
         moments S u b C (S.disjSum (insert i (insert j S))) -
           trail (fun a a' => 2 * C a a') j (fun T => moments S u b C (T.disjSum T)) S i) ≤
       2 * (moments S u b C (S.disjSum (insert i S)) * moments S u b C (S.disjSum (insert j S))) := by
-  have hd (X) : Tendsto (fun n => moments S u b (blend (L n)) X) atTop (𝓝 (moments S u b C X)) := by
-    refine (tendsto_finsetSum _ fun σ _ => ?_).div_const _
-    exact tendsto_matching (b' := fun _ s => read (reading S u σ) b (base s))
-      (Q' := fun n s t => blend (L n) (base s) (base t) *
-        ∑ k, reading S u σ (base s) k * reading S u σ (base t) k)
-      (fun _ => tendsto_const_nhds) (fun s t => (hC _ _).mul_const _) X
+  have hd (X) : Tendsto (fun n => moments S u b (blend (L n)) X) atTop (𝓝 (moments S u b C X)) :=
+    tendsto_moments hC X
   refine le_of_tendsto_of_tendsto ((hd _).mul (((hd _).add (hd _)).sub (tendsto_trail
     (fun s t => (hC s t).const_mul 2) (fun T => hd _) j S i))) (((hd _).mul (hd _)).const_mul 2) ?_
   filter_upwards [(hd (S.disjSum S)).eventually (lt_mem_nhds hF)] with n hn

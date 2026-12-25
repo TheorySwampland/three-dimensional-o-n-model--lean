@@ -210,11 +210,12 @@ theorem expect_insert (c : ι → V → ℝ) (v : V → ℝ) {s : ι} {T : Finse
     rw [sum_comm]
     exact sum_congr rfl fun t _ => sum_congr rfl fun y _ => sum_congr rfl fun z _ => by ring
 
-omit hJ in
-/-- Trail sums of quadratic moments are moments of open paths. -/
-theorem trail_moment {c : ι → V → ℝ} {x : ι → V} {a : V → ℝ} {j : ι}
-    (hj : c j = a) {h : (V → ℝ) → ℝ} (hh : Tame (rate J) h) {φ : V → (V → ℝ) → ℝ}
-    (hφ : ∀ i, Tame (rate J) (φ i))
+omit hJ hJ0 hd in
+/-- Trail sums of quadratic moments are moments of open paths, for sources of any growth
+below the Gaussian rate. -/
+theorem trail_moment_of_tame {κ : V → ℝ} (hκ : ∀ y, 0 ≤ κ y) (hd : ∀ y, κ y < d y) {c : ι → V → ℝ} {x : ι → V} {a : V → ℝ} {j : ι}
+    (hj : c j = a) {h : (V → ℝ) → ℝ} (hh : Tame κ h) {φ : V → (V → ℝ) → ℝ}
+    (hφ : ∀ i, Tame κ (φ i))
     (heq : ∀ i, φ i = sweep i fun r => a i * h r + ∑ y, J i y * φ y r) (T : Finset ι)
     (hT : ∀ s ∈ T, c s = Pi.single (x s) 1) (s : ι) :
     trail (fun s t => 2 * gram G (c s) (c t)) j (fun T => moment d x T h) T s =
@@ -222,8 +223,7 @@ theorem trail_moment {c : ι → V → ℝ} {x : ι → V} {a : V → ℝ} {j : 
   induction hn : T.card using Nat.strong_induction_on generalizing T s with
   | _ n ih =>
     subst hn
-    have hκ := rate_nonneg hJ0
-    have hg (i : V) : Tame (rate J) fun r => a i * h r + ∑ y, J i y * φ y r :=
+    have hg (i : V) : Tame κ fun r => a i * h r + ∑ y, J i y * φ y r :=
       (hh.const_mul _).add (Tame.sum hκ _ fun y _ => (hφ y).const_mul _)
     have key : ∀ i, d i * moment d x T (φ i) - ∑ y, J i y * moment d x T (φ y) =
         a i * moment d x T h + 2 * ∑ s ∈ T, if x s = i then moment d x (T.erase s) (φ i) else 0 := by
@@ -270,6 +270,17 @@ theorem trail_moment {c : ι → V → ℝ} {x : ι → V} {a : V → ℝ} {j : 
     congr 1
     rw [← mul_assoc, mul_sum, sum_mul]
     exact sum_congr rfl fun z _ => by ring
+
+omit hJ in
+/-- Trail sums of quadratic moments are moments of open paths. -/
+theorem trail_moment {c : ι → V → ℝ} {x : ι → V} {a : V → ℝ} {j : ι}
+    (hj : c j = a) {h : (V → ℝ) → ℝ} (hh : Tame (rate J) h) {φ : V → (V → ℝ) → ℝ}
+    (hφ : ∀ i, Tame (rate J) (φ i))
+    (heq : ∀ i, φ i = sweep i fun r => a i * h r + ∑ y, J i y * φ y r) (T : Finset ι)
+    (hT : ∀ s ∈ T, c s = Pi.single (x s) 1) (s : ι) :
+    trail (fun s t => 2 * gram G (c s) (c t)) j (fun T => moment d x T h) T s =
+      2 * ∑ y, c s y * moment d x T (φ y) :=
+  trail_moment_of_tame hG (rate_nonneg hJ0) hd hj hh hφ heq T hT s
 
 end QFTModel.ONModel3D.StatisticalMechanics.FixedCenter.Large.Wick
 end

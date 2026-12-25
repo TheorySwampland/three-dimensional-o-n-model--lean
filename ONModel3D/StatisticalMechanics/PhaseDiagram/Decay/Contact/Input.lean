@@ -29,7 +29,7 @@ def spread {I : Type*} (μ : Measure (I → Spin N)) (i j k : Fin N) (S : Finset
 def Dominated {I : Type*} (C : ℝ) (μ : Measure (I → Spin N)) (i j k : Fin N) (S : Finset I) : Prop :=
   ∀ f : I → ℝ, (∀ x, 0 ≤ f x) → ∀ B : Finset I, ∀ t : ℝ, 0 < t →
     ∀ a : Fin 4 → I → I → ℝ, (∀ r x y, 0 < a r x y) →
-    t ^ 2 * max 0 (touch μ i j S f B - 2 * t ^ 2 * leak μ i j S f B) ^ 2 ≤
+    t ^ 2 * max 0 (touch μ i j S f B - 50 * t ^ 2 * leak μ i j S f B) ^ 2 ≤
       C * deficit μ i j S f * ∑ x ∈ B, ∑ y ∈ B, spread μ i j k S f t a x y
 
 /-- The contact comparison on all finite ferromagnetic graphs with one constant. -/

@@ -124,9 +124,9 @@ theorem Bounds.of_near [l.NeBot] {C : ℝ} (h : Near l m μ) [IsProbabilityMeasu
 /-- The contact comparison for one window passes to the limit. -/
 theorem contact_of_near [l.NeBot] {C t : ℝ} (h : Near l m μ) [IsProbabilityMeasure μ] [Countable I]
     {B : Finset I} {a : Fin 4 → I → I → ℝ}
-    (hb : ∀ᶠ n in l, t ^ 2 * max 0 (touch (m n) i j S f B - 2 * t ^ 2 * leak (m n) i j S f B) ^ 2 ≤
+    (hb : ∀ᶠ n in l, t ^ 2 * max 0 (touch (m n) i j S f B - 50 * t ^ 2 * leak (m n) i j S f B) ^ 2 ≤
       C * deficit (m n) i j S f * ∑ x ∈ B, ∑ y ∈ B, spread (m n) i j k S f t a x y) :
-    t ^ 2 * max 0 (touch μ i j S f B - 2 * t ^ 2 * leak μ i j S f B) ^ 2 ≤
+    t ^ 2 * max 0 (touch μ i j S f B - 50 * t ^ 2 * leak μ i j S f B) ^ 2 ≤
       C * deficit μ i j S f * ∑ x ∈ B, ∑ y ∈ B, spread μ i j k S f t a x y :=
   le_of_tendsto_of_tendsto
     (((tendsto_const_nhds.max ((h.touch B).sub ((h.leak B).const_mul _))).pow 2).const_mul _)

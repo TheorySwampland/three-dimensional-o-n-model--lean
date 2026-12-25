@@ -66,18 +66,21 @@ theorem moment_vacuum_pos (hJ : ∀ x y, J x y = J y x) (hJ0 : ∀ x y, 0 ≤ J 
   rw [h1, one_mul]
   exact (mul_pos (bell_pos _ _) (vacuum_pos fun _ => one_ne_zero)).ne'
 
-/-- The covariance bound under the integral over the amplitudes. The slots in `S`
-carry the quadratic factors and the slots `i` and `j` carry linear readings. -/
-theorem moment_covariance_le (hJ : ∀ x y, J x y = J y x) (hJ0 : ∀ x y, 0 ≤ J x y)
-    (hd : ∀ y, rate J y < d y) (π : τ → V) {S : Finset τ} {i j : τ} (hi : i ∉ S) (hj : j ∉ S)
-    (hij : i ≠ j) (u : τ → Fin N → ℝ) (hu : ∀ a, ∑ k, u a k ^ 2 ≤ 1) :
-    moment d π S (vacuum J h) * (moment d π S (shell J h fun y =>
-        dot (u i) (y (π i)) * dot (u j) (y (π j))) - moment d π S (openPath J h (π i) (π j))) ≤
-      moment d π S (shell J h fun y => dot (u i) (y (π i))) *
-        moment d π S (shell J h fun y => dot (u j) (y (π j))) := by
-  obtain ⟨G, hG, L, hL, hLG⟩ := exists_inverse hJ hJ0 hd
-  have hGs (x y : V) : G x y = G y x := tendsto_nhds_unique (hLG x y) (by
-    simpa only [blend_comm] using hLG y x)
+/-- The moments of the matchings are the integrals over the amplitudes: with random
+readings at the slots of `T` the product of the squares averages to the squared
+lengths, for one field and one factor `f` which is read outside of `T`. -/
+theorem moments_amplitude (hJ : ∀ x y, J x y = J y x) (hJ0 : ∀ x y, 0 ≤ J x y)
+    (hd : ∀ y, rate J y < d y) {G : V → V → ℝ}
+    (hG : ∀ u w : V → ℝ, (∀ x, d x * u x - ∑ y, J x y * u y = w x) → ∀ x, u x = ∑ y, G x y * w y)
+    (hGs : ∀ x y, G x y = G y x) (π : τ → V) {S T : Finset τ} (hT : T ⊆ S) (u : τ → Fin N → ℝ)
+    (f : (V → SpinSpace N) → ℝ) (X : Finset (τ ⊕ τ))
+    (hX : ∀ (σ : τ → Fin N → ℤˣ) (ξ : V × Fin N → ℝ),
+      ∏ s ∈ X, dot (reading S u σ (base s)) (gather ξ (π (base s))) =
+        (∏ a ∈ T, dot (reading S u σ a) (gather ξ (π a)) ^ 2) * f (gather ξ)) :
+    moments S u (fun a k => ∑ y, G (π a) y * flatten h (y, k)) (fun a a' => G (π a) (π a')) X *
+        FixedCenter.Large.Wick.expect (tensor (Fin N) J) (fun p => d p.1)
+          (fun ξ => Real.exp (linear (flatten h) ξ)) =
+      (area N / 2) ^ Fintype.card V * moment d π T (shell J h f) := by
   let l : V × Fin N → ℝ := flatten h
   let c (σ : τ → Fin N → ℤˣ) (s : τ ⊕ τ) : V × Fin N → ℝ :=
     place (π (base s)) (reading S u σ (base s))
@@ -107,45 +110,65 @@ theorem moment_covariance_le (hJ : ∀ x y, J x y = J y x) (hJ0 : ∀ x y, 0 ≤
     exact h1
   -- The average over the signs of a product with squares at the slots of `T`.
   let A := (area N / 2) ^ Fintype.card V
+  have h1 (σ) (ξ) : tilted (c σ) l X ξ = (∏ a ∈ T, dot (reading S u σ a) (gather ξ (π a)) ^ 2) *
+      f (gather ξ) * Real.exp (linear l ξ) := by
+    rw [tilted, ← hX]
+    refine congrArg (· * _) (prod_congr rfl fun s _ => ?_)
+    exact linear_place _ _ ξ
+  have h2 : (fun ξ => avg fun σ => tilted (c σ) l X ξ) = fun ξ : V × Fin N → ℝ =>
+      (∏ a ∈ T, ∑ k, ξ (π a, k) ^ 2) * f (gather ξ) * Real.exp (linear l ξ) := by
+    funext ξ
+    have h3 := avg_square hT u fun a => (gather ξ (π a)).ofLp
+    have h4 (σ) : tilted (c σ) l X ξ = (f (gather ξ) * Real.exp (linear l ξ)) *
+        ∏ a ∈ T, dot (reading S u σ a) (gather ξ (π a)) ^ 2 := by rw [h1]; ring
+    simp only [h4]
+    rw [avg_const_mul, h3]
+    simp only [gather]
+    ring
+  have ht (σ) := tame_tilted (c σ) l X
+  have h5 : Tame (fun _ => 0) fun ξ => avg fun σ => tilted (c σ) l X ξ := by
+    have := (Tame.sum (fun _ => le_rfl) univ fun σ _ => ht σ).const_mul
+      (Fintype.card (τ → Fin N → ℤˣ) : ℝ)⁻¹
+    simpa only [avg, div_eq_inv_mul] using this
+  have h6 : moments S u b C X * E₀ = E fun ξ => avg fun σ => tilted (c σ) l X ξ := by
+    have h7 : (fun ξ => avg fun σ => tilted (c σ) l X ξ) = fun ξ =>
+        (Fintype.card (τ → Fin N → ℤˣ) : ℝ)⁻¹ * ∑ σ, tilted (c σ) l X ξ := by
+      funext ξ
+      rw [avg, div_eq_inv_mul]
+    simp only [E]
+    rw [h7, expect_const_mul, expect_sum (tensor_comm hJ) (tensor_nonneg hJ0) hd' _ fun σ _ => ht σ]
+    have h8 (σ) : FixedCenter.Large.Wick.expect (tensor (Fin N) J) d' (tilted (c σ) l X) = _ := hE σ X
+    simp only [h8]
+    rw [moments, avg, ← sum_mul]
+    ring
+  rw [h6]
+  rw [h2] at h5 ⊢
+  exact expect_shell hJ hJ0 hd π T h5
+
+/-- The covariance bound under the integral over the amplitudes. The slots in `S`
+carry the quadratic factors and the slots `i` and `j` carry linear readings. -/
+theorem moment_covariance_le (hJ : ∀ x y, J x y = J y x) (hJ0 : ∀ x y, 0 ≤ J x y)
+    (hd : ∀ y, rate J y < d y) (π : τ → V) {S : Finset τ} {i j : τ} (hi : i ∉ S) (hj : j ∉ S)
+    (hij : i ≠ j) (u : τ → Fin N → ℝ) (hu : ∀ a, ∑ k, u a k ^ 2 ≤ 1) :
+    moment d π S (vacuum J h) * (moment d π S (shell J h fun y =>
+        dot (u i) (y (π i)) * dot (u j) (y (π j))) - moment d π S (openPath J h (π i) (π j))) ≤
+      moment d π S (shell J h fun y => dot (u i) (y (π i))) *
+        moment d π S (shell J h fun y => dot (u j) (y (π j))) := by
+  obtain ⟨G, hG, L, hL, hLG⟩ := exists_inverse hJ hJ0 hd
+  have hGs (x y : V) : G x y = G y x := tendsto_nhds_unique (hLG x y) (by
+    simpa only [blend_comm] using hLG y x)
+  let l : V × Fin N → ℝ := flatten h
+  let b (a : τ) (k : Fin N) : ℝ := ∑ y, G (π a) y * l (y, k)
+  let C (a a' : τ) : ℝ := G (π a) (π a')
+  let E₀ := FixedCenter.Large.Wick.expect (tensor (Fin N) J) (fun p => d p.1)
+    fun ξ => Real.exp (linear l ξ)
+  let A := (area N / 2) ^ Fintype.card V
   have hA : 0 < A := pow_pos (half_pos area_pos) _
   have key {T : Finset τ} (hT : T ⊆ S) (f : (V → SpinSpace N) → ℝ) (X : Finset (τ ⊕ τ))
       (hX : ∀ σ ξ, ∏ s ∈ X, dot (reading S u σ (base s)) (gather ξ (π (base s))) =
         (∏ a ∈ T, dot (reading S u σ a) (gather ξ (π a)) ^ 2) * f (gather ξ)) :
-      moments S u b C X * E₀ = A * moment d π T (shell J h f) := by
-    have h1 (σ) (ξ) : tilted (c σ) l X ξ = (∏ a ∈ T, dot (reading S u σ a) (gather ξ (π a)) ^ 2) *
-        f (gather ξ) * Real.exp (linear l ξ) := by
-      rw [tilted, ← hX]
-      refine congrArg (· * _) (prod_congr rfl fun s _ => ?_)
-      exact linear_place _ _ ξ
-    have h2 : (fun ξ => avg fun σ => tilted (c σ) l X ξ) = fun ξ : V × Fin N → ℝ =>
-        (∏ a ∈ T, ∑ k, ξ (π a, k) ^ 2) * f (gather ξ) * Real.exp (linear l ξ) := by
-      funext ξ
-      have h3 := avg_square hT u fun a => (gather ξ (π a)).ofLp
-      have h4 (σ) : tilted (c σ) l X ξ = (f (gather ξ) * Real.exp (linear l ξ)) *
-          ∏ a ∈ T, dot (reading S u σ a) (gather ξ (π a)) ^ 2 := by rw [h1]; ring
-      simp only [h4]
-      rw [avg_const_mul, h3]
-      simp only [gather]
-      ring
-    have ht (σ) := tame_tilted (c σ) l X
-    have h5 : Tame (fun _ => 0) fun ξ => avg fun σ => tilted (c σ) l X ξ := by
-      have := (Tame.sum (fun _ => le_rfl) univ fun σ _ => ht σ).const_mul
-        (Fintype.card (τ → Fin N → ℤˣ) : ℝ)⁻¹
-      simpa only [avg, div_eq_inv_mul] using this
-    have h6 : moments S u b C X * E₀ = E fun ξ => avg fun σ => tilted (c σ) l X ξ := by
-      have h7 : (fun ξ => avg fun σ => tilted (c σ) l X ξ) = fun ξ =>
-          (Fintype.card (τ → Fin N → ℤˣ) : ℝ)⁻¹ * ∑ σ, tilted (c σ) l X ξ := by
-        funext ξ
-        rw [avg, div_eq_inv_mul]
-      simp only [E]
-      rw [h7, expect_const_mul, expect_sum (tensor_comm hJ) (tensor_nonneg hJ0) hd' _ fun σ _ => ht σ]
-      have h8 (σ) : FixedCenter.Large.Wick.expect (tensor (Fin N) J) d' (tilted (c σ) l X) = _ := hE σ X
-      simp only [h8]
-      rw [moments, avg, ← sum_mul]
-      ring
-    rw [h6]
-    rw [h2] at h5 ⊢
-    exact expect_shell hJ hJ0 hd π T h5
+      moments S u b C X * E₀ = A * moment d π T (shell J h f) :=
+    moments_amplitude hJ hJ0 hd hG hGs π hT u f X hX
   have hread {a : τ} (ha : a ∉ S) (σ) : reading S u σ a = u a := by rw [reading, ite_eq_right ha]
   have hsq (T : Finset τ) (σ) (ξ : V × Fin N → ℝ) :
       (∏ a ∈ T, dot (reading S u σ a) (gather ξ (π a))) *

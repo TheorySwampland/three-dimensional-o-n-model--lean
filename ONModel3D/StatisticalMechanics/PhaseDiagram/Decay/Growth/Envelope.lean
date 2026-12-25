@@ -84,7 +84,8 @@ theorem long_table (e : Exchange i j ν) (q : Reflected i j ν) (p : Profile i j
       exact div_nonneg (mul_nonneg (p.double_pos _).le (Real.sqrt_nonneg _)) (Real.sqrt_nonneg _)
     · exact Finset.prod_nonneg fun o _ => hw o
 
-private theorem split_map {I : Type} [DecidableEq I] (x : I → Site) (X : Finset I)
+/-- The labels of a set, split by a property. -/
+theorem split_map {I A : Type*} [DecidableEq I] (x : I → A) (X : Finset I)
     (P : I → Prop) [DecidablePred P] :
     X.val.map x = (X.subtype P).val.map (fun k => x k.val) +
       (X.subtype fun k => ¬ P k).val.map fun k => x k.val := by

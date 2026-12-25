@@ -18,20 +18,26 @@ open scoped ComplexConjugate
 variable {τ κ Ω : Type*} [Fintype τ] [DecidableEq τ] [Fintype κ] [DecidableEq κ] [Fintype Ω]
   [Nonempty Ω]
 
-/-- The estimate for all lists of parts from the estimate without cross weight. -/
-theorem exists_descent (ζ : Ω → τ → κ → ℝ) (Λ ρ : (Ω → Finset (τ ⊕ τ) → ℂ) →ₗ[ℝ] ℝ) {c K A : ℝ}
+/-- The estimate for all lists of parts from the estimate without cross weight. A relation
+`V` between the means and the edge weights which survives every step in the directions
+allowed by `W` may be assumed in the estimate without cross weight. -/
+theorem exists_descent_of (V : (τ → κ → ℂ) → (τ → τ → κ → κ → ℂ) → Prop) (W : (τ → ℝ) → Prop)
+    (hV : ∀ y, W y → ∀ (f : κ → ℝ) (g : ℝ) (e : ℂ) β D, V β D →
+      V (fun a k => β a k + g * (e * ((y a * f k : ℝ) : ℂ))) fun a b k l => D a b k l +
+        (1 - e ^ 2) * (((y a * f k : ℝ) : ℂ) * ((y b * f l : ℝ) : ℂ)))
+    (ζ : Ω → τ → κ → ℝ) (Λ ρ : (Ω → Finset (τ ⊕ τ) → ℂ) →ₗ[ℝ] ℝ) {c K A : ℝ}
     (hc : 0 ≤ c) (hK : 0 ≤ K) (hA : 0 ≤ A)
     (hΛ : ∀ p B, (∀ σ T, ‖p σ T‖ ≤ B) → |Λ p| ≤ c * B)
     (hρ : ∀ p B, (∀ σ T, ‖p σ T‖ ≤ B) → |ρ p| ≤ c * B) (hζ : ∀ σ a k, |ζ σ a k| ≤ 1)
     (hζ2 : ∀ a b, a ≠ b → ∀ f : κ → ℝ, ∑ k, f k ^ 2 ≤ 1 →
       avg (fun σ => dot f (ζ σ a) ^ 2 * dot f (ζ σ b) ^ 2) ≤ 1) :
     ∃ d : ℝ, 0 ≤ d ∧ ∀ (q : τ → τ → ℝ) (E : ℝ), 0 ≤ E →
-      (∀ (β : τ → κ → ℂ) (D : τ → τ → κ → κ → ℂ), Fits ζ q K D (fun _ _ => 0) →
+      (∀ (β : τ → κ → ℂ) (D : τ → τ → κ → κ → ℂ), V β D → Fits ζ q K D (fun _ _ => 0) →
         Λ (state ζ β D fun _ _ _ => 0) ≤ A * ρ (state ζ β D fun _ _ _ => 0) ^ 2 +
           E * FixedCenter.Large.Wick.gauge (coordinate β)) →
       ∀ (Y : ℝ), 0 ≤ Y → Y ≤ 1 → ∀ (L : List (τ → ℝ)), (∀ y ∈ L, ∀ a, 0 ≤ y a) →
-        (∀ y ∈ L, ∀ a, y a * (Fintype.card κ + 1) ≤ Y) →
-        ∀ (β : τ → κ → ℂ) (D : τ → τ → κ → κ → ℂ), Fits ζ q K D (blend L) →
+        (∀ y ∈ L, ∀ a, y a * (Fintype.card κ + 1) ≤ Y) → (∀ y ∈ L, W y) →
+        ∀ (β : τ → κ → ℂ) (D : τ → τ → κ → κ → ℂ), V β D → Fits ζ q K D (blend L) →
           Λ (state ζ β D (cross ζ L)) ≤ A * ρ (state ζ β D (cross ζ L)) ^ 2 +
             Real.exp ((L.length * Fintype.card κ : ℕ) *
               ((Fintype.card ((τ × κ) ⊕ (τ × κ)) * Y) ^ 2 / 2)) *
@@ -63,44 +69,46 @@ theorem exists_descent (ζ : Ω → τ → κ → ℝ) (Λ ρ : (Ω → Finset (
       ring
     rw [e5]
     linarith
-  change (∀ y ∈ L, ∀ a, 0 ≤ y a) → (∀ y ∈ L, ∀ a, y a * (n₀ + 1) ≤ Y) →
-    ∀ β D, Fits ζ q K D (blend L) → Λ (state ζ β D (cross ζ L)) ≤
+  change (∀ y ∈ L, ∀ a, 0 ≤ y a) → (∀ y ∈ L, ∀ a, y a * (n₀ + 1) ≤ Y) → (∀ y ∈ L, W y) →
+    ∀ β D, V β D → Fits ζ q K D (blend L) → Λ (state ζ β D (cross ζ L)) ≤
       A * ρ (state ζ β D (cross ζ L)) ^ 2 + G (L.length * Fintype.card κ) * _
   induction L with
   | nil =>
-    intro _ _ β D hF
+    intro _ _ _ β D hVD hF
     have e : cross ζ ([] : List (τ → ℝ)) = fun _ _ _ => 0 := by
       funext σ a b
       simp [cross, blend]
     rw [e]
-    refine (hend β D hF).trans_eq ?_
+    refine (hend β D hVD hF).trans_eq ?_
     simp [G]
   | cons y L ih =>
-    intro hL0 hLY
+    intro hL0 hLY hLW
+    have hyW := hLW y List.mem_cons_self
     have hy0 := hL0 y List.mem_cons_self
     have hyY := hLY y List.mem_cons_self
     have hL0' : ∀ z ∈ L, ∀ a, 0 ≤ z a := fun z hz => hL0 z (List.mem_cons_of_mem _ hz)
     have ih' := ih hL0' fun z hz => hLY z (List.mem_cons_of_mem _ hz)
+    replace ih' := ih' fun z hz => hLW z (List.mem_cons_of_mem _ hz)
     have hblend := blend_nonneg hL0'
     have hyn (a : τ) : y a * n₀ ≤ Y := by nlinarith [hyY a, hy0 a]
     have hy1 (a : τ) : y a ≤ Y := by nlinarith [hyY a, hy0 a]
     have key : ∀ (n : ℕ) (F : List (κ → ℝ)), F.length = n → Bessel F →
-        ∀ β D, Fits ζ q K D (fun a b => blend L a b + if F = [] then 0 else y a * y b) →
+        ∀ β D, V β D → Fits ζ q K D (fun a b => blend L a b + if F = [] then 0 else y a * y b) →
           Λ (state ζ β D fun σ a b => cross ζ L σ a b + block ζ y F σ a b) ≤
             A * ρ (state ζ β D fun σ a b => cross ζ L σ a b + block ζ y F σ a b) ^ 2 +
               G (L.length * Fintype.card κ + n) * FixedCenter.Large.Wick.gauge (coordinate β) := by
       intro n
       induction n with
       | zero =>
-        intro F hF0 _ β D hF
+        intro F hF0 _ β D hVD hF
         obtain rfl := List.length_eq_zero_iff.mp hF0
         have e : (fun σ a b => cross ζ L σ a b + block ζ y [] σ a b) = cross ζ L := by
           funext σ a b
           simp [block]
         rw [e]
-        exact ih' β D (hF.mono fun a b => by simp)
+        exact ih' β D hVD (hF.mono fun a b => by simp)
       | succ n ihn =>
-        intro F hFn hFB β D hF
+        intro F hFn hFB β D hVD hF
         obtain ⟨f, F, rfl⟩ := List.exists_cons_of_ne_nil fun h : F = [] => by simp [h] at hFn
         have hFn' : F.length = n := by simpa using hFn
         have hF' : Fits ζ q K D fun a b => blend L a b + y a * y b := by simpa using hF
@@ -181,7 +189,8 @@ theorem exists_descent (ζ : Ω → τ → κ → ℝ) (Λ ρ : (Ω → Finset (
             change ρ (fun σ => tilt (step e (x σ)) (p σ)) = 0
             rw [e1, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
             exact h0
-          · refine ihn [] hFn' (fun x => by simpa using sum_nonneg fun k _ => sq_nonneg (x k)) _ _ ?_
+          · refine ihn [] hFn' (fun x => by simpa using sum_nonneg fun k _ => sq_nonneg (x k)) _ _
+              (hV y hyW f _ e β D hVD) ?_
             exact (hF'.spend (r' := blend L) hy0 hf hζ2 he fun a b => rfl).mono fun a b => by simp
         · -- Two directions leave a real direction without linear change.
           let x (f : κ → ℝ) (σ : Ω) := read (ζ σ) fun a k => y a * f k
@@ -216,13 +225,14 @@ theorem exists_descent (ζ : Ω → τ → κ → ℝ) (Λ ρ : (Ω → Finset (
               funext a b k l
               ring
             have := ihn (g' :: F) (by simpa using hFn') hR.tail
-              (fun a k => β a k + t * (1 * ((y a * f' k : ℝ) : ℂ))) D (by simpa using hF)
+              (fun a k => β a k + t * (1 * ((y a * f' k : ℝ) : ℂ))) D
+              (by simpa only [e1] using hV y hyW f' t 1 β D hVD) (by simpa using hF)
             dsimp only
             rw [e1]
             exact this
-    intro β D hF
+    intro β D hVD hF
     have hax : (axes κ).length = Fintype.card κ := by simp [axes]
-    have h1 := key _ (axes κ) hax bessel_axes β D (hF.mono fun a b => by
+    have h1 := key _ (axes κ) hax bessel_axes β D hVD (hF.mono fun a b => by
       split_ifs
       · simp only [blend, add_zero]
         exact le_add_of_nonneg_right (mul_nonneg (hy0 a) (hy0 b))
@@ -231,6 +241,30 @@ theorem exists_descent (ζ : Ω → τ → κ → ℝ) (Λ ρ : (Ω → Finset (
     have e : L.length * Fintype.card κ + Fintype.card κ = (y :: L).length * Fintype.card κ := by
       rw [List.length_cons, Nat.succ_mul]
     rwa [e] at h1
+
+/-- The estimate for all lists of parts from the estimate without cross weight. -/
+theorem exists_descent (ζ : Ω → τ → κ → ℝ) (Λ ρ : (Ω → Finset (τ ⊕ τ) → ℂ) →ₗ[ℝ] ℝ) {c K A : ℝ}
+    (hc : 0 ≤ c) (hK : 0 ≤ K) (hA : 0 ≤ A)
+    (hΛ : ∀ p B, (∀ σ T, ‖p σ T‖ ≤ B) → |Λ p| ≤ c * B)
+    (hρ : ∀ p B, (∀ σ T, ‖p σ T‖ ≤ B) → |ρ p| ≤ c * B) (hζ : ∀ σ a k, |ζ σ a k| ≤ 1)
+    (hζ2 : ∀ a b, a ≠ b → ∀ f : κ → ℝ, ∑ k, f k ^ 2 ≤ 1 →
+      avg (fun σ => dot f (ζ σ a) ^ 2 * dot f (ζ σ b) ^ 2) ≤ 1) :
+    ∃ d : ℝ, 0 ≤ d ∧ ∀ (q : τ → τ → ℝ) (E : ℝ), 0 ≤ E →
+      (∀ (β : τ → κ → ℂ) (D : τ → τ → κ → κ → ℂ), Fits ζ q K D (fun _ _ => 0) →
+        Λ (state ζ β D fun _ _ _ => 0) ≤ A * ρ (state ζ β D fun _ _ _ => 0) ^ 2 +
+          E * FixedCenter.Large.Wick.gauge (coordinate β)) →
+      ∀ (Y : ℝ), 0 ≤ Y → Y ≤ 1 → ∀ (L : List (τ → ℝ)), (∀ y ∈ L, ∀ a, 0 ≤ y a) →
+        (∀ y ∈ L, ∀ a, y a * (Fintype.card κ + 1) ≤ Y) →
+        ∀ (β : τ → κ → ℂ) (D : τ → τ → κ → κ → ℂ), Fits ζ q K D (blend L) →
+          Λ (state ζ β D (cross ζ L)) ≤ A * ρ (state ζ β D (cross ζ L)) ^ 2 +
+            Real.exp ((L.length * Fintype.card κ : ℕ) *
+              ((Fintype.card ((τ × κ) ⊕ (τ × κ)) * Y) ^ 2 / 2)) *
+                (E + (L.length * Fintype.card κ : ℕ) * (d * Y ^ 3)) *
+                  FixedCenter.Large.Wick.gauge (coordinate β) := by
+  obtain ⟨d, hd, H⟩ := exists_descent_of (fun _ _ => True) (fun _ => True)
+    (fun _ _ _ _ _ _ _ _ => trivial) ζ Λ ρ hc hK hA hΛ hρ hζ hζ2
+  exact ⟨d, hd, fun q E hE h Y hY hY1 L hL hLY β D =>
+    H q E hE (fun β D _ => h β D) Y hY hY1 L hL hLY (fun _ _ => trivial) β D trivial⟩
 
 end QFTModel.ONModel3D.StatisticalMechanics.Stiffness.Predict
 end
