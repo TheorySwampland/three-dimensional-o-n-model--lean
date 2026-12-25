@@ -6,7 +6,7 @@ public import ConstructiveQFT.Model.Ising3D.ScalingLimit.Foundation.Lattice
 
 /-! The fourth-order deficit at fast records of the second charge, the
 statement of non-gaussianity/positive/active.md (1). The radii are dyadic,
-one smooth window and one exponent are fixed. -/
+one exponent is fixed, and the smooth window may depend on the record constant. -/
 
 @[expose] public section
 noncomputable section
@@ -31,8 +31,8 @@ def windowField (φ : RealTest) (i : Fin N) (R : ℕ) (σ : SpinConfiguration N)
 /-- At the fast records of the second charge the fourth moment of the window
 stays below three times the square of the variance by a fixed fraction. -/
 def HasDeficit (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) : Prop :=
-  ∃ η : ℝ, 0 < η ∧ η < 1/10 ∧ ∃ φ : RealTest, IsWindow φ ∧
-    ∀ C : ℝ, ∃ c > 0, ∃ n₀ : ℕ, ∀ n ≥ n₀, IsRecord (double i j ν) (1+η) C (2^n) →
+  ∃ η : ℝ, 0 < η ∧ η < 1/10 ∧ ∀ C : ℝ, ∃ φ : RealTest, IsWindow φ ∧
+    ∃ c > 0, ∃ n₀ : ℕ, ∀ n ≥ n₀, IsRecord (double i j ν) (1+η) C (2^n) →
       c * (∫ σ, windowField φ i (2^n) σ ^ 2 ∂ν.toMeasure)^2 ≤
         (∫ σ, windowField φ i (2^n) σ ^ 2 ∂ν.toMeasure)^2 -
           (∫ σ, windowField φ i (2^n) σ ^ 4 ∂ν.toMeasure) / 3

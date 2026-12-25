@@ -147,8 +147,8 @@ theorem strict_of_deficit (hN : 2 ≤ N.val) (hN4 : N.val ≤ 4) (h : Threshold.
     ∃ ε > (0:ℝ), ∃ C > (0:ℝ), ∀ R : ℕ, 0 < R → susceptibility ν R ≤ C * (R:ℝ)^(2-ε) ∧
       ∀ a : Fin 3, spinTwoPoint ν (Pi.single a (R:ℤ)) ≤ C * (R:ℝ)^(-1-ε) := by
   obtain ⟨hi,h₀,hX⟩ := boundary_input hN h
-  obtain ⟨η,hη,hη',φ,hφ,hd⟩ := hd
-  obtain ⟨c₀,hc₀,hd⟩ := hd ((2:ℝ)^(1+η))
+  obtain ⟨η,hη,hη',hd⟩ := hd
+  obtain ⟨φ,hφ,c₀,hc₀,hd⟩ := hd ((2:ℝ)^(1+η))
   obtain ⟨δ₁,hδ₁,n₁,h1⟩ := Deficit.loss_of_deficit hN h hφ hc₀ hd
   obtain ⟨k,hk,δ₂,hδ₂,n₂,h2⟩ := grow hN h hij hη
   obtain ⟨δ₃,hδ₃,c,hc,n₃,h3⟩ := jump hN hN4 h hij
