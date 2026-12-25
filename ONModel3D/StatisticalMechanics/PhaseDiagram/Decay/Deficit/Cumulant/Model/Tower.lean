@@ -131,13 +131,17 @@ def frame (P : Param) (x : ι → Site) (E : Set Site) : Frame ι where
 open scoped Classical in
 /-- The average of a layer, the point mass before the first layer. -/
 def kernel (K M r : ℕ) : Site →₀ ℝ :=
-  if h : 1 ≤ K ∧ 2 * K ^ 2 ≤ M ^ r ∧ 1 ≤ r then (exists_kernel h.1 h.2.1).choose else .single 0 1
+  if h : 1 ≤ K ∧ 2 * K ^ 2 ≤ M ^ r ∧ 1 ≤ r then (exists_smooth_kernel h.1 h.2.1).choose else .single 0 1
 
-theorem kernel_spec {K M r : ℕ} (hK : 1 ≤ K) (h : 2 * K ^ 2 ≤ M) (hr : 1 ≤ r) :
-    IsKernel K (M ^ r) (kernel K M r) := by
+theorem kernel_properties {K M r : ℕ} (hK : 1 ≤ K) (h : 2 * K ^ 2 ≤ M) (hr : 1 ≤ r) :
+    IsKernel K (M ^ r) (kernel K M r) ∧ Table.Smooth.IsSmoothing K (M ^ r) (kernel K M r) := by
   have h1 : 1 ≤ K ∧ 2 * K ^ 2 ≤ M ^ r ∧ 1 ≤ r := ⟨hK, h.trans (Nat.le_self_pow (by omega) M), hr⟩
   rw [kernel, dite_eq_left h1]
-  exact (exists_kernel h1.1 h1.2.1).choose_spec
+  exact (exists_smooth_kernel h1.1 h1.2.1).choose_spec
+
+theorem kernel_spec {K M r : ℕ} (hK : 1 ≤ K) (h : 2 * K ^ 2 ≤ M) (hr : 1 ≤ r) :
+    IsKernel K (M ^ r) (kernel K M r) :=
+  (kernel_properties hK h hr).1
 
 theorem kernel_zero (K M : ℕ) : kernel K M 0 = .single 0 1 := dite_eq_right (by omega)
 

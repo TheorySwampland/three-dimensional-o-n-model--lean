@@ -30,13 +30,14 @@ structure IsKernel (K s : ℕ) (θ : Site →₀ ℝ) : Prop where
 theorem mem_box {s : ℕ} {z : Site} : z ∈ Table.Smooth.box s ↔ ∀ c, |z c| ≤ (s:ℤ) := by
   simp [Table.Smooth.box, abs_le]
 
-theorem exists_kernel {K s : ℕ} (hK : 1 ≤ K) (hs : 2 * K ^ 2 ≤ s) :
-    ∃ θ : Site →₀ ℝ, IsKernel K s θ := by
+/-- Keep the one-step variation of the same averaging weights for the high rows. -/
+theorem exists_smooth_kernel {K s : ℕ} (hK : 1 ≤ K) (hs : 2 * K ^ 2 ≤ s) :
+    ∃ θ : Site →₀ ℝ, IsKernel K s θ ∧ Table.Smooth.IsSmoothing K s θ := by
   obtain ⟨ω, h⟩ := Table.Smooth.smoothing hK hs
   have hb (z : Site) (hz : ω z ≠ 0) : z ∈ Table.Smooth.box s :=
     mem_box.2 fun c => (h.support z hz c).2
-  refine ⟨Finsupp.onFinset (Table.Smooth.box s) ω hb, fun z hz => mem_box.1 (hb z ?_), h.mass _,
-    h.sup, ?_, fun P hP => ?_⟩
+  refine ⟨Finsupp.onFinset (Table.Smooth.box s) ω hb, ⟨fun z hz => mem_box.1 (hb z ?_), h.mass _,
+    h.sup, ?_, fun P hP => ?_⟩, h⟩
   · simpa using hz
   · refine (sum_le_sum fun z _ => abs_sub _ _).trans ?_
     rw [sum_add_distrib]
@@ -48,6 +49,10 @@ theorem exists_kernel {K s : ℕ} (hK : 1 ≤ K) (hs : 2 * K ^ 2 ≤ s) :
       fun z _ hz => by simp [hz]]
     simp only [ite_true, one_mul, Pi.zero_apply, Int.cast_zero]
     exact sub_self _
+
+theorem exists_kernel {K s : ℕ} (hK : 1 ≤ K) (hs : 2 * K ^ 2 ≤ s) :
+    ∃ θ : Site →₀ ℝ, IsKernel K s θ :=
+  (exists_smooth_kernel hK hs).imp fun _ h => h.1
 
 /-- The defect of an average as a combination of shifts. -/
 theorem sub_avg {s : ℕ} {θ : Site →₀ ℝ} (h : ∀ z ∈ θ.support, ∀ c, |z c| ≤ (s:ℤ))
