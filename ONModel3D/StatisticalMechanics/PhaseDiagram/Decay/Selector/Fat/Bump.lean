@@ -52,6 +52,9 @@ theorem continuous_bump (g : ℕ) (x : Cell) : Continuous (bump g x) := by
 /-- The closed cell. -/
 def room (g : ℕ) (x : Cell) : Set Space := slab (fun k => side g * x k) fun _ => side g
 
+theorem measurableSet_room (g : ℕ) (x : Cell) : MeasurableSet (room g x) :=
+  Mass.measurableSet_slab _ _
+
 theorem scale_mul (g : ℕ) (a : ℝ) : side g * (2 ^ g * a) = a := by
   rw [side, ← mul_assoc, ← mul_pow]
   norm_num

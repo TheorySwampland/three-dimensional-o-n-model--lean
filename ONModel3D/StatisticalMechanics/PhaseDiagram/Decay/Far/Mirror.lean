@@ -58,14 +58,18 @@ theorem image_far (k : Fin 3) {s : ℤ} {r M : ℕ} (hs : 2 * r + M ≤ s.natAbs
   rw [Pi.sub_apply, mirror_apply, ite_eq_left rfl] at h1
   omega
 
-theorem echo_fork (a : ℕ) (k : Fin 3) (s : ℤ) :
-    echo ν (fork i j a) (.axis k) s = ∑ p ∈ (wave a).support ×ˢ (wave a).support,
-      wave a p.1 * wave a p.2 * table i j ν {0, 0, (Normal.axis k).mirror s p.2}
+/-- Two legs at the origin and the opposite leg of a window. -/
+def prong (i j : Fin N) (f : Window) (σ : SpinConfiguration N) : ℂ :=
+  window i j (unit 0) σ ^ 2 * conj (window i j f σ)
+
+theorem echo_prong (f : Window) (k : Fin 3) (s : ℤ) :
+    echo ν (prong i j f) (.axis k) s = ∑ p ∈ f.support ×ˢ f.support,
+      f p.1 * f p.2 * table i j ν {0, 0, (Normal.axis k).mirror s p.2}
         {p.1, (Normal.axis k).mirror s 0, (Normal.axis k).mirror s 0} := by
-  refine Tensor.integral_expand _ (fun p : Site × Site => wave a p.1 * wave a p.2) _ _ fun σ => ?_
-  have h0 (σ : SpinConfiguration N) : fork i j a σ =
-      coord i j (σ 0) ^ 2 * ∑ y ∈ (wave a).support, (wave a y : ℂ) * conj (coord i j (σ y)) := by
-    rw [fork, window_unit, window, Finsupp.sum, map_sum]
+  refine Tensor.integral_expand _ (fun p : Site × Site => f p.1 * f p.2) _ _ fun σ => ?_
+  have h0 (σ : SpinConfiguration N) : prong i j f σ =
+      coord i j (σ 0) ^ 2 * ∑ y ∈ f.support, (f y : ℂ) * conj (coord i j (σ y)) := by
+    rw [prong, window_unit, window, Finsupp.sum, map_sum]
     simp only [map_mul, Complex.conj_ofReal]
   rw [h0, h0, map_mul, map_pow, map_sum]
   simp only [map_mul, Complex.conj_ofReal, Complex.conj_conj, Function.comp_apply]
@@ -80,6 +84,33 @@ theorem echo_fork (a : ℕ) (k : Fin 3) (s : ℤ) :
   ring
 
 /-- The reflected square is at most the largest table times the square of the weight. -/
+theorem echo_prong_le {f : Window} {k : Fin 3} {s : ℤ} {T K : ℝ} (hT : 0 ≤ T)
+    (hK : ∑ y ∈ f.support, |f y| ≤ K)
+    (h0 : ∀ y y', 0 ≤ table i j ν {0, 0, (Normal.axis k).mirror s y'}
+        {y, (Normal.axis k).mirror s 0, (Normal.axis k).mirror s 0})
+    (h : ∀ y ∈ f.support, ∀ y' ∈ f.support,
+      table i j ν {0, 0, (Normal.axis k).mirror s y'}
+        {y, (Normal.axis k).mirror s 0, (Normal.axis k).mirror s 0} ≤ T) :
+    echo ν (prong i j f) (.axis k) s ≤ K ^ 2 * T := by
+  rw [echo_prong, sum_product]
+  have hs : 0 ≤ ∑ y ∈ f.support, |f y| := sum_nonneg fun _ _ => abs_nonneg _
+  calc _ ≤ ∑ y ∈ f.support, ∑ y' ∈ f.support, |f y| * |f y'| * T := by
+        refine sum_le_sum fun y hy => sum_le_sum fun y' hy' => ?_
+        rw [← abs_mul]
+        exact (mul_le_mul_of_nonneg_right (le_abs_self _) (h0 y y')).trans
+          (mul_le_mul_of_nonneg_left (h y hy y' hy') (abs_nonneg _))
+    _ = (∑ y ∈ f.support, |f y|) ^ 2 * T := by
+        rw [sq, sum_mul_sum, sum_mul]
+        exact sum_congr rfl fun y _ => (sum_mul _ _ _).symm
+    _ ≤ _ := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hs hK 2) hT
+
+theorem echo_fork (a : ℕ) (k : Fin 3) (s : ℤ) :
+    echo ν (fork i j a) (.axis k) s = ∑ p ∈ (wave a).support ×ˢ (wave a).support,
+      wave a p.1 * wave a p.2 * table i j ν {0, 0, (Normal.axis k).mirror s p.2}
+        {p.1, (Normal.axis k).mirror s 0, (Normal.axis k).mirror s 0} := echo_prong (wave a) k s
+
+/-- The reflected square is at most the largest table times the square of the weight,
+for the Laplace window. -/
 theorem echo_fork_le {a : ℕ} {k : Fin 3} {s : ℤ} {T K : ℝ} (hT : 0 ≤ T)
     (hK : ∑ y ∈ (wave a).support, |wave a y| ≤ K)
     (h0 : ∀ y y', 0 ≤ table i j ν {0, 0, (Normal.axis k).mirror s y'}
@@ -87,18 +118,8 @@ theorem echo_fork_le {a : ℕ} {k : Fin 3} {s : ℤ} {T K : ℝ} (hT : 0 ≤ T)
     (h : ∀ y ∈ (wave a).support, ∀ y' ∈ (wave a).support,
       table i j ν {0, 0, (Normal.axis k).mirror s y'}
         {y, (Normal.axis k).mirror s 0, (Normal.axis k).mirror s 0} ≤ T) :
-    echo ν (fork i j a) (.axis k) s ≤ K ^ 2 * T := by
-  rw [echo_fork, sum_product]
-  have hs : 0 ≤ ∑ y ∈ (wave a).support, |wave a y| := sum_nonneg fun _ _ => abs_nonneg _
-  calc _ ≤ ∑ y ∈ (wave a).support, ∑ y' ∈ (wave a).support, |wave a y| * |wave a y'| * T := by
-        refine sum_le_sum fun y hy => sum_le_sum fun y' hy' => ?_
-        rw [← abs_mul]
-        exact (mul_le_mul_of_nonneg_right (le_abs_self _) (h0 y y')).trans
-          (mul_le_mul_of_nonneg_left (h y hy y' hy') (abs_nonneg _))
-    _ = (∑ y ∈ (wave a).support, |wave a y|) ^ 2 * T := by
-        rw [sq, sum_mul_sum, sum_mul]
-        exact sum_congr rfl fun y _ => (sum_mul _ _ _).symm
-    _ ≤ _ := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hs hK 2) hT
+    echo ν (fork i j a) (.axis k) s ≤ K ^ 2 * T :=
+  echo_prong_le hT hK h0 h
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Far
 end

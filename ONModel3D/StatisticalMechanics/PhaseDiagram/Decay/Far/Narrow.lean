@@ -18,6 +18,7 @@ namespace QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Far
 
 open Filter Finset MeasureTheory
 open Growth (table triple)
+open Duration (Window)
 open Ratio (fork wave sixfold relative Steady Narrow)
 open QuantumFieldTheory.SpinField.NonGaussian.Charge.Tail (radius)
 open QFTInfra.LatticeMaximalCorrelation (Normal)
@@ -158,21 +159,22 @@ theorem absorb {T g x d C : ℝ} (hg : 0 < g) (hx : 0 ≤ x) (hgx : x ≤ 64 * g
         mul_le_mul_of_nonneg_left (add_le_add le_rfl h1) (by positivity)
     _ = _ := by ring
 
-/-- The reflected square in one plane. -/
-theorem echo_le (h : Threshold.BoundaryState β ν) (hij : i ≠ j) {A C C' M : ℝ} (hA : 0 < A)
+/-- The reflected square in one plane, for a window at the scale `n + 7`. -/
+theorem echo_window (h : Threshold.BoundaryState β ν) (hij : i ≠ j) {A C C' M : ℝ} (hA : 0 < A)
     (hC' : C ≤ C') (hC0 : 0 ≤ C')
     (hC : ∀ r : ℕ, 64 ≤ r → axial i j ν (r / 16) ≤ 64 * axial i j ν r →
       ∀ x u v : Site, r ≤ radius (u - x) → r ≤ radius (v - x) →
         triple i j ν x u v ≤ C * double i j ν (r / 64) *
           √(axial i j ν (radius (u - x)) * axial i j ν (radius (v - x))))
-    (hmass : ∀ b : ℕ, ∑ y ∈ box (2 ^ (b + 2)), |wave b y| ≤ M * 2 ^ b) {n : ℕ}
+    {n : ℕ} {f : Window}
+    (hrange : ∀ y ∈ f.support, 2 ^ (n + 6) ≤ radius y ∧ radius y ≤ 4 * 2 ^ (n + 7))
+    (hmass : ∑ y ∈ f.support, |f y| ≤ M * 2 ^ (n + 7))
     (hn : IsScale i j ν A n) (k : Fin 3) (s : ℤ) (hs : s.natAbs = 32 * 2 ^ (n + 7)) :
-    Ratio.echo ν (fork i j (n + 7)) (.axis k) s ≤ (M * 2 ^ (n + 7)) ^ 2 *
+    Ratio.echo ν (prong i j f) (.axis k) s ≤ (M * 2 ^ (n + 7)) ^ 2 *
       (2 * double i j ν (2 ^ n) ^ 2 * (A / 2 ^ (n + 7)) * (4 * C' ^ 2 + 2 + 2048)) := by
   obtain ⟨g1, g2, g3, -, g5⟩ := hn
   set R : ℝ := 2 ^ (n + 7) with hR
   have hRp : 0 < R := by positivity
-  have e (l : ℕ) : (2:ℝ) ^ (n + l) = 2 ^ n * 2 ^ l := pow_add 2 n l
   set d := double i j ν (2 ^ n) with hd
   set K := 4 * C' ^ 2 + 2 + 2048 with hK
   have hd0 : 0 ≤ d := Real.sqrt_nonneg _
@@ -186,6 +188,33 @@ theorem echo_le (h : Threshold.BoundaryState β ν) (hij : i ≠ j) {A C C' M : 
     exact h3.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC' hd0)
       (Real.sqrt_nonneg _))
   -- one table
+  have hT : Ratio.echo ν (prong i j f) (.axis k) s ≤
+      (M * R) ^ 2 * (2 * d ^ 2 * (A / R) * K) := by
+    refine echo_prong_le (by positivity) hmass (fun y y' => Growth.Chain.table_nonneg hij h _ _) ?_
+    · intro y hy y' hy'
+      have g1' : axial i j ν (2 ^ (n + 6)) ≤ 4 * (A / R) := by rw [← mul_div_assoc]; exact g1
+      have g3' : A / R ≤ 64 * axial i j ν (32 * 2 ^ (n + 7)) := by
+        rw [div_le_iff₀ (by positivity)] at g3 ⊢
+        linarith
+      have h3 := table_le h hij (C := C') (d := d) (r := 2 ^ (n + 6)) hC0 hd0 k hs
+        (by rw [pow_succ 2 (n + 6)]; omega) g1' g2
+        (Current.double_antitone h hij (by rw [pow_add]; omega)) hchain (hrange y hy).1 (hrange y hy).2
+        (hrange y' hy').1 (hrange y' hy').2
+      exact absorb (Growth.axial_pos h hij _) (by positivity) g3' h3
+  exact hT
+
+/-- The reflected square of the fork in one plane. -/
+theorem echo_le (h : Threshold.BoundaryState β ν) (hij : i ≠ j) {A C C' M : ℝ} (hA : 0 < A)
+    (hC' : C ≤ C') (hC0 : 0 ≤ C')
+    (hC : ∀ r : ℕ, 64 ≤ r → axial i j ν (r / 16) ≤ 64 * axial i j ν r →
+      ∀ x u v : Site, r ≤ radius (u - x) → r ≤ radius (v - x) →
+        triple i j ν x u v ≤ C * double i j ν (r / 64) *
+          √(axial i j ν (radius (u - x)) * axial i j ν (radius (v - x))))
+    (hmass : ∀ b : ℕ, ∑ y ∈ box (2 ^ (b + 2)), |wave b y| ≤ M * 2 ^ b) {n : ℕ}
+    (hn : IsScale i j ν A n) (k : Fin 3) (s : ℤ) (hs : s.natAbs = 32 * 2 ^ (n + 7)) :
+    Ratio.echo ν (fork i j (n + 7)) (.axis k) s ≤ (M * 2 ^ (n + 7)) ^ 2 *
+      (2 * double i j ν (2 ^ n) ^ 2 * (A / 2 ^ (n + 7)) * (4 * C' ^ 2 + 2 + 2048)) := by
+  have e (l : ℕ) : (2:ℝ) ^ (n + l) = 2 ^ n * 2 ^ l := pow_add 2 n l
   have hrange (y : Site) (hy : y ∈ (wave (n + 7)).support) :
       2 ^ (n + 6) ≤ radius y ∧ radius y ≤ 4 * 2 ^ (n + 7) := by
     have hy0 := Finsupp.mem_support_iff.mp hy
@@ -204,51 +233,44 @@ theorem echo_le (h : Threshold.BoundaryState β ν) (hij : i ≠ j) {A C C' M : 
         exact hy0 (by rw [Ratio.wave_apply, ite_eq_right hb])
       have h3 := QuantumFieldTheory.SpinField.NonGaussian.Charge.Tail.radius_le.mpr hb
       rwa [show 2 ^ (n + 7 + 2) = 4 * 2 ^ (n + 7) by rw [pow_add _ (n + 7)]; ring] at h3
-  have hT : Ratio.echo ν (fork i j (n + 7)) (.axis k) s ≤
-      (M * R) ^ 2 * (2 * d ^ 2 * (A / R) * K) := by
-    refine echo_fork_le (by positivity) ?_ (fun y y' => Growth.Chain.table_nonneg hij h _ _) ?_
-    · refine (sum_le_sum_of_subset_of_nonneg ?_ fun _ _ _ => abs_nonneg _).trans (hmass (n + 7))
-      intro y hy
-      by_contra hb
-      exact Finsupp.mem_support_iff.mp hy (by rw [Ratio.wave_apply, ite_eq_right hb])
-    · intro y hy y' hy'
-      have g1' : axial i j ν (2 ^ (n + 6)) ≤ 4 * (A / R) := by rw [← mul_div_assoc]; exact g1
-      have g3' : A / R ≤ 64 * axial i j ν (32 * 2 ^ (n + 7)) := by
-        rw [div_le_iff₀ (by positivity)] at g3 ⊢
-        linarith
-      have h3 := table_le h hij (C := C') (d := d) (r := 2 ^ (n + 6)) hC0 hd0 k hs
-        (by rw [pow_succ 2 (n + 6)]; omega) g1' g2
-        (Current.double_antitone h hij (by rw [pow_add]; omega)) hchain (hrange y hy).1 (hrange y hy).2
-        (hrange y' hy').1 (hrange y' hy').2
-      exact absorb (Growth.axial_pos h hij _) (by positivity) g3' h3
-  exact hT
+  refine echo_window h hij hA hC' hC0 hC hrange ?_ hn k s hs
+  refine (sum_le_sum_of_subset_of_nonneg ?_ fun _ _ _ => abs_nonneg _).trans (hmass (n + 7))
+  intro y hy
+  by_contra hb
+  exact Finsupp.mem_support_iff.mp hy (by rw [Ratio.wave_apply, ite_eq_right hb])
 
-/-- The reflected square of the fork in units of the second charge. -/
-theorem narrow (h : Threshold.BoundaryState β ν) (hij : i ≠ j)
-    (ha : Ratio.Far.Amplitude i j ν) (hu : Steady i j ν) : Narrow i j ν := by
+/-- The reflected square of two legs at the origin and one opposite window, in units of the
+second charge. -/
+theorem narrow_window (h : Threshold.BoundaryState β ν) (hij : i ≠ j)
+    (ha : Ratio.Far.Amplitude i j ν) (hu : Steady i j ν) (M : ℝ) : ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ a : ℕ in atTop,
+      ∀ f : Window, (∀ y ∈ f.support, 2 ^ a ≤ 2 * radius y ∧ radius y ≤ 4 * 2 ^ a) →
+        ∑ y ∈ f.support, |f y| ≤ M * 2 ^ a →
+          sixfold ν (prong i j f) (2 ^ (a + 4)) ≤ K * relative i j ν a ^ 2 := by
   obtain ⟨A, hA, ha⟩ := ha
   obtain ⟨C, hC⟩ := (Product.reflected hij h).chain 64
-  obtain ⟨M, hM, hmass⟩ := Ratio.Far.wave_mass
   have hpos := Ratio.relative_pos h hij
   obtain ⟨n₀, hn₀⟩ := eventually_atTop.mp
     ((Ratio.near_tendsto hpos hu 7).eventually (lt_mem_nhds (by norm_num : (1:ℝ) / 2 < 1)))
   obtain ⟨n₁, hn₁⟩ := eventually_atTop.mp (eventually_scale hA ha)
   set C' := max C 0
   set K := 4 * C' ^ 2 + 2 + 2048 with hK
-  refine ⟨192 * M ^ 2 * A * K * (8 * 65536 * A ^ 2), 0, ?_⟩
-  filter_upwards [eventually_ge_atTop (n₀ + 7), eventually_ge_atTop (n₁ + 7)] with a h1 h2
+  refine ⟨192 * M ^ 2 * A * K * (8 * 65536 * A ^ 2), by positivity, ?_⟩
+  filter_upwards [eventually_ge_atTop (n₀ + 7), eventually_ge_atTop (n₁ + 7)] with a h1 h2 f hf hmass
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' (show 7 ≤ a by omega)
   have hsc := hn₁ n (by omega)
-  have hT := echo_le h hij hA (le_max_left C 0) (le_max_right C 0) hC hmass hsc
+  have hT := echo_window h hij hA (le_max_left C 0) (le_max_right C 0) hC (fun y hy => by
+    obtain ⟨h3, h4⟩ := hf y hy
+    rw [show n + 7 = n + 6 + 1 from rfl, pow_succ] at h3
+    exact ⟨by omega, h4⟩) hmass hsc
   have g4 := hsc.small
   set R : ℝ := 2 ^ (n + 7) with hR
   have hRp : 0 < R := by positivity
   set d := double i j ν (2 ^ n) with hd
   have hd0 : 0 ≤ d := Real.sqrt_nonneg _
-  have hsix : sixfold ν (fork i j (n + 7)) (2 ^ (n + 7 + 0 + 4)) ≤ 192 * M ^ 2 * A * K * (d * R) ^ 2 := by
-    have hD : ((2 ^ (n + 7 + 0 + 4) : ℕ) : ℝ) = 16 * R := by push_cast; rw [hR, pow_add, pow_add]; ring
-    have hDz : (2 * ((2 ^ (n + 7 + 0 + 4) : ℕ) : ℤ)).natAbs = 32 * 2 ^ (n + 7) := by
-      rw [Int.natAbs_mul, Int.natAbs_natCast, add_zero, pow_add 2 (n + 7) 4]; norm_num; ring
+  have hsix : sixfold ν (prong i j f) (2 ^ (n + 7 + 4)) ≤ 192 * M ^ 2 * A * K * (d * R) ^ 2 := by
+    have hD : ((2 ^ (n + 7 + 4) : ℕ) : ℝ) = 16 * R := by push_cast; rw [hR, pow_add, pow_add]; ring
+    have hDz : (2 * ((2 ^ (n + 7 + 4) : ℕ) : ℤ)).natAbs = 32 * 2 ^ (n + 7) := by
+      rw [Int.natAbs_mul, Int.natAbs_natCast, pow_add 2 (n + 7) 4]; norm_num; ring
     rw [sixfold, hD]
     calc _ ≤ 16 * R * ∑ _k : Fin 3, 2 * ((M * R) ^ 2 * (2 * d ^ 2 * (A / R) * K)) := by
           refine mul_le_mul_of_nonneg_left (sum_le_sum fun k _ => ?_) (by positivity)
@@ -274,6 +296,28 @@ theorem narrow (h : Threshold.BoundaryState β ν) (hij : i ≠ j)
   refine (pow_le_pow_left₀ (by positivity) h5 2).trans (le_of_eq ?_)
   have := Real.sq_sqrt (show (0:ℝ) ≤ 2 by norm_num)
   linear_combination 4 * relative i j ν (n + 7) ^ 2 * (256 * A) ^ 2 * this
+
+/-- The reflected square of the fork in units of the second charge. -/
+theorem narrow (h : Threshold.BoundaryState β ν) (hij : i ≠ j)
+    (ha : Ratio.Far.Amplitude i j ν) (hu : Steady i j ν) : Narrow i j ν := by
+  obtain ⟨M, -, hmass⟩ := Ratio.Far.wave_mass
+  obtain ⟨K, -, hK⟩ := narrow_window h hij ha hu M
+  refine ⟨K, 0, ?_⟩
+  filter_upwards [hK, eventually_ge_atTop 4] with a h1 ha4
+  have hb (y : Site) (hy : y ∈ (wave a).support) : y ∈ box (2 ^ (a + 2)) := by
+    by_contra hb
+    exact Finsupp.mem_support_iff.mp hy (by rw [Ratio.wave_apply, ite_eq_right hb])
+  refine h1 (wave a) (fun y hy => ⟨?_, ?_⟩)
+    ((sum_le_sum_of_subset_of_nonneg hb fun _ _ _ => abs_nonneg _).trans (hmass a))
+  · by_contra hlt
+    refine Finsupp.mem_support_iff.mp hy ?_
+    have h3 : ‖y‖ ≤ (2:ℝ) ^ a / 2 := by
+      rw [← Growth.radius_cast]
+      have : (2 * radius y : ℝ) ≤ 2 ^ a := by exact_mod_cast (not_le.mp hlt).le
+      linarith
+    rw [Ratio.wave_apply, Ratio.lap_zero ha4 h3, ite_self]
+  · have h3 := QuantumFieldTheory.SpinField.NonGaussian.Charge.Tail.radius_le.mpr (hb y hy)
+    rwa [show 2 ^ (a + 2) = 4 * 2 ^ a by rw [pow_add]; ring] at h3
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Far
 end

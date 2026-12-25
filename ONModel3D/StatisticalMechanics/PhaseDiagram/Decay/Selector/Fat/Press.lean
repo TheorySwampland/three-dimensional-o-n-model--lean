@@ -137,6 +137,27 @@ theorem ride_le (hg : ∀ i, 2 * q i ≤ g) {G : Finset Cell → Space → ℝ�
     rw [← sum_mul]
     exact mul_le_mul_left (kernel_ge hg v E y u) _
 
+theorem chain_bound {F : Space → ℝ≥0∞} {M e : ℝ≥0∞} (hM : ∀ u, F u ≤ M)
+    (hup : ∀ i y, ∫⁻ u, core_kernel g q x₀ i y u ≤ 1 + e) (l : List ι) (u : Space) :
+    chain volume (core_kernel g q x₀) l F u ≤ (1 + e) ^ l.length * M := by
+  induction l generalizing u with
+  | nil => simpa [chain] using hM u
+  | cons i l ih =>
+    refine (lintegral_mono fun u' => mul_le_mul_right (ih u') _).trans ?_
+    rw [lintegral_mul_const _ (measurable_core i u), List.length_cons, pow_succ', mul_assoc]
+    exact mul_le_mul_left (hup i u) _
+
+theorem chain_mul {F : Space → ℝ≥0∞} (hF : Measurable F) (c : ℝ≥0∞) (l : List ι) (u : Space) :
+    chain volume (core_kernel g q x₀) l (fun u => F u * c) u =
+      chain volume (core_kernel g q x₀) l F u * c := by
+  induction l generalizing u with
+  | nil => rfl
+  | cons i l ih =>
+    have hm : Measurable fun u' => core_kernel g q x₀ i u u' * chain volume (core_kernel g q x₀) l F u' :=
+      (measurable_core i u).mul (measurable_chain hF l)
+    rw [chain, chain, step, step, ← lintegral_mul_const _ hm]
+    exact lintegral_congr fun u' => by rw [ih, mul_assoc]
+
 omit [Fintype V] in
 theorem ride_ge (hg : ∀ i, 2 * q i ≤ g) {G : Finset Cell → Space → ℝ≥0∞} (hG : ∀ E, Measurable (G E))
     {F : Space → ℝ≥0∞} (hF : Measurable F) {M e η : ℝ≥0∞} (hM : ∀ u, F u ≤ M)
@@ -154,16 +175,7 @@ theorem ride_ge (hg : ∀ i, 2 * q i ≤ g) {G : Finset Cell → Space → ℝ�
     set C := chain volume (core_kernel g q x₀) (l.map s) F with hC
     have hCm : Measurable C := measurable_chain hF _
     have hCM (u : Space) : C u ≤ (1 + e) ^ l.length * M := by
-      have h1 : ∀ (l : List ι) (u : Space), chain volume (core_kernel g q x₀) l F u ≤
-          (1 + e) ^ l.length * M := fun l => by
-        induction l with
-        | nil => simpa [chain] using hM
-        | cons i l ih' =>
-          intro u
-          refine (lintegral_mono fun u' => mul_le_mul_right (ih' u') _).trans ?_
-          rw [lintegral_mul_const _ (measurable_core i u), List.length_cons, pow_succ', mul_assoc]
-          exact mul_le_mul_left (hup i u) _
-      simpa using h1 (l.map s) u
+      simpa using chain_bound hM hup (l.map s) u
     set err := (l.length : ℝ≥0∞) * (η * ((1 + e) ^ l.length * M)) with herr
     have hstep (x : Cell) (hx : x ∈ (field g q s x₀ v).filter (clear E)) (u : Space) :
         C u ≤ ride g (field g q s x₀) (rate q s) G l (insert x E) u + err :=

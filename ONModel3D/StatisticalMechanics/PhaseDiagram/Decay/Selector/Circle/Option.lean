@@ -17,40 +17,42 @@ open Graph.Bridge
 variable {I E ι : Type} [Fintype I] [Fintype E] [DecidableEq I] [Fintype ι] [LinearOrder ι]
   {N : ℕ+} {i j : Fin N} {u v : E → I} {J : E → ℝ} {S : Finset ι}
 
-/-- One label at every site and a second one at the sites of `S`. -/
-def seats (S : Finset ι) : Finset (ι ×ₗ Bool) :=
-  Finset.univ.filter fun p => (ofLex p).2 = false ∨ (ofLex p).1 ∈ S
+/-- One label at the sites of `s` and a second one at the sites of `S`. -/
+def seats (s S : Finset ι) : Finset (ι ×ₗ Bool) :=
+  Finset.univ.filter fun p => (ofLex p).1 ∈ if (ofLex p).2 then S else s
 
-theorem prod_seats {M : Type} [CommMonoid M] (S : Finset ι) (g : ι → M) :
-    ∏ p ∈ seats S, g (ofLex p).1 = (∏ k, g k) * ∏ k ∈ S, g k := by
-  have h1 : ∏ p ∈ seats S, g (ofLex p).1 =
-      ∏ p : ι × Bool, if p.2 = false ∨ p.1 ∈ S then g p.1 else 1 := by
+theorem prod_seats {M : Type} [CommMonoid M] (s S : Finset ι) (g : ι → M) :
+    ∏ p ∈ seats s S, g (ofLex p).1 = (∏ k ∈ s, g k) * ∏ k ∈ S, g k := by
+  have h1 : ∏ p ∈ seats s S, g (ofLex p).1 =
+      ∏ p : ι × Bool, if p.1 ∈ (if p.2 then S else s) then g p.1 else 1 := by
     rw [seats, Finset.prod_filter]
     exact Fintype.prod_equiv ofLex _ _ fun p => rfl
   rw [h1, Fintype.prod_prod_type]
-  simp only [Fintype.prod_bool, Bool.true_eq_false, false_or, true_or, ite_true]
-  rw [Finset.prod_mul_distrib, Finset.prod_ite_mem, Finset.univ_inter, mul_comm]
+  simp only [Fintype.prod_bool, ite_true, Bool.false_eq_true, ite_false]
+  rw [Finset.prod_mul_distrib, Finset.prod_ite_mem, Finset.prod_ite_mem, Finset.univ_inter,
+    Finset.univ_inter, mul_comm]
 
-theorem card_seats (S : Finset ι) : (seats S).card = Fintype.card ι + S.card := by
-  have h := prod_seats S fun _ => (2 : ℕ)
-  rw [Finset.prod_const, Finset.prod_const, Finset.prod_const, ← pow_add, Finset.card_univ] at h
+theorem card_seats (s S : Finset ι) : (seats s S).card = s.card + S.card := by
+  have h := prod_seats s S fun _ => (2 : ℕ)
+  rw [Finset.prod_const, Finset.prod_const, Finset.prod_const, ← pow_add] at h
   exact Nat.pow_right_injective le_rfl h
 
-/-- The mean of one label at every site and a second one at the sites of `S`. -/
+/-- The mean of one label at the sites of `s` and a second one at the sites of `S`. -/
 def pack (u v : E → I) {J : E → ℝ} (hJ : ∀ e, 0 ≤ J e) (i j : Fin N) (r : ι → ι → ℝ) (x : ι → I)
-    (S : Finset ι) : ℝ :=
-  wire u v hJ i j (fun p q : ι ×ₗ Bool => r (ofLex p).1 (ofLex q).1) (fun p => x (ofLex p).1) (seats S)
+    (s S : Finset ι) : ℝ :=
+  wire u v hJ i j (fun p q : ι ×ₗ Bool => r (ofLex p).1 (ofLex q).1) (fun p => x (ofLex p).1)
+    (seats s S)
 
 theorem mom_pack (h : i ≠ j) (hJ : ∀ e, 0 ≤ J e) {r : ι → ι → ℝ} {w : ι → Fin N → ℂ}
-    (hw : ∀ k l, w k ⬝ᵥ w l = (r k l : ℂ)) (x : ι → I) (S : Finset ι) :
-    mom u v J (legs w x Finset.univ * legs w x S) 1 = (pack u v hJ i j r x S : ℂ) := by
+    (hw : ∀ k l, w k ⬝ᵥ w l = (r k l : ℂ)) (x : ι → I) (s S : Finset ι) :
+    mom u v J (legs w x s * legs w x S) 1 = (pack u v hJ i j r x s S : ℂ) := by
   rw [pack, ← mom_legs (w := fun p : ι ×ₗ Bool => w (ofLex p).1) h hJ fun p q => hw _ _]
   refine congrArg (fun F => mom u v J F 1) ?_
-  exact (prod_seats S fun k => leg (w k) (x k)).symm
+  exact (prod_seats s S fun k => leg (w k) (x k)).symm
 
 theorem pack_univ (h : i ≠ j) (hJ : ∀ e, 0 ≤ J e) {r : ι → ι → ℝ} {w : ι → Fin N → ℂ}
     (hw : ∀ k l, w k ⬝ᵥ w l = (r k l : ℂ)) (x : ι → I) :
-    mom u v J (pairs w x Finset.univ) 1 = (pack u v hJ i j r x Finset.univ : ℂ) := by
+    mom u v J (pairs w x Finset.univ) 1 = (pack u v hJ i j r x Finset.univ Finset.univ : ℂ) := by
   rw [← mom_pack h hJ hw]
   refine congrArg (fun F => mom u v J F 1) ?_
   simp only [pairs, legs, sq, Finset.prod_mul_distrib]
@@ -79,13 +81,13 @@ open Polynomial in
 theorem pack_le (h : i ≠ j) (hJ : ∀ e, 0 ≤ J e) {f : ι → Fin N → ℝ}
     (hf : ∀ k, ∑ a ∈ Finset.univ.erase i, f k a ^ 2 ≤ 1) (x : ι → I) {c : ι → ℝ} (hc : ∀ k, 0 < c k)
     {a : ℕ} (ha : 1 ≤ a) (hι : Fintype.card ι = 2 * a)
-    (h0 : 0 < pack u v hJ i j (fun k l => skew i (f k) (f l)) x ∅) :
-    (∏ k, c k) * pack u v hJ i j (fun k l => skew i (f k) (f l)) x Finset.univ /
-        pack u v hJ i j (fun k l => skew i (f k) (f l)) x ∅ ≤
+    (h0 : 0 < pack u v hJ i j (fun k l => skew i (f k) (f l)) x Finset.univ ∅) :
+    (∏ k, c k) * pack u v hJ i j (fun k l => skew i (f k) (f l)) x Finset.univ Finset.univ /
+        pack u v hJ i j (fun k l => skew i (f k) (f l)) x Finset.univ ∅ ≤
       ((∑ S ∈ Finset.univ.powersetCard 2, (∏ k ∈ S, c k) *
-        pack u v hJ i j (fun k l => skew i (f k) (f l)) x S) /
-          (a * pack u v hJ i j (fun k l => skew i (f k) (f l)) x ∅)) ^ a := by
-  set W := pack u v hJ i j (fun k l => skew i (f k) (f l)) x with hW
+        pack u v hJ i j (fun k l => skew i (f k) (f l)) x Finset.univ S) /
+          (a * pack u v hJ i j (fun k l => skew i (f k) (f l)) x Finset.univ ∅)) ^ a := by
+  set W := pack u v hJ i j (fun k l => skew i (f k) (f l)) x Finset.univ with hW
   have hn (S : Finset ι) : 0 ≤ (∏ k ∈ S, c k) * W S := mul_nonneg
     (Finset.prod_nonneg fun k _ => (hc k).le) (wire_nonneg h hJ (fun _ _ => (skew_bounds (hf _)
       (hf _)).1) _ _)
@@ -116,8 +118,8 @@ theorem pack_le (h : i ≠ j) (hJ : ∀ e, 0 ≤ J e) {f : ι → Fin N → ℝ}
       rw [map_mul, aeval_C, map_pow, aeval_X, ← pow_mul, show 2 * (S.card / 2) = S.card by omega,
         mul_comm]
       simp [hW]
-    · have h4 : pack u v hJ i j (fun k l => skew i (f k) (f l)) x S = 0 := wire_odd hJ _ _ (by
-        rw [card_seats, hι]
+    · have h4 : pack u v hJ i j (fun k l => skew i (f k) (f l)) x Finset.univ S = 0 := wire_odd hJ _ _ (by
+        rw [card_seats, Finset.card_univ, hι]
         exact (even_two_mul a).add_odd (Nat.not_even_iff_odd.mp hS))
       rw [h4]
       simp

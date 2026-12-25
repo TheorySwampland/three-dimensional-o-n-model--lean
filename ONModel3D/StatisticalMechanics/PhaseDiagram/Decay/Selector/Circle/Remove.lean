@@ -43,36 +43,40 @@ theorem lace_null [DecidableEq ι] {f : ι → Fin N → ℝ} (S : Finset ι) (�
       ((∏ v ∈ S, skew i (f v) (f (σ v)) : ℝ) : ℂ) := by
   simp only [lace, null_dot, Complex.ofReal_prod]
 
-omit [DecidableEq I] [LinearOrder ι] [Fintype ι] in
+omit [DecidableEq I] in
 /-- The squares of the coordinates of one spin add up to one. -/
-theorem mom_split [DecidableEq ι] (w : ι → Fin N → ℂ) (x : ι → I) (hk : k ∉ S) :
-    mom u v J (pairs w x S) 1 =
-      ∑ a : Fin N, mom u v J (pairs (update w k (Pi.single a 1)) x (insert k S)) 1 := by
+theorem mom_colours (F : Field I N) (y : I) :
+    mom u v J F 1 = ∑ a : Fin N, mom u v J (leg (Pi.single a 1) y ^ 2 * F) 1 := by
   simp only [mom_one]
   rw [← Graph.Source.average_sum _ fun a _ => ?_]
   · refine congrArg _ (funext fun σ => ?_)
-    have h1 (a : Fin N) : pairs (update w k (Pi.single a 1)) x (insert k S) =
-        leg (Pi.single a 1) (x k) ^ 2 * pairs w x S := by
-      rw [pairs, Finset.prod_insert hk, update_self]
-      refine congrArg _ (Finset.prod_congr rfl fun l hl => ?_)
-      have h' : l ≠ k := fun h => hk (h ▸ hl)
-      rw [update_of_ne h']
-    have h2 (a : Fin N) (b : I) : MvPolynomial.eval (fun p : I × Fin N => ((σ p.1).val p.2 : ℂ))
-        (leg (Pi.single a 1) b) = ((σ b).val a : ℂ) := by
+    have h2 (a : Fin N) : MvPolynomial.eval (fun p : I × Fin N => ((σ p.1).val p.2 : ℂ))
+        (leg (Pi.single a 1) y) = ((σ y).val a : ℂ) := by
       simp only [leg, map_sum, map_mul, MvPolynomial.eval_C, MvPolynomial.eval_X, Pi.single_apply,
         ite_mul, one_mul, zero_mul]
       rw [Finset.sum_ite_eq' Finset.univ a, ite_eq_left (Finset.mem_univ a)]
-    simp only [h1, map_mul, map_pow, h2]
+    simp only [map_mul, map_pow, h2]
     rw [← Finset.sum_mul]
-    have h3 : ∑ a, ((σ (x k)).val a) ^ 2 = (1 : ℝ) := by
-      have h4 := EuclideanSpace.real_norm_sq_eq (σ (x k)).val
-      rw [show ‖(σ (x k)).val‖ = 1 from by simp] at h4
+    have h3 : ∑ a, ((σ y).val a) ^ 2 = (1 : ℝ) := by
+      have h4 := EuclideanSpace.real_norm_sq_eq (σ y).val
+      rw [show ‖(σ y).val‖ = 1 from by simp] at h4
       simpa using h4.symm
-    rw [show ∑ a, (((σ (x k)).val a : ℂ)) ^ 2 = ((∑ a, ((σ (x k)).val a) ^ 2 : ℝ) : ℂ) by
+    rw [show ∑ a, (((σ y).val a : ℂ)) ^ 2 = ((∑ a, ((σ y).val a) ^ 2 : ℝ) : ℂ) by
       push_cast; rfl, h3, Complex.ofReal_one, one_mul]
-  · have h := continuous_mean (pairs (update w k (Pi.single a 1)) x (insert k S) : Field I N) 1
+  · have h := continuous_mean (leg (Pi.single a 1) y ^ 2 * F : Field I N) 1
     refine h.congr fun σ => congrArg (fun e => MvPolynomial.eval e _) (funext fun p => ?_)
     simp [spot]
+
+omit [DecidableEq I] [LinearOrder ι] [Fintype ι] in
+theorem mom_split [DecidableEq ι] (w : ι → Fin N → ℂ) (x : ι → I) (hk : k ∉ S) :
+    mom u v J (pairs w x S) 1 =
+      ∑ a : Fin N, mom u v J (pairs (update w k (Pi.single a 1)) x (insert k S)) 1 := by
+  rw [mom_colours _ (x k)]
+  refine Finset.sum_congr rfl fun a _ => congrArg (fun F => mom u v J F 1) ?_
+  rw [pairs, pairs, Finset.prod_insert hk, update_self]
+  refine congrArg _ (Finset.prod_congr rfl fun l hl => ?_)
+  have h' : l ≠ k := fun h => hk (h ▸ hl)
+  rw [update_of_ne h']
 
 omit [LinearOrder ι] in
 /-- The value of the two steps through a label of the colour `c`. -/
