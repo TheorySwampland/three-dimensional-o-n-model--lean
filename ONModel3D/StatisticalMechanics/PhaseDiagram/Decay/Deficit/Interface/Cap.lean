@@ -17,15 +17,6 @@ namespace Report
 
 variable {V Ω : Type} [MeasurableSpace Ω] {K : ℕ}
 
-/-- The density of a kept event while the report `k` is revealed in small steps. The position
-`t` runs from zero, before the report, to one of the signs. -/
-def Protocol.partway (P : Protocol V K) (q : V → Ω → ℝ) (G : Record K → Ω → ℝ) (k : Fin K)
-    (t : ℝ) (ξ : Record K) (ω : Ω) : ℝ :=
-  ((1+t)/2 * (1 + P.gain k ξ * q (P.site k) ω) *
-      P.ahead q (k.val+1) G (Function.update ξ k true) ω +
-    (1-t)/2 * (1 - P.gain k ξ * q (P.site k) ω) *
-      P.ahead q (k.val+1) G (Function.update ξ k false) ω) / 2
-
 /-- The part of a decreasing weight which is lost at the step `k`, seen after the step. -/
 def Protocol.lossMean (P : Protocol V K) (q : V → Ω → ℝ) (μ : Measure Ω) (g : ℕ → Record K → Ω → ℝ)
     (G : Record K → Ω → ℝ) (k : Fin K) (F : Ω → ℝ) (ξ : Record K) : ℝ :=
@@ -75,7 +66,7 @@ def Cap (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) : Prop :=
         Report.Keeping P q 𝒯.pass g →
         (P.total q μ fun ξ σ => 1 - g K ξ σ) ≤ Real.exp (-((n:ℝ)^κ)^β) →
         let G := g K
-        let E := fun (l : Fin K) (t : ℝ) (ξ : Report.Record K) => denseMean P q μ l ξ (P.partway q G l t ξ)
+        let E := fun (l : ℕ) (ξ : Report.Record K) => denseMean P q μ l ξ (P.ahead q l G ξ)
         ∀ v : I → ℝ, (∀ b, (𝒯.order b : ℝ) ^ (-0.03 : ℝ) ≤ v b ∧ v b ≤ 1) →
         ∃ (piece : I → Fin K → Report.Record K → ℕ) (bad : Report.Record K → ℝ),
           (∀ b l, Report.Known l.val (piece b l)) ∧ (∀ b l l' ξ, l ≤ l' → piece b l ξ ≤ piece b l' ξ) ∧
@@ -84,14 +75,15 @@ def Cap (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) : Prop :=
           ∀ ξ, bad ξ = 0 → ∀ b, ∀ (e : Fin (𝒯.order b)) (t₀ : ℤ) (u : ℝ), 1/R ≤ u → u ≤ 1 → ∀ w : ℕ,
             let active := fun l : Fin K => 𝒯.start b ≤ l ∧ l ≤ 𝒯.stop b ∧ piece b l ξ = w ∧
               ∀ l', 𝒯.start b ≤ l' → l' ≤ l → 1/2 ≤ P.cond q μ l' G ξ ∧
-                ∀ t : ℝ, -1 ≤ t → t ≤ 1 → LowSmall (E l' t ξ) Q (𝒯.mirror b) R (𝒯.order b) A
+                LowSmall (E l' ξ) Q (𝒯.mirror b) R (𝒯.order b) A
             let bound := (𝒯.order b : ℝ) ^ (-(0.03 * (𝒯.order b : ℝ))) * u ^ (1/1000 : ℝ)
-            (∃ M, Schatten.norm (7/2) M ^ (1/2 : ℝ) ≤ bound ∧ ∀ l, active l → ∀ t : ℝ, -1 ≤ t → t ≤ 1 →
+            (∃ M, Schatten.norm (7/2) M ^ (1/2 : ℝ) ≤ bound ∧ ∀ l, active l →
               Schatten.Below (gram (fun F => P.cond q μ l (fun ξ' σ => 𝒯.pass b ξ' σ * F σ) ξ)
-                (groupTable A L R (v b) (𝒯.mirror b) Q (E l t ξ) e (band S t₀ u R))) M) ∧
-            Schatten.norm (7/2) (∑ l : Fin K, if active l then
+                (groupTable A L R (v b) (𝒯.mirror b) Q (E l ξ) e (band S t₀ u R))) M) ∧
+            Schatten.norm (7/2) (∑ l : Fin K, if active l ∧ 1/2 ≤ P.cond q μ (l.val+1) G ξ ∧
+                LowSmall (E (l.val+1) ξ) Q (𝒯.mirror b) R (𝒯.order b) A then
               gram (fun F => P.lossMean q μ g G l F ξ) (groupTable A L R (v b) (𝒯.mirror b) Q
-                (denseMean P q μ (l.val+1) ξ (P.ahead q (l.val+1) G ξ)) e (band S t₀ u R)) else 0) ^
+                (E (l.val+1) ξ) e (band S t₀ u R)) else 0) ^
                   (1/2 : ℝ) ≤ bound
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit

@@ -186,34 +186,38 @@ def partedBound (c : ℕ → ℝ) (J : Type) [Fintype J] [DecidableEq J] : ℝ :
 theorem partedBound_nonneg (c : ℕ → ℝ) : 0 ≤ partedBound c J :=
   sum_nonneg fun _ _ => sum_nonneg fun _ _ => abs_nonneg _
 
+omit [Fintype J] in
+/-- The remainder after the second order is the sum over the partitions with at least three parts. -/
+theorem parted_rest (c : ℕ → ℝ) {m : Series J ℝ} (h0 : m ∅ = 0) (B : Finset J) : (parted c m -
+    (const (c 0) + const (c 1) * m + const (c 2 / 2) * (m * m)) : Series J ℝ) B =
+      ∑ π : Finpartition B, (if 3 ≤ #π.parts then c #π.parts else 0) * ∏ A ∈ π.parts, m A := by
+  have h3 := congrFun (parted_zero m) B
+  have h4 := congrFun (parted_one h0) B
+  have h5 := parted_two h0 B
+  rw [Series.sub_apply, Series.add_apply, Series.add_apply, const_mul_apply, const_mul_apply,
+    ← mul_one (const (c 0)), const_mul_apply, ← h3, ← h5]
+  rw [← h4]
+  rw [div_mul_eq_mul_div, mul_left_comm, mul_div_cancel_left₀ _ two_ne_zero]
+  simp only [parted, mul_sum]
+  rw [← sum_add_distrib, ← sum_add_distrib, ← sum_sub_distrib]
+  refine sum_congr rfl fun π _ => ?_
+  generalize #π.parts = k
+  generalize ∏ A ∈ π.parts, m A = P
+  rcases (by omega : k = 0 ∨ k = 1 ∨ k = 2 ∨ 3 ≤ k) with rfl | rfl | rfl | hk
+  · simp
+  · simp
+  · simp
+  · have a0 : k ≠ 0 := by omega
+    have a1 : k ≠ 1 := by omega
+    have a2 : k ≠ 2 := by omega
+    simp [hk, a0, a1, a2]
+
 /-- The expansion to the second order. -/
 theorem parted_expand (c : ℕ → ℝ) {m : Series J ℝ} (h0 : m ∅ = 0) {M : ℝ} (hM : 1 ≤ M)
     (h1 : ell m ≤ M) :
     ell (parted c m - (const (c 0) + const (c 1) * m + const (c 2 / 2) * (m * m))) ≤
       partedBound c J * (M ^ Fintype.card J * ell m ^ 3) := by
-  have h2 (B : Finset J) : (parted c m -
-      (const (c 0) + const (c 1) * m + const (c 2 / 2) * (m * m)) : Series J ℝ) B =
-        ∑ π : Finpartition B, (if 3 ≤ #π.parts then c #π.parts else 0) * ∏ A ∈ π.parts, m A := by
-    have h3 := congrFun (parted_zero m) B
-    have h4 := congrFun (parted_one h0) B
-    have h5 := parted_two h0 B
-    rw [Series.sub_apply, Series.add_apply, Series.add_apply, const_mul_apply, const_mul_apply,
-      ← mul_one (const (c 0)), const_mul_apply, ← h3, ← h5]
-    rw [← h4]
-    rw [div_mul_eq_mul_div, mul_left_comm, mul_div_cancel_left₀ _ two_ne_zero]
-    simp only [parted, mul_sum]
-    rw [← sum_add_distrib, ← sum_add_distrib, ← sum_sub_distrib]
-    refine sum_congr rfl fun π _ => ?_
-    generalize #π.parts = k
-    generalize ∏ A ∈ π.parts, m A = P
-    rcases (by omega : k = 0 ∨ k = 1 ∨ k = 2 ∨ 3 ≤ k) with rfl | rfl | rfl | hk
-    · simp
-    · simp
-    · simp
-    · have a0 : k ≠ 0 := by omega
-      have a1 : k ≠ 1 := by omega
-      have a2 : k ≠ 2 := by omega
-      simp [hk, a0, a1, a2]
+  have h2 := parted_rest c h0
   rw [ell, partedBound, sum_mul]
   refine sum_le_sum fun B _ => ?_
   rw [h2, sum_mul]

@@ -46,18 +46,15 @@ theorem layer_room {M R ε : ℝ} (hM : 1 < M) (hR : 1 ≤ R) (hε0 : 0 ≤ ε) 
     nlinarith [mul_pos (sub_pos.mpr hε1) (neg_pos.mpr (not_le.mp hn))]
   nlinarith
 
-/-- rankgraph.md (3). The number `N` bounds the vertices, `c` is the number of contractions,
-`r` is the rank of the small rows. The layers satisfy the rank bound of the partners. -/
-theorem layer_charge {M R ρ ε N : ℝ} {e J : ℕ} (hM : 1 < M) (hR : 1 ≤ R) (hρ0 : 0 ≤ ρ)
+/-- The rank integral pays for arbitrary numbers `a j` of the layers below a fixed fraction of the
+rank, for the differences of the contractions and for their integral. -/
+theorem layer_charge_free {M R ρ ε N : ℝ} {e J : ℕ} (hM : 1 < M) (hR : 1 ≤ R) (hρ0 : 0 ≤ ρ)
     (hρ : ρ ≤ 1.0001) (hε0 : 0 ≤ ε) (hε : ε ≤ 1/10^6) (he : 1 ≤ e) (he' : e ≤ 11)
     {r c : ℝ → ℝ} (hr : Monotone r) (hc : Monotone c) (hc0 : ∀ w, 0 ≤ c w) (hcr : ∀ w, 3 * c w ≤ r w)
-    (hrN : ∀ w, r w ≤ 3 * N) {g b h : ℕ → ℝ} (hb : ∀ j ∈ Finset.Icc 1 J, 0 ≤ b j)
-    (hh : ∀ j ∈ Finset.Icc 1 J, 0 ≤ h j) (hJ : ∀ j ∈ Finset.Icc 1 J, upper M R ε e j ≤ R)
-    (hg : ∀ j ∈ Finset.Icc 1 J, 3 * g j ≤ c (lower M j))
-    (hrank : ∀ j ∈ Finset.Icc 1 J, 3 * c (lower M j) + (2 + 1/200) * b j + (1 + 1/10) * h j ≤
-      r (upper M R ε e j)) :
-    Real.log M * ∑ j ∈ Finset.Icc 1 J, (2 * ρ * (c (lower M j) + g j + b j +
-        2 * (c (upper M R ε e j) - c (lower M j))) + ρ * h j) + 2 * ε * ∫ w in (1:ℝ)..R, c w / w ≤
+    (hrN : ∀ w, r w ≤ 3 * N) {a : ℕ → ℝ} (hJ : ∀ j ∈ Finset.Icc 1 J, upper M R ε e j ≤ R)
+    (ha : ∀ j ∈ Finset.Icc 1 J, a j ≤ 0.9977 * r (upper M R ε e j)) :
+    Real.log M * ∑ j ∈ Finset.Icc 1 J, (a j + 4 * ρ * (c (upper M R ε e j) - c (lower M j))) +
+        2 * ε * ∫ w in (1:ℝ)..R, c w / w ≤
       (1 - 1/10^4) * (∫ w in (1:ℝ)..R, r w / w) + 100 * N * Real.log M := by
   have ht : 0 < Real.log M := Real.log_pos hM
   have hT : 0 ≤ Real.log R := Real.log_nonneg hR
@@ -86,24 +83,12 @@ theorem layer_charge {M R ρ ε N : ℝ} {e J : ℕ} (hM : 1 < M) (hR : 1 ≤ R)
     (Nat.cast_nonneg (α := ℝ) e) hroom
   have S2 := difference_sum_le hc' (fun x => hc0 _) (B := N) (fun x => by linarith [hcr (Real.exp x), hrN (Real.exp x)])
     ht hε0 hε1 (Nat.cast_nonneg (α := ℝ) e) hJ0 hroom
-  have hterm : ∀ j ∈ Finset.Icc 1 J, t * (2 * ρ * (c (lower M j) + g j + b j +
-      2 * (c (upper M R ε e j) - c (lower M j))) + ρ * h j) ≤
+  have hterm : ∀ j ∈ Finset.Icc 1 J, t * (a j + 4 * ρ * (c (upper M R ε e j) - c (lower M j))) ≤
       0.9977 * (t * r (Real.exp (e*t + ε*T + (1-ε)*(j*t)))) +
       4 * ρ * (t * (c (Real.exp (e*t + ε*T + (1-ε)*(j*t))) - c (Real.exp (((j:ℝ)-1)*t)))) := by
     intro j hj
     rw [← upper_eq hM hR, ← lower_eq hM (Finset.mem_Icc.mp hj).1]
-    have h1 := hrank j hj
-    have h2 := hg j hj
-    have h3 := hb j hj
-    have h4 := hh j hj
-    have h5 := hc0 (lower M j)
-    have hu : 2 * ρ * (c (lower M j) + g j + b j) + ρ * h j ≤ 0.9977 * r (upper M R ε e j) := by
-      have e1 : ρ * (3 * g j) ≤ ρ * c (lower M j) := mul_le_mul_of_nonneg_left h2 hρ0
-      have e2 : ρ * c (lower M j) ≤ 1.0001 * c (lower M j) := mul_le_mul_of_nonneg_right hρ h5
-      have e3 : ρ * b j ≤ 1.0001 * b j := mul_le_mul_of_nonneg_right hρ h3
-      have e4 : ρ * h j ≤ 1.0001 * h j := mul_le_mul_of_nonneg_right hρ h4
-      linarith
-    have := mul_le_mul_of_nonneg_left hu ht.le
+    have := mul_le_mul_of_nonneg_left (ha j hj) ht.le
     linarith
   rw [Finset.mul_sum]
   refine (add_le_add_left (Finset.sum_le_sum hterm) _).trans ?_
@@ -132,6 +117,34 @@ theorem layer_charge {M R ρ ε N : ℝ} {e J : ℕ} (hM : 1 < M) (hR : 1 ≤ R)
     mul_le_mul_of_nonneg_right (by linarith) hD0
   have b5 := mul_le_mul_of_nonneg_left (S1.trans b1) (by norm_num : (0:ℝ) ≤ 0.9977)
   linarith
+
+/-- rankgraph.md (3). The number `N` bounds the vertices, `c` is the number of contractions,
+`r` is the rank of the small rows. The layers satisfy the rank bound of the partners. -/
+theorem layer_charge {M R ρ ε N : ℝ} {e J : ℕ} (hM : 1 < M) (hR : 1 ≤ R) (hρ0 : 0 ≤ ρ)
+    (hρ : ρ ≤ 1.0001) (hε0 : 0 ≤ ε) (hε : ε ≤ 1/10^6) (he : 1 ≤ e) (he' : e ≤ 11)
+    {r c : ℝ → ℝ} (hr : Monotone r) (hc : Monotone c) (hc0 : ∀ w, 0 ≤ c w) (hcr : ∀ w, 3 * c w ≤ r w)
+    (hrN : ∀ w, r w ≤ 3 * N) {g b h : ℕ → ℝ} (hb : ∀ j ∈ Finset.Icc 1 J, 0 ≤ b j)
+    (hh : ∀ j ∈ Finset.Icc 1 J, 0 ≤ h j) (hJ : ∀ j ∈ Finset.Icc 1 J, upper M R ε e j ≤ R)
+    (hg : ∀ j ∈ Finset.Icc 1 J, 3 * g j ≤ c (lower M j))
+    (hrank : ∀ j ∈ Finset.Icc 1 J, 3 * c (lower M j) + (2 + 1/200) * b j + (1 + 1/10) * h j ≤
+      r (upper M R ε e j)) :
+    Real.log M * ∑ j ∈ Finset.Icc 1 J, (2 * ρ * (c (lower M j) + g j + b j +
+        2 * (c (upper M R ε e j) - c (lower M j))) + ρ * h j) + 2 * ε * ∫ w in (1:ℝ)..R, c w / w ≤
+      (1 - 1/10^4) * (∫ w in (1:ℝ)..R, r w / w) + 100 * N * Real.log M := by
+  refine le_of_eq_of_le ?_ (layer_charge_free hM hR hρ0 hρ hε0 hε he he' hr hc hc0 hcr hrN
+    (a := fun j => 2 * ρ * (c (lower M j) + g j + b j) + ρ * h j) hJ fun j hj => ?_)
+  · congr 2
+    exact Finset.sum_congr rfl fun j _ => by ring
+  · have h1 := hrank j hj
+    have h2 := hg j hj
+    have h3 := hb j hj
+    have h4 := hh j hj
+    have h5 := hc0 (lower M j)
+    have e1 : ρ * (3 * g j) ≤ ρ * c (lower M j) := mul_le_mul_of_nonneg_left h2 hρ0
+    have e2 : ρ * c (lower M j) ≤ 1.0001 * c (lower M j) := mul_le_mul_of_nonneg_right hρ h5
+    have e3 : ρ * b j ≤ 1.0001 * b j := mul_le_mul_of_nonneg_right hρ h3
+    have e4 : ρ * h j ≤ 1.0001 * h j := mul_le_mul_of_nonneg_right hρ h4
+    linarith
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Table.Layer
 end
