@@ -18,7 +18,7 @@ theorem sine_le {Ω : Type*} [MeasurableSpace Ω] [TopologicalSpace Ω] [Compact
     [OpensMeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {X : Ω → ℝ} {Ψ : Ω → ℂ}
     (hX : Continuous X) (hΨ : Continuous Ψ) (hi : ∀ k : ℕ, Integrable (fun ω => X ω ^ k * (Ψ ω).re) μ)
     {s d : ℝ} (hs : 0 ≤ s) (hd : ∀ n : ℕ, s ^ (2 * n + 1) / (2 * n + 1).factorial *
-      ‖∫ ω, (X ω : ℂ) ^ (2 * n + 1) * Ψ ω ∂μ‖ ≤ d * (1 / 4) ^ n) :
+      |∫ ω, X ω ^ (2 * n + 1) * (Ψ ω).re ∂μ| ≤ d * (1 / 4) ^ n) :
     |∫ ω, Real.sin (s * X ω) * (Ψ ω).re ∂μ| ≤ 4 / 3 * d := by
   obtain ⟨C, hC⟩ := isCompact_univ.exists_bound_of_continuousOn hX.continuousOn
   obtain ⟨D, hD⟩ := isCompact_univ.exists_bound_of_continuousOn hΨ.continuousOn
@@ -57,19 +57,9 @@ theorem sine_le {Ω : Type*} [MeasurableSpace Ω] [TopologicalSpace Ω] [Compact
   simp only [he] at hs1
   have hterm (n : ℕ) : ‖∫ ω, F n ω ∂μ‖ ≤ d * (1 / 4) ^ n := by
     refine le_trans ?_ (hd n)
-    have e1 : ∫ ω, X ω ^ (2 * n + 1) * (Ψ ω).re ∂μ =
-        (∫ ω, (X ω : ℂ) ^ (2 * n + 1) * Ψ ω ∂μ).re := by
-      by_cases hc : Integrable (fun ω => (X ω : ℂ) ^ (2 * n + 1) * Ψ ω) μ
-      · refine Eq.trans ?_ (integral_re hc)
-        refine integral_congr_ae (.of_forall fun ω => ?_)
-        simp only [RCLike.re_to_complex]
-        rw [← Complex.ofReal_pow, Complex.re_ofReal_mul]
-      · exact absurd (((Complex.continuous_ofReal.comp hX).pow _).mul hΨ |>.integrable_of_hasCompactSupport
-          (.of_compactSpace _)) hc
     simp only [F]
-    rw [integral_const_mul, e1, norm_mul, norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul,
-      Real.norm_of_nonneg (by positivity)]
-    exact mul_le_mul_of_nonneg_left (Complex.abs_re_le_norm _) (by positivity)
+    rw [integral_const_mul, norm_mul, norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul,
+      Real.norm_of_nonneg (by positivity), Real.norm_eq_abs]
   have hg : HasSum (fun n : ℕ => d * (1 / 4 : ℝ) ^ n) (d * (1 - 1 / 4)⁻¹) :=
     (hasSum_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left d
   rw [← Real.norm_eq_abs, ← hs1.tsum_eq]

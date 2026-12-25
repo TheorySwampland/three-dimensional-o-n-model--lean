@@ -130,12 +130,16 @@ theorem double_relative (h : BoundaryState β ν) (hij : i ≠ j) (m : ℕ) :
   rw [relative, div_pow, mul_pow, Real.sq_sqrt two_pos.le]
   field_simp
 
-/-- reconnect/backward.md (2), (3) from its four inputs. -/
-theorem inward (hN : 3 ≤ N.val) (h : BoundaryState β ν) (hij : i ≠ j)
+/-- reconnect/backward.md (2), (3) from its four inputs, for a fixed bound `δ` of the change of
+the second charge. -/
+theorem inward_at (hN : 3 ≤ N.val) (h : BoundaryState β ν) (hij : i ≠ j)
     (hn : Ratio.Far.Newtonian i j ν) (ha : 0 < a) (hab : a < b) {I : ℕ → Finset Site}
     (hI : Patch i j ν a b I) :
-    ∃ C₀, ∀ C, C₀ ≤ C → ∀ θ : ℝ, 0 < θ → Marked i j ν a b C θ I → Second i j ν a b C θ →
-      SixLabel i j ν a b C → Combine.Inward i j ν a b C := by
+    ∃ C₀, ∀ C, C₀ ≤ C → ∀ θ : ℝ, 0 < θ → ∀ δ : ℝ, Within i j ν δ (IsMarked i j ν a b C θ (1 / 6) I) →
+      Within i j ν δ (IsSecond i j ν a b C θ) →
+      (∃ ρ : ℝ, 1 < ρ ∧ ρ < 3 / 2 ∧ ∃ K : ℝ, Within i j ν δ (IsSix i j ν a b C ρ K)) →
+      ∃ K : ℝ, 0 < K ∧ Within i j ν δ fun m n =>
+        floor i j ν a b C m ≤ K * floor i j ν a b C n := by
   have hb : 0 < b := ha.trans hab
   obtain ⟨l, hi, hj⟩ : ∃ l : Fin N, l ≠ i ∧ l ≠ j := by
     obtain ⟨l, hl⟩ := exists_mem_notMem_of_card_lt_card (s := {i, j}) (t := univ)
@@ -145,11 +149,11 @@ theorem inward (hN : 3 ≤ N.val) (h : BoundaryState β ν) (hij : i ≠ j)
   obtain ⟨C₁, hC₁, hex⟩ := Combine.exists_shell h hij hn ha hab
   obtain ⟨_s₀, H₁, _hs₀, hH₁, hsize⟩ := shell_size h hij hn ha hab
   obtain ⟨s, e, hs, he, hI⟩ := hI
-  refine ⟨max C₁ (8 * b / s), fun C hC θ hθ hD hA hK => ?_⟩
+  refine ⟨max C₁ (8 * b / s), fun C hC θ hθ δ hD hA hK => ?_⟩
   obtain ⟨ρ, hρ, hρ', K, hK⟩ := hK
   obtain ⟨H₂, hH₂, hsum⟩ := ratio_sum (α := 2 * ρ) (by linarith) (by linarith)
   obtain ⟨M₁, n₁, hresp⟩ := response_le (C := C) h hij hn ha
-  obtain ⟨δ, hδ, κ, hκ, M, n₀, hpair⟩ := (((hD (1 / 6) (by norm_num)).and hA).and hK)
+  obtain ⟨κ, hκ, M, n₀, hpair⟩ := (hD.and hA).and hK
   obtain ⟨n₂, hlate⟩ := eventually_atTop.mp (hsize.and hI)
   have ht : Tendsto (fun n : ℕ => 2 ^ n) atTop atTop := tendsto_pow_atTop_atTop_of_one_lt one_lt_two
   obtain ⟨n₃, hsh⟩ := eventually_atTop.mp (ht.eventually (hex C ((le_max_left _ _).trans hC)))
@@ -161,7 +165,7 @@ theorem inward (hN : 3 ≤ N.val) (h : BoundaryState β ν) (hij : i ≠ j)
   let G := cost e' K' H (s / 2) / (s / (8 * b))
   have hG : 0 ≤ G := div_nonneg (cost_nonneg he' hK' (add_nonneg hH₁ hH₂) (half_pos hs))
     (by positivity)
-  refine ⟨δ, hδ, κ, hκ, max M M₁, max (max n₀ n₁) (max n₂ n₃), G ^ 4 + 1, by positivity,
+  refine ⟨G ^ 4 + 1, by positivity, κ, hκ, max M M₁, max (max n₀ n₁) (max n₂ n₃),
     fun m hm n hmn hst hu => ?_⟩
   simp only [ge_iff_le, max_le_iff] at hm
   obtain ⟨⟨hD, hA⟩, hK⟩ := hpair m hm.1.1 n (by omega) hst hu
@@ -267,6 +271,22 @@ theorem inward (hN : 3 ≤ N.val) (h : BoundaryState β ν) (hij : i ≠ j)
   rintro _ ⟨w, hw, rfl⟩
   rw [div_le_iff₀' hp]
   exact key w hw
+
+/-- reconnect/backward.md (2), (3) from its four inputs. -/
+theorem inward (hN : 3 ≤ N.val) (h : BoundaryState β ν) (hij : i ≠ j)
+    (hn : Ratio.Far.Newtonian i j ν) (ha : 0 < a) (hab : a < b) {I : ℕ → Finset Site}
+    (hI : Patch i j ν a b I) :
+    ∃ C₀, ∀ C, C₀ ≤ C → ∀ θ : ℝ, 0 < θ → Marked i j ν a b C θ I → Second i j ν a b C θ →
+      SixLabel i j ν a b C → Combine.Inward i j ν a b C := by
+  obtain ⟨C₀, hC₀⟩ := inward_at hN h hij hn ha hab hI
+  refine ⟨C₀, fun C hC θ hθ hD hA hK => ?_⟩
+  obtain ⟨ρ, hρ, hρ', K, hK⟩ := hK
+  obtain ⟨δ, hδ, κ, hκ, M, n₀, hp⟩ := ((hD (1 / 6) (by norm_num)).and hA).and hK
+  have part {Q : ℕ → ℕ → Prop} (hQ : ∀ m n, _ → Q m n) : Within i j ν δ Q :=
+    ⟨κ, hκ, M, n₀, fun m hm n hn hs hu => hQ m n (hp m hm n hn hs hu)⟩
+  obtain ⟨K', hK', κ', hκ', M', n₁, hw⟩ := hC₀ C hC θ hθ δ (part fun _ _ hq => hq.1.1)
+    (part fun _ _ hq => hq.1.2) ⟨ρ, hρ, hρ', K, part fun _ _ hq => hq.2⟩
+  exact ⟨δ, hδ, κ', hκ', M', n₁, K', hK', hw⟩
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Backward
 end

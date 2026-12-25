@@ -1,7 +1,7 @@
 module
 
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Leg.Remote
-public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Backward.Input
+public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Backward.Mark
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Chain.Regular
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Chain.Positive.Limit
 
@@ -60,8 +60,9 @@ theorem guard_window (x : Site) (w : Window) (y : Site) :
     rfl
 
 /-- The six-label bound of reconnect/backward.md (5). -/
-theorem six_label (h : BoundaryState β ν) (hij : i ≠ j) (hr : Chain.Regular i j ν) {a : ℝ}
-    (ha : 0 < a) (b C : ℝ) : Backward.SixLabel i j ν a b C := by
+theorem six_within (h : BoundaryState β ν) (hij : i ≠ j) (hr : Chain.Regular i j ν) {a : ℝ}
+    (ha : 0 < a) (b C : ℝ) : ∃ ρ : ℝ, 1 < ρ ∧ ρ < 3 / 2 ∧ ∃ K : ℝ, ∀ δ : ℝ,
+      Backward.Within i j ν δ (Backward.IsSix i j ν a b C ρ K) := by
   have p := profile h hij
   let ρ : ℝ := 5/4
   have hρ : 0 ≤ ρ := by unfold ρ; norm_num
@@ -76,7 +77,7 @@ theorem six_label (h : BoundaryState β ν) (hij : i ≠ j) (hr : Chain.Regular 
     linarith
   let n₀ := max r₀ (max s₀ m)
   let K := A * (((2 * m : ℕ) : ℝ) ^ ρ) ^ 3 * (max C₀ 1) ^ 3 * (2 * √2)
-  refine ⟨ρ,by unfold ρ; norm_num,by unfold ρ; norm_num,K,1,one_pos,1,one_pos,k,n₀,?_⟩
+  refine ⟨ρ,by unfold ρ; norm_num,by unfold ρ; norm_num,K,fun _ => ⟨1,one_pos,k,n₀,?_⟩⟩
   intro m' hm' n hn _ _ w hw x hx y hy
   let r := 2 ^ m'
   let s := 2 ^ n
@@ -216,6 +217,12 @@ theorem six_label (h : BoundaryState β ν) (hij : i ≠ j) (hr : Chain.Regular 
         rw [hu]; field_simp
     _ = K * Ratio.relative i j ν m' ^ 3 * axial i j ν (2 ^ m') ^ 2 * D ^ (2 * ρ) := by
         rw [h2,hDD]; unfold K; ring
+
+/-- The bound in the form of reconnect/backward.md (5). -/
+theorem six_label (h : BoundaryState β ν) (hij : i ≠ j) (hr : Chain.Regular i j ν) {a : ℝ}
+    (ha : 0 < a) (b C : ℝ) : Backward.SixLabel i j ν a b C := by
+  obtain ⟨ρ,h1,h2,K,hK⟩ := six_within h hij hr ha b C
+  exact ⟨ρ,h1,h2,K,1,one_pos,hK 1⟩
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Leg
 end

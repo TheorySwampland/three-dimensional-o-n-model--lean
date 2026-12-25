@@ -89,9 +89,13 @@ open Settle
 
 variable {N : ℕ+} {i j : Fin N} {ν : ProbabilityMeasure (SpinConfiguration N)} {β : ℝ}
 
-/-- The tables with two far legs are almost constant on a still interval. -/
-theorem settle (h : Threshold.BoundaryState β ν) (hij : i ≠ j) : Settle i j ν := by
-  intro k H ε hε
+/-- The tables with two far legs are almost constant on a still interval, from its start. -/
+theorem settle_start (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (k : ℕ) (H : ℝ) {ε : ℝ}
+    (hε : 0 < ε) : ∃ κ : ℝ, 0 < κ ∧ ∀ m n : ℕ, m ≤ n → Combine.Still i j ν κ m n →
+      ∀ P Q : Multiset Window, P.card = k + 2 → Q.card = k →
+        (∀ f ∈ P + Q, 0 ≤ f ∧ f.support ⊆ box (2 ^ m / 1000) ∧ ∀ x, f x ≤ H / 8 ^ m) →
+          |windowed i j ν P (Q + {wave n, wave n}) - windowed i j ν P (Q + {wave m, wave m})| ≤
+            ε / 2 ^ (m * k) := by
   obtain ⟨B, hB, hw⟩ := level_wave h hij
   let T : ℝ := 27 * ((k + 2 : ℕ) * |H|) + 1
   let A : ℝ := T * (1500000 * |H|) + 1
@@ -99,8 +103,7 @@ theorem settle (h : Threshold.BoundaryState β ν) (hij : i ≠ j) : Settle i j 
   have hT : 0 < T := by positivity
   have hA : 0 < A := by positivity
   have hL : 0 < L := by have := cost_pos (k + 2); positivity
-  refine ⟨(ε / L) ^ 2, by positivity, 0, 0, fun m _ n hn hstill P Q hP hQ hin => ?_⟩
-  rw [add_zero] at hn ⊢
+  refine ⟨(ε / L) ^ 2, by positivity, fun m n hn hstill P Q hP hQ hin => ?_⟩
   have hin' (f : Window) (hf : f ∈ P + Q) :
       0 ≤ f ∧ f.support ⊆ box (2 ^ m / 1000) ∧ ∀ x, f x ≤ |H| / 8 ^ m := by
     obtain ⟨h1, h2, h3⟩ := hin f hf
@@ -166,6 +169,11 @@ theorem settle (h : Threshold.BoundaryState β ν) (hij : i ≠ j) : Settle i j 
   have h2 := key (wave m) fun p hp => hw p m hp
   refine (abs_add_le _ _).trans ?_
   linarith
+
+theorem settle (h : Threshold.BoundaryState β ν) (hij : i ≠ j) : Settle i j ν := by
+  intro k H ε hε
+  obtain ⟨κ, hκ, hs⟩ := settle_start h hij k H hε
+  exact ⟨κ, hκ, 0, 0, fun m _ n hn => hs m n hn⟩
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Far
 end

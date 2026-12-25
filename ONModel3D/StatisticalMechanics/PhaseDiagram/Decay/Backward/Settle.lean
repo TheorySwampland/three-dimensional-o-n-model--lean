@@ -103,12 +103,14 @@ theorem pair_sum {T : Finset Site} (hS : S ⊆ T) (hq : ∀ y ∈ S, 0 < pole i 
   have h4 : (0 : ℝ) ≤ (S.card : ℝ) ^ 2 := by positivity
   nlinarith
 
-/-- The double mark from independent pairs. -/
-theorem marked (hN : 2 ≤ N.val) (h : BoundaryState β ν) (hij : i ≠ j) (hq : Combine.Quadratic ν)
-    (ha : 0 < a) (hb : 0 < b) (hp : Pairs i j ν a b C) {θ : ℝ} (hθ : 0 < θ)
-    (hs : Second i j ν (a / 2) (2 * b) (2 * C) θ) {I : ℕ → Finset Site} (hI : Patch i j ν a b I) :
-    Marked i j ν a b C (θ / 16) I := by
-  intro ε hε
+/-- The double mark from independent pairs. The precision `d` of the pairs only depends on the
+part `ε` of the bad sites, and the bound `δ` of the change of the second charge is any. -/
+theorem marked_core (hN : 2 ≤ N.val) (h : BoundaryState β ν) (hij : i ≠ j) (hq : Combine.Quadratic ν)
+    (ha : 0 < a) (hb : 0 < b) (C : ℝ) {θ : ℝ} (hθ : 0 < θ) {I : ℕ → Finset Site}
+    (hI : Patch i j ν a b I) {ε : ℝ} (hε : 0 < ε) :
+    ∃ d : ℝ, 0 < d ∧ ∀ δ : ℝ, Within i j ν δ (IsPairs i j ν a b C d) →
+      Within i j ν δ (IsSecond i j ν (a / 2) (2 * b) (2 * C) θ) →
+        Within i j ν δ (IsMarked i j ν a b C (θ / 16) ε I) := by
   obtain ⟨s, _, hs0, -, hI⟩ := hI
   obtain ⟨m₁, hI⟩ := eventually_atTop.mp hI
   let e : ℝ := 1 / 40000
@@ -121,8 +123,9 @@ theorem marked (hN : 2 ≤ N.val) (h : BoundaryState β ν) (hij : i ≠ j) (hq 
     (by positivity)
   let d := min e (e * l ^ 2)
   have hd0 : 0 < d := lt_min (by norm_num [e]) (by positivity)
-  obtain ⟨δ, hδ, κ', hκ', M₄, m₄, hpair⟩ := (hp d hd0).and hs
-  refine ⟨δ, hδ, min κ κ', lt_min hκ hκ', max (max M₂ M₃) M₄, max (max m₁ m₂) (max m₃ m₄),
+  refine ⟨d, hd0, fun δ hp hs => ?_⟩
+  obtain ⟨κ', hκ', M₄, m₄, hpair⟩ := hp.and hs
+  refine ⟨min κ κ', lt_min hκ hκ', max (max M₂ M₃) M₄, max (max m₁ m₂) (max m₃ m₄),
     fun m hm n hn hst hu w hw k hk => ?_⟩
   simp only [ge_iff_le, max_le_iff] at hm
   obtain ⟨hIs, hIc, -⟩ := hI m hm.1.1
@@ -208,6 +211,28 @@ theorem marked (hN : 2 ≤ N.val) (h : BoundaryState β ν) (hij : i ≠ j) (hq 
   · calc d * v ^ 2 ≤ e * l ^ 2 * v ^ 2 := mul_le_mul_of_nonneg_right (min_le_right _ _) (sq_nonneg v)
       _ = e * (l * v) ^ 2 := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (mul_pos hl hv).le hSl 2) (by norm_num [e])
+
+/-- The double mark from independent pairs, for a fixed bound `δ`. -/
+theorem marked_at (hN : 2 ≤ N.val) (h : BoundaryState β ν) (hij : i ≠ j) (hq : Combine.Quadratic ν)
+    (ha : 0 < a) (hb : 0 < b) {δ : ℝ} (hp : ∀ d : ℝ, 0 < d → Within i j ν δ (IsPairs i j ν a b C d))
+    {θ : ℝ} (hθ : 0 < θ) (hs : Within i j ν δ (IsSecond i j ν (a / 2) (2 * b) (2 * C) θ))
+    {I : ℕ → Finset Site} (hI : Patch i j ν a b I) {ε : ℝ} (hε : 0 < ε) :
+    Within i j ν δ (IsMarked i j ν a b C (θ / 16) ε I) := by
+  obtain ⟨d, hd, hm⟩ := marked_core hN h hij hq ha hb C hθ hI hε
+  exact hm δ (hp d hd) hs
+
+/-- The double mark from independent pairs. -/
+theorem marked (hN : 2 ≤ N.val) (h : BoundaryState β ν) (hij : i ≠ j) (hq : Combine.Quadratic ν)
+    (ha : 0 < a) (hb : 0 < b) (hp : Pairs i j ν a b C) {θ : ℝ} (hθ : 0 < θ)
+    (hs : Second i j ν (a / 2) (2 * b) (2 * C) θ) {I : ℕ → Finset Site} (hI : Patch i j ν a b I) :
+    Marked i j ν a b C (θ / 16) I := by
+  intro ε hε
+  obtain ⟨d, hd, hm⟩ := marked_core hN h hij hq ha hb C hθ hI hε
+  obtain ⟨δ₁, hδ₁, h₁⟩ := hp d hd
+  obtain ⟨δ₂, hδ₂, h₂⟩ := hs
+  have h₁' : Within i j ν δ₁ (IsPairs i j ν a b C d) := h₁
+  have h₂' : Within i j ν δ₂ (IsSecond i j ν (a / 2) (2 * b) (2 * C) θ) := h₂
+  exact ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, hm _ (h₁'.anti (min_le_left _ _)) (h₂'.anti (min_le_right _ _))⟩
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Backward
 end

@@ -68,19 +68,14 @@ theorem prod_mark (m : Fin n → Mark) (σ : SpinConfiguration N) :
     Finset.prod_map_val,map_pow,Finset.prod_pow]
   ring
 
-/-- One factor for every label of a word at sites, whose separation is at most the distance
-to every other label. -/
-theorem mark_bound (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hρ : 0 ≤ ρ) (n : ℕ) :
+/-- One factor for every label of a word at sites. The separation is at most the distance to
+every other label, and labels at one site have the separation one. -/
+theorem mark_near (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hρ : 0 ≤ ρ) (n : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (m : Fin n → Mark) (d : Fin n → ℕ), (∀ k, 1 ≤ d k) →
-      (∀ k l, k ≠ l → (d k : ℝ) ≤ dist (m k).site (m l).site) →
+      (∀ k l, k ≠ l → d k ≤ max 1 (radius ((m k).site - (m l).site))) →
         |(∫ σ, ∏ k, (m k).value i j σ ∂ν.toMeasure).re| ≤ C * ∏ k, toll i j ν ρ (m k).double (d k) := by
   obtain ⟨C,hC,h1⟩ := Growth.table_separated h hij hρ n
-  refine ⟨C,hC,fun m d hd hs => ?_⟩
-  have h2 (k l : Fin n) (hkl : k ≠ l) : d k ≤ max 1 (radius ((m k).site - (m l).site)) := by
-    refine le_max_of_le_right ?_
-    have h3 := hs k l hkl
-    rw [← QuantumFieldTheory.SpinField.NonGaussian.Charge.Tail.radius_sub] at h3
-    exact_mod_cast h3
+  refine ⟨C,hC,fun m d hd h2 => ?_⟩
   have h4 := h1 (fun k : {k // (m k).double = true} => (m k).site)
     (fun k : {k // ¬ (m k).double = true} => (m k).site) (fun k => d k) (fun k => d k)
     (fun k => hd k) (fun k l hkl => h2 k l fun h => hkl (Subtype.ext h))
@@ -102,6 +97,17 @@ theorem mark_bound (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hρ : 0 
   congr 2 <;> refine Finset.prod_congr rfl fun k _ => ?_
   · rw [toll,ite_eq_left k.2]
   · rw [toll,ite_eq_right k.2]
+
+/-- The case of distinct sites. -/
+theorem mark_bound (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hρ : 0 ≤ ρ) (n : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (m : Fin n → Mark) (d : Fin n → ℕ), (∀ k, 1 ≤ d k) →
+      (∀ k l, k ≠ l → (d k : ℝ) ≤ dist (m k).site (m l).site) →
+        |(∫ σ, ∏ k, (m k).value i j σ ∂ν.toMeasure).re| ≤ C * ∏ k, toll i j ν ρ (m k).double (d k) := by
+  obtain ⟨C,hC,h1⟩ := mark_near h hij hρ n
+  refine ⟨C,hC,fun m d hd hs => h1 m d hd fun k l hkl => le_max_of_le_right ?_⟩
+  have h3 := hs k l hkl
+  rw [← QuantumFieldTheory.SpinField.NonGaussian.Charge.Tail.radius_sub] at h3
+  exact_mod_cast h3
 
 /-- The kind, the sign and the coefficients of a label. -/
 def Atom.isDouble : Atom → Bool
