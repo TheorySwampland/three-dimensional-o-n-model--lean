@@ -260,9 +260,13 @@ $$
 
 ### 十二的分解
 
-由 `CumulantStart`、`Terminal`、`Cap`、`Keep`、`FacesExist` 和 `Ladder/` 推出 `Response`。文件在 `Deficit/Stop/`。
+由 `CumulantStart`、`TerminalStart`、`Terminal`、`Cap`、`Keep`、`FacesExist` 和 `Ladder/` 推出 `Response`。文件在 `Deficit/Stop/`，另有 `Row/Far`。
 
-**空间。** `Cell J K V` 是阶数至多 $J$ 的表连同一个终点 $e\le K$。每点在自己的 $m$ 次读取中存活度由一线性降到一半，再随末次读取归零；表的存活度是各槽之积，终点的质量是存活度的减量。权的平方为 $\rho_r(\mathbf x)/(r!\,v^{2r})$ 乘终点质量。冻结矩阵 $\mathbb A_k$ 的元取在时刻 $\min(k,e_a,e_b)$，冻结列 $\mathbb Z_k$ 同理。第 $k$ 步只改变 $e>k$ 的行列。基准树是未筛选的报告律 `Protocol.tree`；保留律下的漂移差由鞅 $\mathbb P_k(G)$ 的平方变差支付，$\sum_k\pi_k^2(\bar r_k-g_k\bar q_k)^2$ 的均值至多 $\nu(G^c)$。
+**空间。** `Cell J K V` 是阶数至多 $J$ 的表连同一个终点 $e\le K$。每点在自己的 $m$ 次读取中存活度由一线性降到一半，再随末次读取归零；表的存活度是各槽之积，终点的质量是存活度的减量。权的平方为 $\rho_r(\mathbf x)/(r!\,v^{2r})$ 乘终点质量。冻结矩阵 $\mathbb A_k$ 的元取在时刻 $\min(k,e_a,e_b)$，冻结列 $\mathbb Z_k$ 同理。第 $k$ 步只改变 $e>k$ 的行列。基准树是停止后的保留律 `Ladder.Low.Stop.chance`：停止以前是保留律本身，停止以后的漂移取零，故各记录的权恒正。噪声是 $y-\bar r$，在保留律下中心。读到原律时用 $\pi_k\ge\frac12$，概率至多加倍。
+
+**噪声只有一份。** 噪声系数 `Walk.heat` 对两张表对称，既是行侧的上升也是列侧的上升，相差低阶插入。故矩阵鞅的两份平方函数是同一份，记为 $\|\mathbb H\|_4$，不必另付转置后的展开。
+
+**时刻零。** `Terminal` 只管离当前面有空带的表。时刻零没有已读的面，$L\le r\le J$ 的全部表由新增的 `TerminalStart` 给出，见 `Interface/Start.lean`：镜面放在整个薄层后方，与起始表同一论证，阶数 $r$ 的费用 $r^{0.4r}$。`CumulantStart` 的第二式对 $\nu$ 本身取二阶矩，只有中心用倾斜后的态，这样才能用于较大的权 $g_0$。
 
 | 步 | 内容 | 文件 | 状态 |
 | --- | --- | --- | --- |
@@ -270,17 +274,31 @@ $$
 | 2 | 槽的独立终点之最小值 | `Slot` `min_mass` | 已证 |
 | 3 | 取出大名次的标签 | `Insert` `insert_alternative` | 已证 |
 | 4 | 继续上升的行，$S_4$ 范数得因子 $\sqrt\tau\,v$ | `Rise`、`Frozen`、`Matrix` `rise_pair_norm` | 已证 |
-| 5 | 累计扣除由支配矩阵控制 | `Deduct` `loss_norm_le` | 已证 |
-| 6 | 附加噪声的条件 Cauchy | `Cauchy` `sum_sq_le_top` | 已证 |
-| 7 | 由一阶冻结列读出各自时刻的响应 | `Read` `read_le` | 已证 |
-| 8 | 初值：$\mathbb A_0$、$\mathbb Z_0$、低阶表 | `Start` | 待做，用 `CumulantStart` 和零时刻的 `Terminal` |
-| 9 | 终止的行，矩阵侧 | `Matrix` 侧用 `Row` 的主定理和 `Cap` | 待做 |
-| 10 | 终止的行，单列：段的两端加漂移，反向平方函数 | `Column` | 待做 |
-| 11 | 二、三阶的相位表 | `Low` | 待做，用 `Ladder` |
-| 12 | 公共停止、共同常数的吸收、对标号求和 | `Stop` | 待做 |
-| 13 | 带读数 $T$ 的列，`Response` | `Response` | 待做，用 7、10、12 |
+| 5 | 累计扣除与当前表由起点、噪声、漂移支配，按矩陈述 | `Deduct`、`Dominate`、`Noise`、`Block` `block_bound` | 已证 |
+| 6 | 同上，至公共停止 | `Halt` `halted_bound` | 已证 |
+| 7 | 附加噪声的条件 Cauchy | `Cauchy` `sum_sq_le_top` | 已证 |
+| 8 | 两标号矩形全部冻结行的粗上界 | `Rough`、`Martingale`、`Cross` `rough_cross` | 已证 |
+| 9 | 空带行估计由门槛回到矩 | `Row/Lambda`、`Row/Moment`、`Row/Far` `far_rows` | 已证 |
+| 10 | 终止的行，矩阵侧，一段时间上的系统 | `Span`、`Far`、`Stretch`、`Terminal` `rows_le` | 已证，漂移的分段是假设 |
+| 11 | 单列，上升部分已吸收 | `Segment`、`Column` `column_le` | 已证 |
+| 12 | 由一阶冻结列读出各自时刻的响应 | `Read` `read_le` | 已证 |
+| 13 | 对表即两张三阶校正表之积的均值，核、对称、逐步等式 | `Bridge`、`Kernel`、`Heat` `pair_step` | 已证 |
+| 14 | 初值按阶数求和，代入模型 | `Order`、`Initial`、`Sum`、`Submatrix`、`Short`、`Level`、`Start`、`First` `first_norm` | 已证，由 `CumulantStart`、`CumulantLow`、`TerminalStart` |
+| 15 | 共同常数的吸收，停止概率，二进标号 | `Absorb` | 已证 |
+| 16a | 漂移按时间分段：有限项加逐步余项，经两侧收缩换到冻结矩阵的行列 | `Ladder/Cut` `segments`、`Remainder`、`Divide` `divided_drift` | 已证 |
+| 16b | 存活步上 `Walk.rest` 等于各项漂移之和加余项，各项费用按矩由停止的量控制 | `Ladder` | 待做，用 `insert.md` (8) 与 `pinch.md` (6)–(8) |
+| 17 | 二、三阶的相位表 | `Ladder/Low/Close` `Stop.low_order` | 已证，窗上的收益进行中 |
+| 18a | 噪声分成上升、低阶插入与空带三部分 | `Climb` `climb_norm` | 已证 |
+| 18b | 两标号矩形至公共停止的粗上界，按矩陈述 | `Rectangle` `frame_bound` | 已证 |
+| 18c | 一组空带行的当前表与扣除由无终点的表支配 | `Group` | 已证 |
+| 18d | `Cap` 的各片相加，得每组行的适应条件；代入 10 | `Match`、`Shelf`、`Shelter` `shelter_of_cap`、`Terrace`、`Ledge` `rows_le` | 已证，漂移的分段是 `Terrace.segments` |
+| 18e | 保留事件：全部试验与两块的界同时成立，两块的尾概率 | `Event` `exists_event`、`Source/Tail` `block_tail` | 已证 |
+| 19 | 全部门槛合取，15 的假设由 5–11、16–18 验证 | `Stop` | 待做 |
+| 20a | 列作为向量鞅，噪声分成三部分，列的改变量 | `Vector`、`Single`、`Ascend` `ascend`、`Change` `change_le` | 已证 |
+| 20b | 由两列的改变量推出 `Response` 与 `HasDeficit` | `Answer`、`Response` `has_deficit_of_change` | 已证 |
+| 20c | 两列的改变量 `ColumnChange` | `Stop` | 待做，用 11、19、20a |
 
-第 9 至 11 步之间没有循环：每一步只用停止以前的确定门槛和共同常数 $B$ 的定义，第 12 步才吸收 $B$。
+第 16 至 18 步之间没有循环：每一步只用停止以前的确定门槛和共同常数 $B$ 的定义，第 19 步才吸收 $B$。
 
 ### 收口的确切输入
 

@@ -157,6 +157,8 @@ $$
 
 **第二步。** 轴向位移 $v$，标记 $P$ 在格点 $v$，只出现一次。(S) 取 $u=q+\lambda\delta_v$，用第一步，$2\lambda(\beta_q(v)-A(v))\le O(\lambda^2)+o(1)$，故 $\beta_q(v)\le A(v)+o(1)$。Cauchy 给 $A(v)^2\le\mathbb EPW_q^2\le\sum_{i'}q'_{i'}\beta(i',v)+o(1)$，$q'_{i'}$ 是 $W_q^2$ 中较大尺度的权，中间的标记是较大者。对 $q'$ 再用上一式，$A(v)^2\le A(v)+o(1)$，即 $A(v)\le1$。
 
+**从平均到一点。** 第二步得到的是 $v$ 在 $te_a$ 附近小壳上的平均。设 $\Phi$、$Q$ 分居一张面的两侧，离面距离至少 $gR$，$V$ 为沿该面法向的一格平移。反射正性给 $\langle\Phi,V^k(1-V)Q\rangle^2\le\langle\Phi,V^k(1-V)\Phi\rangle\langle Q,V^k(1-V)Q\rangle$，又 $\int s^k(1-s)d\mu(s)\le\mu/(k+1)$，故 $k\sim gR$ 时一步的变化至多 $C/(gR)$，移动 $\kappa R$ 格至多变化 $C\kappa/g$。$p$ 与 $q=p+te_a$ 既被法向 $e_a$ 的面隔开，也被法向 $e_a+e_b$ 的面隔开，横向移动 $e_b$ 等于沿 $e_a+e_b$ 走一步再沿 $-e_a$ 走一步，所以 $q$ 的任意小移动 $w$ 都只改变 $\langle R(p)\bar R(q+w)\rangle$ 至多 $C|w|$，$R$ 大时一致。常数依赖残值的尺度 $\varepsilon$，所以先固定 $\varepsilon$ 取壳的半径，再用第 4 节把平均中的残值换到更小的尺度。（`Chain/Residue/{Shift,Slide,Axial,Continuous,Link}.lean`，`Chain/Endpoint/Axis.lean`。）
+
 **同一小方块内的两枚标记。** 需要 $\mathbb EXW_i^2\le C$，$\mathbb EPW_i^2\le C$。
 
 * $y\ne y'$：`mixture_odd` 后用 `Growth.table_separated`，$d_y=d_{y'}=|y-y'|$，其余距离与 $s_iR$ 可比。C1 给每枚的费用 $\lesssim b_{s_iR}(s_iR/|y-y'|)^{\rho'}$。$2\rho'<3$，故 $\sum_{y,y'}(s_iR/|y-y'|)^{2\rho'}\lesssim(\kappa s_iR)^6$，与 $R$ 无关。
@@ -409,7 +411,7 @@ B′ 由输出 R 和 `Combine.Inward` 得到（`Combine.onward_of_constant`，�
 
 得到 $u_j/u_i\to1$ 以后，第十节所需的双远腿就是 `NG/arrival/square.md` (2) 的原假设，不经过 `ratio.md`。
 
-**`Quadratic → Comparable` 不是可以单独证明的一步。** `NG/summable/charge.md` (1) 对每个边界态给 $Rb_R\to0$，而 (H) 下 $Rg_R$ 有正下界，所以反设下必有 $u_j\to0$，`Combine.Comparable` 不成立；证明它就等于直接证明 (H) 不成立（与 `Combine.not_comparable` 合起来）。上述 (a)–(d) 只控制 $u$ 的相对变化（平方可和）或给 $u$ 的上界，都给不出正下界。
+**`Quadratic → Comparable` 不是可以单独证明的一步。** `NG/summable/charge.md` (1) 对每个边界态给 $Rb_R\to0$，而 (H) 下 $Rg_R$ 有正下界，所以反设下必有 $u_j\to0$，`Combine.Comparable` 不成立；证明它就等于直接证明 (H) 不成立（与 `Combine.not_comparable` 合起来）。其余已考虑的估计只控制 $u$ 的相对变化（平方可和）或给 $u$ 的上界，都给不出正下界。
 
 **`Backward.Pairs` 的归约（已证）。** 由 Rayleigh 的斜率单调，对每个外窗有 $M_w(y^2y'^2)\le M_w(y^2)M_w(y'^2)$（`Backward.Double.pair_le`）。所以只需在光滑源 $p_m$ 加权下平均成立 $\bigl(\sum p_m(y)M_w(y^2)\bigr)^2-\sum p_m(y)p_m(y')M_w(y^2y'^2)\le\varepsilon u_m^2$（`Backward.Double.Average`），坏对的个数由此和 $M_w(y^2)\ge\theta u_m$ 控制（`pairs_of_average`、`inward_of_average`）。平均下界本身按 `NG/replica/reserve.md`「从头三项到全部远腿」的实根论证，只需三项系数；缺的一步是 `NG/arrival/mixed.md` 的二远腿下界 $\liminf\langle D^2\bar z_U^2\bar z_W^2\rangle/(4u_m^2)\ge6$，$D=\sum p_m(y)z_y^2$。四远腿的 $L^4$ 条件矩界不需要，也没有证明。
 

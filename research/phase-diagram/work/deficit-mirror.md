@@ -1,6 +1,6 @@
 # 镜像矩
 
-[快纪录的四阶亏损](deficit.md)模块七的论证，尚无 Lean 证明。来源 `slow/exchange.md` (2)、`slow/doublet.md`，频带版见 `slow/subspace.md`。逐层合并用[一般形式](deficit-merge.md)，见「输入」。行数为阅读估计。
+[快纪录的四阶亏损](deficit.md)模块七的论证，Lean 只证了连通分解与分量计数，见「Lean 路线」。来源 `slow/exchange.md` (2)、`slow/doublet.md`，频带版见 `slow/subspace.md`。逐层合并用[一般形式](deficit-merge.md)，见「输入」。行数为阅读估计。
 
 ## 结论
 
@@ -283,6 +283,19 @@ $$
 4. L8 的载荷按位置权核对，不用第二批 $h$。
 5. L9 的乘积插入需要 I2 的 $p^2$ 版本。
 6. 定理加了门槛 $N_0(\epsilon)$；$\epsilon>\sigma$ 由粗界处理。
+
+## Lean 路线
+
+以下是手算的替代路线，用来代替 L6、L8–L12 中的两段合并。除第 1 条外都没有形式化，常数也没有逐项核对。
+
+1. **已证。** 连通分解 `Mirror.expo_over`（`Mirror/Linked.lean`），分量计数 `Mirror.component_count`（`Mirror/Pairing.lean`）。计数对标签数归纳，不需要 L4 的分类求和。
+2. **逐块合并。** 固定每枚标签的切向 $W$ 格盒后，对每个累积量单独合并，不对整个分量合并。端点按「镜面同侧、同一区域」分组，$\operatorname{free}$ 只与同组比较。L5 直接用 `Source.separated`：把一组整体平移，取 $\gamma=\delta_0-\sum_ac_a\delta_{t_aw}$，$w=(1,2,4)$ 与九个方向都不正交。
+3. **计费。** 把各组移到相距很远处，历史不变，`cost_energy` 可直接用，能量按组相加。对细位置用 Cauchy 分成前后两份平方和，再用 `position_sum`，不需要 L8 的双份计费。同侧且直径小的块至少含一枚粗端点，按直径分类用 `class_sum`。
+4. **强孤立。** 沿 $e_2$ 或 $e_3$ 与其余标签相距 $\ge WN^\lambda$ 的标签。取多数的一个方向，各标签落在互不相交的平板中，由 `moved_size` 逐板相乘得到增益。粗标签两端落在不同的矩中时，用格点上的 Lagrange 插值把 $\sum_ua(u)f(u)g(u)$ 化成一端消矩的项。
+5. **二维计数（L11）。** 用一层代替第二段。取尺度 $\lambda_0<\dots<\lambda_q$，由抽屉原理选一个 $i$，使从 $\lambda_i$ 到 $\lambda_{i+1}$ 合并的簇至多 $m/q$ 个。对簇的指数，单枚为 $+1$，两枚为 $0$，三枚以上为负。单枚或两枚的簇若在 $e_2,e_3,e_2+e_3$ 之一孤立，多更新一次得 $N^{-c\lambda_i}$；若三个方向都受阻，`along_bound` 给出秩 $\ge\tfrac54$。余量由 $\lambda_0$ 决定，$\sigma,\delta\ll\lambda_0$，$K_0\gg1/\lambda_0$，不再依赖 $0.176$。
+6. **深度可比（L12）。** $m=2$ 时取 $\delta'\le\epsilon$，$W$ 换成较大的深度。切向距离 $D\ge N^\epsilon$ 时，粗标签的增益 $D^{-K_0/2}$ 对 $D$ 可和，不需要第二段。深度不可比的细标签沿 $e_1$ 孤立，增益 $N^{-\epsilon k/2}$。
+
+接口 `Layers` 已加两个条件：不同层的深度相差至少一倍，否则层数可与 $W$ 同阶，陈述不成立；格胞边长 $d\le\max(1,b\,w\,n_w^{-\epsilon})$，否则单枚细标签可达 $N^{1}$ 量级。
 
 ## 未决
 

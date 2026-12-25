@@ -10,9 +10,9 @@
 | --- | --- | --- |
 | XY 全温段 | $0<\beta\le\beta_c(2)$，所有格点 | 已证，`Planar.free_power_decay` |
 | 红外尺度消失 | $N=2$ | 已证，`Planar.star_axial_decay` |
-| 红外尺度消失 | $N\ge3$ | 汇总已证，`Combine.axial_decay_direct`。`Combine.Constant` 已归结为选择器的三条输出（`Far.Constant.constant`），`Combine.Inward` 已归结为一条平均矩（`Backward.Double.inward_of_average`）。反设下二荷相对幅度趋于零，所以 `Combine.Comparable` 等价于主定理，不是捷径，见[依赖页](decay-vanish.md) |
+| 红外尺度消失 | $N\ge3$ | 总装已证，`Backward.Double.axial_decay_of_second`。反设下还差两样：选择器的三条输出 `Far.Selected`，和两条远腿的下界 `Far.Mixed.Second`，见[依赖页](decay-vanish.md) |
 | 严格幂次与盒和 | $N=2$ | 已证，`Planar.star_power` |
-| 严格幂次与盒和 | $N=3,4$ | 条件归约已证，`Result.strict_at_star`；唯一前提 `Deficit.HasDeficit`（快纪录的四阶亏损）有候选证明、待译，拆分见[四阶亏损](deficit.md) |
+| 严格幂次与盒和 | $N=3,4$ | 条件归约已证，`Result.strict_at_star`；前提 `Deficit.HasDeficit` 已归结为 `Deficit.ColumnChange`（`has_deficit_of_change`），有候选证明、待译，见[四阶亏损](deficit.md) |
 
 ## XY 的论证
 
