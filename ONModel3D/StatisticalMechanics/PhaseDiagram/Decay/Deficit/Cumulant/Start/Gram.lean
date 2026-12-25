@@ -2,8 +2,8 @@ module
 
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Cumulant.Start.Shift
 
-/-! The second moments of the tables corrected to the third order, in the fourth Schatten norm,
-from small cumulants of the same state, slow/start.md (1). -/
+/-! The second moments of the tables corrected to the third order, in the fourth Schatten norm. The
+cumulants removed may belong to another state than the mean, slow/start.md (1). -/
 
 @[expose] public section
 noncomputable section
@@ -16,47 +16,46 @@ open Tensor (joint)
 variable {Ω V J : Type} [Fintype V] [DecidableEq V] [Fintype J] [DecidableEq J]
   {E : (Ω → ℝ) → ℝ} {Q : V → Ω → ℝ} {χ : V → ℝ} {t θ : ℝ} {m k : ℕ}
 
-/-- The means of the corrected tables. -/
-theorem Small.third_mean (h : Small E Q χ t θ m k) (ht : 0 ≤ t) (hθ : 0 ≤ θ) (hE : LinearOn E Q)
-    (h1 : E (fun _ => 1) = 1) (mark : J → Bool) (S : Finset J) (hS : #S ≤ m)
-    (hk : marks mark ≤ k) :
+/-- The cumulants of the outer state after the removal of the low cumulants of another state. -/
+def surplus (E E' : (Ω → ℝ) → ℝ) (Q : V → Ω → ℝ) : Family J V :=
+  (kept (fun _ => True) E' Q).add (kept (fun n => n ≤ 3) E Q).neg
+
+omit [Fintype J] in
+/-- The means of the corrected tables in another state. -/
+theorem third_mean {E' : (Ω → ℝ) → ℝ} (hE : LinearOn E' Q) (h1 : E' (fun _ => 1) = 1)
+    (mark : J → Bool) (S : Finset J) (hK : ∀ A ⊆ S, A.Nonempty →
+      ((surplus E E' Q : Family J V).act (slots χ mark)).mass A ≤ ∏ i ∈ A, fac t θ mark i) :
     size (act (fun i : {i // i ∈ S} => slots χ mark i)
-      fun x : {i // i ∈ S} → V => E (removed (fun n => n ≤ 3) E Q x)) ≤
+      fun x : {i // i ∈ S} → V => E' (removed (fun n => n ≤ 3) E Q x)) ≤
         (#S : ℝ) ^ #S * ∏ i ∈ S, fac t θ mark i := by
-  have e := congrArg (fun K : Family J V => (K.act (slots χ mark)).mass S)
-    (meanTable_self (J := J) (fun n => n ≤ 3) E Q hE h1)
-  have h2 : ((meanTable (fun n => n ≤ 3) E E Q : Family J V).act (slots χ mark)).mass S ≤
-      expo ((kept (fun n => ¬ n ≤ 3) E Q : Family J V).act (slots χ mark)).mass S := by
-    refine (le_of_eq e).trans ?_
-    rw [Family.act_exp]
-    exact Family.mass_exp _ S
-  refine h2.trans (expo_le fun A hA _ => ⟨Family.mass_nonneg _ A, ?_⟩)
-  have hp : 0 ≤ ∏ i ∈ A, fac t θ mark i := prod_nonneg fun i _ => fac_nonneg ht hθ mark i
-  by_cases h3 : #A ≤ 3
-  · have e1 : (kept (fun n => ¬ n ≤ 3) E Q : Family J V) A = fun _ => 0 :=
-      funext fun y => ite_eq_right (not_not.2 h3)
-    have e2 : act (fun i : {i // i ∈ A} => slots χ mark i) (fun _ => (0:ℝ)) = fun _ => 0 := by
-      funext x; simp [act]
-    rw [Family.mass, Family.act, e1, e2]
-    simpa [size] using hp
-  · have e1 : (kept (fun n => ¬ n ≤ 3) E Q : Family J V) A = joint E Q :=
-      funext fun y => ite_eq_left h3
-    have hc : Fintype.card {i // i ∈ A} = #A := Fintype.card_coe A
-    have h4 := h.high {i // i ∈ A} (by omega) (by have := card_le_card hA; omega) (fun i => mark i)
-      ((marks_part mark A).trans hk)
-    rw [Family.mass, Family.act, e1]
-    exact h4.trans (le_of_eq (prod_coe_sort A (fac t θ mark)))
+  have h2 := mass_change (J := J) (fun n => n ≤ 3) E Q (fun _ => True) E' hE (slots χ mark) S
+  have h3 : (((meanTable (fun _ => True) E' E' Q : Family J V).act (slots χ mark)).mass *
+      (((surplus E E' Q : Family J V).act (slots χ mark)).exp).mass) S =
+        (((surplus E E' Q : Family J V).act (slots χ mark)).exp).mass S := by
+    rw [Series.mul_apply, sum_eq_single_of_mem ∅ (empty_mem_powerset S)]
+    · rw [sdiff_empty]
+      have := appell_unit hE h1 (slots χ mark) (∅ : Finset J)
+      rw [ite_eq_left rfl] at this
+      exact (congrArg (· * _) this).trans (one_mul _)
+    · intro A _ hA
+      have := appell_unit hE h1 (slots χ mark) A
+      rw [ite_eq_right hA] at this
+      exact (congrArg (· * _) this).trans (zero_mul _)
+  refine (h2.trans (le_of_eq h3)).trans ((Family.mass_exp _ S).trans (expo_le fun A hA hn =>
+    ⟨Family.mass_nonneg _ A, hK A hA hn⟩))
 
 /-- The second moments of the corrected tables. -/
-theorem Small.third_gram (h : Small E Q χ t θ m k) (ht : 0 ≤ t) (hθ : 0 ≤ θ) (hE : LinearOn E Q)
-    (h1 : E (fun _ => 1) = 1) (mark : J → Bool) (hm : 2 * Fintype.card J ≤ m)
+theorem Small.third_gram (h : Small E Q χ t θ m k) (ht : 0 ≤ t) (hθ : 0 ≤ θ)
+    {E' : (Ω → ℝ) → ℝ} (hE : LinearOn E' Q) (h1 : E' (fun _ => 1) = 1) (mark : J → Bool)
+    (hK : ∀ A : Finset (J ⊕ J), A.Nonempty → ((surplus E E' Q : Family (J ⊕ J) V).act
+      (slots χ (Sum.elim mark mark))).mass A ≤ ∏ i ∈ A, fac t θ (Sum.elim mark mark) i) (hm : 2 * Fintype.card J ≤ m)
     (hk : 2 * marks mark ≤ k) :
     Four (bend (fun j : J ⊕ J => j.isLeft = true)
-      (act (slots χ (Sum.elim mark mark)) (pairMean (fun n => n ≤ 3) E Q E)))
+      (act (slots χ (Sum.elim mark mark)) (pairMean (fun n => n ≤ 3) E Q E')))
         ((4 * Fintype.card J : ℝ) ^ (2 * Fintype.card J) * (∏ i, fac t θ mark i) ^ 2) := by
   have hf := fac_nonneg ht hθ (Sum.elim mark mark)
   have hcard : Fintype.card (J ⊕ J) = 2 * Fintype.card J := by rw [Fintype.card_sum]; ring
-  have z := isCross_four.gram_act (I := J) (I' := J) (fun n => n ≤ 3) E Q (E' := E)
+  have z := isCross_four.gram_act (I := J) (I' := J) (fun n => n ≤ 3) E Q (E' := E')
     (fun x => hE (J ⊕ J) x) (slots χ (Sum.elim mark mark))
     (c := fun A => ∏ i ∈ A, fac t θ (Sum.elim mark mark) i) fun A w _ =>
       h.block (J := J ⊕ J) (Sum.elim mark mark) Sum.isLeft w ((card_le_univ A).trans (by omega))
@@ -65,13 +64,12 @@ theorem Small.third_gram (h : Small E Q χ t θ m k) (ht : 0 ≤ t) (hθ : 0 ≤
   set s := Fintype.card J
   have hp : 0 ≤ ∏ i, fac t θ (Sum.elim mark mark) i := prod_nonneg fun i _ => hf i
   have h2 (S : Finset (J ⊕ J)) : size (act (fun i : {i // i ∈ S} => slots χ (Sum.elim mark mark) i)
-      fun x : {i // i ∈ S} → V => E (removed (fun n => n ≤ 3) E Q x)) *
+      fun x : {i // i ∈ S} → V => E' (removed (fun n => n ≤ 3) E Q x)) *
         expo (cross Sum.isLeft (level (fun n => n ≤ 3) fun A =>
           ∏ i ∈ A, fac t θ (Sum.elim mark mark) i)) Sᶜ ≤
             (2 * s : ℝ) ^ (2 * s) * ∏ i, fac t θ (Sum.elim mark mark) i := by
     have hS : #S + #Sᶜ = 2 * s := by rw [card_add_card_compl, hcard]
-    have a1 := h.third_mean (J := J ⊕ J) ht hθ hE h1 (Sum.elim mark mark) S (by omega)
-      ((marks_double mark).trans_le hk)
+    have a1 := third_mean (J := J ⊕ J) (E := E) hE h1 (Sum.elim mark mark) S fun A _ hn => hK A hn
     have a2 : expo (cross Sum.isLeft (level (fun n => n ≤ 3) fun A =>
         ∏ i ∈ A, fac t θ (Sum.elim mark mark) i)) Sᶜ ≤
           (#Sᶜ : ℝ) ^ #Sᶜ * ∏ i ∈ Sᶜ, fac t θ (Sum.elim mark mark) i := by

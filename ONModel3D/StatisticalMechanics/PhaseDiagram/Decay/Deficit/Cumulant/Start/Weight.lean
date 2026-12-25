@@ -94,6 +94,27 @@ theorem Small.block {E : (Ω → ℝ) → ℝ} {Q : V → Ω → ℝ} {χ : V �
       ((marks_part mark A).trans hk) (fun i => g i.1 = true) hs.1 hs.2
     rwa [e] at h4
 
+omit [Fintype J] [DecidableEq V] in
+/-- The Appell tables have no means. -/
+theorem appell_unit {E : (Ω → ℝ) → ℝ} {Q : V → Ω → ℝ} (hE : LinearOn E Q) (h1 : E (fun _ => 1) = 1)
+    (M : J → V → V → ℝ) (A : Finset J) : size (act (fun i : {i // i ∈ A} => M i)
+      fun x : {i // i ∈ A} → V => E (removed (fun _ => True) E Q x)) = if A = ∅ then 1 else 0 := by
+  split_ifs with hA
+  · subst hA
+    have : IsEmpty {i // i ∈ (∅ : Finset J)} := ⟨fun i => absurd i.2 (notMem_empty _)⟩
+    simp [size, act, removed_empty, h1]
+  · have hne : Nonempty {i // i ∈ A} := by
+      obtain ⟨i, hi⟩ := Finset.ne_empty_iff_nonempty.1 hA
+      exact ⟨⟨i, hi⟩⟩
+    have e1 : (fun x : {i // i ∈ A} → V => E (removed (fun _ => True) E Q x)) = fun _ => 0 := by
+      funext x
+      rw [← appell_eq]
+      exact mean_appell (hE _ x) h1
+    have e2 : act (fun i : {i // i ∈ A} => M i) (fun _ => (0:ℝ)) = fun _ => 0 := by
+      funext x; simp [act]
+    rw [e1, e2]
+    simp [size]
+
 /-- The mean of the product of two Appell tables in the state which removes the cumulants. -/
 theorem Small.appell_gram {E : (Ω → ℝ) → ℝ} {Q : V → Ω → ℝ} {χ : V → ℝ} {t θ : ℝ} {m k : ℕ}
     (h : Small E Q χ t θ m k) (ht : 0 ≤ t) (hθ : 0 ≤ θ) (hE : LinearOn E Q) (h1 : E (fun _ => 1) = 1)
@@ -111,11 +132,7 @@ theorem Small.appell_gram {E : (Ω → ℝ) → ℝ} {Q : V → Ω → ℝ} {χ 
         ((marks_double mark).trans_le hk))
   refine z.mono ?_
   rw [sum_eq_single_of_mem ∅ (mem_univ _)]
-  · have e1 : size (act (fun i : {i // i ∈ (∅ : Finset (J ⊕ J))} => slots χ (Sum.elim mark mark) i)
-        fun x : {i // i ∈ (∅ : Finset (J ⊕ J))} → V => E (removed (fun _ => True) E Q x)) = 1 := by
-      have : IsEmpty {i // i ∈ (∅ : Finset (J ⊕ J))} := ⟨fun i => absurd i.2 (notMem_empty _)⟩
-      simp [size, act, removed_empty, h1]
-    rw [e1, one_mul, compl_empty]
+  · rw [appell_unit hE h1, ite_eq_left rfl, one_mul, compl_empty]
     refine (expo_le (w := fac t θ (Sum.elim mark mark)) fun A _ _ => ?_).trans (le_of_eq ?_)
     · have := prod_nonneg fun i (_ : i ∈ A) => hf i
       unfold cross level cut
@@ -124,18 +141,7 @@ theorem Small.appell_gram {E : (Ω → ℝ) → ℝ} {Q : V → Ω → ℝ} {χ 
       change _ * ((∏ i, fac t θ mark i) * ∏ i, fac t θ mark i) = _
       push_cast; ring
   · intro A _ hA
-    have hne : Nonempty {i // i ∈ A} := by
-      obtain ⟨i, hi⟩ := Finset.ne_empty_iff_nonempty.1 hA
-      exact ⟨⟨i, hi⟩⟩
-    have e1 : (fun x : {i // i ∈ A} → V => E (removed (fun _ => True) E Q x)) = fun _ => 0 := by
-      funext x
-      rw [← appell_eq]
-      exact mean_appell (hE _ x) h1
-    rw [e1]
-    have e2 : act (fun i : {i // i ∈ A} => slots χ (Sum.elim mark mark) i) (fun _ => (0:ℝ)) =
-        fun _ => 0 := by funext x; simp [act]
-    rw [e2]
-    simp [size]
+    rw [appell_unit hE h1, ite_eq_right hA, zero_mul]
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Cumulant.Start
 end

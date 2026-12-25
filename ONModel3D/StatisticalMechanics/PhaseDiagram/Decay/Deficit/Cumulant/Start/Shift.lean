@@ -185,5 +185,59 @@ theorem Small.shift {g : Ω → ℝ} (hg : Density μ g) {Q : V → Ω → ℝ} 
     have h8 := key J (by omega) h5 mark hq
     linarith
 
+/-- The cumulants without a report after the removal of the low cumulants with the density. -/
+theorem Small.rest {g : Ω → ℝ} (hg : Density μ g) {Q : V → Ω → ℝ} (hQ : ∀ v, Tame (Q v))
+    {χ : V → ℝ} {t θ : ℝ} {m m' k k' : ℕ} (h : Small (state μ) Q χ t θ m k) (ht : 0 ≤ t) (hθ : 0 ≤ θ)
+    (hε : 2 * √(1 - ∫ ω, g ω ∂μ) ≤ 1) (hm : 2 * m' ≤ m) (hm3 : 3 ≤ m') (hk : 2 * k' ≤ k)
+    (mark : J → Bool) (hq : marks mark ≤ k') (hJ : Fintype.card J ≤ m') (A : Finset J)
+    (hA : A.Nonempty) : (((kept (fun _ => True) (state μ) Q).add
+      (kept (fun n => n ≤ 3) (tilted μ g) Q).neg : Family J V).act (slots χ mark)).mass A ≤
+        ∏ i ∈ A, fac (2 * (2 * m' : ℝ) ^ 3 * t) θ mark i := by
+  have hc : Fintype.card {i // i ∈ A} = #A := Fintype.card_coe A
+  have hA' : #A ≤ Fintype.card J := card_le_univ A
+  have h0 := card_pos.2 hA
+  have hq' := marks_part mark A
+  have hne : Nonempty {i // i ∈ A} := Fintype.card_pos_iff.1 (by omega)
+  have hf : 0 ≤ ∏ i : {i // i ∈ A}, fac t θ (fun i : {i // i ∈ A} => mark i) i :=
+    prod_nonneg fun i _ => fac_nonneg ht hθ _ i
+  have hm0 : (3:ℝ) ≤ m' := by exact_mod_cast hm3
+  have e2 : ∏ i ∈ A, fac (2 * (2 * m' : ℝ) ^ 3 * t) θ mark i =
+      ∏ i : {i // i ∈ A}, fac (2 * (2 * m' : ℝ) ^ 3 * t) θ (fun i : {i // i ∈ A} => mark i) i :=
+    (prod_coe_sort A (fac (2 * (2 * m' : ℝ) ^ 3 * t) θ mark)).symm
+  rw [e2, fac_mul, hc, Family.mass, Family.act]
+  by_cases h3 : #A ≤ 3
+  · have e1 : ((kept (fun _ => True) (state μ) Q).add
+        (kept (fun n => n ≤ 3) (tilted μ g) Q).neg : Family J V) A =
+          fun y => -(joint (tilted μ g) Q y - joint (state μ) Q y) := by
+      funext y
+      change (if True then joint (state μ) Q y else 0) + -(if #A ≤ 3 then joint (tilted μ g) Q y else 0) = _
+      rw [ite_eq_left trivial, ite_eq_left h3]; ring
+    have e3 : size (act (fun i : {i // i ∈ A} => slots χ mark i)
+        fun y => -(joint (tilted μ g) Q y - joint (state μ) Q y)) =
+          size (act (fun i : {i // i ∈ A} => slots χ mark i)
+            fun y => joint (tilted μ g) Q y - joint (state μ) Q y) := by
+      simp only [size, act, mul_neg, sum_neg_distrib, neg_sq]
+    rw [e1, e3]
+    have h4 := shift_size (J := {i // i ∈ A}) hg hQ h ht hθ hε le_rfl (fun i => mark i) (by omega)
+      (by omega)
+    rw [one_mul, hc] at h4
+    refine h4.trans (mul_le_mul_of_nonneg_right ?_ hf)
+    have h5 : (2 * (#A : ℝ)) ^ (3 * #A) ≤ ((2 * m' : ℝ) ^ 3) ^ #A := by
+      rw [pow_mul]
+      refine pow_le_pow_left₀ (by positivity) (pow_le_pow_left₀ (by positivity) ?_ _) _
+      exact mul_le_mul_of_nonneg_left (by exact_mod_cast hA'.trans hJ) two_pos.le
+    refine h5.trans (pow_le_pow_left₀ (by positivity) ?_ _)
+    linarith [pow_pos (by linarith : (0:ℝ) < 2 * m') 3]
+  · have e1 : ((kept (fun _ => True) (state μ) Q).add
+        (kept (fun n => n ≤ 3) (tilted μ g) Q).neg : Family J V) A = joint (state μ) Q := by
+      funext y
+      change (if True then joint (state μ) Q y else 0) + -(if #A ≤ 3 then joint (tilted μ g) Q y else 0) = _
+      rw [ite_eq_left trivial, ite_eq_right h3]; ring
+    rw [e1]
+    refine (h.high {i // i ∈ A} (by omega) (by omega) (fun i => mark i) (by omega)).trans ?_
+    refine le_mul_of_one_le_left hf (one_le_pow₀ ?_)
+    have := one_le_pow₀ (by linarith : (1:ℝ) ≤ 2 * m') (n := 3)
+    linarith
+
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Cumulant.Start
 end

@@ -94,6 +94,37 @@ theorem top_lay_le (r : Fin (J+1)) {j : Y → Fin r → V} (hj : Function.Inject
   rw [h₁]
   nlinarith [mul_self_nonneg (x y),hc y]
 
+omit [Fintype V] in
+/-- A matrix on the cells of a family of tables is the matrix of the tables, spread over the
+endpoints. -/
+theorem lay_eq {M : Matrix (Cell J K V) (Cell J K V) ℝ} (r : Fin (J+1)) {j : Y → Fin r → V}
+    (hj : Function.Injective j) {c : Y → Fin (K+1) → ℝ} (N : Matrix Y Y ℝ)
+    (h : ∀ y y' e e', M ⟨r,(j y,e)⟩ ⟨r,(j y',e')⟩ = c y e * N y y' * c y' e')
+    (h₁ : ∀ a b, M a b ≠ 0 → (∃ y e, a = ⟨r,(j y,e)⟩) ∧ ∃ y e, b = ⟨r,(j y,e)⟩) :
+    M = (lay r j c)ᵀ * N * lay r j c := by
+  have hz (a : Cell J K V) (ha : ∀ y e, a ≠ ⟨r,(j y,e)⟩) (y : Y) : lay r j c y a = 0 := by
+    rw [lay,of_apply,ite_eq_right (ha y _)]
+  have hy (y y' : Y) (e : Fin (K+1)) : lay r j c y' ⟨r,(j y,e)⟩ = if y' = y then c y e else 0 := by
+    by_cases h₄ : y' = y
+    · subst h₄
+      simp [lay]
+    · have h₅ : j y ≠ j y' := fun h => h₄ (hj h.symm)
+      simp [lay,h₄,h₅]
+  ext a b
+  rw [Matrix.mul_apply]
+  simp only [Matrix.mul_apply,transpose_apply]
+  by_cases ha : ∃ y e, a = ⟨r,(j y,e)⟩
+  · by_cases hb : ∃ y e, b = ⟨r,(j y,e)⟩
+    · obtain ⟨y,e,rfl⟩ := ha
+      obtain ⟨y',e',rfl⟩ := hb
+      simp only [hy,h,ite_mul,zero_mul,mul_ite,mul_zero,sum_ite_eq',mem_univ,ite_true]
+    · have hb' (y : Y) (e) : b ≠ ⟨r,(j y,e)⟩ := fun h => hb ⟨y,e,h⟩
+      simp only [hz b hb',mul_zero,sum_const_zero]
+      exact by_contra fun h₂ => hb (h₁ a b h₂).2
+  · have ha' (y : Y) (e) : a ≠ ⟨r,(j y,e)⟩ := fun h => ha ⟨y,e,h⟩
+    simp only [hz a ha',zero_mul,sum_const_zero]
+    exact by_contra fun h₂ => ha (h₁ a b h₂).1
+
 /-- A block of one order is bounded by the matrix of the tables without the endpoints. -/
 theorem order_norm (hp : 1 < p) {M : Matrix (Cell J K V) (Cell J K V) ℝ} (r : Fin (J+1))
     {j : Y → Fin r → V} (hj : Function.Injective j) {c : Y → Fin (K+1) → ℝ}
@@ -102,46 +133,23 @@ theorem order_norm (hp : 1 < p) {M : Matrix (Cell J K V) (Cell J K V) ℝ} (r : 
     (h₁ : ∀ x e b, M ⟨r,(x,e)⟩ b ≠ 0 → ∃ y, j y = x) (h₂ : ∀ x e a, M a ⟨r,(x,e)⟩ ≠ 0 → ∃ y, j y = x) :
     Schatten.norm p (Schatten.rowPart (fun a : Cell J K V => a.1) r
       (Schatten.columnPart (fun a : Cell J K V => a.1) r M)) ≤ Schatten.norm p N := by
-  have h₃ : Schatten.rowPart (fun a : Cell J K V => a.1) r
-      (Schatten.columnPart (fun a : Cell J K V => a.1) r M) = (lay r j c)ᵀ * N * lay r j c := by
-    have hz (a : Cell J K V) (ha : ∀ y e, a ≠ ⟨r,(j y,e)⟩) (y : Y) : lay r j c y a = 0 := by
-      rw [lay,of_apply,ite_eq_right (ha y _)]
-    have hy (y y' : Y) (e : Fin (K+1)) : lay r j c y' ⟨r,(j y,e)⟩ = if y' = y then c y e else 0 := by
-      by_cases h₄ : y' = y
-      · subst h₄
-        simp [lay]
-      · have h₅ : j y ≠ j y' := fun h => h₄ (hj h.symm)
-        simp [lay,h₄,h₅]
-    ext a b
-    rw [Schatten.rowPart_apply,Schatten.columnPart_apply,Matrix.mul_apply]
-    simp only [Matrix.mul_apply,transpose_apply]
-    by_cases ha : ∃ y e, a = ⟨r,(j y,e)⟩
-    · obtain ⟨y,e,rfl⟩ := ha
-      by_cases hb : ∃ y e, b = ⟨r,(j y,e)⟩
-      · obtain ⟨y',e',rfl⟩ := hb
-        simp only [hy,h,ite_true,ite_mul,zero_mul,mul_ite,mul_zero,sum_ite_eq',mem_univ]
-      · have hb' (y : Y) (e) : b ≠ ⟨r,(j y,e)⟩ := fun h => hb ⟨y,e,h⟩
-        simp only [hz b hb',mul_zero,sum_const_zero]
-        obtain ⟨rb,xb,eb⟩ := b
-        by_cases h₅ : rb = r
-        · obtain rfl := h₅
-          by_contra h₆
-          simp only [ite_true] at h₆
-          obtain ⟨y',rfl⟩ := h₂ _ _ _ h₆
-          exact hb ⟨y',eb,rfl⟩
-        · rw [ite_eq_right h₅,ite_self]
-    · have ha' (y : Y) (e) : a ≠ ⟨r,(j y,e)⟩ := fun h => ha ⟨y,e,h⟩
-      simp only [hz a ha',zero_mul,sum_const_zero]
-      obtain ⟨ra,xa,ea⟩ := a
-      by_cases h₅ : ra = r
-      · obtain rfl := h₅
-        by_contra h₆
-        rw [ite_eq_left rfl] at h₆
-        obtain ⟨y,rfl⟩ := h₁ _ _ _ (fun h₇ => h₆ (by rw [h₇,ite_self]))
-        exact ha ⟨y,ea,rfl⟩
-      · rw [ite_eq_right h₅]
-  rw [h₃]
-  exact Schatten.norm_sandwich_le hp (top_lay_le r hj hc) N
+  rw [lay_eq r hj (c := c) N (M := Schatten.rowPart (fun a : Cell J K V => a.1) r
+    (Schatten.columnPart (fun a : Cell J K V => a.1) r M))]
+  · exact Schatten.norm_sandwich_le hp (top_lay_le r hj hc) N
+  · intro y y' e e'
+    rw [Schatten.rowPart_apply,Schatten.columnPart_apply,ite_eq_left rfl,ite_eq_left rfl,h]
+  · intro a b hab
+    rw [Schatten.rowPart_apply,Schatten.columnPart_apply] at hab
+    obtain ⟨ha,hab₁⟩ := ite_ne_right_iff.mp hab
+    obtain ⟨hb,hab₂⟩ := ite_ne_right_iff.mp hab₁
+    obtain ⟨ra,xa,ea⟩ := a
+    obtain ⟨rb,xb,eb⟩ := b
+    simp only at ha hb
+    subst ha
+    subst hb
+    obtain ⟨y,rfl⟩ := h₁ _ _ _ hab₂
+    obtain ⟨y',rfl⟩ := h₂ _ _ _ hab₂
+    exact ⟨⟨y,ea,rfl⟩,y',eb,rfl⟩
 
 end Endpoint
 
