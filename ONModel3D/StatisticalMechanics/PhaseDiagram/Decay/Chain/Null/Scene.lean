@@ -55,7 +55,7 @@ def moved (F : SpinConfiguration N → ℂ) (v : Site) (σ : SpinConfiguration N
 
 /-- Bounds of the reflected squares of the products, for all shifts at most `Λ * R` such
 that the moved sites are at distance `κ * R` from the plane and from each other. -/
-structure Tame (ν : ProbabilityMeasure (SpinConfiguration N)) (κ Λ : ℝ) (R : ℕ)
+structure Checked (ν : ProbabilityMeasure (SpinConfiguration N)) (κ Λ : ℝ) (R : ℕ)
     (A : Finset Site) (O : SpinConfiguration N → ℂ) (B : Bool → Finset Site)
     (X : Bool → SpinConfiguration N → ℂ) (M : ℝ) : Prop where
   inner : ∀ (m : Normal) (k : ℤ) (t : Bool) (v : Site) (e : ℝ), (e = 1 ∨ e = -1) →

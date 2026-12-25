@@ -71,9 +71,9 @@ theorem leg_one (he : Expansion i j ν) (hk : Constant i j ν) (hε : 0 < ε) (h
   have h2 := h.add h1
   simp only [mul_zero,add_zero] at h2
   refine h2.congr fun R => ?_
-  simp only [poles,List.finRange_succ,List.finRange_zero,List.map_cons,List.map_nil,
+  simp only [poleWord,List.finRange_succ,List.finRange_zero,List.map_cons,List.map_nil,
     Matrix.cons_val_zero,Finset.univ_unique,Fin.default_eq_zero,Finset.sum_singleton,Bool.not_true,
-    Bool.not_false,Bool.true_eq_false,ite_false,ite_true,and_self,read_nil]
+    Bool.not_false,Bool.true_eq_false,ite_false,ite_true,and_self,read_empty]
   ring
 
 /-- Two double labels of different sign with two ordinary labels of different sign. -/
@@ -115,7 +115,7 @@ theorem leg_pair (he : Expansion i j ν) (hk : Constant i j ν) (hx : Exclude i 
       [.pole true x,.pole false y]) R = read i j ν (.well false L (4 * ε) x :: .pole true x ::
         .well true L (16 * ε) y :: .pole false y :: []) R :=
     read_perm (perm_count fun a => by simp only [List.count_cons,List.count_nil]; ring)
-  simp only [poles,List.finRange_succ,List.finRange_zero,List.map_cons,List.map_nil,
+  simp only [poleWord,List.finRange_succ,List.finRange_zero,List.map_cons,List.map_nil,
     Matrix.cons_val_zero,Matrix.cons_val_one,Fin.sum_univ_two,Fin.succ_zero_eq_one,Bool.not_true,
     Bool.not_false,ite_true,and_false,false_and,reduceCtorEq,ite_false,e00,e10,e01,link,bare,taken,
     List.cons_append,List.nil_append]

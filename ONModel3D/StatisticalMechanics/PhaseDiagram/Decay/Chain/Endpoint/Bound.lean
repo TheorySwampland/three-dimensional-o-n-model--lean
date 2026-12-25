@@ -49,7 +49,7 @@ theorem pair_uniform (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : I
         t * R ≤ dist b y → t * R ≤ dist x y →
           mean i j ν R [.site false a,.site true b,.pole true x,.pole false y] ≤ C / t ^ 3 := by
   obtain ⟨C,hC,h1⟩ := size h hij hf hr (by norm_num : (1:ℝ) < 5/4) 4
-  obtain ⟨K,hK,h2⟩ := double_ratio h hij hf hr hn he hp
+  obtain ⟨K,hK,h2⟩ := double_decay h hij hf hr hn he hp
   refine ⟨C * (2 * K) ^ 2 * 3,by positivity,fun t ht => ?_⟩
   have hl : Tendsto (fun R : ℕ => ⌊t * R⌋₊) atTop atTop :=
     tendsto_nat_floor_atTop.comp (tendsto_natCast_atTop_atTop.const_mul_atTop ht)
@@ -122,7 +122,7 @@ theorem bare_bound (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsF
     (hr : Regular i j ν) (hn : Null i j ν) (he : Expansion i j ν) (hp : Positive i j ν) :
     ∃ C : ℝ, 0 < C ∧ ∀ p q : Space, p ≠ q → ∀ᶠ R : ℕ in atTop,
       bare i j ν R p q ≤ C / ‖p - q‖ ^ 2 := by
-  obtain ⟨K,hK,h2⟩ := double_ratio h hij hf hr hn he hp
+  obtain ⟨K,hK,h2⟩ := double_decay h hij hf hr hn he hp
   refine ⟨(4 * K) ^ 2,by positivity,fun p q hpq => ?_⟩
   have hd : 0 < ‖p - q‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hpq)
   filter_upwards [corner_dist hpq,h2 (‖p - q‖ / 4) (by positivity)] with R h3 h4

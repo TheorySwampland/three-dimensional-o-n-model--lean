@@ -17,7 +17,7 @@ open scoped Topology ComplexConjugate
 variable {N : ℕ+} {i j : Fin N} {ν : ProbabilityMeasure (SpinConfiguration N)} {n : ℕ}
   {c : Fin n → Space} {t : Fin n → Bool} {p q : Space} {s s' τ τ' : Bool} {r ε : ℝ} {L : ℕ}
 
-theorem read_nil (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) (R : ℕ) :
+theorem read_empty (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) (R : ℕ) :
     read i j ν [] R = 1 := by simp [read,mean,value]
 
 /-- The same label with the other sign. -/
@@ -71,18 +71,18 @@ theorem Far.disjoint (hr : 0 < r) (h : Far r p q) :
   linarith [h.norm]
 
 theorem Place.region (h : Place r L p c) (hε : 0 < ε) (h2 : 2 * ε ≤ r) (κ : Kind) :
-    ∀ a ∈ κ.pieces L ε p ++ poles c t, ∃ k, a.region ⊆
+    ∀ a ∈ κ.pieces L ε p ++ poleWord c t, ∃ k, a.region ⊆
       closedBall ((Fin.cons p c : Fin (n + 1) → Space) k) r := by
   intro a ha
   rcases List.mem_append.mp ha with ha | ha
   · exact ⟨0,(Kind.inside hε L κ a ha).trans (closedBall_subset_closedBall (by linarith))⟩
-  · obtain ⟨k,hk⟩ := poles_region h.pos a ha
+  · obtain ⟨k,hk⟩ := poleWord_region h.pos a ha
     exact ⟨k.succ,hk⟩
 
 theorem Place.clear (h : Place r L p c) (hε : 0 < ε) (h2 : 2 * ε ≤ r) (κ : Kind) :
-    Clear (κ.pieces L ε p ++ poles c t) := by
-  refine (Kind.clear hε (by linarith [h.size]) κ).append (poles_clear h.pos h.far) fun a ha b hb => ?_
-  obtain ⟨k,hk⟩ := poles_region h.pos b hb
+    Clear (κ.pieces L ε p ++ poleWord c t) := by
+  refine (Kind.clear hε (by linarith [h.size]) κ).append (poleWord_clear h.pos h.far) fun a ha b hb => ?_
+  obtain ⟨k,hk⟩ := poleWord_region h.pos b hb
   exact ((h.away k).disjoint h.pos).mono
     ((Kind.inside hε L κ a ha).trans (closedBall_subset_closedBall (by linarith))) hk
 
@@ -90,10 +90,10 @@ theorem Place.clear (h : Place r L p c) (hε : 0 < ε) (h2 : 2 * ε ≤ r) (κ :
 theorem both_taken (hk : Constant i j ν) (h : Place r L p c) (hε : 0 < ε) (hr : 32 * ε ≤ r)
     (s s' τ : Bool) (t : Fin n → Bool) :
     Tendsto (fun R => read i j ν (.well s' L (16 * ε) p :: .well s L (4 * ε) p :: .pole τ p ::
-      poles c t) R - (if s = !τ ∧ s' = !τ then 2 * coefficient i j ν R else 0) *
-        read i j ν (poles c t) R) atTop (𝓝 0) := by
-  refine (hk.double (poles c t) p r (4 * ε) (16 * ε) s s' τ L (by linarith) (by linarith)
-    (by linarith) (free_of h.pos h.far h.away (poles_region h.pos)) (poles_clear h.pos h.far)
+      poleWord c t) R - (if s = !τ ∧ s' = !τ then 2 * coefficient i j ν R else 0) *
+        read i j ν (poleWord c t) R) atTop (𝓝 0) := by
+  refine (hk.double (poleWord c t) p r (4 * ε) (16 * ε) s s' τ L (by linarith) (by linarith)
+    (by linarith) (free_of h.pos h.far h.away (poleWord_region h.pos)) (poleWord_clear h.pos h.far)
     h.size).congr fun R => ?_
   rw [read_perm (List.Perm.swap _ _ _)]
 
@@ -101,8 +101,8 @@ theorem both_taken (hk : Constant i j ν) (h : Place r L p c) (hε : 0 < ε) (hr
 theorem same_taken (hx : Exclude i j ν) (hp : Place r L p c) (hq : Place r L q c) (hpq : Far r p q)
     {e e' : ℝ} (he : 0 < e) (h2 : 2 * e ≤ r) (he' : 0 < e') (h2' : 2 * e' ≤ r) (s s' τ : Bool)
     (t : Fin n → Bool) : Tendsto (read i j ν (.well s L e p :: .pole s p ::
-      .well s' L e' q :: .pole τ q :: poles c t)) atTop (𝓝 0) :=
-  hx (Kind.pieces L e' q (.residue s' τ) ++ poles c t) p r e s L he h2
+      .well s' L e' q :: .pole τ q :: poleWord c t)) atTop (𝓝 0) :=
+  hx (Kind.pieces L e' q (.residue s' τ) ++ poleWord c t) p r e s L he h2
     (free_of hp.pos (hp.cons hq hpq).far (hp.cons hq hpq).away (hq.region he' h2' _))
     (hq.clear he' h2' _) hp.size
 
@@ -111,8 +111,8 @@ theorem change_taken (hn : Null i j ν) (hp : Place r L p c) (hq : Place r L q c
     {e e' : ℝ} (he : 0 < e) (h2 : 4 * e ≤ r) (he' : 0 < e') (h2' : 4 * e' ≤ r) (hε : 0 < ε)
     (hr : 4 * ε ≤ r) (s s' τ τ' : Bool) (t : Fin n → Bool) :
     Tendsto (fun R => read i j ν (.well s L e p :: .pole τ p :: .well s' L e' q :: .pole τ' q ::
-      poles c t) R - read i j ν (.well s L ε p :: .pole τ p :: .well s' L ε q :: .pole τ' q ::
-        poles c t) R) atTop (𝓝 0) := by
+      poleWord c t) R - read i j ν (.well s L ε p :: .pole τ p :: .well s' L ε q :: .pole τ' q ::
+        poleWord c t) R) atTop (𝓝 0) := by
   have hs : closedBall p (r / 2) ⊆ closedBall p r :=
     closedBall_subset_closedBall (by linarith [hp.pos])
   have hs' : closedBall q (r / 2) ⊆ closedBall q r :=
@@ -130,12 +130,12 @@ theorem change_taken (hn : Null i j ν) (hp : Place r L p c) (hq : Place r L q c
   have h4 := h1.add h3
   rw [add_zero] at h4
   refine h4.congr fun R => ?_
-  have e1 (e : ℝ) : read i j ν ((Kind.residue s' τ').pieces L e' q ++ poles c t ++
+  have e1 (e : ℝ) : read i j ν ((Kind.residue s' τ').pieces L e' q ++ poleWord c t ++
       (Kind.residue s τ).pieces L e p) R = read i j ν (.well s L e p :: .pole τ p ::
-        .well s' L e' q :: .pole τ' q :: poles c t) R := read_perm List.perm_append_comm
-  have e2 (e : ℝ) : read i j ν ((Kind.residue s τ).pieces L ε p ++ poles c t ++
+        .well s' L e' q :: .pole τ' q :: poleWord c t) R := read_perm List.perm_append_comm
+  have e2 (e : ℝ) : read i j ν ((Kind.residue s τ).pieces L ε p ++ poleWord c t ++
       (Kind.residue s' τ').pieces L e q) R = read i j ν (.well s L ε p :: .pole τ p ::
-        .well s' L e q :: .pole τ' q :: poles c t) R := by
+        .well s' L e q :: .pole τ' q :: poleWord c t) R := by
     refine read_perm ?_
     rw [List.append_assoc]
     exact List.perm_append_comm.append_left _

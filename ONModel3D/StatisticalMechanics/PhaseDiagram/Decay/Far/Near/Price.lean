@@ -124,7 +124,7 @@ theorem exists_part (h : Threshold.BoundaryState β ν) (hij : i ≠ j) :
           rcases hy with rfl | rfl
           · exact hz.ge.trans (Nat.le_succ _)
           · have h3 := Radial.rad_add_le (z - step k) (step k)
-            rwa [sub_add_cancel, hz, show rad (step k) = 1 from rad_single k 1] at h3
+            rwa [sub_add_cancel, hz, Radial.rad_step] at h3
         refine ⟨?_, by omega⟩
         change (rad x : ℝ) ≤ _
         exact_mod_cast (by omega : rad x ≤ 2 * rad y)

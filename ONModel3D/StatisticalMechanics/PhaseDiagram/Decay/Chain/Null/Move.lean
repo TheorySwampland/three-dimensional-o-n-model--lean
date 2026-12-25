@@ -22,7 +22,7 @@ theorem joint_descend (hr : IsReflectionPositiveState ν.toMeasure) (hM : 0 ≤ 
     (K : ℕ) : ∃ (ζ : ℝ) (K' : ℕ), 0 < ζ ∧
       ∀ (κ δ L c : ℝ) (R w : ℕ) (A : Finset Site) (O : SpinConfiguration N → ℂ)
         (B : Bool → Finset Site) (X : Bool → SpinConfiguration N → ℂ) (a b : Fin 3) (s : ℤ),
-        Scene κ δ L c R w A O B X a b s → ∀ (Λ : ℝ), Tame ν (κ / 8) Λ R A O B X M →
+        Scene κ δ L c R w A O B X a b s → ∀ (Λ : ℝ), Checked ν (κ / 8) Λ R A O B X M →
         ∀ (m : Normal) (k : ℤ) (t : Bool) (u v : Site), |(k:ℝ)| ≤ Λ * R → ‖u‖ ≤ Λ * R →
         ‖v‖ ≤ Λ * R → (∀ x ∈ A, sgn t * m.ht x + κ / 8 * R ≤ (sgn t * k : ℝ)) →
         (∀ x ∈ B (!t), sgn t * m.ht (u + x) + κ / 8 * R ≤ (sgn t * k : ℝ)) →
@@ -78,7 +78,7 @@ theorem axis_move (hr : IsReflectionPositiveState ν.toMeasure) (hM : 0 ≤ M) (
     (P : ℕ) : ∃ (ζ : ℝ) (K' : ℕ), 0 < ζ ∧
       ∀ (κ δ L c : ℝ) (R w : ℕ) (A : Finset Site) (O : SpinConfiguration N → ℂ)
         (B : Bool → Finset Site) (X : Bool → SpinConfiguration N → ℂ) (a b : Fin 3) (s : ℤ),
-        Scene κ δ L c R w A O B X a b s → ∀ (Λ : ℝ), Tame ν (κ / 8) Λ R A O B X M →
+        Scene κ δ L c R w A O B X a b s → ∀ (Λ : ℝ), Checked ν (κ / 8) Λ R A O B X M →
         ∀ (t : Bool) (p' : ℕ), 2 * L + 3 * δ + 1 + κ * (p' + 2) ≤ Λ →
         (∀ p : ℕ, P ≤ p → p ≤ K' →
           |joint ν O X t (go a b s w t p 0) (go a b s w (!t) p' 0)| ≤ ζ) →
@@ -161,7 +161,7 @@ theorem diag_move (hr : IsReflectionPositiveState ν.toMeasure) (hM : 0 ≤ M) (
     (P : ℕ) : ∃ (ζ : ℝ) (K' : ℕ), 0 < ζ ∧
       ∀ (κ δ L c : ℝ) (R w : ℕ) (A : Finset Site) (O : SpinConfiguration N → ℂ)
         (B : Bool → Finset Site) (X : Bool → SpinConfiguration N → ℂ) (a b : Fin 3) (s : ℤ),
-        Scene κ δ L c R w A O B X a b s → ∀ (Λ : ℝ), Tame ν (κ / 8) Λ R A O B X M →
+        Scene κ δ L c R w A O B X a b s → ∀ (Λ : ℝ), Checked ν (κ / 8) Λ R A O B X M →
         ∀ (t : Bool) (p p' q' : ℕ), (4 * L + 4 * δ) * R ≤ p * w →
         2 * L + 2 * δ + 1 + κ * (p + p' + 2 * q' + 2) ≤ Λ →
         (∀ q : ℕ, P ≤ q → q ≤ K' →

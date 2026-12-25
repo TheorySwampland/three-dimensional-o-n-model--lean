@@ -38,35 +38,39 @@ theorem bend_nonneg [Nonempty I] (hij : i ≠ j) (hJ : ∀ e, 0 ≤ J e) (hW : 0
   rw [bend, slope, div_pow, sub_nonneg, div_le_div_iff₀ hm (pow_pos hm 2)]
   nlinarith [mul_le_mul_of_nonneg_left h hm.le]
 
-/-- The accumulated decrease is paid by the accumulated curvature. -/
-theorem slope_loss [Nonempty I] (hij : i ≠ j) (hJ : ∀ e, 0 ≤ J e) (hW : 0 ≤ W) (hf : 0 ≤ f)
-    (hP : ∀ g ∈ P, 0 ≤ g) (hm : 0 < mass u v J i j W P) :
-    slope u v J i j W f P ≤ two u v J i j f W ∧
-      (two u v J i j f W - slope u v J i j W f P) ^ 2 ≤
-        P.card * (deficit u v J i j W f f - bend u v J i j W f P) := by
+/-- The accumulated decrease is paid by the accumulated curvature, for further labels `P` in
+the presence of a table `Q`. -/
+theorem slope_base [Nonempty I] (hij : i ≠ j) (hJ : ∀ e, 0 ≤ J e) (hW : 0 ≤ W) (hf : 0 ≤ f)
+    {Q : Multiset (I → ℝ)} (hQ : ∀ g ∈ Q, 0 ≤ g) (hP : ∀ g ∈ P, 0 ≤ g)
+    (hm : 0 < mass u v J i j W (P + Q)) :
+    slope u v J i j W f (P + Q) ≤ slope u v J i j W f Q ∧
+      (slope u v J i j W f Q - slope u v J i j W f (P + Q)) ^ 2 ≤
+        P.card * (bend u v J i j W f Q - bend u v J i j W f (P + Q)) := by
   induction P using Multiset.induction_on with
-  | empty => simp [slope_zero, bend_zero]
+  | empty => simp
   | cons p P ih =>
     obtain ⟨hp, hP⟩ := Multiset.forall_mem_cons.mp hP
-    have hm' := mass_pos hij hJ hW hp hP hm
+    rw [Multiset.cons_add] at hm ⊢
+    have hPQ : ∀ g ∈ P + Q, 0 ≤ g := fun g hg => (Multiset.mem_add.mp hg).elim (hP g) (hQ g)
+    have hm' := mass_pos hij hJ hW hp hPQ hm
     obtain ⟨h1, h2⟩ := ih hP hm'
-    obtain ⟨h3, h4⟩ := mass_step hij hJ hW hf hp hP hm'
+    obtain ⟨h3, h4⟩ := mass_step hij hJ hW hf hp hPQ hm'
     have h4 := h4 hm
-    have h5 : slope u v J i j W f (p ::ₘ P) ≤ slope u v J i j W f P := by
+    have h5 : slope u v J i j W f (p ::ₘ (P + Q)) ≤ slope u v J i j W f (P + Q) := by
       rw [slope, slope, div_le_div_iff₀ hm hm']
       linarith only [h3]
     refine ⟨h5.trans h1, ?_⟩
     rw [Multiset.card_cons, Nat.cast_add, Nat.cast_one]
-    set D := two u v J i j f W - slope u v J i j W f P
-    set d := slope u v J i j W f P - slope u v J i j W f (p ::ₘ P)
-    set s := deficit u v J i j W f f - bend u v J i j W f P
-    set t := bend u v J i j W f P - bend u v J i j W f (p ::ₘ P)
+    set D := slope u v J i j W f Q - slope u v J i j W f (P + Q)
+    set d := slope u v J i j W f (P + Q) - slope u v J i j W f (p ::ₘ (P + Q))
+    set s := bend u v J i j W f Q - bend u v J i j W f (P + Q) with hsd
+    set t := bend u v J i j W f (P + Q) - bend u v J i j W f (p ::ₘ (P + Q))
     have hk : (0 : ℝ) ≤ P.card := Nat.cast_nonneg _
     have ht : 0 ≤ t := (sq_nonneg d).trans h4
     have hs : 0 ≤ s := by
       rcases hk.eq_or_lt with h | h
       · have hc : P = 0 := Multiset.card_eq_zero.mp (by exact_mod_cast h.symm)
-        simp only [s, hc, bend_zero, sub_self, le_refl]
+        simp only [hsd, hc, zero_add, sub_self, le_refl]
       · exact nonneg_of_mul_nonneg_right ((sq_nonneg D).trans h2) h
     have hDd : 2 * (D * d) ≤ P.card * t + s := by
       have h6 : (D * d) ^ 2 ≤ P.card * s * t := by
@@ -74,12 +78,21 @@ theorem slope_loss [Nonempty I] (hij : i ≠ j) (hJ : ∀ e, 0 ≤ J e) (hW : 0 
         exact mul_le_mul h2 h4 (sq_nonneg d) (mul_nonneg hk hs)
       refine le_of_sq_le_sq ?_ (add_nonneg (mul_nonneg hk ht) hs)
       nlinarith [sq_nonneg (P.card * t - s)]
-    have e1 : two u v J i j f W - slope u v J i j W f (p ::ₘ P) = D + d := by
+    have e1 : slope u v J i j W f Q - slope u v J i j W f (p ::ₘ (P + Q)) = D + d := by
       simp only [D, d]; ring
-    have e2 : deficit u v J i j W f f - bend u v J i j W f (p ::ₘ P) = s + t := by
-      simp only [s, t]; ring
+    have e2 : bend u v J i j W f Q - bend u v J i j W f (p ::ₘ (P + Q)) = s + t := by
+      simp only [hsd, t]; ring
     rw [e1, e2]
     nlinarith
+
+/-- The accumulated decrease from the empty table. -/
+theorem slope_loss [Nonempty I] (hij : i ≠ j) (hJ : ∀ e, 0 ≤ J e) (hW : 0 ≤ W) (hf : 0 ≤ f)
+    (hP : ∀ g ∈ P, 0 ≤ g) (hm : 0 < mass u v J i j W P) :
+    slope u v J i j W f P ≤ two u v J i j f W ∧
+      (two u v J i j f W - slope u v J i j W f P) ^ 2 ≤
+        P.card * (deficit u v J i j W f f - bend u v J i j W f P) := by
+  have h := slope_base (Q := 0) hij hJ hW hf (by simp) hP (by rwa [add_zero])
+  rwa [add_zero, slope_zero, bend_zero] at h
 
 /-- replica/coefficient.md (1), first order. -/
 theorem mass_error (hij : i ≠ j) (hJ : ∀ e, 0 ≤ J e) (hW : 0 ≤ W) (hf : 0 ≤ f)

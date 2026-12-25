@@ -54,24 +54,30 @@ theorem density_support {L R : ℕ} (hR : 1 ≤ R) {S : Finset Site} (hS : S ⊆
     exact ⟨h1 _ h.1,h1 _ h.2⟩
   · exact absurd rfl hq
 
+/-- A double sum over sites as an integral over two points. -/
+theorem sum_pair {R : ℕ} (hR : 1 ≤ R) (S : Finset Site) {F : Site → Site → ℝ}
+    (h₁ : ∀ u ∉ S, ∀ v, F u v = 0) (h₂ : ∀ u, ∀ v ∉ S, F u v = 0)
+    (hi : Integrable (fun q : Space × Space => F (corner R q.1) (corner R q.2))
+      ((volume : Measure Space).prod volume)) :
+    ∑ p ∈ S ×ˢ S, F p.1 p.2 =
+      (R:ℝ)^6 * ∫ q, F (corner R q.1) (corner R q.2) ∂(volume : Measure Space).prod volume := by
+  have h3 (u : Site) : ∑ v ∈ S, F u v = (R:ℝ)^3 * ∫ y, F u (corner R y) :=
+    sum_eq_integral hR (h₂ u)
+  rw [Finset.sum_product,sum_eq_integral (f := fun u => ∑ v ∈ S, F u v) hR fun z hz =>
+    Finset.sum_eq_zero fun v _ => h₁ z hz v]
+  simp only [h3]
+  rw [integral_const_mul,integral_prod _ hi]
+  ring
+
 theorem sum_density {R : ℕ} (hR : 1 ≤ R) (S : Finset Site)
     (hi : Integrable (density i j ν S R) ((volume : Measure Space).prod volume)) :
     ∑ p ∈ S ×ˢ S, mean i j ν R [.site true p.1,.site true p.2,.pole false 0] =
       (R:ℝ)^6 * ∫ q, density i j ν S R q ∂(volume : Measure Space).prod volume := by
   let F (u v : Site) : ℝ := if u ∈ S ∧ v ∈ S then
     mean i j ν R [.site true u,.site true v,.pole false 0] else 0
-  have h1 : ∑ p ∈ S ×ˢ S, mean i j ν R [.site true p.1,.site true p.2,.pole false 0] =
-      ∑ u ∈ S, ∑ v ∈ S, F u v := by
-    rw [Finset.sum_product]
-    refine Finset.sum_congr rfl fun u hu => Finset.sum_congr rfl fun v hv => ?_
-    simp only [F,ite_eq_left (And.intro hu hv)]
-  have h2 (u : Site) : ∑ v ∈ S, F u v = (R:ℝ)^3 * ∫ y, F u (corner R y) :=
-    sum_eq_integral hR fun z hz => by simp [F,hz]
-  rw [h1,sum_eq_integral (f := fun u => ∑ v ∈ S, F u v) hR fun z hz => by simp [F,hz]]
-  simp only [h2]
-  rw [integral_const_mul,integral_prod _ hi]
-  simp only [density,F]
-  ring
+  refine Eq.trans (Finset.sum_congr rfl fun p hp => ?_) (sum_pair (F := F) hR S
+    (fun u hu v => by simp [F,hu]) (fun u v hv => by simp [F,hv]) hi)
+  simp only [F,ite_eq_left (Finset.mem_product.mp hp)]
 
 theorem coefficient_upper (hb : Bounded i j ν) :
     ∃ b : ℝ, ∀ᶠ R : ℕ in atTop, coefficient i j ν R ≤ b := by

@@ -1,6 +1,7 @@
 module
 
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Backward.Kernel
+public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Backward.Mark
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Backward.Select
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Graph.StateRow
 
@@ -59,26 +60,16 @@ theorem once_le (h : BoundaryState β ν) (hij : i ≠ j) (hW : 0 ≤ W) {k : �
   exact hm
 
 /-- Most sites have a good double mark for two, three and four arms. -/
-theorem exists_good {c : ℝ} (hc : 0 < c) (hA : ∀ k ∈ Icc 2 4, 0 < arm i j ν W k) {S : Finset Site}
-    (hm : ∀ k ∈ Icc 2 4, ∑ y ∈ S, |twice i j ν W k y / (c * arm i j ν W k) - 1| ≤
-      1 / 12 * S.card) :
+theorem exists_good {c : ℝ} {S : Finset Site} (hm : ∀ k ∈ Icc 2 4,
+    ((open Classical in S.filter fun y => twice i j ν W k y < c * arm i j ν W k).card : ℝ) ≤
+      1 / 6 * S.card) :
     ∃ G ⊆ S, (S.card : ℝ) / 2 ≤ G.card ∧
-      ∀ y ∈ G, ∀ k ∈ Icc 2 4, c / 2 * arm i j ν W k ≤ twice i j ν W k y := by
+      ∀ y ∈ G, ∀ k ∈ Icc 2 4, c * arm i j ν W k ≤ twice i j ν W k y := by
   classical
-  let bad (k : ℕ) := S.filter fun y => ¬c / 2 * arm i j ν W k ≤ twice i j ν W k y
+  let bad (k : ℕ) := S.filter fun y => twice i j ν W k y < c * arm i j ν W k
   have hb (k : ℕ) (hk : k ∈ Icc 2 4) : ((bad k).card : ℝ) ≤ 1 / 6 * S.card := by
-    have h1 : ((bad k).card : ℝ) * (1 / 2) ≤ 1 / 12 * S.card := by
-      rw [← nsmul_eq_mul]
-      refine (card_nsmul_le_sum _ (fun y => |twice i j ν W k y / (c * arm i j ν W k) - 1|) _
-        fun y hy => ?_).trans ((sum_le_sum_of_subset_of_nonneg (filter_subset _ _)
-          fun y _ _ => abs_nonneg _).trans (hm k hk))
-      have h2 := not_le.mp (mem_filter.mp hy).2
-      have h3 : twice i j ν W k y / (c * arm i j ν W k) < 1 / 2 := by
-        rw [div_lt_iff₀ (mul_pos hc (hA k hk))]
-        linarith
-      rw [abs_sub_comm]
-      exact (by linarith : (1 : ℝ) / 2 ≤ 1 - _).trans (le_abs_self _)
-    linarith
+    refine le_trans (le_of_eq ?_) (hm k hk)
+    congr!
   refine ⟨S \ (Icc 2 4).biUnion bad, sdiff_subset, ?_, fun y hy k hk => ?_⟩
   · have h1 : (((Icc 2 4).biUnion bad).card : ℝ) ≤ S.card / 2 := by
       have h2 : (((Icc 2 4).biUnion bad).card : ℝ) ≤ ∑ k ∈ Icc 2 4, ((bad k).card : ℝ) := by
@@ -93,7 +84,7 @@ theorem exists_good {c : ℝ} (hc : 0 < c) (hA : ∀ k ∈ Icc 2 4, 0 < arm i j 
     linarith
   · obtain ⟨h1, h2⟩ := mem_sdiff.mp hy
     by_contra hn
-    exact h2 (mem_biUnion.mpr ⟨k, hk, mem_filter.mpr ⟨h1, hn⟩⟩)
+    exact h2 (mem_biUnion.mpr ⟨k, hk, mem_filter.mpr ⟨h1, not_le.mp hn⟩⟩)
 
 /-- The size of the shell and the lower bound of the ordinary two-point function on it. -/
 theorem shell_size (h : BoundaryState β ν) (hij : i ≠ j) (hn : Ratio.Far.Newtonian i j ν)
@@ -141,8 +132,9 @@ theorem double_relative (h : BoundaryState β ν) (hij : i ≠ j) (m : ℕ) :
 
 /-- reconnect/backward.md (2), (3) from its four inputs. -/
 theorem inward (hN : 3 ≤ N.val) (h : BoundaryState β ν) (hij : i ≠ j)
-    (hn : Ratio.Far.Newtonian i j ν) (ha : 0 < a) (hab : a < b) :
-    ∃ C₀, ∀ C, C₀ ≤ C → DoubleMark i j ν a b C → SecondArm i j ν a b C → ShellLower i j ν a b →
+    (hn : Ratio.Far.Newtonian i j ν) (ha : 0 < a) (hab : a < b) {I : ℕ → Finset Site}
+    (hI : Patch i j ν a b I) :
+    ∃ C₀, ∀ C, C₀ ≤ C → ∀ θ : ℝ, 0 < θ → Marked i j ν a b C θ I → Second i j ν a b C θ →
       SixLabel i j ν a b C → Combine.Inward i j ν a b C := by
   have hb : 0 < b := ha.trans hab
   obtain ⟨l, hi, hj⟩ : ∃ l : Fin N, l ≠ i ∧ l ≠ j := by
@@ -151,25 +143,29 @@ theorem inward (hN : 3 ≤ N.val) (h : BoundaryState β ν) (hij : i ≠ j)
     simp only [mem_insert, mem_singleton, not_or] at hl
     exact ⟨l, hl.2.1, hl.2.2⟩
   obtain ⟨C₁, hC₁, hex⟩ := Combine.exists_shell h hij hn ha hab
-  obtain ⟨s, H₁, hs, hH₁, hsize⟩ := shell_size h hij hn ha hab
-  refine ⟨max C₁ (8 * b / s), fun C hC hD hA hL hK => ?_⟩
+  obtain ⟨_s₀, H₁, _hs₀, hH₁, hsize⟩ := shell_size h hij hn ha hab
+  obtain ⟨s, e, hs, he, hI⟩ := hI
+  refine ⟨max C₁ (8 * b / s), fun C hC θ hθ hD hA hK => ?_⟩
   obtain ⟨ρ, hρ, hρ', K, hK⟩ := hK
-  obtain ⟨e, he, hL⟩ := hL
   obtain ⟨H₂, hH₂, hsum⟩ := ratio_sum (α := 2 * ρ) (by linarith) (by linarith)
   obtain ⟨M₁, n₁, hresp⟩ := response_le (C := C) h hij hn ha
-  obtain ⟨δ, hδ, κ, hκ, M, n₀, hpair⟩ := (((hD (1 / 12) (by norm_num)).and hA).and hK)
-  obtain ⟨n₂, hlate⟩ := eventually_atTop.mp (hsize.and hL)
+  obtain ⟨δ, hδ, κ, hκ, M, n₀, hpair⟩ := (((hD (1 / 6) (by norm_num)).and hA).and hK)
+  obtain ⟨n₂, hlate⟩ := eventually_atTop.mp (hsize.and hI)
   have ht : Tendsto (fun n : ℕ => 2 ^ n) atTop atTop := tendsto_pow_atTop_atTop_of_one_lt one_lt_two
   obtain ⟨n₃, hsh⟩ := eventually_atTop.mp (ht.eventually (hex C ((le_max_left _ _).trans hC)))
   let H := H₁ + H₂
-  let G := cost e |K| H (s / 2) / (s / (8 * b))
-  have hG : 0 ≤ G := div_nonneg (cost_nonneg he (abs_nonneg _) (add_nonneg hH₁ hH₂) (half_pos hs))
+  let e' := e / (4 * θ ^ 2)
+  let K' := |K| / (8 * θ ^ 3)
+  have he' : 0 < e' := by positivity
+  have hK' : 0 ≤ K' := by positivity
+  let G := cost e' K' H (s / 2) / (s / (8 * b))
+  have hG : 0 ≤ G := div_nonneg (cost_nonneg he' hK' (add_nonneg hH₁ hH₂) (half_pos hs))
     (by positivity)
   refine ⟨δ, hδ, κ, hκ, max M M₁, max (max n₀ n₁) (max n₂ n₃), G ^ 4 + 1, by positivity,
     fun m hm n hmn hst hu => ?_⟩
   simp only [ge_iff_le, max_le_iff] at hm
   obtain ⟨⟨hD, hA⟩, hK⟩ := hpair m hm.1.1 n (by omega) hst hu
-  obtain ⟨⟨size₁, size₂, low⟩, hL⟩ := hlate m hm.2.1
+  obtain ⟨⟨_, size₂, low⟩, hIs, size₁, hL⟩ := hlate m hm.2.1
   have hg := Growth.axial_pos h hij (2 ^ m)
   have hc : 0 < relative i j ν m :=
     div_pos (Growth.double_pos h hij _) (mul_pos (Real.sqrt_pos.mpr two_pos) hg)
@@ -179,31 +175,42 @@ theorem inward (hN : 3 ≤ N.val) (h : BoundaryState β ν) (hij : i ≠ j)
     have hAp (k : ℕ) (hk : k ∈ Icc 2 4) : 0 < arm i j ν w k :=
       arm_pos h hij hw (by have := (mem_Icc.mp hk).1; omega)
     have hA4 := hAp 4 (by simp)
-    obtain ⟨S, hS, hcard, hgood⟩ := exists_good hc hAp (hD w hw)
-    have hB : Bounds i j ν w (relative i j ν m) (axial i j ν (2 ^ m)) (((2 ^ m : ℕ) : ℝ) ^ 3) e |K| H
-        (fun x y => ratio (2 ^ m) x y ^ (2 * ρ)) S := {
+    obtain ⟨S, hS', hcard, hgood⟩ := exists_good (hD w hw)
+    have hS := hS'.trans hIs
+    have hB : Bounds i j ν w (2 * (θ * relative i j ν m)) (axial i j ν (2 ^ m))
+        (((2 ^ m : ℕ) : ℝ) ^ 3) e' K' H (fun x y => ratio (2 ^ m) x y ^ (2 * ρ)) S := {
       nonneg := hw.nonneg
       ne := fun h0 => by
         have := hw.unit
         rw [h0, Ratio.two_sum h.stationary] at this
         simp at this
-      c_pos := hc
+      c_pos := by positivity
       g_pos := hg
       v_pos := hv
-      e_pos := he
-      K_nonneg := abs_nonneg _
+      e_pos := he'
+      K_nonneg := hK'
       H_nonneg := add_nonneg hH₁ hH₂
       arm_pos := hAp
-      second := hA w hw
-      good := hgood
+      second := (mul_div_cancel_left₀ _ two_ne_zero).trans_le (hA w hw)
+      good := fun y hy k hk => by
+        rw [mul_div_cancel_left₀ _ two_ne_zero]
+        exact hgood y hy k hk
       once_le := fun y hy => (once_le h hij hw.nonneg hA4 y).trans (mul_le_mul_of_nonneg_right
         (hresp m hm.1.2 n (by omega) w hw y ((mem_shell (by positivity)).mp (hS hy)).2) hA4.le)
       lower := fun y hy => by
-        rw [← double_relative h hij]
-        exact hL y (hS hy)
+        refine Eq.trans_le ?_ (hL y (hS' hy))
+        rw [double_relative h hij]
+        simp only [e']
+        field_simp
+        ring
       weight := fun x y => Real.rpow_nonneg (ratio_nonneg _ _ _) _
       six := fun x hx y hy => (hK w hw x (hS hx) y (hS hy)).trans (by
-        have := Real.rpow_nonneg (ratio_nonneg (2 ^ m) x y) (2 * ρ)
+        have h1 := Real.rpow_nonneg (ratio_nonneg (2 ^ m) x y) (2 * ρ)
+        have h2 : K' * (2 * (θ * relative i j ν m)) ^ 3 = |K| * relative i j ν m ^ 3 := by
+          simp only [K']
+          field_simp
+          ring
+        rw [h2]
         gcongr
         exact le_abs_self K)
       sum := fun y _ => (hsum m y S).trans (by

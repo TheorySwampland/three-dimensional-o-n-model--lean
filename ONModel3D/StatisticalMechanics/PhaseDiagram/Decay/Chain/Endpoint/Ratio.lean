@@ -174,7 +174,7 @@ theorem double_multiple (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf 
     exact le_of_mul_le_mul_right e3 (by positivity)
 
 /-- The amplitude of the double label at any multiple of the radius. -/
-theorem double_ratio (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsFree i j ν)
+theorem double_decay (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsFree i j ν)
     (hr : Regular i j ν) (hn : Null i j ν) (he : Expansion i j ν) (hp : Positive i j ν) :
     ∃ C : ℝ, 0 < C ∧ ∀ t : ℝ, 0 < t → ∀ᶠ R : ℕ in atTop, ∀ d : ℕ, t * R ≤ d →
       double i j ν d ≤ C / t * double i j ν R := by

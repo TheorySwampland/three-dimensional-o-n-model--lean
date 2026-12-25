@@ -101,7 +101,7 @@ theorem leg_triple (he : Expansion i j ν) (hk : Constant i j ν) (hx : Exclude 
   have ez : bare i j ν R z m = read i j ν [.pole false m,.pole true z] R :=
     e _ _ (List.Perm.swap _ _ _)
   simp only [U] at e11 e22 e01 e02 e10 e20 e12 e21
-  simp only [poles,List.finRange_succ,List.finRange_zero,List.map_cons,List.map_nil,
+  simp only [poleWord,List.finRange_succ,List.finRange_zero,List.map_cons,List.map_nil,
     Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val,Fin.sum_univ_three,
     Fin.succ_zero_eq_one,Fin.succ_one_eq_two,Bool.not_true,Bool.not_false,ite_true,and_self,
     Bool.false_eq_true,ite_false,e11,e22,e01,e02,e10,e20,e12,e21,ef,ey,ez]
