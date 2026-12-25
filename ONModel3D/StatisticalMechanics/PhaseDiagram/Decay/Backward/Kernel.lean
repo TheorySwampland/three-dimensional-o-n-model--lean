@@ -2,7 +2,7 @@ module
 
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Backward.Input
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Product.Bulk
-public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Far.Rest.Response
+public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Far.Rest.Reduce
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Combine.Exist
 public import Mathlib.Analysis.SpecificLimits.Basic
 
@@ -131,14 +131,17 @@ theorem ratio_sum {α : ℝ} (hα : 0 ≤ α) (h3 : α < 3) : ∃ H : ℝ, 0 ≤
 
 variable {N : ℕ+} {i j : Fin N} {β : ℝ} {ν : ProbabilityMeasure (SpinConfiguration N)}
 
-/-- The response of an outer window at the inner sites is at most two. -/
-theorem response_le (h : BoundaryState β ν) (hij : i ≠ j) (hn : Ratio.Far.Newtonian i j ν)
-    {a b C : ℝ} (ha : 0 < a) : ∃ M n₀ : ℕ, ∀ m ≥ n₀, ∀ n ≥ m + M,
-      ∀ w, IsShell i j ν a b C (2 ^ n) w → ∀ y, ‖point (2 ^ m) y‖ ≤ b → two i j ν (unit y) w ≤ 2 := by
-  obtain ⟨δ, hδ, hs⟩ := Far.charge_shift hn (Growth.axial_pos h hij) (b := b) ha one_pos
+/-- An outer window has almost the response one at all inner sites. -/
+theorem response_close (h : BoundaryState β ν) (hij : i ≠ j) (hn : Ratio.Far.Newtonian i j ν)
+    {a : ℝ} (b C : ℝ) (ha : 0 < a) (B : ℝ) {η : ℝ} (hη : 0 < η) : ∃ M n₀ : ℕ, ∀ m ≥ n₀, ∀ n ≥ m + M,
+      ∀ w, IsShell i j ν a b C (2 ^ n) w → ∀ y, ‖point (2 ^ m) y‖ ≤ B →
+        |two i j ν (unit y) w - 1| ≤ η ∧ ‖point (2 ^ n) y‖ ≤ η := by
+  obtain ⟨δ₀, hδ₀, hs⟩ := Far.charge_shift hn (Growth.axial_pos h hij) (b := b) ha hη
+  let δ := min δ₀ η
+  have hδ : 0 < δ := lt_min hδ₀ hη
   obtain ⟨R₀, hR⟩ := eventually_atTop.mp hs
-  obtain ⟨M, hM⟩ := exists_nat_gt (b / δ)
-  have hM' : b / δ < 2 ^ M := hM.trans (by exact_mod_cast Nat.lt_two_pow_self)
+  obtain ⟨M, hM⟩ := exists_nat_gt (B / δ)
+  have hM' : B / δ < 2 ^ M := hM.trans (by exact_mod_cast Nat.lt_two_pow_self)
   refine ⟨M, R₀, fun m hm n hn w hw y hy => ?_⟩
   have hRn : R₀ ≤ 2 ^ n := hm.trans ((by omega : m ≤ n).trans Nat.lt_two_pow_self.le)
   have hyn : ‖point (2 ^ n) y‖ ≤ δ := by
@@ -154,19 +157,16 @@ theorem response_le (h : BoundaryState β ν) (hij : i ≠ j) (hn : Ratio.Far.Ne
     rw [div_lt_iff₀ hδ] at hM'
     exact hM'.le.trans (mul_le_mul_of_nonneg_right
       (pow_le_pow_right₀ one_le_two (by omega)) hδ.le)
-  have hone (z : Site) : two i j ν (unit z) w = ∑ x ∈ w.support, w x * charge i j 1 ν (x - z) := by
-    rw [Ratio.two_sum h.stationary, unit, Finsupp.support_single z one_ne_zero, sum_singleton]
-    simp only [Finsupp.single_eq_same, one_mul]
-  have hu := hw.unit
-  rw [hone] at hu ⊢
-  simp only [sub_zero] at hu
-  calc _ ≤ ∑ x ∈ w.support, 2 * (w x * charge i j 1 ν x) := sum_le_sum fun x hx => by
-        have h1 := hw.support x (Finsupp.mem_support_iff.mp hx)
-        have h2 := (abs_le.mp (hR _ hRn y x hyn h1.1 h1.2)).2
-        have h3 := mul_le_mul_of_nonneg_left (by linarith : charge i j 1 ν (x - y) ≤
-          2 * charge i j 1 ν x) (hw.nonneg x)
-        exact h3.trans_eq (by ring)
-    _ = 2 := by rw [← mul_sum, hu, mul_one]
+  exact ⟨Far.shell_response h.stationary hw (hyn.trans (min_le_left _ _)) fun x y hx => hR _ hRn x y hx,
+    hyn.trans (min_le_right _ _)⟩
+
+/-- The response of an outer window at the inner sites is at most two. -/
+theorem response_le (h : BoundaryState β ν) (hij : i ≠ j) (hn : Ratio.Far.Newtonian i j ν)
+    {a b C : ℝ} (ha : 0 < a) : ∃ M n₀ : ℕ, ∀ m ≥ n₀, ∀ n ≥ m + M,
+      ∀ w, IsShell i j ν a b C (2 ^ n) w → ∀ y, ‖point (2 ^ m) y‖ ≤ b → two i j ν (unit y) w ≤ 2 := by
+  obtain ⟨M, n₀, hr⟩ := response_close h hij hn b C ha b one_pos
+  exact ⟨M, n₀, fun m hm n hn w hw y hy => by
+    linarith [(abs_le.mp (hr m hm n hn w hw y hy).1).2]⟩
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Backward
 end

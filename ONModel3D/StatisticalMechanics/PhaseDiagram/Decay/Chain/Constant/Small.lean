@@ -40,7 +40,7 @@ theorem near_small (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsF
     (hu : ∀ x, ‖x - p‖ ≤ r → d ≤ ‖x - u‖)
     (hs : ∀ b ∈ V, ∀ q ∈ b.region, ∀ x, ‖x - p‖ ≤ r → r ≤ ‖x - q‖) (κ : Kind) :
     ∃ C : ℝ, 0 < C ∧ ∀ (e : ℝ) (s : Bool) (L L' : ℕ), 0 < e → e ≤ 1 → 6 * e ≤ r →
-      ∀ᶠ R in atTop, |read i j ν (.wave s L' (near δ (4 * e) u p) :: (V ++ κ.pieces L e p)) R| ≤
+      ∀ᶠ R in atTop, |read i j ν (.wave s L' (remnant δ (4 * e) u p) :: (V ++ κ.pieces L e p)) R| ≤
         C * e ^ (1/4 : ℝ) := by
   obtain ⟨K,hK,h1,-⟩ := exists_window_bound
   obtain ⟨K',hK',h2⟩ := exists_well_bound
@@ -50,7 +50,7 @@ theorem near_small (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsF
   let B := 27 * (3 / 2) ^ 3 * K'
   have hB : 0 < B := by positivity
   have hw (e : ℝ) (he : 0 < e) (he' : 6 * e ≤ r) (s : Bool) (L' : ℕ) : ∀ᶠ R : ℕ in atTop,
-      ((Piece.wave s L' (near δ (4 * e) u p)).atom R).weight ≤ A * e ^ 2 := by
+      ((Piece.wave s L' (remnant δ (4 * e) u p)).atom R).weight ≤ A * e ^ 2 := by
     filter_upwards [(tendsto_natCast_atTop_atTop.const_mul_atTop
       (by positivity : 0 < 6 * e)).eventually_ge_atTop 1] with R hR
     have h3 : ∀ x, ‖x - p‖ ≤ 3 / 2 * (4 * e) → d ≤ ‖x - u‖ := fun x hx => hu x (by linarith)
@@ -71,12 +71,12 @@ theorem near_small (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsF
     · simp only [B]
       field_simp
   have hg (e : ℝ) (he : 0 < e) (he' : 6 * e ≤ r) (x : Space)
-      (hx : x ∈ tsupport (near δ (4 * e) u p)) : 4 * e ≤ ‖x - p‖ ∧ ‖x - p‖ ≤ 6 * e := by
+      (hx : x ∈ tsupport (remnant δ (4 * e) u p)) : 4 * e ≤ ‖x - p‖ ∧ ‖x - p‖ ≤ 6 * e := by
     have h3 := near_region hδ (by positivity) hd (fun x hx => hu x (by linarith)) hx
     exact ⟨h3.1,by linarith [h3.2]⟩
   have hp (e : ℝ) (he : 0 < e) (P : List Piece) (s : Bool) (L' R : ℕ) :
-      read i j ν (.wave s L' (near δ (4 * e) u p) :: (V ++ P)) R =
-        read i j ν ((.wave s L' (near δ (4 * e) u p) :: P) ++ V) R :=
+      read i j ν (.wave s L' (remnant δ (4 * e) u p) :: (V ++ P)) R =
+        read i j ν ((.wave s L' (remnant δ (4 * e) u p) :: P) ++ V) R :=
     read_perm (List.perm_append_comm.cons _)
   have hq (e : ℝ) (he' : 6 * e ≤ r) (he : 0 < e) (x : Space) (hx : ‖x - p‖ ≤ 6 * e) (b : Piece)
       (hb : b ∈ V) (q : Space) (hq : q ∈ b.region) : e ≤ ‖x - q‖ ∧ r ≤ ‖x - q‖ := by
@@ -88,12 +88,12 @@ theorem near_small (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsF
   have two (b : Bool) (P : Piece) (hP : P.region = {p}) (hPd : P.isDouble = b)
       (hPw : ∀ R, (P.atom R).weight = 1) : ∃ C : ℝ, 0 < C ∧ ∀ (e : ℝ) (s : Bool) (L' : ℕ), 0 < e →
         e ≤ 1 → 6 * e ≤ r → ∀ᶠ R in atTop,
-          |read i j ν (.wave s L' (near δ (4 * e) u p) :: (V ++ [P])) R| ≤ C * e ^ (1/4 : ℝ) := by
+          |read i j ν (.wave s L' (remnant δ (4 * e) u p) :: (V ++ [P])) R| ≤ C * e ^ (1/4 : ℝ) := by
     obtain ⟨C,hC,h3⟩ := size_append h hij hf hr (by norm_num : (1:ℝ) < 5/4) hV hr0 2
     refine ⟨C * A,by positivity,fun e s L' he he1 he' => ?_⟩
-    have h4 := h3 ![.wave s L' (near δ (4 * e) u p),P] (fun _ => e) ![A * e ^ 2,1] (fun _ => he)
+    have h4 := h3 ![.wave s L' (remnant δ (4 * e) u p),P] (fun _ => e) ![A * e ^ 2,1] (fun _ => he)
       (by
-        have h5 : ∀ x ∈ tsupport (near δ (4 * e) u p), e ≤ ‖x - p‖ := fun x hx => by
+        have h5 : ∀ x ∈ tsupport (remnant δ (4 * e) u p), e ≤ ‖x - p‖ := fun x hx => by
           linarith [(hg e he he' x hx).1]
         intro k l hkl
         fin_cases k <;> fin_cases l
@@ -145,15 +145,15 @@ theorem near_small (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsF
     refine ⟨C * A * B,by positivity,fun e s L L' he he1 he' => ?_⟩
     have h6 : ∀ x ∈ tsupport (fun x => well e (x - p)), e ≤ ‖x - p‖ ∧ ‖x - p‖ ≤ 3 / 2 * e :=
       fun x hx => well_region he p hx
-    have h7 : ∀ x ∈ tsupport (near δ (4 * e) u p), ∀ y ∈ tsupport (fun x => well e (x - p)),
+    have h7 : ∀ x ∈ tsupport (remnant δ (4 * e) u p), ∀ y ∈ tsupport (fun x => well e (x - p)),
         e ≤ ‖x - y‖ := fun x hx y hy => by
       have g1 := (hg e he he' x hx).1
       have g2 := (h6 y hy).2
       have g3 := norm_sub_le_norm_sub_add_norm_sub x y p
       linarith
-    have h5 : ∀ x ∈ tsupport (near δ (4 * e) u p), e ≤ ‖x - p‖ := fun x hx => by
+    have h5 : ∀ x ∈ tsupport (remnant δ (4 * e) u p), e ≤ ‖x - p‖ := fun x hx => by
       linarith [(hg e he he' x hx).1]
-    have h4 := h3 ![.wave s L' (near δ (4 * e) u p),.well s' L e p,.pole t p] (fun _ => e)
+    have h4 := h3 ![.wave s L' (remnant δ (4 * e) u p),.well s' L e p,.pole t p] (fun _ => e)
       ![A * e ^ 2,B * e,1] (fun _ => he)
       (by
         intro k l hkl

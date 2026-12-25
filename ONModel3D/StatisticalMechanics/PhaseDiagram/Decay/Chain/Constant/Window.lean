@@ -3,7 +3,7 @@ module
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Chain.Constant.Shell
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Chain.Constant.Leg
 
-/-! The two windows left over in the expansion of an ordinary label: `near` at a point of the
+/-! The two windows left over in the expansion of an ordinary label: `remnant` at a point of the
 word, of mass `O(ε ^ 2)`, and `far` at the radius `M`, of bounded mass, item 5 of the survey. -/
 
 @[expose] public section
@@ -52,7 +52,7 @@ theorem collar_region (hδ : 0 < δ) (u : Space) :
   exact h.2
 
 /-- The remainder at the point `c`. -/
-def near (δ ε : ℝ) (u c x : Space) : ℝ := -(4 * Real.pi)⁻¹ *
+def remnant (δ ε : ℝ) (u c x : Space) : ℝ := -(4 * Real.pi)⁻¹ *
   laplacian (fun y => cap ε (y - c) * (source δ (y - u) + -source δ (c - u) * 1)) x
 
 /-- The remainder at the radius `M`. -/
@@ -69,7 +69,7 @@ private theorem laplacian_level (hδ : 0 < δ) (h : 3 / 2 * δ < ‖x - u‖) (t
     laplacian_source hδ h,laplacian_const]
   ring
 
-theorem continuous_near (hδ : 0 < δ) (ε : ℝ) (u c : Space) : Continuous (near δ ε u c) :=
+theorem continuous_near (hδ : 0 < δ) (ε : ℝ) (u c : Space) : Continuous (remnant δ ε u c) :=
   continuous_const.mul (continuous_laplacian
     ((contDiff_shift (contDiff_cap ε) c).mul (contDiff_level hδ u _)))
 
@@ -92,9 +92,9 @@ private theorem laplacian_cap_far {b : Space → ℝ} (hε : 0 < ε) (h : 3 / 2 
 
 theorem near_region (hδ : 0 < δ) (hε : 0 < ε) (hd : 3 / 2 * δ < d)
     (h : ∀ x, ‖x - c‖ ≤ 3 / 2 * ε → d ≤ ‖x - u‖) :
-    tsupport (near δ ε u c) ⊆ {x | ε ≤ ‖x - c‖ ∧ ‖x - c‖ ≤ 3 / 2 * ε} := by
+    tsupport (remnant δ ε u c) ⊆ {x | ε ≤ ‖x - c‖ ∧ ‖x - c‖ ≤ 3 / 2 * ε} := by
   refine tsupport_annulus c fun x hx => ?_
-  rw [near]
+  rw [remnant]
   rcases hx with hx | hx
   · rw [laplacian_congr (g := fun y => source δ (y - u) + -source δ (c - u) * 1)
       ((cap_near hε hx).mono fun y hy => by simp only [hy,one_mul]),
@@ -127,7 +127,7 @@ theorem inv_norm_sub {a b : Space} (ha : a ≠ 0) (hb : b ≠ 0) :
 /-- The heights of the two remainders. -/
 theorem exists_window_bound : ∃ K : ℝ, 0 < K ∧
     (∀ (δ ε d : ℝ) (u c x : Space), 0 < δ → 0 < ε → 3 / 2 * δ < d →
-      (∀ x, ‖x - c‖ ≤ 3 / 2 * ε → d ≤ ‖x - u‖) → |near δ ε u c x| ≤ K / (d ^ 2 * ε)) ∧
+      (∀ x, ‖x - c‖ ≤ 3 / 2 * ε → d ≤ ‖x - u‖) → |remnant δ ε u c x| ≤ K / (d ^ 2 * ε)) ∧
     ∀ (δ M : ℝ) (u x : Space), 0 < δ → 2 * (‖u‖ + 2 * δ) ≤ M → |far δ M u x| ≤ K / M ^ 3 := by
   obtain ⟨K,hK,h1⟩ := exists_shell_bound
   have hp : |-(4 * Real.pi)⁻¹| ≤ 1 := by
@@ -144,7 +144,7 @@ theorem exists_window_bound : ∃ K : ℝ, 0 < K ∧
   refine ⟨6 * K,by positivity,fun δ ε d u c x hδ hε hd h => ?_,fun δ M u x hδ hM => ?_⟩
   · have hd0 : 0 < d := by linarith
     by_cases hx : 3 / 2 * ε < ‖x - c‖
-    · rw [near,laplacian_cap_far hε hx,mul_zero,abs_zero]
+    · rw [remnant,laplacian_cap_far hε hx,mul_zero,abs_zero]
       positivity
     · have h2 := h x (not_lt.mp hx)
       have h3 := h c (by rw [sub_self,norm_zero]; positivity)
@@ -157,7 +157,7 @@ theorem exists_window_bound : ∃ K : ℝ, 0 < K ∧
           rw [sub_sub_sub_cancel_right]
           gcongr
           exact not_lt.mp hx) fun i => (hs hδ u x _ i (hd.trans_le h2)).trans (by gcongr)
-      rw [near,abs_mul]
+      rw [remnant,abs_mul]
       refine (mul_le_mul hp h4 (abs_nonneg _) zero_le_one).trans ?_
       rw [one_mul]
       have h5 : 3 / 2 * ε * (d⁻¹ * d⁻¹) / ε ^ 2 + d⁻¹ ^ 2 / ε = 5 / 2 * (1 / (d ^ 2 * ε)) := by

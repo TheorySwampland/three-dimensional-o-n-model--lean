@@ -26,9 +26,6 @@ structure Placed (L : ℕ) (r : ℝ) (V : List (Space × Kind)) : Prop where
   apart : V.Pairwise fun v w => Apart r v.1 w.1
   inside : ∀ v ∈ V, ‖v.1‖ + r < L
 
-theorem Apart.symm {p q : Space} (h : Apart r p q) : Apart r q p :=
-  ⟨h.1.symm,fun a => (h.2 a).imp Eq.symm fun h1 => by rwa [abs_sub_comm]⟩
-
 theorem spell_cons (v : Space × Kind) (V : List (Space × Kind)) :
     spell L ε (v :: V) = v.2.pieces L ε v.1 ++ spell L ε V := List.flatMap_cons
 

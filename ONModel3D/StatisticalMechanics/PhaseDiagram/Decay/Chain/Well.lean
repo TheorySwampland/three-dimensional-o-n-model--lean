@@ -124,6 +124,9 @@ theorem exists_well_bound : ∃ K : ℝ, 0 < K ∧ ∀ ε : ℝ, 0 < ε → ∀ 
   exact (hK _).trans (le_max_left _ _)
 
 /-- Points which are apart are at a distance. -/
+theorem Apart.symm {r : ℝ} {q : Space} (h : Apart r p q) : Apart r q p :=
+  ⟨h.1.symm,fun a => (h.2 a).imp Eq.symm fun h1 => by rwa [abs_sub_comm]⟩
+
 theorem Apart.dist {r : ℝ} {q : Space} (h : Apart r p q) : 4 * r < ‖p - q‖ := by
   obtain ⟨a,ha⟩ : ∃ a : Fin 3, p a ≠ q a := by
     by_contra! h1

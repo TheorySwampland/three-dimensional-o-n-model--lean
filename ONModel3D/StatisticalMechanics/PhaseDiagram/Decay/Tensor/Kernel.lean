@@ -66,38 +66,35 @@ theorem charge_bound (hK : IsNewtonian i j ν R) (p : Profile i j ν) {a : ℝ} 
   have := inv_anti₀ ha hx
   linarith
 
-theorem row_small (p : Profile i j ν) (hK : IsNewtonian i j ν R) (hR : Tendsto R atTop atTop)
-    (hφ : ContDiff ℝ 2 φ) (hc : HasCompactSupport φ) (hL : 1 ≤ L)
-    (hs : tsupport φ ⊆ Metric.ball 0 L) (he : e = 1 ∨ e = -1)
-    (hk : ∀ x ∈ tsupport φ, c ≤ e * x k) (hcc : c' < c) {ε : ℝ} (hε : 0 < ε) :
+/-- The sums of a bounded window against the charges and against the Newton kernel agree at the
+points beyond a plane. -/
+theorem row_newton (p : Profile i j ν) (hK : IsNewtonian i j ν R) (hR : Tendsto R atTop atTop)
+    {f : Space → ℝ} {K : ℝ} (hK0 : 0 < K) (hKb : ∀ x, |f x| ≤ K) (hL : 1 ≤ L)
+    (he : e = 1 ∨ e = -1) (hk : ∀ x, f x ≠ 0 → c ≤ e * x k) (hcc : c' < c) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n in atTop, ∀ y ∈ box (L * R n), (e:ℝ) * y k ≤ c' * R n →
-      |∑ u ∈ box (L * R n), laplacian φ (point (R n) u) * charge i j 1 ν (y - u)| ≤
-        ε * ((R n)^3 * axial i j ν (R n)) := by
-  obtain ⟨K,hK1,hKb⟩ := exists_bound hφ hc
-  have hK0 : 0 < K := one_pos.trans_le hK1
+      |∑ u ∈ box (L * R n), f (point (R n) u) * charge i j 1 ν (y - u) -
+        axial i j ν (R n) * ∑ u ∈ box (L * R n), f (point (R n) u) *
+          ‖point (R n) u - point (R n) y‖⁻¹| ≤ ε * ((R n)^3 * axial i j ν (R n)) := by
   have hL0 : (0:ℝ) < L := by exact_mod_cast hL
-  let Y : Set Space := {y | (e:ℝ) * y k ≤ c'} ∩ Metric.closedBall 0 (2 * L)
-  have hY : IsCompact Y := (isCompact_closedBall _ _).inter_left
-    (isClosed_le (by fun_prop) continuous_const)
-  have hd : Disjoint Y (tsupport φ) := disjoint_left.mpr fun y hy h =>
-    absurd ((hk y h).trans hy.1) (not_le.mpr hcc)
-  let δ : ℝ := ε / 2 / (K * (27 * L ^ 3))
+  let δ : ℝ := ε / (K * (27 * L ^ 3))
   have hδ : 0 < δ := by positivity
-  filter_upwards [hR.eventually (laplacian_sum_small hφ hc hY hd hs (half_pos hε)),
-    hK (c - c') (4 * L) δ (sub_pos.mpr hcc) hδ,hR.eventually_ge_atTop 1] with n h1 h2 hn y hy hy'
+  filter_upwards [hK (c - c') (4 * L) δ (sub_pos.mpr hcc) hδ,hR.eventually_ge_atTop 1]
+    with n h2 hn y hy hy'
   set r := R n
   set g := axial i j ν r
   have hg : 0 < g := p.pos _
   have hr : (0:ℝ) < r := by exact_mod_cast hn
-  have hyY : point r y ∈ Y := by
-    refine ⟨?_,mem_closedBall_zero_iff.mpr (norm_point_le hn hy)⟩
+  have hy1 : (e:ℝ) * point r y k ≤ c' := by
     change (e:ℝ) * ((y k : ℝ) / r) ≤ c'
     rw [← mul_div_assoc,div_le_iff₀ hr]
     exact hy'
   have hterm (u : Site) (hu : u ∈ box (L * r)) :
-      |laplacian φ (point r u) * charge i j 1 ν (y - u) -
-        g * (laplacian φ (point r u) * ‖point r u - point r y‖⁻¹)| ≤ K * δ * g := by
-    by_cases h0 : point r u ∈ tsupport φ
+      |f (point r u) * charge i j 1 ν (y - u) -
+        g * (f (point r u) * ‖point r u - point r y‖⁻¹)| ≤ K * δ * g := by
+    by_cases h0 : f (point r u) = 0
+    · rw [h0]
+      simp only [zero_mul,mul_zero,sub_zero,abs_zero]
+      positivity
     · have hlow : c - c' ≤ ‖point r (y - u)‖ := by
         have h3 := abs_apply_le (point r (y - u)) k
         have h4 : (e:ℝ) * point r u k - e * point r y k ≤ |point r (y - u) k| := by
@@ -108,7 +105,6 @@ theorem row_small (p : Profile i j ν) (hK : IsNewtonian i j ν R) (hR : Tendsto
           · refine le_trans (le_of_eq ?_) (le_abs_self _)
             simp
             ring
-        have hy1 : (e:ℝ) * point r y k ≤ c' := hyY.1
         linarith [hk _ h0]
       have hup : ‖point r (y - u)‖ ≤ 4 * L := by
         rw [point_sub]
@@ -117,34 +113,53 @@ theorem row_small (p : Profile i j ν) (hK : IsNewtonian i j ν R) (hR : Tendsto
       have he' : charge i j 1 ν (y - u) - g * ‖point r u - point r y‖⁻¹ =
           g * (charge i j 1 ν (y - u) / g - ‖point r (y - u)‖⁻¹) := by
         rw [point_sub,norm_sub_rev (point r y),mul_sub,mul_div_cancel₀ _ hg.ne']
-      rw [show laplacian φ (point r u) * charge i j 1 ν (y - u) -
-        g * (laplacian φ (point r u) * ‖point r u - point r y‖⁻¹) = laplacian φ (point r u) *
+      rw [show f (point r u) * charge i j 1 ν (y - u) -
+        g * (f (point r u) * ‖point r u - point r y‖⁻¹) = f (point r u) *
           (charge i j 1 ν (y - u) - g * ‖point r u - point r y‖⁻¹) by ring,he',abs_mul,abs_mul,
         abs_of_pos hg]
-      calc |laplacian φ (point r u)| * (g * _) ≤ K * (g * δ) := by
+      calc |f (point r u)| * (g * _) ≤ K * (g * δ) := by
             gcongr
             exact hKb _
         _ = _ := by ring
-    · rw [laplacian_eq_zero h0]
-      simp only [zero_mul,mul_zero,sub_zero,abs_zero]
-      positivity
   have hsum := (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum hterm)
   rw [Finset.sum_sub_distrib,← Finset.mul_sum,Finset.sum_const,nsmul_eq_mul] at hsum
   have hcard := card_box_le hL hn
-  have h4 : ((box (L * r)).card : ℝ) * (K * δ * g) ≤ ε / 2 * (r ^ 3 * g) := by
-    calc _ ≤ 27 * L ^ 3 * r ^ 3 * (K * δ * g) := by gcongr
-      _ = _ := by
-        unfold δ
-        field_simp
-  have h5 := h1 _ hyY
-  have h6 : |g * ∑ u ∈ box (L * r), laplacian φ (point r u) * ‖point r u - point r y‖⁻¹| ≤
-      ε / 2 * (r ^ 3 * g) := by
-    rw [abs_mul,abs_of_pos hg]
-    nlinarith
-  have h7 := abs_sub_abs_le_abs_sub (∑ u ∈ box (L * r), laplacian φ (point r u) *
-    charge i j 1 ν (y - u)) (g * ∑ u ∈ box (L * r), laplacian φ (point r u) *
-      ‖point r u - point r y‖⁻¹)
-  linarith
+  refine hsum.trans ?_
+  calc _ ≤ 27 * L ^ 3 * r ^ 3 * (K * δ * g) := by gcongr
+    _ = _ := by
+      unfold δ
+      field_simp
+
+theorem row_small (p : Profile i j ν) (hK : IsNewtonian i j ν R) (hR : Tendsto R atTop atTop)
+    (hφ : ContDiff ℝ 2 φ) (hc : HasCompactSupport φ) (hL : 1 ≤ L)
+    (hs : tsupport φ ⊆ Metric.ball 0 L) (he : e = 1 ∨ e = -1)
+    (hk : ∀ x ∈ tsupport φ, c ≤ e * x k) (hcc : c' < c) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n in atTop, ∀ y ∈ box (L * R n), (e:ℝ) * y k ≤ c' * R n →
+      |∑ u ∈ box (L * R n), laplacian φ (point (R n) u) * charge i j 1 ν (y - u)| ≤
+        ε * ((R n)^3 * axial i j ν (R n)) := by
+  obtain ⟨K,hK1,hKb⟩ := exists_bound hφ hc
+  let Y : Set Space := {y | (e:ℝ) * y k ≤ c'} ∩ Metric.closedBall 0 (2 * L)
+  have hY : IsCompact Y := (isCompact_closedBall _ _).inter_left
+    (isClosed_le (by fun_prop) continuous_const)
+  have hd : Disjoint Y (tsupport φ) := disjoint_left.mpr fun y hy h =>
+    absurd ((hk y h).trans hy.1) (not_le.mpr hcc)
+  filter_upwards [hR.eventually (laplacian_sum_small hφ hc hY hd hs (half_pos hε)),
+    row_newton p hK hR (one_pos.trans_le hK1) hKb hL he
+      (fun x hx => hk x (by_contra fun h => hx (laplacian_eq_zero h))) hcc (half_pos hε),
+    hR.eventually_ge_atTop 1] with n h1 h2 hn y hy hy'
+  have hg := p.pos (R n)
+  have hr : (0:ℝ) < R n := by exact_mod_cast hn
+  have h5 := h1 (point (R n) y) (by
+    refine ⟨?_,mem_closedBall_zero_iff.mpr (norm_point_le hn hy)⟩
+    change (e:ℝ) * ((y k : ℝ) / R n) ≤ c'
+    rw [← mul_div_assoc,div_le_iff₀ hr]
+    exact hy')
+  have h6 := h2 y hy hy'
+  have h7 := abs_sub_abs_le_abs_sub (∑ u ∈ box (L * R n), laplacian φ (point (R n) u) *
+    charge i j 1 ν (y - u)) (axial i j ν (R n) * ∑ u ∈ box (L * R n),
+      laplacian φ (point (R n) u) * ‖point (R n) u - point (R n) y‖⁻¹)
+  rw [abs_mul,abs_of_pos hg] at h7
+  nlinarith
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Tensor
 end

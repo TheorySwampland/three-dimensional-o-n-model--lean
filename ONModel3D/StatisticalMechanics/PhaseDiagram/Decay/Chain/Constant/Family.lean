@@ -24,7 +24,7 @@ variable {N : ℕ+} {i j : Fin N} {β : ℝ} {ν : ProbabilityMeasure (SpinConfi
   {b : Bool}
 
 /-- A shape in the ball of radius `r` around the site `x`. -/
-def Cell (κ : Fin n → Bool) (w : Fin n → ℝ) (τ : ℝ) (R r : ℕ) (x : Site) (a : Fin n → Atom) : Prop :=
+def Patch (κ : Fin n → Bool) (w : Fin n → ℝ) (τ : ℝ) (R r : ℕ) (x : Site) (a : Fin n → Atom) : Prop :=
   Shape κ w τ R a ∧ ∀ k, ∀ y ∈ (a k).region, dist y x ≤ r
 
 /-- The real or the imaginary part. -/
@@ -43,17 +43,17 @@ theorem abs_part_le (b : Bool) (z : ℂ) : |part b z| ≤ ‖z‖ := by
 /-- The parts of the values of the cells at a site, with a common factor. -/
 def signals (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) (κ : Fin n → Bool)
     (w : Fin n → ℝ) (τ : ℝ) (R r : ℕ) (c : ℝ) (x : Site) (F : SpinConfiguration N → ℝ) : Prop :=
-  ∃ (a : Fin n → Atom) (b : Bool), Cell κ w τ R r x a ∧
+  ∃ (a : Fin n → Atom) (b : Bool), Patch κ w τ R r x a ∧
     F = fun σ => c * part b (value i j ν R (List.ofFn a) σ)
 
-theorem Cell.push (h : Cell κ w τ R r x a) {θ : Site → Site} (hθ : Isometry θ) :
-    Cell κ w τ R r (θ x) fun k => (a k).push θ := by
+theorem Patch.push (h : Patch κ w τ R r x a) {θ : Site → Site} (hθ : Isometry θ) :
+    Patch κ w τ R r (θ x) fun k => (a k).push θ := by
   refine ⟨h.1.push hθ,fun k y hy => ?_⟩
   obtain ⟨z,hz,rfl⟩ := region_push hy
   rw [hθ.dist_eq]
   exact h.2 k z hz
 
-theorem Cell.congr (h : Cell κ w τ R r x a) {σ σ' : SpinConfiguration N}
+theorem Patch.congr (h : Patch κ w τ R r x a) {σ σ' : SpinConfiguration N}
     (he : ∀ y ∈ Metric.closedBall x (r:ℝ), σ y = σ' y) :
     value i j ν R (List.ofFn a) σ = value i j ν R (List.ofFn a) σ' :=
   value_congr fun d hd y hy => by

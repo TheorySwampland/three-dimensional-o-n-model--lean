@@ -24,9 +24,6 @@ theorem clear_nil : Clear [] := ⟨by simp,List.Pairwise.nil⟩
 theorem free_nil (p : Space) (r : ℝ) : Free p r [] :=
   ⟨0,Fin.elim0,⟨fun k => k.elim0,by simp⟩,fun k => k.elim0,0,fun k => k.elim0⟩
 
-theorem Apart.symm (h : Apart r p q) : Apart r q p :=
-  ⟨h.1.symm,fun a => (h.2 a).imp Eq.symm fun h => by rwa [abs_sub_comm]⟩
-
 theorem Apart.exists_axis (h : Apart r p q) : ∃ a : Fin 3, 4 * r < |p a - q a| := by
   obtain ⟨a,ha⟩ : ∃ a : Fin 3, p a ≠ q a := by
     by_contra! h1

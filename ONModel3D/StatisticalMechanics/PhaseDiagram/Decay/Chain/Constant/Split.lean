@@ -4,7 +4,7 @@ public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Chain.Constant.W
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Tensor.Partition
 
 /-! An ordinary label averaged over a collar is, up to a Laplacian which reads nothing, the
-sum of its contractions with the points of the word, of the small remainders `near` and
+sum of its contractions with the points of the word, of the small remainders `remnant` and
 of the distant remainder `far`, item 5 of the survey. -/
 
 @[expose] public section
@@ -44,7 +44,7 @@ theorem contDiff_split (hδ : 0 < δ) : ContDiff ℝ 2 (split δ ε M u c) :=
 /-- The collar in terms of the other windows. -/
 theorem collar_split (hδ : 0 < δ) (x : Space) : collar δ (x - u) + far δ M u x =
     -(4 * Real.pi)⁻¹ * laplacian (split δ ε M u c) x +
-      ∑ k, (source δ (c k - u) * well ε (x - c k) + near δ ε u (c k) x) := by
+      ∑ k, (source δ (c k - u) * well ε (x - c k) + remnant δ ε u (c k) x) := by
   have h1 (k : Fin n) : ContDiff ℝ 2 fun y => cap ε (y - c k) * source δ (y - u) :=
     (contDiff_shift (contDiff_cap ε) (c k)).mul (contDiff_kernel hδ u)
   have h2 (k : Fin n) : laplacian (fun y => cap ε (y - c k) * source δ (y - u)) x =
@@ -63,7 +63,7 @@ theorem collar_split (hδ : 0 < δ) (x : Space) : collar δ (x - u) + far δ M u
     exact Tensor.laplacian_add_mul
       ((contDiff_shift (contDiff_cap M) 0).mul (contDiff_kernel hδ u)) (ContDiff.sum fun k _ => h1 k) _ _
   rw [h3,far]
-  simp only [h2,well,near]
+  simp only [h2,well,remnant]
   rw [mul_add,Finset.mul_sum,Finset.mul_sum]
   have h4 : ∑ k, (source δ (c k - u) * (-(4 * Real.pi)⁻¹ * laplacian (cap ε) (x - c k)) +
       -(4 * Real.pi)⁻¹ * laplacian (fun y => cap ε (y - c k) *
@@ -121,7 +121,7 @@ theorem Null.split (hn : Null i j ν) (hW : Clear W) (hδ : 0 < δ) (hε : 0 < �
     Tendsto (fun R => read i j ν (.wave s L (fun x => collar δ (x - u)) :: W) R +
       read i j ν (.wave s L' (far δ M u) :: W) R -
         ∑ k, (source δ (c k - u) * read i j ν (.well s L ε (c k) :: W) R +
-          read i j ν (.wave s L' (near δ ε u (c k)) :: W) R)) atTop (𝓝 0) := by
+          read i j ν (.wave s L' (remnant δ ε u (c k)) :: W) R)) atTop (𝓝 0) := by
   obtain ⟨h1,h2⟩ := split_region (δ := δ) (u := u) hε hM hc hd
   have h3 : tsupport (Chain.split δ ε M u c) ⊆ ball 0 L' :=
     h1.trans (closedBall_subset_ball hL')

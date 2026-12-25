@@ -70,7 +70,8 @@ theorem mixed_single (h : IsSpinSymmetric ν) (hij : i ≠ j) :
     Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ,
     Fintype.card_fin, nsmul_eq_mul, Nat.cast_pred N.pos]
 
-private theorem label_re (x u v : Site) (σ : SpinConfiguration N) :
+/-- The real part of a table with one double label. -/
+theorem label_re (x u v : Site) (σ : SpinConfiguration N) :
     (labels i j {x,x} {u,v} σ).re =
       ((σ x).val i ^ 2 - (σ x).val j ^ 2) *
         ((σ u).val i * (σ v).val i - (σ u).val j * (σ v).val j) +

@@ -128,16 +128,17 @@ theorem tendsto_corner (hF : Continuous fun p : Space × Space => F p.1 p.2) {M 
         ((tendsto_const_div_atTop_nhds_zero_nat 2).comp tendsto_fst)
     exact (hF.tendsto (y,x)).comp (tendsto_snd.prodMk_nhds hc)
 
-/-- Riemann sums of a family with vanishing integrals are small, uniformly on
-compact sets of parameters. -/
-theorem family_sum_small (hF : Continuous fun p : Space × Space => F p.1 p.2) {M : ℝ} {L : ℕ}
+/-- Riemann sums of a family converge, uniformly on compact sets of parameters. -/
+theorem family_sum (hF : Continuous fun p : Space × Space => F p.1 p.2) {M : ℝ} {L : ℕ}
     (hM : ∀ y x, |F y x| ≤ M) (hL : ∀ y x, (L:ℝ) ≤ ‖x‖ → F y x = 0) {Y : Set Space}
-    (hY : IsCompact Y) (h0 : ∀ y ∈ Y, ∫ x, F y x = 0) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ R : ℕ in atTop, ∀ y ∈ Y, |∑ x ∈ box (L * R), F y (point R x)| ≤ ε * (R:ℝ)^3 := by
-  have h : {p : ℕ × Space | |∫ x, F p.2 (point p.1 (corner p.1 x))| < ε} ∈ atTop ×ˢ 𝓝ˢ Y := by
+    (hY : IsCompact Y) {I : Space → ℝ} (hI : Continuous I) (h0 : ∀ y ∈ Y, ∫ x, F y x = I y)
+    {ε : ℝ} (hε : 0 < ε) : ∀ᶠ R : ℕ in atTop, ∀ y ∈ Y,
+      |∑ x ∈ box (L * R), F y (point R x) - (R:ℝ)^3 * I y| ≤ ε * (R:ℝ)^3 := by
+  have h : {p : ℕ × Space | |(∫ x, F p.2 (point p.1 (corner p.1 x))) - I p.2| < ε} ∈
+      atTop ×ˢ 𝓝ˢ Y := by
     refine hY.mem_prod_nhdsSet_of_forall fun y hy => ?_
-    have ht := (tendsto_corner hF hM hL y).abs
-    rw [h0 y hy,abs_zero] at ht
+    have ht := ((tendsto_corner hF hM hL y).sub ((hI.tendsto y).comp tendsto_snd)).abs
+    rw [h0 y hy,sub_self,abs_zero] at ht
     exact ht.eventually_lt_const hε
   filter_upwards [Eventually.curry h,eventually_gt_atTop 0] with R hR hp y hy
   have hr : (0:ℝ) < R := by exact_mod_cast hp
@@ -149,8 +150,17 @@ theorem family_sum_small (hF : Continuous fun p : Space × Space => F p.1 p.2) {
     have hk : |(z k : ℝ) / R| < L := (PiLp.norm_apply_le (point R z) k).trans_lt hn
     rw [abs_div,abs_of_pos hr,div_lt_iff₀ hr] at hk
     exact_mod_cast hk.le
-  rw [sum_eq_integral hp hz,abs_mul,abs_of_pos (pow_pos hr 3),mul_comm]
+  rw [sum_eq_integral hp hz,← mul_sub,abs_mul,abs_of_pos (pow_pos hr 3),mul_comm]
   exact mul_le_mul_of_nonneg_right (hR.self_of_nhdsSet y hy).le (pow_pos hr 3).le
+
+/-- Riemann sums of a family with vanishing integrals are small, uniformly on
+compact sets of parameters. -/
+theorem family_sum_small (hF : Continuous fun p : Space × Space => F p.1 p.2) {M : ℝ} {L : ℕ}
+    (hM : ∀ y x, |F y x| ≤ M) (hL : ∀ y x, (L:ℝ) ≤ ‖x‖ → F y x = 0) {Y : Set Space}
+    (hY : IsCompact Y) (h0 : ∀ y ∈ Y, ∫ x, F y x = 0) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ R : ℕ in atTop, ∀ y ∈ Y, |∑ x ∈ box (L * R), F y (point R x)| ≤ ε * (R:ℝ)^3 := by
+  simpa only [mul_zero,sub_zero] using
+    family_sum hF hM hL hY (I := fun _ => 0) continuous_const h0 hε
 
 variable {φ : Space → ℝ}
 
