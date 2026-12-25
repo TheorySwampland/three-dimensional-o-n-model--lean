@@ -12,7 +12,7 @@
 | 红外尺度消失 | $N=2$ | 已证，`Planar.star_axial_decay` |
 | 红外尺度消失 | $N\ge3$ | 进行中，模块见[依赖页](decay-vanish.md#拆分) |
 | 严格幂次与盒和 | $N=2$ | 已证，`Planar.star_power` |
-| 严格幂次与盒和 | $N=3,4$ | 条件归约进行中，唯一前提是快纪录的四阶亏损，后者有候选证明、待译 |
+| 严格幂次与盒和 | $N=3,4$ | 条件归约已证，`Result.strict_at_star`；唯一前提 `Deficit.HasDeficit`（快纪录的四阶亏损）有候选证明、待译 |
 
 ## XY 的论证
 
