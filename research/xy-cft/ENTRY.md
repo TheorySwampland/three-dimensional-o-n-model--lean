@@ -1,0 +1,20 @@
+# 三维 XY 自旋场的全格距判据
+
+## 目标
+
+对三维最近邻、零场铁磁 XY，先在自由磁化率阈值 $\beta_\chi$ 取全格自由态 $\nu$。沿全部正实格距 $a\downarrow0$ 考察向量场 $S_a(f)=a^3\sum_x f(ax)\cdot s_x$。本单元证明判据及其推论。全格距收敛本身、共形性和 $\beta_\chi=\beta_{\rm ord}$ 均未作为已知结果。
+
+首批采用[归一化与唯一性](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/ddcdecfaf71cca2b2dc1d7171638d3cada91c177/research/ising-to-o-n/work/xy-cft/normalization.md#L3-L46)及实际引用。固定任意非零实 Schwartz 探针 $p$，用第一分量定义 $b(a)=\|S_a^1(p)\|_2$。证明小格距时 $b(a)>0$。写 $\Phi_a=S_a/b(a)$，粗格距遇到零分母时取原场。这一约定不改变聚点。
+
+* **全列判据。** 证明 $\Phi_a$ 的序列弱聚点集非空，且下列条件等价。某个确定性正函数 $z(a)$ 使 $z(a)S_a$ 有非零全弱极限。$\Phi_a$ 的弱聚点至多可数。该聚点集是单点。任意两种正单位和两列趋零格距下的非零弱极限仅差正倍数。最后一项也可以用任一固定的非零竞争极限作参照，特别是已知的非高斯子列极限。
+* **成立时的结论。** 在同一探针单位下证明全律与全混合矩收敛、伸缩律、$1/2<\Delta\le3/4$、非高斯边缘、每方向四窗严格亏损与同一联合重构的同分量截断四点非零。任意正函数 $w$ 在任意趋零格距列上若只给出非零弱极限，则原列的 $w(a)b(a)$ 趋于唯一的正常数 $c$，极限为 $c\Phi$，各阶矩随之收敛，所有重构在 $n$ 阶按 $c^n$ 比例变化。保留同一态和单位，禁止在结论中再抽列。重构的唯一性见[竞争极限](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/ddcdecfaf71cca2b2dc1d7171638d3cada91c177/research/ising-to-o-n/work/xy-cft/transfer.md#L29-L36)。
+
+## 接续
+
+主要落点为仓根 Lake 工程的 `ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/`，命名空间 `QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling`。先接局部紧性、方差换元和聚点判据。共用定义取题面仓的对应文件，按工程布局映射导入，不导入待证声明。源版本与入口见[输入](input/README.md)。进度、已证范围和缺口留在本单元的 `work/STATE.md`。
+
+优先复用[现有非高斯子列](../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Result.lean)、[任意格距列的抽取](../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Mesh/)、[联合重构](../../ONModel3D/QuantumFieldTheory/SpinField/Critical/)及[已证的 XY 幂次界](../../ONModel3D/StatisticalMechanics/PhaseDiagram/Decay/Planar/Result.lean)。旧盒单位直接乘格点和，转换到 $S_a$ 时计入 $a^3$。只读引用已有相图成果，新共用引理协调后只实现一次。
+
+## 验收
+
+原生 Lean 增量编译。以正式题面核对同一声明的完整类型、来源和导入链，仅使用标准三公理。先交能够独立核对的完整判据。条件推论、已证特例与全称结论分开登记。
