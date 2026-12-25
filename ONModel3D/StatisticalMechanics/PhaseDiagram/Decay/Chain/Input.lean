@@ -24,7 +24,8 @@ namespace QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Chain
 
 open Filter MeasureTheory
 open QuantumFieldTheory.SpinField.OrderedPhase.Newton (Space laplacian)
-open scoped Topology
+open QFTInfra.LatticeMaximalCorrelation (Normal)
+open scoped Topology ComplexConjugate
 
 variable {N : ℕ+}
 
@@ -115,11 +116,12 @@ def word (L : ℕ) (ε : ℝ) {n : ℕ} (c : Fin n → Space) (κ : Fin n → Ki
   (List.finRange n).flatMap fun k => (κ k).pieces L ε (c k)
 
 /-- An ordinary label is the sum of its contractions with the other points. The point `u`
-has different coordinates from all of them, but it may be close to one of them. -/
+is separated from all of them on one axis, but it may be close to one of them. -/
 def Expansion (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) : Prop :=
   ∀ (n : ℕ) (c : Fin n → Space) (κ : Fin n → Kind) (s : Bool) (u : Space) (r ε ε' : ℝ) (L : ℕ),
     0 < ε → 4 * ε ≤ ε' → 2 * ε' ≤ r → (∀ k l, k ≠ l → Apart r (c k) (c l)) →
-    (∀ k (a : Fin 3), 4 * r < |u a - c k a|) → ‖u‖ + r < L → (∀ k, ‖c k‖ + r < L) →
+    (∀ k, Apart r u (c k)) →
+    (∃ a : Fin 3, ∀ k, 4 * r < |u a - c k a|) → ‖u‖ + r < L → (∀ k, ‖c k‖ + r < L) →
       Tendsto (fun R => read i j ν (.spot s u :: word L ε c κ) R -
         ∑ k, ‖u - c k‖⁻¹ * read i j ν (.well s L ε' (c k) :: word L ε c κ) R) atTop (𝓝 0)
 
@@ -137,9 +139,11 @@ def Exclude (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) : Prop
 def taken (s : Bool) (L : ℕ) (ε : ℝ) (p : Space) : List Piece :=
   [.well (!s) L ε p,.pole s p]
 
-/-- The points are pairwise apart. -/
+/-- The points are pairwise apart, and each of them has an axis on which its shadow differs from
+those of all the others. Points with different shadows on one common axis are of this kind. -/
 def Generic (r : ℝ) (p : Space) {m : ℕ} (q : Fin m → Space) : Prop :=
-  (∀ k, Apart r p (q k)) ∧ ∀ k l, k ≠ l → Apart r (q k) (q l)
+  (∀ k, Apart r p (q k)) ∧ (∀ k l, k ≠ l → Apart r (q k) (q l)) ∧
+    (∃ a : Fin 3, ∀ k, p a ≠ q k a) ∧ ∀ k, ∃ a : Fin 3, q k a ≠ p a ∧ ∀ l, l ≠ k → q k a ≠ q l a
 
 /-- The form of tensor/star.md, one positive double label at `p` and negative ones at `q`. -/
 def star (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) (L : ℕ) (ε : ℝ)
@@ -177,6 +181,63 @@ def Rigid (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) : Prop :
   ∀ (p q : Space) (r ε : ℝ) (L : ℕ), 0 < ε → 2 * ε ≤ r → Apart r p q → ‖p‖ + r < L → ‖q‖ + r < L →
       Tendsto (fun R => read i j ν (taken true L ε p ++ taken false L ε q) R -
         4 * coefficient i j ν R ^ 2 * ‖p - q‖⁻¹) atTop (𝓝 0)
+
+/-- The reflected square of an observable in the plane at height `k` of the normal `n`. -/
+def echo (ν : ProbabilityMeasure (SpinConfiguration N)) (n : Normal) (k : ℤ)
+    (O : SpinConfiguration N → ℂ) : ℝ :=
+  ∫ σ, (O σ * conj (O (σ ∘ n.mirror k))).re ∂ν.toMeasure
+
+/-- The observable `O` of the sites `A`, times its own mirror image and times a word of
+at most `n` labels separated from both, has a mean at most `M`. All distances are at least
+`κ * R`, everything is in the box of radius `Λ * R`. -/
+def Held (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) (κ Λ C : ℝ) (n R : ℕ)
+    (A : Finset Site) (O : SpinConfiguration N → ℂ) (M : ℝ) : Prop :=
+  ∀ (m : Normal) (k : ℤ) (V : List Atom), |(k:ℝ)| ≤ Λ * R →
+    ((∀ x ∈ A, (m.ht x : ℝ) + κ * R ≤ k) ∨ ∀ x ∈ A, (k:ℝ) + κ * R ≤ m.ht x) →
+    V.length ≤ n → Spread κ Λ C R V →
+    (∀ a ∈ V, ∀ x ∈ a.region, ∀ y ∈ A, κ * R ≤ dist x y ∧ κ * R ≤ dist x (m.mirror k y)) →
+      |(∫ σ, O σ * conj (O (σ ∘ m.mirror k)) * value i j ν R V σ ∂ν.toMeasure).re| ≤ M
+
+/-- The slab principle. The observable `O` is read in the slab `|x a - c| ≤ δ * R` and the
+word `W` outside the slab of twice the width. If on a second axis `b` the reflected square of
+`O` in one plane next to it is small, then the pairing with `W` is small. The constant `ζ`
+depends on `O` only through the bounds `M`, so it is uniform in families. For combinations of
+words the bounds are supplied by `Bounded`, see `SlabWord`. -/
+def Slab (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) : Prop :=
+  ∀ (n : ℕ) (δ κ L C : ℝ) (M : ℕ → ℝ) (η : ℝ), 0 < κ → κ ≤ δ → 0 < η →
+    ∃ (ζ : ℝ) (Λ R₀ : ℕ), 0 < ζ ∧ ∀ R : ℕ, R₀ ≤ R →
+      ∀ (A : Finset Site) (O : SpinConfiguration N → ℂ) (W : List Atom) (a b : Fin 3) (c : ℝ)
+        (k : ℤ), a ≠ b → Continuous O → (∀ σ τ, Set.EqOn σ τ A → O σ = O τ) →
+        |c| ≤ L → (∀ x ∈ A, ‖x‖ ≤ L * R ∧ |x a - c * R| ≤ δ * R) →
+        W.length ≤ n → Spread κ L C R W → (∀ d ∈ W, ∀ x ∈ d.region, 2 * δ * R ≤ |x a - c * R|) →
+        (∀ l ≤ Λ, Held i j ν (κ / 8) l C (2 * n) R A O (M l)) →
+        |(k:ℝ)| ≤ 2 * L * R → ((∀ x ∈ A, 2 * x b ≤ k) ∨ ∀ x ∈ A, k ≤ 2 * x b) →
+        echo ν (.axis b) k O ≤ ζ →
+          |(∫ σ, O σ * value i j ν R W σ ∂ν.toMeasure).re| ≤ η
+
+/-- The slab principle for finite real combinations of words of separated labels, the empty
+word included. -/
+def SlabWord (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) : Prop :=
+  ∀ (n : ℕ) (δ κ L C η : ℝ), 0 < κ → κ ≤ δ → 0 < η →
+    ∃ (ζ : ℝ) (R₀ : ℕ), 0 < ζ ∧ ∀ R : ℕ, R₀ ≤ R →
+      ∀ (T : List (ℝ × List Atom)) (W : List Atom) (a b : Fin 3) (c : ℝ) (k : ℤ), a ≠ b →
+        T.length ≤ n → (∀ t ∈ T, |t.1| ≤ C ∧ t.2.length ≤ n ∧ Spread κ L C R t.2 ∧
+          ∀ d ∈ t.2, ∀ x ∈ d.region, |x a - c * R| ≤ δ * R) →
+        |c| ≤ L → W.length ≤ n → Spread κ L C R W →
+        (∀ d ∈ W, ∀ x ∈ d.region, 2 * δ * R ≤ |x a - c * R|) → |(k:ℝ)| ≤ 2 * L * R →
+        ((∀ t ∈ T, ∀ d ∈ t.2, ∀ x ∈ d.region, 2 * x b ≤ k) ∨
+          ∀ t ∈ T, ∀ d ∈ t.2, ∀ x ∈ d.region, k ≤ 2 * x b) →
+        echo ν (.axis b) k (combination i j ν R T) ≤ ζ →
+          |(∫ σ, combination i j ν R T σ * value i j ν R W σ ∂ν.toMeasure).re| ≤ η
+
+/-- `Null` uniformly in the word, whose labels are separated from each other and from the
+support of the potential. -/
+def NullWord (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) : Prop :=
+  ∀ (n : ℕ) (s : Bool) (L : ℕ) (φ : Space → ℝ) (δ Λ C η : ℝ), ContDiff ℝ 2 φ →
+    HasCompactSupport φ → tsupport φ ⊆ Metric.ball 0 L → 0 < δ → 0 < η →
+      ∃ R₀ : ℕ, ∀ R : ℕ, R₀ ≤ R → ∀ W : List Atom, W.length ≤ n → Spread δ Λ C R W →
+        (∀ a ∈ W, ∀ x ∈ a.region, ∀ p ∈ tsupport φ, δ ≤ dist (Tensor.point R x) p) →
+          |mean i j ν R ((Piece.wave s L (laplacian φ)).atom R :: W)| ≤ η
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Chain
 end

@@ -16,7 +16,6 @@ open Duration (Window windowed unit two windowed_unit)
 open Duration.Power (windowed_flip)
 open Threshold (BoundaryState)
 open QuantumFieldTheory.SpinField.NonGaussian.Charge.Tail (radius)
-open scoped Classical
 
 variable {N : ℕ+} {β : ℝ} {ν : ProbabilityMeasure (SpinConfiguration N)} {i j : Fin N} {ρ : ℝ}
   {I O : Type} {c L C K : ℝ} {x : I → Site} {f : O → Window} {d r : I → ℕ} {w : O → ℝ}
@@ -35,6 +34,8 @@ theorem triple_unit (a b c : Site) :
 
 theorem fit_zero (P M : Multiset (Growth.Leg I O)) (hP : loose P = 0) (hM : loose M = 0) :
     Fit P₀ M₀ P M := .inl ⟨by rw [hP]; exact Multiset.zero_le _,by rw [hM]; exact Multiset.zero_le _⟩
+
+variable [DecidableEq I] [DecidableEq O]
 
 /-- Two equal positive labels are taken out of an admissible table together. -/
 theorem loaded_pair (h : BoundaryState β ν) (hij : i ≠ j) (hf : ∀ o, 0 ≤ f o ∧ f o ≠ 0)
@@ -78,10 +79,12 @@ section Input
 variable (l : Loaded i j ν ρ c L C K x f d r w P₀ M₀) (p : Profile i j ν)
 include l
 
+omit [DecidableEq I] [DecidableEq O] in
 /-- The double centres alone. -/
 theorem Loaded.placed : Placed i j ν ρ c L C x (Empty.elim : Empty → Site) d r Empty.elim :=
   ⟨l.choice,l.between,fun _ o => o.elim,fun o => o.elim,fun o => o.elim,fun o => o.elim⟩
 
+omit [DecidableEq I] [DecidableEq O] in
 /-- A window against a leg of a double centre. -/
 theorem Loaded.reach (o : O) {a : Growth.Leg I O} {k : I} (ha : a = .fix k ∨ a = .aux k) :
     two i j ν (load x f r a) (f o) ≤ √(axial i j ν (d k / 4)) * w o := by
@@ -90,6 +93,8 @@ theorem Loaded.reach (o : O) {a : Growth.Leg I O} {k : I} (ha : a = .fix k ∨ a
 
 include p
 
+omit [DecidableEq I] [DecidableEq O] in
+/-- Two legs at different centres. -/
 theorem Loaded.cross_leg {a b : Growth.Leg I O} (hab : centre a ≠ centre b) :
     loaded i j ν P₀ M₀ x f r {a} {b} ≤
       price (fun k => √(axial i j ν (d k / 4))) w a *
@@ -138,7 +143,7 @@ theorem Loaded.cross_leg {a b : Growth.Leg I O} (hab : centre a ≠ centre b) :
         rw [two_flip,mul_comm]
         exact l.outer o' h₂ o h₁
 
-omit p in
+omit p [DecidableEq O] in
 /-- One double label against a window and another leg. -/
 theorem Loaded.mixed_leg (k : I) (o : O) {a : Growth.Leg I O} (ha : a ≠ .fix k)
     (hb : ∀ o, a ≠ .free o) :
@@ -159,7 +164,7 @@ end Input
 /-- The recursion applies to every loaded table. The constant does not depend on the
 mass of the auxiliary dipoles or on the weights of the windows. -/
 theorem loaded_weighted (h : BoundaryState β ν) (hij : i ≠ j) (hρ : 0 ≤ ρ) (n : ℕ) (c K : ℝ) :
-    ∃ K' : ℝ, ∀ {I O : Type} {L C : ℝ} {x : I → Site} {f : O → Window} {d r : I → ℕ}
+    ∃ K' : ℝ, ∀ {I O : Type} [DecidableEq I] [DecidableEq O] {L C : ℝ} {x : I → Site} {f : O → Window} {d r : I → ℕ}
       {w : O → ℝ} {P₀ M₀ : Finset O}, Loaded i j ν ρ c L C K x f d r w P₀ M₀ →
       Weighted (loaded i j ν P₀ M₀ x f r) (fun k => axial i j ν (r k))
         (fun k => √(axial i j ν (d k / 4))) (fun k => envelope i j ν ρ (r k)) w n K' L := by
@@ -183,7 +188,7 @@ theorem loaded_weighted (h : BoundaryState β ν) (hij : i ≠ j) (hρ : 0 ≤ �
   have b₄ : |K₄| * S ^ 2 ≤ K' := by unfold K'; linarith
   have b₅ : |K| ≤ K' := by unfold K'; linarith
   have b₀ : 0 ≤ K' := h₁.trans b₁
-  refine ⟨K',fun {I O L C x f d r w P₀ M₀} l => ?_⟩
+  refine ⟨K',fun {I O _ _ L C x f d r w P₀ M₀} l => ?_⟩
   have hw (o) := l.window o
   have nn := loaded_nonneg (P₀ := P₀) (M₀ := M₀) (x := x) (r := r) h hij fun o => (hw o).1
   have low (k : I) : 64 ≤ r k := (l.choice k).low
@@ -207,7 +212,9 @@ theorem loaded_weighted (h : BoundaryState β ν) (hij : i ≠ j) (hρ : 0 ≤ �
     fun P M => ?_,?_,fun P M hc => ?_,fun Γ E P M P' M' hc hs a ha => ?_,fun k P M hc => ?_,
     fun k => ?_,fun a b hab => l.cross_leg p hab,fun k => ?_,fun k a b ha hb => ?_,
     fun k k' hk => ?_⟩
-  · simp only [loaded,Fit.swap (P := P) (M := M),windowed_flip (P.map _)]
+  · by_cases hF : Fit P₀ M₀ P M
+    · rw [loaded,loaded,ite_eq_left hF,ite_eq_left (Fit.swap.mp hF),windowed_flip]
+    · rw [loaded,loaded,ite_eq_right hF,ite_eq_right (mt Fit.swap.mpr hF)]
   · rw [loaded,ite_eq_left (fit_zero _ _ rfl rfl)]
     exact (windowed_unit i j ν 0 0).trans p.empty
   · rw [loaded]

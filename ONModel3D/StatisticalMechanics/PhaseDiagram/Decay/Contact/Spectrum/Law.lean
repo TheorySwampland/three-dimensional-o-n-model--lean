@@ -19,53 +19,51 @@ open scoped ComplexConjugate Topology
 variable {I E : Type*} [Fintype I] [Fintype E] {N : ℕ+} {u v : E → I} {J : E → ℝ} {i j : Fin N}
   {f q a : I → ℝ} {S : Finset I}
 
-/-- Four derivatives of a log-concave family with nonnegative terms. -/
-theorem fourth_le {F : ℕ → ℝ → ℝ} (hd : ∀ k s, HasDerivAt (F k) (F (k + 1) s) s)
+/-- A sequence of successive derivatives with nonnegative, logarithmically concave values:
+the derivative of order `n` is at most the power of the first one. -/
+theorem power_le {F : ℕ → ℝ → ℝ} (hd : ∀ k s, HasDerivAt (F k) (F (k + 1) s) s)
     (h0 : ∀ k s, 0 ≤ s → 0 ≤ F k s)
-    (hl : ∀ k s, 0 ≤ s → F (k + 2) s * F k s ≤ F (k + 1) s * F (k + 1) s) (h1 : F 0 0 = 1) :
-    F 4 0 ≤ F 1 0 ^ 4 := by
-  rcases (h0 4 0 le_rfl).eq_or_lt with hz | hz
-  · rw [← hz]; positivity
+    (hl : ∀ k s, 0 ≤ s → F (k + 2) s * F k s ≤ F (k + 1) s * F (k + 1) s) (h1 : F 0 0 = 1)
+    (n : ℕ) : F n 0 ≤ F 1 0 ^ n := by
+  rcases (h0 n 0 le_rfl).eq_or_lt with hz | hz
+  · rw [← hz]; exact pow_nonneg (h0 1 0 le_rfl) n
   have hc (k : ℕ) : ContinuousOn (F k) (Set.Ici 0) := fun s _ => (hd k s).continuousAt.continuousWithinAt
-  have hp4 : ∀ s, 0 < s → 0 < F 4 s := fun s hs => hz.trans_le
-    (monotoneOn_of_deriv_nonneg (convex_Ici 0) (hc 4)
-      (fun s _ => (hd 4 s).differentiableAt.differentiableWithinAt)
-      (fun s hs => by rw [interior_Ici] at hs; rw [(hd 4 s).deriv]; exact h0 5 s (le_of_lt hs))
+  have hpn : ∀ s, 0 < s → 0 < F n s := fun s hs => hz.trans_le
+    (monotoneOn_of_deriv_nonneg (convex_Ici 0) (hc n)
+      (fun s _ => (hd n s).differentiableAt.differentiableWithinAt)
+      (fun s hs => by rw [interior_Ici] at hs; rw [(hd n s).deriv]; exact h0 (n + 1) s (le_of_lt hs))
       (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hs.le) hs.le)
   have hstep (k : ℕ) (h : ∀ s, 0 < s → 0 < F (k + 1) s) (s : ℝ) (hs : 0 < s) : 0 < F k s :=
     (h0 k 0 le_rfl).trans_lt (strictMonoOn_of_deriv_pos (convex_Ici 0) (hc k)
       (fun s hs => by rw [interior_Ici] at hs; rw [(hd k s).deriv]; exact h s hs)
       (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hs.le) hs)
-  have hp3 := hstep 3 hp4
-  have hp2 := hstep 2 hp3
-  have hp1 := hstep 1 hp2
-  have hp0 := hstep 0 hp1
-  have hm (s : ℝ) (hs : 0 < s) : F 4 s * F 0 s ^ 3 ≤ F 1 s ^ 4 := by
-    have a0 := hp0 s hs
-    have a1 := hp1 s hs
-    have a2 := hp2 s hs
-    have a3 := hp3 s hs
-    have b1 : F 2 s ≤ F 1 s / F 0 s * F 1 s := by
-      rw [div_mul_eq_mul_div, le_div_iff₀ a0]; exact hl 0 s hs.le
-    have b2 : F 3 s ≤ F 1 s / F 0 s * F 2 s := by
-      have := hl 1 s hs.le
-      refine le_of_mul_le_mul_right (this.trans ?_) a1
-      rw [mul_right_comm]; exact mul_le_mul_of_nonneg_right b1 a2.le
-    have b3 : F 4 s ≤ F 1 s / F 0 s * F 3 s := by
-      have := hl 2 s hs.le
-      refine le_of_mul_le_mul_right (this.trans ?_) a2
-      rw [mul_right_comm]; exact mul_le_mul_of_nonneg_right b2 a3.le
-    have hu : 0 ≤ F 1 s / F 0 s := (div_pos a1 a0).le
-    have b4 : F 4 s ≤ (F 1 s / F 0 s) ^ 4 * F 0 s := by
-      calc F 4 s ≤ F 1 s / F 0 s * F 3 s := b3
-        _ ≤ F 1 s / F 0 s * (F 1 s / F 0 s * F 2 s) := mul_le_mul_of_nonneg_left b2 hu
-        _ ≤ F 1 s / F 0 s * (F 1 s / F 0 s * (F 1 s / F 0 s * F 1 s)) := by gcongr
-        _ = _ := by field_simp
-    calc _ ≤ (F 1 s / F 0 s) ^ 4 * F 0 s * F 0 s ^ 3 := by gcongr
-      _ = _ := by field_simp
+  have hp (k : ℕ) (hk : k ≤ n) : ∀ s, 0 < s → 0 < F k s := by
+    induction hk using Nat.decreasingInduction with
+    | self => exact hpn
+    | of_succ k _ ih => exact hstep k ih
+  have hm (s : ℝ) (hs : 0 < s) : F n s * F 0 s ^ n ≤ F 1 s ^ n * F 0 s := by
+    have a0 := hp 0 (Nat.zero_le n) s hs
+    have hu : 0 ≤ F 1 s / F 0 s := div_nonneg (h0 1 s hs.le) a0.le
+    have hr (k : ℕ) (hk : k + 1 ≤ n) : F (k + 1) s ≤ F 1 s / F 0 s * F k s := by
+      induction k with
+      | zero => rw [div_mul_cancel₀ _ a0.ne']
+      | succ k ih =>
+        have a1 := hp k (by omega) s hs
+        refine le_of_mul_le_mul_right ((hl k s hs.le).trans ?_) a1
+        rw [mul_right_comm]
+        exact mul_le_mul_of_nonneg_right (ih (by omega)) (h0 (k + 1) s hs.le)
+    have hq (k : ℕ) (hk : k ≤ n) : F k s ≤ (F 1 s / F 0 s) ^ k * F 0 s := by
+      induction k with
+      | zero => simp
+      | succ k ih =>
+        refine (hr k hk).trans ((mul_le_mul_of_nonneg_left (ih (by omega)) hu).trans_eq ?_)
+        ring
+    refine (mul_le_mul_of_nonneg_right (hq n le_rfl) (pow_nonneg a0.le n)).trans_eq ?_
+    rw [div_pow]
+    field_simp
   have ht (k : ℕ) : Tendsto (F k) (𝓝[>] 0) (𝓝 (F k 0)) :=
     (hd k 0).continuousAt.tendsto.mono_left nhdsWithin_le_nhds
-  have := le_of_tendsto_of_tendsto ((ht 4).mul ((ht 0).pow 3)) ((ht 1).pow 4)
+  have := le_of_tendsto_of_tendsto ((ht n).mul ((ht 0).pow n)) (((ht 1).pow n).mul (ht 0))
     (eventually_nhdsWithin_of_forall fun s hs => hm s hs)
   simpa [h1] using this
 
@@ -157,13 +155,13 @@ theorem touch_le [Nonempty I] (hf : ∀ x, 0 ≤ f x) (B : Finset I) :
   refine Finset.sum_le_sum fun x _ => ?_
   have hg := cut_nonneg (S := S) hf
   have ha := dot_nonneg x
-  have h := fourth_le (F := fun k s => load u v J i j (0 + s • dot x) (cut S f)
+  have h := power_le (F := fun k s => load u v J i j (0 + s • dot x) (cut S f)
     (List.replicate k (dot x)) []) (fun k s => hasDerivAt_load u v J i j 0 (cut S f) (dot x) _ [] s)
     (fun k s hs => load_nonneg hij hJ (add_smul_nonneg le_rfl ha hs) hg
       (fun f hf => by rw [List.eq_of_mem_replicate hf]; exact ha) (by simp))
     (fun k s hs => load_rayleigh hij hJ _ _ ha ha
       (fun f hf => by rw [List.eq_of_mem_replicate hf]; exact ha) (by simp))
-    (by simpa using load_one hij (cut S f))
+    (by simpa using load_one hij (cut S f)) 4
   simp only [zero_smul, add_zero] at h
   rw [reach_eq hij]
   refine le_trans (le_of_eq ?_) h

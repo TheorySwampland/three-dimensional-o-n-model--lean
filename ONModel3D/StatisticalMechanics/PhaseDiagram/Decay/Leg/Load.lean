@@ -17,7 +17,6 @@ open Growth hiding Exchange
 open Duration (Window windowed unit two)
 open Threshold (BoundaryState)
 open QuantumFieldTheory.SpinField.NonGaussian.Charge.Tail (radius)
-open scoped Classical
 
 variable {N : ℕ+} {β : ℝ} {ν : ProbabilityMeasure (SpinConfiguration N)} {i j : Fin N} {ρ : ℝ}
   {I O : Type}
@@ -64,6 +63,7 @@ def load (x : I → Site) (f : O → Window) (r : I → ℕ) : Growth.Leg I O �
   | .aux k => unit (x k + axis (r k))
   | .free o => f o
 
+open scoped Classical in
 /-- The mean of a table in which every window occurs at most once. -/
 def loaded (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) (P₀ M₀ : Finset O)
     (x : I → Site) (f : O → Window) (r : I → ℕ) (P M : Multiset (Growth.Leg I O)) : ℝ :=
@@ -111,6 +111,8 @@ theorem loaded_nonneg (h : BoundaryState β ν) (hij : i ≠ j) (hf : ∀ o, 0 �
     · obtain ⟨a,-,rfl⟩ := Multiset.mem_map.mp hv
       exact load_nonneg hf a
   · exact le_rfl
+
+variable [DecidableEq I] [DecidableEq O]
 
 /-- The exchange keeps the sign of every window, so all its tables stay admissible. -/
 theorem loaded_exchange (h : BoundaryState β ν) (hij : i ≠ j) (hf : ∀ o, 0 ≤ f o ∧ f o ≠ 0)

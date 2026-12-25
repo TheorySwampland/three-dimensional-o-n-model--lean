@@ -32,12 +32,12 @@ structure Direct (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) :
 
 /-- The intervals and the steps come from summable/triangle.md, and the comparison of
 the arm masses from reconnect/backward.md on intervals of constant second charge. -/
-theorem Direct.of_constant (h : BoundaryState β ν) (hij : i ≠ j) (hS : Triangle.PairSeam i j ν)
-    (hh : Ratio.Hilbert i j ν) (ht : Touch i j ν) (hc : Constant i j ν)
-    (hb : ∃ a b C₀ : ℝ, 0 < a ∧ a < b ∧ ∀ C, C₀ ≤ C → Backward i j ν a b C) : Direct i j ν := by
-  obtain ⟨μ, e, hμ, -, hs, -⟩ := Triangle.exists_cost h hij hS
+theorem Direct.of_constant (h : BoundaryState β ν) (hij : i ≠ j) (ht : Touch i j ν)
+    (hc : Constant i j ν)
+    (hb : ∃ a b C₀ : ℝ, 0 < a ∧ a < b ∧ ∀ C, C₀ ≤ C → Inward i j ν a b C) : Direct i j ν := by
+  obtain ⟨μ, e, hμ, -, hs, -⟩ := Triangle.costs h hij
   obtain ⟨a, b, C₀, ha, hab, hb⟩ := hb
-  exact ⟨Triangle.interval h hij hS hh, ⟨μ, hμ.summable, hs⟩, ht,
+  exact ⟨Triangle.interval h hij, ⟨μ, hμ.summable, hs⟩, ht,
     a, b, C₀, ha, hab, fun C hC => onward_of_constant hc (hb C hC)⟩
 
 theorem not_quadratic_direct (hN : 2 ≤ N.val) (h : BoundaryState β ν) (hij : i ≠ j)

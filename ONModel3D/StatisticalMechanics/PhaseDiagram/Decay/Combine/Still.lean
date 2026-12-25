@@ -40,17 +40,28 @@ def Onward (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) (a b C 
   ∃ κ : ℝ, 0 < κ ∧ ∃ M n₀ : ℕ, ∃ K : ℝ, 0 < K ∧ ∀ m ≥ n₀, ∀ n ≥ m + M, Still i j ν κ m n →
     floor i j ν a b C m ≤ K * floor i j ν a b C n
 
-theorem onward_of_constant {a b C : ℝ} (hc : Constant i j ν) (hb : Backward i j ν a b C) :
-    Onward i j ν a b C := by
+/-- The comparison of reconnect/backward.md between distant ends of a still interval with
+almost equal second charges. It is weaker than `Backward`. -/
+def Inward (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) (a b C : ℝ) : Prop :=
+  ∃ δ : ℝ, 0 < δ ∧ ∃ κ : ℝ, 0 < κ ∧ ∃ M n₀ : ℕ, ∃ K : ℝ, 0 < K ∧ ∀ m ≥ n₀, ∀ n ≥ m + M,
+    Still i j ν κ m n → |relative i j ν n / relative i j ν m - 1| ≤ δ →
+      floor i j ν a b C m ≤ K * floor i j ν a b C n
+
+theorem inward_of_backward {a b C : ℝ} (hb : Backward i j ν a b C) : Inward i j ν a b C := by
   obtain ⟨δ, hδ, M, n₀, K, hK, hb⟩ := hb
-  obtain ⟨κ, hκ, M', n₁, hc⟩ := hc δ hδ
-  exact ⟨κ, hκ, max M M', max n₀ n₁, K, hK, fun m hm n hn hs =>
-    hb m ((le_max_left _ _).trans hm) n (by omega) (hc m ((le_max_right _ _).trans hm) n
-      (by omega) hs)⟩
+  exact ⟨δ, hδ, 1, one_pos, M, n₀, K, hK, fun m hm n hn _ hu => hb m hm n hn hu⟩
 
 theorem Still.mono {κ κ' : ℝ} {a b c : ℕ} (h : Still i j ν κ a b) (hκ : κ ≤ κ') (hc : c ≤ b) :
     Still i j ν κ' a c :=
   fun l hl hlc p hp => (h l hl (hlc.trans hc) p hp).trans hκ
+
+theorem onward_of_constant {a b C : ℝ} (hc : Constant i j ν) (hb : Inward i j ν a b C) :
+    Onward i j ν a b C := by
+  obtain ⟨δ, hδ, κ, hκ, M, n₀, K, hK, hb⟩ := hb
+  obtain ⟨κ', hκ', M', n₁, hc⟩ := hc δ hδ
+  exact ⟨min κ κ', lt_min hκ hκ', max M M', max n₀ n₁, K, hK, fun m hm n hn hs =>
+    hb m ((le_max_left _ _).trans hm) n (by omega) (hs.mono (min_le_left _ _) le_rfl)
+      (hc m ((le_max_right _ _).trans hm) n (by omega) (hs.mono (min_le_right _ _) le_rfl))⟩
 
 theorem level_zero (p : Window) : level i j ν p 0 = 0 := by
   have h₁ : Ratio.defect i j ν p 0 0 = 0 := by
