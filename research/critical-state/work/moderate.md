@@ -164,8 +164,18 @@ $\lambda_la(x_l,tg)\ge\log\mu e^{a(x_l,tg)}$，中间一项由各向异性前提
 
 ## 进度
 
-| 部分 | 状态 |
+目标已无条件证完。`lake build +ONModel3D.StatisticalMechanics.FixedCenter.Moderate.Result:olean` 通过，两条终点定理只用 `propext`、`Classical.choice`、`Quot.sound`。原有文件均未改动，$N\le4$ 与 $N\ge852$ 的定理继续可用。未运行 Comparator。$5\le N\le11$ 仍缺数学论证。
+
+| 模块 | 结论 |
 | --- | --- |
-| Definition, Statement | 已编译 |
-| Closure | 已证。由 `PressureBound` 与 `ExchangeBound` 得 `RateStep` 和自由盒结论（`free_of_bounds`） |
-| Compare, Domination, Record, Anisotropy, Sweep, Variance, Pressure, Exchange, Coupling | 进行中 |
+| Definition, Statement | 悬挂点模型，各部分之间的接口 |
+| Compare | 空轴比较、旋转恒等式、零频方差、两个方差缺口、悬挂点与格点自旋的比较 |
+| Domination | `domination`，任意边表的高斯支配，块平均的边表 |
+| Record | `predictionBound`、`tailBound`，适应读集的塔式 |
+| Anisotropy | `anisotropyBound` |
+| Site, Sweep | 悬挂点的单点界，`sweepBound` |
+| Variance | `varianceBound` |
+| Pressure | `pressureBound` |
+| Coupling, Exchange | `transfer`、`exchangeBound` |
+| Closure | `rateStep`、`free_of_bounds` |
+| Result | `free_of_zero_of_moderate`、`exists_unique_critical_free_state_of_moderate`（$N\ge12$） |

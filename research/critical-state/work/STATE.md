@@ -1,6 +1,6 @@
 # 证明进度
 
-[两条目标](../input/README.md)在 $N=1$ 已证明，第一题另在 $N=2,3,4$ 和所有 $N\ge852$ 已证明，对任意正整数 $N$ 的完整证明均待完成。以下模块用仓根的 Lake 环境原生严编，所列已核定理的公理仅为 `propext`、`Classical.choice`、`Quot.sound`。
+[两条目标](../input/README.md)在 $N=1$ 已证明，第一题另在 $N=2,3,4$ 和所有 $N\ge12$ 已证明，对任意正整数 $N$ 的完整证明均待完成。以下模块用仓根的 Lake 环境原生严编，所列已核定理的公理仅为 `propext`、`Classical.choice`、`Quot.sound`。
 
 ## 任意正整数维数
 
@@ -187,7 +187,7 @@ $$
 
 ## 接续
 
-$N\ge852$ 的自由盒固定原点已证，见 [Result](../../../ONModel3D/StatisticalMechanics/FixedCenter/Large/Result.lean) 的 `exists_unique_critical_free_state_of_large`，论证与模块见 [大分量数的固定中心](large.md)。下文关于自由盒固定原点在 $N\ge5$ 的缺口现只涉及 $5\le N\le851$。
+$N\ge852$ 的自由盒固定原点已证，见 [Result](../../../ONModel3D/StatisticalMechanics/FixedCenter/Large/Result.lean) 的 `exists_unique_critical_free_state_of_large`，论证与模块见 [大分量数的固定中心](large.md)。$N\ge12$ 由 [Result](../../../ONModel3D/StatisticalMechanics/FixedCenter/Moderate/Result.lean) 的 `free_of_zero_of_moderate`（任意 $\beta>0$、$m_*(\beta)=0$）和 `exists_unique_critical_free_state_of_moderate` 覆盖，论证与模块见 [至少十二个分量的固定中心](moderate.md)。下文关于自由盒固定原点在 $N\ge5$ 的缺口现只涉及 $5\le N\le11$。
 
 本单元只负责把已有数学证明译成 Lean、补充标准引理和原生核验。未解的数学问题交由研究端处理，按本机自有稿件的提交、路径、段落与适用范围接收新论证。证明中不得假定待证结论，保持题面和来源隔离。
 
