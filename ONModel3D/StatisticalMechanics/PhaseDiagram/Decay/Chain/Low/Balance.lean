@@ -41,22 +41,34 @@ theorem balanced_erase (hs : s.Nonempty)
     Finset.card_erase_of_mem hu,Finset.card_erase_of_mem hv,hc]
 
 /-- At any fixed positions with separated shadows the mean of a balanced word is bounded
-below for all sufficiently large radii. -/
-theorem plain_positive (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsFree i j ν)
+below by a number depending only on the count and the size of the box. -/
+theorem plain_margin (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsFree i j ν)
     (ha : ∀ k k', k ≠ k' → p k a ≠ p k' a)
+    {L : ℝ} (hL : 0 < L) (hp : ∀ k, ‖p k‖ < L)
     (hc : (s.filter fun k => c k = true).card = (s.filter fun k => c k = false).card) :
-    ∃ r : ℝ, 0 < r ∧ ∀ᶠ R in atTop, r ≤ read i j ν (plain c p s) R := by
+    ∀ᶠ R in atTop, (4 * L)⁻¹ ^ (s.card / 2) ≤ read i j ν (plain c p s) R := by
   induction s using Finset.strongInductionOn with
   | _ s ih =>
     rcases s.eq_empty_or_nonempty with rfl | hs
-    · exact ⟨1,one_pos,.of_forall fun R => by simp [plain,read_nil]⟩
+    · exact .of_forall fun R => by simp [plain,read_nil]
     obtain ⟨u,hu,v,hv,hcu,hcv,hc'⟩ := balanced_erase hs hc
-    obtain ⟨r,hr,hr'⟩ := ih _ ((Finset.erase_subset _ _).trans_ssubset (Finset.erase_ssubset hu)) hc'
+    let r := (4 * L)⁻¹ ^ (((s.erase u).erase v).card / 2)
+    have hr : 0 < r := by positivity
+    have hr' := ih _ ((Finset.erase_subset _ _).trans_ssubset (Finset.erase_ssubset hu)) hc'
     have huv : p u ≠ p v := fun he => ha u v (Finset.ne_of_mem_erase hv).symm (by rw [he])
     have hg : 0 < ‖p u - p v‖⁻¹ := inv_pos.mpr (norm_pos_iff.mpr (sub_ne_zero.mpr huv))
     have ht := plain_rule h hij hf ha (Finset.notMem_erase u s) c
     rw [Finset.insert_erase hu] at ht
-    refine ⟨‖p u - p v‖⁻¹ * r / 2,by positivity,?_⟩
+    have hpow : s.card / 2 = ((s.erase u).erase v).card / 2 + 1 := by
+      have hm := Finset.card_pos.mpr (show (s.erase u).Nonempty from ⟨v,hv⟩)
+      rw [Finset.card_erase_of_mem hv,Finset.card_erase_of_mem hu]
+      rw [Finset.card_erase_of_mem hu] at hm
+      omega
+    have hkernel : (4 * L)⁻¹ ≤ ‖p u - p v‖⁻¹ / 2 := by
+      have hn := norm_pos_iff.mpr (sub_ne_zero.mpr huv)
+      field_simp
+      linarith [norm_sub_le (p u) (p v),hp u,hp v]
+    rw [hpow,pow_succ']
     filter_upwards [hr',ht.eventually_const_lt (neg_neg_of_pos (half_pos (mul_pos hg hr)))]
       with R hR h1
     have h2 : ‖p u - p v‖⁻¹ * r ≤
@@ -69,7 +81,17 @@ theorem plain_positive (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf :
         split_ifs
         · exact plain_nonneg h hij _
         · exact le_rfl
+    refine (mul_le_mul_of_nonneg_right hkernel hr.le).trans ?_
     linarith
+
+/-- At any fixed positions with separated shadows the mean of a balanced word is bounded
+below for all sufficiently large radii. -/
+theorem plain_positive (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsFree i j ν)
+    (ha : ∀ k k', k ≠ k' → p k a ≠ p k' a)
+    (hc : (s.filter fun k => c k = true).card = (s.filter fun k => c k = false).card) :
+    ∃ r : ℝ, 0 < r ∧ ∀ᶠ R in atTop, r ≤ read i j ν (plain c p s) R := by
+  exact ⟨(4 * (‖p‖ + 1))⁻¹ ^ (s.card / 2),by positivity,plain_margin h hij hf ha (L := ‖p‖ + 1) (by positivity)
+    (fun k => (norm_le_pi_norm p k).trans_lt (lt_add_one _)) hc⟩
 
 /-- An even number of sites admits balanced signs. -/
 theorem balanced_exists (hn : Even n) :
