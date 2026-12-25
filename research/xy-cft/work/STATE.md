@@ -18,4 +18,25 @@
 
 ## 条件推论
 
-`scaling_of_full_limit` 的目标指纹为 `dcdb3590611dc249`。正在接合伸缩、指数界、已有非高斯子列和重构换元。指数上端需在格点上给出盒和的上极限幂次至少为 $3/2$，入口为 [镜面折叠](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/ddcdecfaf71cca2b2dc1d7171638d3cada91c177/research/ising-to-o-n/work/sector/fold.md)和 [反射下界](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/ddcdecfaf71cca2b2dc1d7171638d3cada91c177/research/ising-to-o-n/work/os/reflection.md)。
+[Result.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Result.lean) 的 `scaling_of_full_limit` 已证明全部合取项。只假设在某一正单位下存在非零全弱极限。结论统一使用任意给定的非零实探针。
+
+* `Dilation` 在同一场上换格距，得到所有 $r>0$ 的范数比极限。以 `UniqueCFT.exists_rpow_of_positive_scale_ratios` 确定指数，强对偶上的推前给出伸缩律。
+* `Exponent` 使用二进格距对数差的 Cesàro 极限、格胞体积和盒单位比较，得到 $\log_2 X_{2^n}/n\to 3-2\Delta$。上界取 `Decay.Planar.boundary_power`，下界取下节的 `frequently_lower`，合得 $1/2<\Delta\le3/4$。
+* `Transfer` 用自由态唯一性将 `NonGaussian.exists_non_gaussian_xy_limit` 接回给定的态，再用正倍数关系搬运同一联合重构。`Deficit` 对固定方向和任意四窗使用全混合矩收敛，保留每个分量的截断四点见证。
+* `Classify` 在竞争原列上证明 $w(a_j)b(a_j)\to c>0$、倍数唯一和全混合矩收敛。`Reconstruction` 对每个分量词同时换元，借助 `RepresentsMoments.unique` 和 `joint_wick_unique`，得到任意重构在所有联合测试上的 $c^n$ 公式。
+
+## 反射下界
+
+[e82fd7d4](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/commit/e82fd7d46b9c309f88c5c128d99e79d46077544a) 在 [Endpoint](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Endpoint.lean) 补齐格点输入。采用[镜面折叠](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/ddcdecfaf71cca2b2dc1d7171638d3cada91c177/research/ising-to-o-n/work/sector/fold.md)和[反射下界](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/ddcdecfaf71cca2b2dc1d7171638d3cada91c177/research/ising-to-o-n/work/os/reflection.md)式 (7) 所需方向。
+
+* 在有限图上对余半径和响应作同时线性检验。折叠角变量后，圆盘微分恒等式实现逐腿消去，空词由两份同荷系数的 Ginibre 比较控制。两个独立的同面参数用两次线性检验处理。
+* 对部分半径的 Simon 不等式使用首次失效的递推。自由体积极限后，沿已有的远点平移比值列取极限，得到发散阈值的切割下界。
+* 合并六面并逐层估计，推出每个 $q<3/2$ 都有任意晚的 $n$ 满足 $q n\le\log_2 X_{2^n}$。这里未声称 $X_R/R^{3/2}$ 无界，也未排除 $\Delta=3/4$。
+
+## 原生核验
+
+两条题面均已通过单文件严格增量编译。仅导入 `ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Result` 即可对冻结题面的两个完整类型分别应用原名证明项。原生 `statement` 复核首条指纹为 `2420ac718a1116bf`，第二条来源为 `ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Result`、指纹为 `dcdb3590611dc249`。两条均只依赖标准三公理，含私有导入的闭包无 `Challenge`，本批模块无未注册证明洞。未运行 Comparator。
+
+## 后续批次
+
+[90618b12](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/90618b12/research/xy-cft/ENTRY.md) 已登记后续目标。下一批按 `dc36b749ea1d82faea51a668cc2bc03a4c791b17` 处理 `Collision.strict_dimension_and_collisions`，复场二点系数取一。随后按 `e93dd8278ab4c193a3861261213a2a5a84f57612` 处理 `FirstZero` 两条判据，各实分量二点系数取一。
