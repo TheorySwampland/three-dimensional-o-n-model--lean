@@ -76,45 +76,81 @@ theorem integral_torus {F : SpinConfiguration N → ℝ} (hF : Continuous F) :
   simp only [mean, LeeYang.partition, spins_link]
   rfl
 
-/-- The configuration of the lattice with given spins in the box. -/
-def fill (r : ℕ) (ζ : {x // x ∈ box r} → Spin N) (x : Site) : Spin N :=
-  if h : x ∈ box r then ζ ⟨x, h⟩ else ζ ⟨0, by simp [box]⟩
+/-- The spins of a finite set. -/
+def lookOn (B : Finset Site) (σ : SpinConfiguration N) : {x // x ∈ B} → Spin N := fun x => σ x.1
 
-theorem continuous_fill (r : ℕ) : Continuous (fill (N := N) r) := continuous_pi fun x => by
-  unfold fill
+theorem continuous_lookOn (B : Finset Site) : Continuous (lookOn (N := N) B) :=
+  continuous_pi fun x => continuous_apply x.1
+
+/-- The configuration of the lattice with given spins in a finite set. -/
+def fillOn (B : Finset Site) (ζ : {x // x ∈ B} → Spin N) (x : Site) : Spin N :=
+  if h : x ∈ B then ζ ⟨x, h⟩ else ⟨EuclideanSpace.single ⟨0, N.pos⟩ 1, by simp⟩
+
+theorem continuous_fillOn (B : Finset Site) : Continuous (fillOn (N := N) B) :=
+  continuous_pi fun x => by
+    unfold fillOn
+    split_ifs
+    exacts [continuous_apply _, continuous_const]
+
+theorem dist_fillOn_le {B : Finset Site} (ζ ζ' : {x // x ∈ B} → Spin N) (x : Site) :
+    ‖(fillOn B ζ x).val - (fillOn B ζ' x).val‖ ≤ dist ζ ζ' := by
+  rw [← dist_eq_norm, ← Subtype.dist_eq, fillOn, fillOn]
   split_ifs
-  exacts [continuous_apply _, continuous_apply _]
+  exacts [dist_le_pi_dist ζ ζ' _, (dist_self _).trans_le dist_nonneg]
+
+theorem fillOn_look {B : Finset Site} (σ : SpinConfiguration N) {x : Site} (hx : x ∈ B) :
+    fillOn B (lookOn B σ) x = σ x := dite_eq_left hx
+
+/-- The site of a finite set over a site of the torus. -/
+def backOn (p : Site →+ T) (B : Finset Site) : T → Site := invFunOn p (B : Set Site)
+
+omit [Fintype T] [DecidableEq T] in
+theorem backOn_apply {B : Finset Site} (hp : Set.InjOn p (B : Set Site)) {x : Site} (hx : x ∈ B) :
+    backOn p B (p x) = x := hp.leftInvOn_invFunOn (Finset.mem_coe.mpr hx)
+
+/-- The spins of the torus with given spins in the image of a finite set. -/
+def liftOn (p : Site →+ T) (B : Finset Site) (ζ : {x // x ∈ B} → Spin N) (t : T) : Spin N :=
+  fillOn B ζ (backOn p B t)
+
+omit [Fintype T] [DecidableEq T] in
+theorem continuous_liftOn (p : Site →+ T) (B : Finset Site) : Continuous (liftOn (N := N) p B) :=
+  continuous_pi fun t => (continuous_apply (backOn p B t)).comp (continuous_fillOn B)
+
+omit [Fintype T] in
+theorem liftOn_look {B : Finset Site} (hp : Set.InjOn p (B : Set Site)) (η : T → Spin N) {t : T}
+    (ht : t ∈ B.image p) : liftOn p B (lookOn B (extendPeriod p η)) t = η t := by
+  obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp ht
+  rw [liftOn, backOn_apply hp hx, fillOn_look _ hx]
+  rfl
+
+/-- The configuration of the lattice with given spins in the box. -/
+abbrev fill (r : ℕ) : ({x // x ∈ box r} → Spin N) → Site → Spin N := fillOn (box r)
+
+theorem continuous_fill (r : ℕ) : Continuous (fill (N := N) r) := continuous_fillOn (box r)
 
 theorem dist_fill_le (ζ ζ' : {x // x ∈ box r} → Spin N) (x : Site) :
-    ‖(fill r ζ x).val - (fill r ζ' x).val‖ ≤ dist ζ ζ' := by
-  rw [← dist_eq_norm, ← Subtype.dist_eq, fill, fill]
-  split_ifs
-  exacts [dist_le_pi_dist ζ ζ' _, dist_le_pi_dist ζ ζ' _]
+    ‖(fill r ζ x).val - (fill r ζ' x).val‖ ≤ dist ζ ζ' := dist_fillOn_le ζ ζ' x
 
 theorem fill_look (σ : SpinConfiguration N) {x : Site} (hx : x ∈ box r) :
-    fill r (look r σ) x = σ x := dite_eq_left hx
+    fill r (look r σ) x = σ x := fillOn_look σ hx
 
 /-- The site of the box over a site of the torus. -/
-def back (p : Site →+ T) (r : ℕ) : T → Site := invFunOn p (box r : Set Site)
+abbrev back (p : Site →+ T) (r : ℕ) : T → Site := backOn p (box r)
 
 omit [Fintype T] [DecidableEq T] in
 theorem back_apply (hp : Set.InjOn p (box r : Set Site)) {x : Site} (hx : x ∈ box r) :
-    back p r (p x) = x := hp.leftInvOn_invFunOn (Finset.mem_coe.mpr hx)
+    back p r (p x) = x := backOn_apply hp hx
 
 /-- The spins of the torus with given spins in the image of the box. -/
-def lift (p : Site →+ T) (r : ℕ) (ζ : {x // x ∈ box r} → Spin N) (t : T) : Spin N :=
-  fill r ζ (back p r t)
+abbrev lift (p : Site →+ T) (r : ℕ) : ({x // x ∈ box r} → Spin N) → T → Spin N := liftOn p (box r)
 
 omit [Fintype T] [DecidableEq T] in
 theorem continuous_lift (p : Site →+ T) (r : ℕ) : Continuous (lift (N := N) p r) :=
-  continuous_pi fun t => (continuous_apply (back p r t)).comp (continuous_fill r)
+  continuous_liftOn p (box r)
 
 omit [Fintype T] in
 theorem lift_look (hp : Set.InjOn p (box r : Set Site)) (η : T → Spin N) {t : T}
-    (ht : t ∈ (box r).image p) : lift p r (look r (extendPeriod p η)) t = η t := by
-  obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp ht
-  rw [lift, back_apply hp hx, fill_look _ hx]
-  rfl
+    (ht : t ∈ (box r).image p) : lift p r (look r (extendPeriod p η)) t = η t := liftOn_look hp η ht
 
 /-- One component of a window. -/
 def signal (w : Window) (e : SpinSpace N) (σ : SpinConfiguration N) : ℝ :=
@@ -135,13 +171,18 @@ theorem load_push (w : Window) (e : SpinSpace N) (η : T → Spin N) :
   rfl
 
 omit [Fintype T] in
-theorem push_box {w : Window} (hp : Set.InjOn p ((box r ∪ w.support : Finset Site) : Set Site))
-    (hw : ∀ x ∈ w.support, x ∉ box r) : ∀ t ∈ (box r).image p, push p w t = 0 := by
+theorem push_off {B : Finset Site} {w : Window}
+    (hp : Set.InjOn p ((B ∪ w.support : Finset Site) : Set Site)) (hw : ∀ x ∈ w.support, x ∉ B) :
+    ∀ t ∈ B.image p, push p w t = 0 := by
   intro t ht
   obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp ht
   refine Finset.sum_eq_zero fun x hx => ite_eq_right fun h => hw x hx ?_
   rwa [hp (Finset.mem_coe.mpr (Finset.mem_union_right _ hx))
     (Finset.mem_coe.mpr (Finset.mem_union_left _ hy)) h]
+
+omit [Fintype T] in
+theorem push_box {w : Window} (hp : Set.InjOn p ((box r ∪ w.support : Finset Site) : Set Site))
+    (hw : ∀ x ∈ w.support, x ∉ box r) : ∀ t ∈ (box r).image p, push p w t = 0 := push_off hp hw
 
 /-- The total weight of a window. -/
 def mass (w : Window) : ℝ := ∑ x ∈ w.support, |w x|

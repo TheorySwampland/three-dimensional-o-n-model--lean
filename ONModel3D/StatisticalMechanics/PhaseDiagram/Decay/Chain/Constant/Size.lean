@@ -12,6 +12,7 @@ namespace QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Chain
 
 open Filter MeasureTheory
 open Growth (table envelope)
+open QuantumFieldTheory.SpinField.NonGaussian.Charge.Tail (radius radius_sub)
 open scoped Topology
 
 variable {N : ℕ+} {i j : Fin N} {β : ℝ} {ν : ProbabilityMeasure (SpinConfiguration N)}
@@ -36,13 +37,14 @@ private theorem continuous_mark (m : Mark) : Continuous (m.value i j : SpinConfi
   · exact hc.pow 2
   · exact hc
 
-/-- A word is bounded by the weights of its labels and one factor for each of them. -/
-theorem word_bound (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hρ : 0 ≤ ρ) (n : ℕ) :
+/-- A word is bounded by the weights of its labels and one factor for each of them. The labels
+may read the same site, then their distance counts as one. -/
+theorem word_near (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hρ : 0 ≤ ρ) (n : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (R : ℕ) (a : Fin n → Atom) (d : Fin n → ℕ), (∀ k, 1 ≤ d k) →
-      (∀ k l, k ≠ l → ∀ x ∈ (a k).region, ∀ y ∈ (a l).region, (d k : ℝ) ≤ dist x y) →
+      (∀ k l, k ≠ l → ∀ x ∈ (a k).region, ∀ y ∈ (a l).region, d k ≤ max 1 (radius (x - y))) →
         |mean i j ν R (List.ofFn a)| ≤ C * ∏ k, ((a k).weight *
           (toll i j ν ρ (a k).isDouble (d k) / unit i j ν R (a k).isDouble)) := by
-  obtain ⟨C,hC,h1⟩ := mark_bound h hij hρ n
+  obtain ⟨C,hC,h1⟩ := mark_near h hij hρ n
   have p := Growth.profile h hij
   refine ⟨C,hC,fun R a d hd hs => ?_⟩
   have hu (b : Bool) : 0 < unit i j ν R b := by
@@ -77,6 +79,18 @@ theorem word_bound (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hρ : 0 
   simp only [Atom.sum_coefficient]
   rw [Finset.prod_mul_distrib]
   ring
+
+/-- The case of distinct sites. -/
+theorem word_bound (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hρ : 0 ≤ ρ) (n : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (R : ℕ) (a : Fin n → Atom) (d : Fin n → ℕ), (∀ k, 1 ≤ d k) →
+      (∀ k l, k ≠ l → ∀ x ∈ (a k).region, ∀ y ∈ (a l).region, (d k : ℝ) ≤ dist x y) →
+        |mean i j ν R (List.ofFn a)| ≤ C * ∏ k, ((a k).weight *
+          (toll i j ν ρ (a k).isDouble (d k) / unit i j ν R (a k).isDouble)) := by
+  obtain ⟨C,hC,h1⟩ := word_near h hij hρ n
+  refine ⟨C,hC,fun R a d hd hs => h1 R a d hd fun k l hkl x hx y hy => le_max_of_le_right ?_⟩
+  have h2 := hs k l hkl x hx y hy
+  rw [← radius_sub] at h2
+  exact_mod_cast h2
 
 /-- The factor of a label at distance `t` from the others, in units of the radius. -/
 def rate (ρ : ℝ) (b : Bool) (t : ℝ) : ℝ := if b then (min t 1) ^ (-ρ) else t ^ (-(1/2) : ℝ)
