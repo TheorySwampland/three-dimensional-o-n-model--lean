@@ -1,0 +1,281 @@
+# 快纪录的四阶亏损
+
+拆分与接口，尚无 Lean 证明。目标是[严格幂次](decay-strict.md)第九节的 `HasDeficit`，$N=3,4$，态为任意 `Threshold.BoundaryState β ν`。
+
+数学依据是题源 `4730c9d` 的 `non-gaussianity/positive/active.md`。下文页名相对 `non-gaussianity/`，`P/` 表示 `positive/`。行数是阅读估计，没有试写。
+
+## 结论
+
+* 可拆成十二个模块，各不超过一万行，合计约 **4.9–8.2 万行**，低于原先的 11–18 万行。
+* 差额来自三处：删去链上没有真正引用的页；去掉开关先验（见「磁源」）；只保留每条陈述实际用到的情形。
+* 没有发现循环引用，也没有找到确定的数学缺口。有七处原文只写了梗概或只作断言，列在「不完整之处」。各页本身都标「待复核」，本次没有逐行复核。
+* 只弱化为「不存在 $R_n\to\infty$ 使亏损趋零」不能缩短主体。次数 $L\le j\le J=R^{1/(A+1)}$ 无界，固定倍率上的 Wick 性、牛顿核和 $b_{MR}\ge(c/M)b_R$ 都用不上。主体只用纪录条件本身，三点下界只在磁源用一次。
+
+## 与原页不同之处
+
+1. **磁源直接用平方，不用开关。** 见模块一。先验就是 $\nu$，于是起点的 Appell 表均值为零，`slow/start.md` 的 (2)、`cascade/switch.md`、`discovery/tilt/bounded.md`、`spur/lock.md` 和开关密度的高矩都不再需要。
+2. **窗在纪录常数之后选。** `Result.strict_of_deficit` 只对 $C=2^{1+\eta}$ 调用一次，`loss_of_deficit` 也逐 $C$ 使用。所以 `HasDeficit` 的量词取 $\exists\eta\,\forall C\,\exists\varphi$，省去 `discovery/front.md` 末段的缩放和 `spur/mixed.md` 的受控子窗。
+3. **二值报告代替布朗运动。** 见模块二。概率空间是有限树，停时、最小支配范数和适应性都成为有限问题。
+4. **提前停止只需概率 $o(1)$，** 不需 $n^{-20}$。
+5. **终止处的权取 $\zeta_b$，** 删去 `slow/junction.md` 的 $H_s^\theta$ 版本。
+6. **秩引理手算。** `P/rankgraph.md` (1) 的约四千个分割似可由次模性化为 $j=4$ 和一种 $j\ge5$ 的情形，不需枚举。只有草稿，动手时先核。
+7. **不用的页。** `slow/{multiband,pool,soft,micro}`、`P/{cell,sample,frequency}` 全页；`slow/stitch` 除 (8)；`P/power` 除 (3)；`P/{orthogonal,remote}` 并入细格一节。
+
+## 约定
+
+$z=s^i+\mathrm is^j$，$b_R=$ `double`，$\rho=1+\eta$，$Y=R^3b_R^2$，$q_x=|z_x|^2-2/N$，$Q=q/\sqrt Y$。纪录指 `IsRecord b ρ C₀ R`。$K_r$ 是 $Q$ 的零场联合累积量，$V=\log\mathbb E_\nu e^{z\cdot Q}$，$\mathcal A(z)=e^{z\cdot Q-V(z)}$，$\mathcal A_r=\nabla^r\mathcal A(0)$。$\|\cdot\|_p$ 对矩阵是 Schatten 范数，张量按任一单槽对其余槽展开。$I$ 是第一坐标的二进区间，$w(I)$ 是归一宽度，下标 $I$ 表示指定的一槽限在 $I$。
+
+测量薄层 $S=\{0<x_1\le Rn^{-a},|x_2|,|x_3|\le sR\}$，$a=1/2$。磁窗在 $x_1\le-cR$ 一侧。
+
+**参数次序。** 每个箭头表示后者可依赖前者，全部只取存在量词：
+$$
+ \delta\to A\to h\to\kappa\to\gamma\to\eta\to C_0\to(\varphi,s)\to P_0\to n\to\tau\to R_0\to m .
+$$
+$L=\lceil n^\kappa\rceil$，$J=\lceil R^{1/(A+1)}\rceil$，$u=n^{-\gamma}$，$v_0=u/4$，$a_j=n^{-d_4}\sqrt{j!}\,u^j$。$n$ 是大常数，关于 $n$ 的估计对所有 $R\ge n$ 一致。$m$ 是每个单位时段的步数，在 $R$ 固定以后才取大。
+
+每条接口的公共前提写作 `Setting`：`BoundaryState β ν`、$N=3,4$、$i\ne j$、$\rho=1+\eta$、$R\ge R_0$ 为纪录。
+
+## 一、磁源（Source）
+
+**3500–6500 行。** 来源 `discovery/front.md` (2)，`P/distant.md` (2)，`P/highpass.md` (2)，`P/branching.md` (3)–(5)，`../ward/flux/cone.md` (1)。
+
+令 $T_1=|z_f|^2$，$T_2=-\sum_{k\ne i,j}(s^k_f)^2$，$X=s^i_f$，$\mathbb EX^2=1$。给定半径后两块条件独立，$T_1,T_2$ 的条件均值都随 $|z_x|$ 递增。
+
+```lean
+theorem source_cov : cov T₁ T₂ = 2*(N-2) * (1 - (∫ X^4)/3)
+theorem source_amp (x) : cov T₁ (q x) = cov T₂ (q x)
+theorem tilt_nonneg (w : Site → ℝ → ℝ) (hw : 有限多点非平凡, 正, 连续) :
+  0 ≤ cov[w] T₁ T₂ ∧ 0 ≤ cov[w] T₁ (q x) ∧ 0 ≤ cov[w] T₂ (q x) ∧ 0 ≤ cov[w] (q x) (q y)
+theorem source_lower (C₀) : ∃ φ, IsWindow φ ∧ Behind φ ∧ ∃ s c K R₀, ∀ R ≥ R₀, IsRecord b ρ C₀ R →
+  ∀ x ∈ cube s R, c * b R ≤ cov T₁ (q x) ∧ cov T₁ (q x) ≤ K * b R
+theorem amp_moment : ∃ C, ∀ p ≥ 2, ∀ v ≥ 0, ‖∑ v x * q x‖_p ≤ C*p*(∑∑ v x * v y * cov (q x) (q y))^(1/2)
+theorem lattice_cone : ∃ C, ∀ a ∈ {e₂, e₃, e₂+e₃} 及立方像, |p| ≤ C*E 在转移与面内平移的联合谱上
+theorem separated : 一枚插入与其余相距 ≥ b 且作 l 阶消矩平移, 则期望多得 (C*l*r/b)^(l/2)
+```
+
+* 前两式只用 $O(N)$ 对称：$\mathbb E|z|^2|z'|^2$ 与 $\mathbb EX^4$ 同为 $\mathbb E|s_f|^4$ 的倍数。已核。
+* `source_lower` 的下界是 $\kappa_N\sum f_uf_vH_{uv}(x)$ 的同侧形式。由 `Growth.triple_lower` 的四盒把双荷限在最左，另需几百行。上界用 `Growth.table_separated`。
+* `tilt_nonneg` 部分已有：`Radial.Associated`（任意单点正权，一般 $N$）、`AmplitudeFKG`、`AmplitudeCoupling`。尚缺两块的条件均值递增及到 $\nu$ 的极限。
+* 格点谱锥没有现成的。`Decay/Energy/SpectralCone` 和 `Critical/Rotation/Cone` 都是连续参数。
+
+## 二、报告（Report）
+
+**2500–4000 行，与模型无关。** 来源 `discovery/tilt/clock.md` (2)，`P/change.md` (1)，`symmetric/adaptive.md` (1)，`active.md` (2)–(4)。
+
+第 $k$ 步读位置 $x_k$，增益 $g_k\in[0,1/2]$ 由以前的报告决定，报告 $\xi=\pm1$ 的概率为 $(1\pm g_kq_{x_k})/2$。记 $c_F=\operatorname{Cov}_k(F,q_{x_k})$，$\bar q=\mathbb E_kq_{x_k}$。以下恒等式没有余项：
+$$
+ \mathbb E_{k+1}F-\mathbb E_kF=\frac{g_k\xi c_F}{1+g_k\xi\bar q},\qquad
+ \mathbb E_k\operatorname{Cov}_{k+1}(F,G)=\operatorname{Cov}_k(F,G)-\frac{g_k^2c_Fc_G}{1-g_k^2\bar q^2}.
+$$
+
+```lean
+theorem posterior : 后验 = ν.tilted (∏ k, (1 + g k * ξ k * q (x k)))     -- 单点权之积, 保持 tilt_nonneg
+theorem budget (T₁ T₂) : E ∑ k, g k^2 * c₁ k * c₂ k ≤ cov T₁ T₂
+theorem adjoint (hclock : g² 总时钟与 ∑_y Cov_k(q x, q y) 之积 ≤ u) : E|E_end F - E_start F|^2 ≤ 2*u*E(Var_start F)
+theorem dual_mass : ∑ x, E|Cov_k(F, q x)| ≤ ‖F‖₂ * (∑∑ cov (q x) (q y))^(1/2)
+theorem square_function (p ≥ 2) : Hilbert 值有限鞅的正反两向平方函数不等式, 常数只依赖 p
+theorem exponential_tail : 增量有界的鞅的 Freedman 不等式
+theorem keep_drift (G) : ∑ k, E^G |v k|^2 ≤ 2*log(1/P(G))     -- v k = E^G[ξ|·] - E[ξ|·]
+```
+
+* `dual_mass` 取符号 $x(\text{报告})\in[-1,1]$ 作对偶，再用协方差非负和上鞅性，不需时钟。收口处可用它代替 `active.md` (2)。
+* `keep_drift` 是相对熵的链式法则加 Pinsker。
+* 可复用 `FixedCenter/Moderate/Record/{Binary,Entropy,Posterior,Experiment}`（二值读数、两点次高斯、相对熵一步、后验均值）。它们的读数强度不随报告改变，适应的强度须新写。
+* 时钟仍要，供模块八切短时段：$\lambda_x=\tau/(Yd_x)$，$d_x=1+Y^{-1}\sum_vv^{-\gamma}\sum_{|y_1-x_1|\le4vR}\operatorname{Cov}(q_x,q_y)$。原式中含两份开关的项可删。
+
+## 三、矩阵（Schatten）
+
+**4300–7600 行，与模型无关。** 来源 `P/dominance.md`，`P/creation.md`，`P/pinch.md` (1)，`slow/triangle.md` (1)，`slow/cap.md` (7)。全部在有限维、有限时刻证明，常数与维数和时刻数无关。
+
+```lean
+theorem triangle : ‖upper M‖_p ≤ C_p * ‖M‖_p          -- p = 4, 8 直接算, 2 < p < 8 插值
+theorem matrix_square (p) : ‖‖M_end‖₄‖_{L^p} ≤ C_p * ‖(‖∑ E dM dMᵀ‖₂ + ‖∑ E dMᵀ dM‖₂)^(1/2)‖_{L^p}
+theorem common_bound (H 自伴鞅) : ∃ C ≥ ±H_s ∀ s, ‖‖C‖_q‖_{L^p} ≤ C_p * ‖‖H_end‖_q‖_{L^p}       -- q = 7/2, 4
+theorem prefix_bound : ±(Xᵀ J_s Z + Zᵀ J_s X) ≤ B ∀ s, ‖B‖₄ ≤ C * ‖X‖_op * ‖Z‖₄
+theorem deduction (P_s 递减投影, D^t = P_t D^t P_t ≥ 0) :
+  (∀ s, 0 ≤ P_s (H_s - D_s) P_s ∧ P_s H_s P_s ≤ P_s C P_s) → ‖D_end‖₄ ≤ C₀ * ‖C‖₄
+theorem compensator (X_t ≥ 0) : ‖‖∑ E_t X_t‖_q‖_{L^p} ≤ C_p * ‖‖∑ X_t‖_q‖_{L^p}                     -- q = 7/2
+theorem insert_other, insert_same, contract, insert_two                                           -- creation (2)–(5)
+```
+
+公开的 `SchattenNorm.lean`（实指数、三角不等式）可移植。三角截断、支配和平方函数没有现成的。
+
+## 四、组合（Table）
+
+**3900–6400 行，与模型无关。** 来源 `P/rankgraph.md` (1)–(3)，`P/branching.md` (3)，`P/polynomial.md` (2)、(6)，`slow/stitch.md` (8)，`slow/stratum.md` 的两列恒等式。
+
+| 陈述 | 内容 | 行数 |
+| --- | --- | --- |
+| `rank_pair` | $b$ 个三维顶点，每点在九个方向各有一个伙伴约束，每对方向张成至多二维，则秩 $\ge(2+\epsilon_0)b$，$\epsilon_0>0$ | 400–700 |
+| `position_sum` | $\alpha<1$ 时 $R^{-3N}\sum_x\exp(\alpha\int_1^Rr(w)\,dw/w)\le(C(1+\lvert\mathcal L\rvert))^{CN}$ | 350–600 |
+| `layer_charge` | 各层退役数与合并数由秩积分支付，余量为固定比例 | 400–700 |
+| `smoothing` | 支在 $[-s,s]^3$ 的偶位移权，保持低于 $K$ 次的多项式，范数至多 $CK^C$ | 300–500 |
+| `polynomial_moment` | 由标量交叠的矩恢复 $\mathbb E[Z^{\otimes c}\otimes F]$ 的 HS 范数，指数 $0.28c+0.265f$ | 650–950 |
+| `symmetric_power` | $\lVert\operatorname{Sym}(A^{\otimes l})\rVert_2\le C^lM^l(l!)^{-(r-1)/2}$，$r=2,3$，$\lVert A\rVert_{\rm op}\le Ml^{-100}$ | 300–450 |
+| `partition_tensor` | 累积量分拆、Appell 表、三阶校正表的张量代数，$\mathcal A(z)\mathcal A(w)=\mathcal A(z+w)e^{V(z+w)-V(z)-V(w)}$，分拆项的范数相乘 | 1500–2500 |
+
+最后一行是模块五至七、九至十二的公共语言，应最先定稿。
+
+## 五、累积量（Cumulant）
+
+**4200–7300 行。** 依赖一、四。来源 `P/branching.md` (2)，`P/degreebound.md` (3)，`P/bulk.md`，`slow/fold.md` (5)、(6)，`slow/start.md` (3)–(5)。
+
+```lean
+theorem cumulant_box : ∑ x ∈ 盒 O(R), 第一坐标在宽 v*R 的层, |K r x|^2 ≤ (C*r)^(C*r) * v^(c*r) * min 1 (w(I)^c)   -- r ≥ 4
+theorem low_schatten (b = 2, 3) : ‖|K b|_I‖₄ ≤ C * min (v^c) (w(I)^c) ∧ ‖K b‖_op ≤ C * v^(1/2+c)
+theorem far_kernel : ‖K b 限到直径 z*R‖_op ≤ C*z^(e*b/2-ε) ∧ ‖同上‖₂ ≤ C*z^(e*b/2-3/2-ε)            -- e = 3-2ρ
+theorem except_kernel (t 枚例外槽, N = R/W) : ‖K r‖₂ ≤ (C*r)^(C*r) * N^(-c*r+C*t) ∧ (t = 0 → ‖K 3‖_op ≤ C*N^(-1-c))
+theorem start (P(G) ≥ 1 - exp(-L^β)) : (1 ≤ r → E 𝒜_r = 0) ∧ ‖(K^G b - K b)_I‖₂ ≤ exp(-L^β/4)*w(I)^δ
+  ∧ ‖(E W_r W_rᵀ)_I‖₄^(1/2) ≤ v^(c*r) * w(I)^δ                                                      -- 1 ≤ r ≤ L
+```
+
+核心是 `branching.md` (2) 的逐层合并：每层把相邻插入合并或拆分，再对在某一方向孤立的一枚作消矩平移。先写成归纳树加势函数，次数的损失允许 $n^{Cd}$。
+
+## 六、细格（Fine）
+
+**5400–8900 行。** 依赖一、四、五。来源 `slow/fine.md`，`slow/stratum.md` (3)，`P/remote.md` (1)。
+
+$\mathcal P$ 为一张真面及后方全部自旋，目标在前方，间隙 $g$，$Z_j=\mathbb E[\mathcal A_j\mid\mathcal P]$，$H_D$ 在 $D$ 中的槽上取边长 $d_i$ 格胞的高频部分。
+
+```lean
+theorem fine_coarse (r) : ‖‖H_D Z_j‖₂‖_{L^r} ≤ (C_r*j*R/g)^(C*j) * ∏ i ∈ D, (d i/R)^c
+theorem fine_low (j ≤ 2) : ‖‖H_D Z_j‖₂‖_{L^2} ≤ C_ε * N^(C*(ε+η)) * ∏ i ∈ D, (d i/W)^c
+theorem fine_single (p) : ‖‖H_D E[Q|𝒫]‖₂‖_{L^p} ≤ C_p * N^(C*η) * (d/W)^c
+theorem fine_zero (j ≥ 2) : ‖H_D K j‖_op ≤ (C*j)^(C*j) * ∏ i ∈ D, (d i/R)^c
+```
+
+只留这四种情形，不证原页对 $j,n$ 同时一致的强式。
+
+## 七、镜像矩（Mirror）
+
+**5200–7800 行，最难。** 依赖一、四、五、六。来源 `slow/exchange.md` (2)，`slow/doublet.md` 的分拆与计数。
+
+$U$ 为粗格方向上的坐标，$\Theta$ 为对真面的反射，$R_*=U\cdot\Theta U+J+\Theta J$ 是校正后的交叠，$F$ 有 $f$ 枚槽，$t$ 枚例外。
+
+```lean
+theorem mirror_moment : ∃ κ' > 0, ∃ C, ∀ ε, ∃ C_ε, ∀ f b, f + b ≤ N^κ' →
+  |E (F · ΘF) * R_*^b| ≤ C_ε^(f+b) * (f+b)^((f+b)/2) * N^(C*((ε+η)*(f+b)+t))
+```
+
+步骤：连通分拆；小尺度上每侧独立更新；位置计费；$m\ge3$ 枚的分量付 $N^{-cm}$；$l^{l/2}$ 只来自单枚与两枚分量的配对数。陈述须对一般行核成立（支在格胞内、尺寸 $d^{-3}$、消去大格胞上的低次多项式），否则模块九的频带版不成立。
+
+## 八、筛选（Screen）
+
+**2100–3400 行。** 依赖一、二。来源 `P/coarse.md` (1)，`P/prune.md` (6)，`P/companion.md` (1)。
+
+```lean
+theorem screen : ∃ β > 0, ∃ 有限族 (b, Π_b, 粗格表 U_b), 每个 j ∈ [L,J] 至多 j^C 份, ∃ ζ_b : {0,1} 值,
+  ζ_b 只依赖 Π_b 后方自旋与至 b 的报告 ∧ ∑_b P(ζ_b = 0) ≤ exp(-L^β) ∧
+  (除同量级概率) ∀ s ∈ 段 b, ∀ r ≤ C*j, (E_s^{⊗2} ζ_b ζ_b' |(m-u_s)·(m'-u_s)|^(2r))^(1/(2r)) ≤ j^0.53
+theorem keep (g₀) : ∃ g 递减 {0,1} 值, 1_G = g_end ≤ g_s ≤ 2 P(ζ_b = 1|·) ∧ E_s^G ≤ Ẽ_s ≤ 4 E_s[ζ_b ·]
+```
+
+$m=\mathbb E[U\mid\Pi_b]$，$u_s=\mathbb E_sU$。$g_0$ 可含 $\{|T_1|,|T_2|\le n^{\epsilon}\}$，失败概率由磁窗的偶矩界支付，见 `OrderedPhase/Flat/GaussianMoment` 的 `even_moment_le_at_scale`。交叠的 $\sqrt p$ 增长不能放宽成 $p$。
+
+## 九、终止输入（Terminal）
+
+**4300–6600 行。** 依赖四至八。来源 `slow/subspace.md` (2)，`slow/fold.md` (3)、(4)，`slow/translate.md` (1)、(5)，`slow/junction.md` (3)。
+
+```lean
+theorem terminal : ∀ P, 除概率 O_P(j^(-P)), ∀ L ≤ j ≤ J, ∀ s ∈ 段 b, ∀ I,
+  (低阶前提: 长 ≤ 10*R*j^(-A+2) 的区间上 ‖K^G_s b'‖₄ ≤ j^(-200), b' = 2, 3) →
+  ‖E_s[ζ_b (D_{j,I} W_j^G)(D_{j,I} W_j^G)ᵀ]‖₄^(1/2) ≤ j^(0.39*j) * w(I)^(1/16)
+```
+
+槽取自当前面前方至少 $\tfrac12Rj^{-A-1}$ 处，$j=J$ 时允许同面。$D_{j,I}$ 含指数形状权 $\sqrt{\rho_j}$。低阶前提由公共停时保证，不循环。先证混合投影 $j^{0.29(c+f)+0.001j+Ct}$，再撤去粗细分解，最后加标号。标号的指数须与 $A$ 无关。
+
+## 十、远端行（Far）
+
+**3800–6500 行。** (a) 依赖二、三，与模型无关；(b) 另依赖九。来源 `slow/far.md` (4)，`slow/cap.md` (1)。
+
+```lean
+theorem far_rows (hC : ‖C‖_{7/2} ≤ c_*) : ∃ ξ > 0,                                                          -- (a)
+  ‖‖Q‖₂‖_{L^p} ≤ C_p * m_*^(-ξ) * ‖‖Q‖₂ + ‖Q̄‖₂ + ‖E‖₂ + m_*^2*c_*‖L‖₄ + d_*^2 + f_*^2‖_{L^p}
+theorem cap : 每段可按停时再分至多 j^C 子段, 其上 Ẽ_s[Y_s Y_sᵀ] ≤ C_I ∀ s ∧                                 -- (b)
+  ‖C_I‖_{7/2}^(1/2) + ‖子段内的筛选扣除‖_{7/2}^(1/2) ≤ j^(-0.03*j) * w(I)^(1/1000)
+```
+
+$Q,\bar Q$ 是列侧、行侧平方函数，$C$ 支配行侧，$L$ 支配尚存列，$E$ 是全部冻结行的粗上界，$d_*,f_*$ 是两种有限变差的费用。
+
+## 十一、观察方程（Ladder）
+
+**5500–9400 行。** 依赖二、三、四。来源 `P/change.md` (3)，`P/companion.md` (2)–(5)，`P/phase.md` (1)–(3)，`P/insert.md` (4)、(8)、(9)，`slow/triangle.md` (2)–(4)，`P/pinch.md` (5)–(8)。
+
+1. **微分。** $\Gamma_s(z,w)=\widetilde{\mathbb E}_s[\mathcal W_s(z)\mathcal W_s(w)]$ 与单列 $B_s(z)=\mathbb E_s^G[T\mathcal W_s(z)]$ 的方程。`T = 1` 时即 `single.md` (5)，应一次对一般 $T$ 证明。
+2. **余项。** 只有这两条方程因三阶截断而有余项，每步 $O_{R,n}(m^{-3/2})$，总计 $O_{R,n}(m^{-1/2})$。
+3. **终点分摊。** 每份表有自己的随机终点，上一阶的平方积分至多为 $\frac{\mathrm e}{j+1}$ 乘下一阶。
+4. **低阶插入。** 除向上一阶的导数外，全部噪声与漂移的费用至多 $C\varepsilon_0L^3v_0^{-6}B$，与 $J$ 无关，并可按停时切段再得 $m_*^{-\zeta}$。
+
+```lean
+theorem insert_cost : [‖H - √λ ∇Γ‖₄] + [‖H^z - H‖₄] + [‖H^w - H‖₄] + [𝒩(F)] ≤ C*ε₀*L^3*v₀^(-6)*B^(α₁+α₂)
+theorem endpoint_share : ∫ ∑ i ∈ 活动, λ i ∑ x, w_x(s) |B_{j+1}(s;i,x)|^2 ds ≤ e/(j+1) * A_{j+1}^2
+theorem low_order : 停时前 ‖(T₂)_I‖₄, ‖(T₃-K₃)_I‖₂ 的漂移与鞅由下一阶及已停止的量控制
+```
+
+## 十二、停止与收口（Stop）
+
+**4500–7800 行。** 依赖全部。来源 `P/controller.md` (5)，`P/single.md` (1)、(2)，`active.md` (6)–(9)。
+
+```lean
+theorem joint_stop (P) : 公共停时 σ 提前触发的概率 ≤ C_P * n^(-P), 且 σ 前
+  Z_I + V_I ≤ C*w(I)^(δ/2) ∧ ‖(T_b)_I‖ ≤ C*n^(-d_b)*w(I)^(δ/2) ∧ ‖P_s A_{s;I,I} P_s‖₄^(1/2) ≤ C*w(I)^(δ/2)
+theorem response_stable (P₀) (|T| ≤ 1 于 G) : E^G sup_t ‖Z_t - Z_0‖^2 ≤ C_{P₀} * (τ + n^(-P₀))
+theorem deficit_at_record (C₀) : ∃ φ, IsWindow φ ∧ ∃ c > 0, ∃ R₀, ∀ R ≥ R₀, IsRecord b (1+η) C₀ R →
+  c ≤ 1 - (∫ X^4)/3
+```
+
+**收口已核。** 取 $M=n^\epsilon$，对 $T_k/M$ 用 `response_stable`，$k=1,2$。它给出至 $\sigma$ 的 $c_k(t)$ 与 $(\pi_t/\pi_0)c_k(0)$ 之差的平方平均，其中 $\pi_t=\mathbb P_t(G)\ge\tfrac12$。两份误差都小的位置上 $c_1c_2\ge c\,b_R^2$，其余位置 $c_1c_2\ge0$。代入 `budget` 与 `source_cov`：
+$$
+ \frac{C}{M^2}\Bigl(1-\tfrac13\mathbb EX^4\Bigr)\ge\frac{c\,\tau n^{-a}}{M^2}
+   -C_{P_0}\tau\bigl(\tau+n^{-P_0}+\nu(G^c)^{1/2}\bigr).
+$$
+先取 $P_0$，再取 $n$，最后取 $\tau$，右端为与 $R$ 无关的正数。$T_k$ 只差一个 $n$ 的小幂就有界，所以开关不必要。
+
+## 分工与次序
+
+| 模块 | 行数 | 依赖 | 可否立即开工 |
+| --- | --- | --- | --- |
+| 一 Source | 3500–6500 | `Growth` | 可 |
+| 二 Report | 2500–4000 | 无 | 可 |
+| 三 Schatten | 4300–7600 | 无 | 可 |
+| 四 Table | 3900–6400 | 无 | 可 |
+| 五 Cumulant | 4200–7300 | 一、四 | 接口定稿后 |
+| 六 Fine | 5400–8900 | 一、四、五 | 接口定稿后 |
+| 七 Mirror | 5200–7800 | 一、四、五、六 | 接口定稿后 |
+| 八 Screen | 2100–3400 | 一、二 | 接口定稿后 |
+| 九 Terminal | 4300–6600 | 四至八 | 接口定稿后 |
+| 十 Far | 3800–6500 | 二、三、九 | (a) 可 |
+| 十一 Ladder | 5500–9400 | 二、三、四 | 张量代数定稿后 |
+| 十二 Stop | 4500–7800 | 全部 | 收口可先作条件定理 |
+
+1. 先写 `Deficit/Interface.lean`：`Setting`、参数结构、表与权、`partition_tensor` 的定义，以及五至十二的陈述作为具名 `Prop`。
+2. 同时证收口的条件定理：由 `response_stable` 和模块一、二推出 `deficit_at_record`，约 1000–1800 行。它检验接口是否够用。
+3. 关键路径是一（谱锥）、五、六、七、九、十二。最先应试写五的逐层合并和七的计费，两者决定总量能否守住。
+
+## 不完整之处
+
+1. **格点谱锥。** `ward/flux/cone.md` 只写 XY 与 Ising 自由态。一般 $N$ 及对角面 $e_2+e_3$ 只断言「同样」。证明看来可搬，需补全。
+2. **对角层的 Markov 性。** `branching.md` (5) 要用，本仓只有坐标层（`Stiffness/Markov/Half`）。
+3. **逐层合并的账目。** `branching.md` (2) 的容量重置、分支数和支撑半径只有描述。
+4. **三个独立约束。** `bulk.md` (3) 引 `orthogonal.md` 的伙伴核对，只写「同一核对」，须重写。
+5. **例外槽的计数。** `fold.md` (5)、(6) 只写相对前页的改动。
+6. **频带版镜像矩。** `subspace.md` 只逐项口述，故模块七须对一般行核陈述。
+7. **标号的指数。** 若用仿射行加标号，得到的幂约 $10^{-5}$，须先定 $\delta$ 再定 $A$，否则与 $A\delta\ge10^8$ 冲突。
+
+以上都是待补的论证，尚未见反例。最险的是第 3 条与模块七。
+
+## 耦合副本的想法
+
+取两份独立副本，$q,\tilde q$ 逐点耦合，$S=\sum_xq_x\tilde q_x$，$t\ge0$。给定每点的无序对，次序是铁磁符号，$e^{tS}$ 只读无序对，所以
+$$
+ N(t)=\frac{\mathbb E^{\otimes2}[\tfrac12(T_1-\tilde T_1)(T_2-\tilde T_2)e^{tS}]}{\mathbb E^{\otimes2}e^{tS}}\ge0,\qquad
+ N(0)=\operatorname{Cov}(T_1,T_2),\quad N'(0)=-\sum_x\operatorname{Cov}(T_1,q_x)\operatorname{Cov}(T_2,q_x).
+$$
+$t=\tau/Y$ 时一阶项为 $-c\tau$。若 $|N''|\le CY^2$ 在 $[0,\tau/Y]$ 上一致成立，立得矛盾。没有闭合：
+
+* **$t=0$ 处成立。** $N''(0)$ 的各项都由 $\sum_{x,y}$ 的零场量控制，量级为 $Y^2$。
+* **不归一不行。** $\log\mathbb E e^{tS}\asymp t^2\sum C_{xy}^2$，在 $b_R\asymp1/R$ 时为 $\tau^2R$，发散，故必须用归一后的量。
+* **$t>0$ 时缺三阶量。** 需要耦合态中 $K_{T,x,y}$ 对相近的 $x,y$ 有平方和界。正关联只给 $\operatorname{Cov}_t(q_x,q_y)$ 的一次均值和 $|K_{T,x,y}|\le C\operatorname{Cov}_t(q_x,q_y)$。由此得到的平方和在小间距发散。即使另设 $\mathbb E|K_{T,x,y}|$ 保持零场量级，插值后各二进尺度的贡献仍相同，恰差一个 $\log R$ 或 $R^{C\eta}$。
+* **粗化不行。** 把 $S$ 换成块平均之积，非对角项 $q_x\tilde q_y+q_y\tilde q_x$ 对次序是反铁磁的，$N\ge0$ 不再成立。因此矛盾必须来自格点尺度，不能在连续极限里得到。
+
+所缺的正是模块五至十二所证的内容。可取的副产品是 `dual_mass`，以及「只需多数位置上两份协方差同时不小」这一弱形式。
