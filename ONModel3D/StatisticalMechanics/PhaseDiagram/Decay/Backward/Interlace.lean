@@ -223,6 +223,26 @@ theorem visit_le (hk : 2 ≤ k) (hA : 0 < arm i j ν W k) (hQ : 0 < twice i j ν
   rw [hv, ht, mul_right_comm, mul_right_comm _ _ (once i j ν W (l + 2) x)]
   exact mul_le_mul_of_nonneg_right hl (by positivity)
 
+/-- The mean time is nonnegative at a site with a positive double mark. -/
+theorem stay_nonneg (hk : 2 ≤ k) (hQ : 0 < twice i j ν W k x) : 0 ≤ stay i j m ν W k x := by
+  obtain ⟨l, rfl⟩ := Nat.exists_eq_add_of_le' hk
+  have ht : 0 ≤ excess i j m ν W (l + 2) x / (l + 2).factorial := by
+    refine ge_of_tendsto (time_limit (i := i) (j := j) (m := m) h (l + 2) W x) ?_
+    filter_upwards [(twice_limit (i := i) (j := j) h (l + 2) W x).eventually (lt_mem_nhds hQ)]
+      with n hn
+    exact (quad_sign hn fun t ht => quad_stable hij hi hj (fun _ => h.pos.le) (push_nonneg _ hW)
+      (fun f hf => Multiset.eq_of_mem_replicate hf ▸ spot_nonneg 0) (Multiset.card_replicate _ _) hn
+        ht).1
+  have hf : (0 : ℝ) < (l + 2).factorial := by exact_mod_cast (l + 2).factorial_pos
+  have he : 0 ≤ excess i j m ν W (l + 2) x := by
+    have := mul_nonneg ht hf.le
+    rwa [div_mul_cancel₀ _ hf.ne'] at this
+  have hM : 0 ≤ Duration.Cut.mass i j ν W (l + 2) := windowed_nonneg h hij
+    (fun v hv => Multiset.eq_of_mem_replicate hv ▸ unit_nonneg 0)
+    fun v hv => Multiset.eq_of_mem_replicate hv ▸ hW
+  rw [Duration.Cut.stay_eq]
+  positivity
+
 /-- The mass of two ends at `x` against two mean times, reconnect/relation.md (2). -/
 theorem row_two_le (hk : 2 ≤ k) (hA : 0 < arm i j ν W k) (hA' : 0 < arm i j ν W (k + 1))
     (hQ : 0 < twice i j ν W k x) (hQ' : 0 < twice i j ν W (k + 1) x) :
