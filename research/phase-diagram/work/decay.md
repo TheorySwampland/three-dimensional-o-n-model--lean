@@ -14,6 +14,20 @@
 | 严格幂次与盒和 | $N=2$ | 已证，`Planar.star_power` |
 | 严格幂次与盒和 | $N=3,4$ | 条件归约已证，`Result.strict_at_star`；前提 `Deficit.HasDeficit` 已归结为 `Deficit.ColumnChange`（`has_deficit_of_change`），有候选证明、待译，见[四阶亏损](deficit.md) |
 
+## 阈值处的接口
+
+从 `7da6bd95` 接续，题源为 `4730c9da`。[Result.lean](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Decay/Result.lean) 把两路输入都限制在 $\beta_*(N)$ 的各向同性态，只需一对不同的内部坐标。下面三条仍是条件定理，已核对完整类型和公理。
+
+* `Result.strict_at_star_of_change` 对 $2\le N\le 4$ 同时给出轴向和盒和上界。$N=3,4$ 还需 `ColumnChange`。常数在选择半径和空间坐标轴之前取定。
+* `Result.axial_at_star_of_change` 在这个范围由同一输入得到第一项，不用选择器。
+* `Result.axial_at_star_of_far` 对所有 $N\ge 2$ 给出第一项。$N\ge 3$ 时在反设 `Combine.Quadratic` 下需要 `Far.Selected`，并允许证明 `Far.Mixed.Second` 时使用这份选择器输出。$N=2$ 直接引用 `Planar`。
+
+### 在途证明
+
+* 选择器的二次型下界见 `Chain.reserve`，轴向下界和一般上界见 `Chain.pinch`。正性只用于无迹标记，`Selector.Fat.colour_ne_zero` 验证实际用词。单圈高次矩的阶乘增长仍缺 `nullcone/diagram.md` 的估计。
+* 四阶亏损沿用 `Layers.apart` 和 `Layers.side_small`，分别对应二进深度和格胞边长的上界。格胞、行核与消矩见 `Deficit/Mirror` 及 `Deficit/Fine/Offset`。薄层应用按 `slow/fine.md` (1) 与 `slow/stratum.md` (2) 取 $d_i\le W(R/W)^{-\epsilon}$。原 `FineLow` 缺少此限制，不能直接从这两式引用，未将它作为已证结论。
+* 递进的两条低阶回复已分出静态相位和余项，见 `Deficit/Ladder/Pinch`。还要接存活步的漂移和共同停止。
+
 ## XY 的论证
 
 沿用 `endpoint.md` 到 (7) 的路线，改动一处：不构造谱函数 $H$，尺度 $j$ 上的累计亏损取 $2j-\log_2X_{2^j}$ 加一个有界修正，$X_R$ 是盒和，修正来自光滑窗的方差。

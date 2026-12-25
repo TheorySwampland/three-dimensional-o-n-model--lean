@@ -1,0 +1,76 @@
+module
+
+public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Backward.Double.Direct
+public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Stop.Response
+public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Planar.Result
+public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Result.Strict
+
+/-! Reductions of the two estimates at the periodic susceptibility threshold.
+The planar case is unconditional. For more components the inputs are required only
+in the boundary state at the threshold, for a single pair of spin components. -/
+
+@[expose] public section
+noncomputable section
+namespace QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Result
+
+open Filter
+open QuantumFieldTheory.SpinField.Critical (susceptibility)
+open scoped Topology
+
+variable {N : ℕ+}
+
+/-- For three or four components the estimate of the change of the two columns suffices.
+The same constants control the box sum and all three axes. -/
+theorem strict_at_star_of_change (hN : 2 ≤ N.val) (hN4 : N.val ≤ 4)
+    (change : 3 ≤ N.val → ∃ i j : Fin N, i ≠ j ∧
+      Deficit.ColumnChange i j (isotropicState N (Threshold.betaStar N))) :
+    ∃ ε > (0:ℝ), ∃ C > (0:ℝ), ∀ R : ℕ, 0 < R →
+      (∀ a : Fin 3, spinTwoPoint (isotropicState N (Threshold.betaStar N)) (Pi.single a (R:ℤ)) ≤
+        C * (R:ℝ)^(-1-ε)) ∧
+      susceptibility (isotropicState N (Threshold.betaStar N)) R ≤ C * (R:ℝ)^(2-ε) := by
+  rcases hN.eq_or_lt with h | h
+  · have h₂ : N = 2 := Subtype.ext h.symm
+    subst N
+    exact Planar.star_power
+  obtain ⟨i,j,hij,hc⟩ := change h
+  have hs : Deficit.Setting (Threshold.betaStar N) (isotropicState N (Threshold.betaStar N)) i j :=
+    ⟨Threshold.state_at_star hN, h, hN4, hij⟩
+  obtain ⟨ε,hε,C,hC,hb⟩ := strict_at_star hN hN4 hij (Deficit.has_deficit_of_change hs hc)
+  exact ⟨ε,hε,C,hC,fun R hR => (hb R hR).symm⟩
+
+/-- In the range of the strict estimate, the axial limit needs no selector. -/
+theorem axial_at_star_of_change (hN : 2 ≤ N.val) (hN4 : N.val ≤ 4)
+    (change : 3 ≤ N.val → ∃ i j : Fin N, i ≠ j ∧
+      Deficit.ColumnChange i j (isotropicState N (Threshold.betaStar N))) (k : Fin 3) :
+    Tendsto (fun R : ℕ => (R:ℝ) * spinTwoPoint (isotropicState N (Threshold.betaStar N))
+      (Pi.single k (R:ℤ))) atTop (𝓝 0) := by
+  obtain ⟨ε,hε,C,_,hb⟩ := strict_at_star_of_change hN hN4 change
+  have ht : Tendsto (fun R : ℕ => C * (R:ℝ)^(-ε)) atTop (𝓝 0) := by
+    simpa using ((tendsto_rpow_neg_atTop hε).comp tendsto_natCast_atTop_atTop).const_mul C
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht
+    (.of_forall fun R => mul_nonneg (Nat.cast_nonneg _) ((Threshold.state_at_star hN).point _).1) ?_
+  filter_upwards [eventually_gt_atTop 0] with R hR
+  have hr : 0 < (R:ℝ) := by exact_mod_cast hR
+  refine (mul_le_mul_of_nonneg_left ((hb R hR).1 k) hr.le).trans_eq ?_
+  rw [mul_comm, mul_assoc, ← Real.rpow_add_one hr.ne', show -1 - ε + 1 = -ε by ring]
+
+/-- The two far legs may use the selector at the same state and under the same
+quadratic lower bound. This lower bound is discharged by contradiction. -/
+theorem axial_at_star_of_far (hN : 2 ≤ N.val)
+    (far : 3 ≤ N.val → ∃ i j : Fin N, i ≠ j ∧
+      let ν := isotropicState N (Threshold.betaStar N)
+      (Combine.Quadratic ν → Far.Selected i j ν) ∧
+        (Combine.Quadratic ν → Far.Selected i j ν →
+          ∃ C₁ : ℝ, ∀ C, C₁ ≤ C → Far.Mixed.Second i j ν (1/16) (1/8) C)) (k : Fin 3) :
+    Tendsto (fun R : ℕ => (R:ℝ) * spinTwoPoint (isotropicState N (Threshold.betaStar N))
+      (Pi.single k (R:ℤ))) atTop (𝓝 0) := by
+  rcases hN.eq_or_lt with h | h
+  · have h₂ : N = 2 := Subtype.ext h.symm
+    subst N
+    exact Planar.star_axial_decay k
+  obtain ⟨i,j,hij,hs,h₂⟩ := far h
+  exact Backward.Double.axial_decay_of_second h (Threshold.state_at_star hN) hij hs
+    (fun hq => h₂ hq (hs hq)) k
+
+end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Result
+end
