@@ -59,7 +59,7 @@ theorem adapted_small {time : O → ℕ} {time' : O' → ℕ} {X : Matrix O D �
 /-- The local sizes of a matrix with small fourth sums over a fixed division. -/
 theorem fixed_small {α : Type} [Fintype α] [DecidableEq α] {time : O → ℕ} {time' : O' → ℕ}
     {X : Matrix O D ℝ} {Y : Matrix O' D' ℝ} {f : ℕ → β} {g : ℕ → α} (h : ∀ i j, f i = f j → g i = g j)
-    {a : ℝ} (hX : ∑ t, norm 4 (rowPart (fun o => g (time o)) t X) ^ 4 ≤ a ^ 4) :
+    {a : ℝ} (hX : ∑ t, norm 4 (within time (part K g t) X) ^ 4 ≤ a ^ 4) :
     ∑ b, (norm 4 (within time (part K f b) X) * norm 4 (within time' (part K f b) Y)) ^ 2 ≤
       (a * norm 4 Y) ^ 2 :=
   static_sum ((part_fixed time h X).trans hX) (part_four time' f Y)

@@ -142,14 +142,15 @@ theorem part_four (time : O → ℕ) (f : ℕ → β) (X : Matrix O D ℝ) :
   rw [part_row]
   exact norm_within_le time _ _
 
-/-- A division which refines a fixed one keeps the fourth sums of the fixed one. -/
+/-- A division which refines a fixed one keeps the fourth sums of the fixed one, both without the
+last steps of the segments. -/
 theorem part_fixed {α : Type} [Fintype α] [DecidableEq α] (time : O → ℕ) {f : ℕ → β} {g : ℕ → α}
     (h : ∀ i j, f i = f j → g i = g j) (X : Matrix O D ℝ) :
     ∑ b, norm 4 (within time (part K f b) X) ^ 4 ≤
-      ∑ a, norm 4 (rowPart (fun o => g (time o)) a X) ^ 4 := by
+      ∑ a, norm 4 (within time (part K g a) X) ^ 4 := by
   classical
   have h1 (b : β) : norm 4 (within time (part K f b) X) ^ 4 ≤
-      ∑ a, norm 4 (rowPart (fun o => f (time o)) b (rowPart (fun o => g (time o)) a X)) ^ 4 := by
+      ∑ a, norm 4 (rowPart (fun o => f (time o)) b (within time (part K g a) X)) ^ 4 := by
     rcases (part K f b).eq_empty_or_nonempty with h2 | ⟨j,hj⟩
     · have h3 : within time (part K f b) X = 0 := by
         rw [h2]
@@ -158,17 +159,19 @@ theorem part_fixed {α : Type} [Fintype α] [DecidableEq α] (time : O → ℕ) 
       rw [h3, Schatten.norm_zero (by norm_num), zero_pow four_ne_zero]
       exact sum_nonneg fun _ _ => pow_nonneg (norm_nonneg 4 _) 4
     · refine le_trans ?_ (single_le_sum (f := fun a => norm 4 (rowPart (fun o => f (time o)) b
-        (rowPart (fun o => g (time o)) a X)) ^ 4) (fun _ _ => pow_nonneg (norm_nonneg 4 _) 4)
+        (within time (part K g a) X)) ^ 4) (fun _ _ => pow_nonneg (norm_nonneg 4 _) 4)
           (mem_univ (g j)))
       refine pow_le_pow_left₀ (norm_nonneg 4 _) ?_ 4
       have h3 : within time (part K f b) X = within time (part K f b)
-          (rowPart (fun o => f (time o)) b (rowPart (fun o => g (time o)) (g j) X)) := by
+          (rowPart (fun o => f (time o)) b (within time (part K g (g j)) X)) := by
         refine Matrix.ext fun o x => ?_
         simp only [within, of_apply, rowPart_apply]
         by_cases h4 : time o ∈ part K f b
-        · have h5 := (mem_part.mp h4).2.1
-          rw [ite_eq_left h4, ite_eq_left h4, ite_eq_left h5,
-            ite_eq_left (h _ _ (h5.trans (mem_part.mp hj).2.1.symm))]
+        · have h5 := mem_part.mp h4
+          have h6 : time o ∈ part K g (g j) := mem_part.mpr ⟨h5.1,
+            h _ _ (h5.2.1.trans (mem_part.mp hj).2.1.symm),
+            fun h7 => h7 (h _ _ (not_not.mp h5.2.2))⟩
+          rw [ite_eq_left h4, ite_eq_left h4, ite_eq_left h5.2.1, ite_eq_left h6]
         · rw [ite_eq_right h4, ite_eq_right h4]
       rw [h3]
       exact norm_within_le time _ _

@@ -23,14 +23,16 @@ def flip (p : ℤ) (σ : SpinConfiguration N) : SpinConfiguration N := fun x => 
 def slide (u : ℤ) (x : Site) : Site := ![x 0 + u, x 1, x 2]
 
 /-- The layers in front of the mirror `p`: the layer `l` consists of full cells of the side
-`d l` at depths between `w l` and `2 * w l`, and carries a projection onto low polynomials. -/
+`d l` at depths between `w l` and `2 * w l`, and carries a projection onto low polynomials. The
+depths of two layers differ by a factor two, and the cells are smaller than the depth by a power. -/
 structure Layers (p : ℤ) (g W R k : ℕ) (ε b : ℝ) {B : ℕ} (o : Fin B → Site) (S : Fin B → Finset Site)
     (w d : Fin B → ℕ) (E₀ : Fin B → Site → Site → ℝ) : Prop where
   depth : ∀ l, g ≤ w l ∧ w l ≤ W
-  injective : Function.Injective w
+  apart : ∀ l l', l ≠ l' → 2 * w l ≤ w l' ∨ 2 * w l' ≤ w l
   range : ∀ l, S l ⊆ front₀ p (w l) (2 * w l) R
   full : ∀ l, ∀ x ∈ S l, cell (o l) (d l) x ⊆ S l
   side_le : ∀ l, d l ≤ w l
+  side_small : ∀ l, (d l : ℝ) ≤ max 1 (b * ((w l : ℝ) * (R / w l : ℝ) ^ (-ε)))
   side_ge : ∀ l, (w l : ℝ) * (R / w l : ℝ) ^ (-ε) ≤ b * d l
   low : ∀ l, Low (o l) (d l) k b (E₀ l) ∨ (d l = 1 ∧ E₀ l = fun x y => if x = y then 1 else 0)
 
