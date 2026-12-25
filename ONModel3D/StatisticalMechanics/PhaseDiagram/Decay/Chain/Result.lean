@@ -9,6 +9,7 @@ public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Chain.Constant.R
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Chain.Positive.Lower
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Chain.Stable.Exclude
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Chain.Stable.Star
+public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Chain.Residue.Exclude
 
 /-! The properties of the words of labels which hold in every boundary state with a free
 ordinary label, collected from decay-vanish.md, section four. -/
@@ -52,6 +53,10 @@ theorem IsFree.constant (hf : IsFree i j ν) (h : Threshold.BoundaryState β ν)
 theorem IsFree.exclude_pair (hf : IsFree i j ν) (h : Threshold.BoundaryState β ν) (hij : i ≠ j) :
     ExcludePair i j ν := Chain.exclude_pair h hij (hf.expansion h hij) (hf.null h hij)
   (hf.constant h hij) (hf.positive h hij) (hf.bounded h hij)
+
+theorem IsFree.exclude (hf : IsFree i j ν) (h : Threshold.BoundaryState β ν) (hij : i ≠ j) :
+    Exclude i j ν := Chain.exclude (hf.bounded h hij) (slab_word (hf.bounded h hij) (hf.slab h hij))
+  (hf.exclude_pair h hij)
 
 theorem IsFree.star (hf : IsFree i j ν) (h : Threshold.BoundaryState β ν) (hij : i ≠ j) :
     Star i j ν := star_le h hij (hf.expansion h hij) (hf.null h hij) (hf.constant h hij)
