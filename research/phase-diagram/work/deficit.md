@@ -118,6 +118,8 @@ theorem insert_other, insert_same, contract, insert_two                         
 
 ## 五、累积量（Cumulant）
 
+逐层合并的完整论证见 [deficit-merge.md](deficit-merge.md)。
+
 **4200–7300 行。** 依赖一、四。来源 `P/branching.md` (2)，`P/degreebound.md` (3)，`P/bulk.md`，`slow/fold.md` (5)、(6)，`slow/start.md` (3)–(5)。
 
 ```lean
