@@ -40,6 +40,20 @@ def groupMatrix (h : Y → ℝ) (t : Y → X) (D : X → X → ℝ) : Matrix Y Y
   Matrix.of fun y y' => h y * h y' * D (t y) (t y')
 
 omit [Fintype V] in
+omit [DecidableEq Y] in
+theorem groupMatrix_pos (h : Y → ℝ) (t : Y → X) {D : X → X → ℝ} (hD : Kernel D) :
+    (groupMatrix h t D).PosSemidef := by
+  classical
+  refine posSemidef_iff.mpr ⟨?_,fun z => ?_⟩
+  · ext a b
+    simp only [groupMatrix,of_apply,conjTranspose_apply,star_trivial]
+    rw [hD.1 (t b) (t a)]
+    ring
+  · refine (hD.2 Y t fun a => h a * z a).trans (le_of_eq ?_)
+    simp only [dotProduct,mulVec,groupMatrix,of_apply,mul_sum]
+    exact sum_congr rfl fun a _ => sum_congr rfl fun b _ => by ring
+
+omit [Fintype V] in
 theorem group_lift (r : Fin (J+1)) {j : Y → Fin r → V} (hj : Function.Injective j) (h : Y → ℝ)
     (c : Y → Fin (K+1) → ℝ) {p : Cell J K V → X} {t : Y → X} (hp : ∀ y e, p ⟨r,(j y,e)⟩ = t y)
     (D : X → X → ℝ) {e : Cell J K V → ℕ} {k : ℕ} (he : ∀ a, groupWeight r j h c a ≠ 0 → k < e a) :

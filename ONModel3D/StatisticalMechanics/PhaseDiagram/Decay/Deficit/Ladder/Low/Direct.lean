@@ -60,6 +60,13 @@ theorem keep_le_direct (P : τ → R → C → Prop) (M : Matrix R C ℝ) (t : �
   exact single_le_sum (f := fun t => norm 4 (keep (P t) M) ^ 4)
     (fun _ _ => pow_nonneg (norm_nonneg 4 _) 4) (mem_univ t)
 
+omit [Fintype τ] [DecidableEq τ] in
+/-- The direct sum of one restriction. -/
+theorem direct_unit (P : R → C → Prop) (M : Matrix R C ℝ) :
+    norm 4 (direct (fun _ : Unit => P) M) = norm 4 (keep P M) := by
+  refine (pow_left_inj₀ (norm_nonneg 4 _) (norm_nonneg 4 _) four_ne_zero).mp ?_
+  rw [direct_four, univ_unique, sum_singleton]
+
 omit [Fintype R] [Fintype C] [DecidableEq C] [Fintype τ] in
 theorem direct_add (P : τ → R → C → Prop) (A B : Matrix R C ℝ) :
     direct P (A + B) = direct P A + direct P B := by

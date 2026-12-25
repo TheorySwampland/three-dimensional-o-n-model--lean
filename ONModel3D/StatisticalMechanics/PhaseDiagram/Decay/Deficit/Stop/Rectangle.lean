@@ -47,7 +47,7 @@ theorem Rough.norm_le {l : Type} [Fintype l] [DecidableEq l] {S : ℕ} {M : ℕ 
   exact (pow_le_pow_iff_left₀ (norm_nonneg _ _) ha two_ne_zero).mp h₃
 
 /-- The rough bound of a rectangle up to the common stop. -/
-theorem rectangle_bound (r : ℕ) (hr : 1 ≤ r) {κ : ℝ} (hκ : 0 < κ) : ∃ B > 0,
+theorem frame_bound (r : ℕ) (hr : 1 ≤ r) {κ : ℝ} (hκ : 0 < κ) : ∃ B > 0,
     ∀ (Ω : Type) [Fintype Ω] (T : Tree Ω), T.Regular κ → ∀ (K : ℕ) (ε : ℕ → Ω → ℝ), Row.Noise T K ε →
       ∀ (act : ℕ → Ω → Prop), (∀ j ≤ K, T.Known j (act j)) →
       ∀ (n X : Type) [Fintype n] [DecidableEq n] (e : n → ℕ) (c c' : n → ℝ) (p : n → X)

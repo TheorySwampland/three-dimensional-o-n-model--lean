@@ -17,7 +17,7 @@ variable {V Ω I : Type} {p : MeasurableSpace Ω} [mΩ : MeasurableSpace Ω] {U 
   {n : ℕ}
 
 omit mΩ in
-theorem pow_le_exp (hα : 0 < α) (n : ℕ) (ω : Ω) :
+theorem square_pow_le (hα : 0 < α) (n : ℕ) (ω : Ω) :
     (U ω ^ 2) ^ n ≤ (4 * α ^ 2 * n ^ 2) ^ n * Real.exp (|U ω| / α) := by
   have h1 := Real.pow_div_factorial_le_exp (|U ω| / α) (by positivity) (2 * n)
   have h2 : ((2 * n).factorial : ℝ) ≤ (2 * n) ^ (2 * n) := by
@@ -55,7 +55,7 @@ theorem heavy_exp {ρ : Measure Ω} [IsProbabilityMeasure ρ] (hU : Tame U) (hα
       (4 * α ^ 2 * ((m+1 : ℕ):ℝ) ^ 2) ^ (m+1) * ∫ ω, Real.exp (|U ω| / α) ∂ρ := by
     rw [← integral_const_mul]
     exact integral_mono (tame_pow t2 (m+1)).integrable
-      ((tame_exp_abs hU α).integrable.const_mul _) fun ω => pow_le_exp hα (m+1) ω
+      ((tame_exp_abs hU α).integrable.const_mul _) fun ω => square_pow_le hα (m+1) ω
   have h5 : c ^ (m+1) = (4 * α ^ 2 * ((m+1 : ℕ):ℝ) ^ 2) ^ (m+1) * 3 ^ (m+1) := by
     rw [← mul_pow, hc]
     ring
