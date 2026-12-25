@@ -69,8 +69,42 @@ private theorem inner_volume {L M : ℕ} {c : ℝ} (hc : 0 < c) (hspan : R ≤ 2
     _ ≤ c / ((2 : ℝ)^M)^3 * ((2 : ℝ)^M * L)^3 := by gcongr
     _ = _ := by field_simp
 
-/-- With bounded scale ratio, the selected outer pair has arbitrarily
-small mean deficit in units of the squared outer box density. -/
+/-- With bounded scale ratio, a small total deficit at one outer radius
+selects an outer pair with small mean deficit in units of the squared outer
+box density. The admissible total depends on the span. -/
+theorem pair_small (hn : ∀ o z x y, 0 ≤ Δ o z x y)
+    (ht : ∀ o z x y, Δ o (o+z) (o+x) (o+y) = Δ 0 z x y) {b : ℝ} (hx : 0 < b)
+    {L M : ℕ} {c d ε : ℝ} (hc : 0 < c) (hd : 0 < d) (he : 0 < ε)
+    (hR : (∑ o ∈ box (3*R), ∑ z ∈ box (3*R), ∑ x ∈ box (3*R), ∑ y ∈ box (3*R),
+      Δ o z x y) / ((R : ℝ)^3 * b)^2 < d * (d * (ε * (c / ((2 : ℝ)^M)^3))))
+    (hL : 0 < L) (hLR : L ≤ R) (hspan : R ≤ 2^M * L)
+    (hS : S ⊆ box (2*R)) (hT : T ⊆ box (2*R))
+    (hs : c * (L : ℝ)^3 ≤ S.card) (hTcard : d * (R : ℝ)^3 ≤ T.card) :
+    ∃ x ∈ T, ∃ y ∈ T, (∑ z ∈ S, Δ 0 z x y) ≤ ε * S.card * (b / (R : ℝ)^3)^2 := by
+  let q := c / ((2 : ℝ)^M)^3
+  have hq : 0 < q := by unfold q; positivity
+  have hr : 0 < (R : ℝ) := Nat.cast_pos.mpr (hL.trans_le hLR)
+  have hScard : q * (R : ℝ)^3 ≤ S.card := inner_volume hc hspan hs
+  have hcard : (R : ℝ)^3 ≤ (box R).card := by
+    rw [box_card]
+    exact_mod_cast Nat.pow_le_pow_left (show R ≤ 2*R+1 by omega) 3
+  have hlt := (div_lt_iff₀ (by positivity : 0 < ((R : ℝ)^3 * b)^2)).mp hR
+  by_contra! hbad
+  have hsum := Finset.sum_le_sum (s := T) fun x hx =>
+    Finset.sum_le_sum (s := T) fun y hy => (hbad x hx y hy).le
+  simp only [Finset.sum_const,nsmul_eq_mul] at hsum
+  apply hlt.not_ge
+  calc
+    _ = (R : ℝ)^3 * (d * (R : ℝ)^3 *
+        (d * (R : ℝ)^3 * (ε * (q * (R : ℝ)^3) * (b / (R : ℝ)^3)^2))) := by
+      unfold q; field_simp
+    _ ≤ ((box R).card : ℝ) * (T.card *
+        (T.card * (ε * S.card * (b / (R : ℝ)^3)^2))) := by gcongr
+    _ ≤ _ := (mul_le_mul_of_nonneg_left hsum (by positivity)).trans
+      (translated_sum_le hn ht hS hT)
+
+/-- Under a vanishing total deficit the selection holds at every
+sufficiently large outer radius. -/
 theorem eventually_small (hn : ∀ o z x y, 0 ≤ Δ o z x y)
     (ht : ∀ o z x y, Δ o (o+z) (o+x) (o+y) = Δ 0 z x y)
     (hX : ∀ n, 0 < X n)
@@ -82,29 +116,9 @@ theorem eventually_small (hn : ∀ o z x y, 0 ≤ Δ o z x y)
       ∀ S T : Finset Site, S ⊆ box (2*R) → T ⊆ box (2*R) →
         c * (L : ℝ)^3 ≤ S.card → d * (R : ℝ)^3 ≤ T.card →
         ∃ x ∈ T, ∃ y ∈ T, (∑ z ∈ S, Δ 0 z x y) ≤ ε * S.card * (X R / (R : ℝ)^3)^2 := by
-  let q := c / ((2 : ℝ)^M)^3
-  have hq : 0 < q := by unfold q; positivity
-  have hsmall : 0 < d * (d * (ε * q)) := by positivity
+  have hsmall : 0 < d * (d * (ε * (c / ((2 : ℝ)^M)^3))) := by positivity
   filter_upwards [h.eventually (gt_mem_nhds hsmall)] with R hR
-  intro L hL hLR hspan S T hS hT hs hTcard
-  have hr : 0 < (R : ℝ) := Nat.cast_pos.mpr (hL.trans_le hLR)
-  have hx := hX R
-  have hScard : q * (R : ℝ)^3 ≤ S.card := inner_volume hc hspan hs
-  have hcard : (R : ℝ)^3 ≤ (box R).card := by
-    rw [box_card]
-    exact_mod_cast Nat.pow_le_pow_left (show R ≤ 2*R+1 by omega) 3
-  have hlt := (div_lt_iff₀ (by positivity : 0 < ((R : ℝ)^3 * X R)^2)).mp hR
-  by_contra! hbad
-  have hsum := Finset.sum_le_sum (s := T) fun x hx =>
-    Finset.sum_le_sum (s := T) fun y hy => (hbad x hx y hy).le
-  simp only [Finset.sum_const,nsmul_eq_mul] at hsum
-  apply hlt.not_ge
-  calc
-    _ = (R : ℝ)^3 * (d * (R : ℝ)^3 *
-        (d * (R : ℝ)^3 * (ε * (q * (R : ℝ)^3) * (X R / (R : ℝ)^3)^2))) := by field_simp
-    _ ≤ ((box R).card : ℝ) * (T.card *
-        (T.card * (ε * S.card * (X R / (R : ℝ)^3)^2))) := by gcongr
-    _ ≤ _ := (mul_le_mul_of_nonneg_left hsum (by positivity)).trans
-      (translated_sum_le hn ht hS hT)
+  exact fun L hL hLR hspan S T hS hT hs hTcard =>
+    pair_small hn ht (hX R) hc hd he hR hL hLR hspan hS hT hs hTcard
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Threshold.Average

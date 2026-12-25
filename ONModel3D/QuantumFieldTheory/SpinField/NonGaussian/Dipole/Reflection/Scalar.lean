@@ -16,8 +16,8 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole.Ref
 open MeasureTheory ProbabilityTheory
 open QFTInfra.LatticeMaximalCorrelation (Normal IsReflectionPositiveState IsLocalL2)
 
-variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {A B : Set Site}
-  {F G : SpinConfiguration 2 → ℝ} {k j : ℤ}
+variable {N : ℕ+} {ν : ProbabilityMeasure (SpinConfiguration N)} {A B : Set Site}
+  {F G : SpinConfiguration N → ℝ} {k j : ℤ}
 
 /-- Add two Cauchy–Schwarz bounds without dividing by a diagonal term. -/
 theorem add_sq_le {a b c d x y : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 ≤ d)
@@ -42,7 +42,7 @@ private theorem cov_nonneg_left (hr : IsReflectionPositiveState ν.toMeasure) (n
   have ht := n.mirror_preserving hr k
   have h := (n.mirror_positive hr k).covariance_nonneg ht (hA.image _)
     (mirror_maps n hAs).image_subset (hF.pullback ht)
-  have he : (fun σ : SpinConfiguration 2 => F ((σ ∘ n.mirror k) ∘ n.mirror k)) = F := by
+  have he : (fun σ : SpinConfiguration N => F ((σ ∘ n.mirror k) ∘ n.mirror k)) = F := by
     funext σ
     exact congrArg F (funext fun x => congrArg σ (n.mirror_involutive k x))
   rw [he, covariance_comm] at h

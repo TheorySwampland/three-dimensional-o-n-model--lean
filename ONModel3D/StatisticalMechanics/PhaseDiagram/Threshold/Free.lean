@@ -27,16 +27,20 @@ theorem freeDivergence_iff {β : ℝ} :
   · exact fun h => ⟨h.1.le, h.2⟩
 
 open XY.Current in
-theorem upward_free {β γ : ℝ} (h : β ∈ freeDivergence) (hle : β ≤ γ) :
-    γ ∈ freeDivergence := by
-  refine ⟨h.1.trans hle, fun hs => h.2 (Summable.of_nonneg_of_le
-    (spinState_twoPoint_nonneg .blue h.1) ?_ hs)⟩
-  intro z
+/-- The free two-point function increases with the inverse temperature. -/
+theorem free_twoPoint_mono {β γ : ℝ} (h : 0 ≤ β) (hle : β ≤ γ) (z : Site) :
+    spinTwoPoint (XY.freeState β) z ≤ spinTwoPoint (XY.freeState γ) z := by
   let i : ↥({0,z} : Finset Site) := ⟨0, by simp⟩
   let j : ↥({0,z} : Finset Site) := ⟨z, by simp⟩
-  have hm := XY.free_moment_mono h.1 hle (integerCharge (dipole i j))
+  have hm := XY.free_moment_mono h hle (integerCharge (dipole i j))
   rw [moment_dipole_real, moment_dipole_real] at hm
   exact hm
+
+open XY.Current in
+theorem upward_free {β γ : ℝ} (h : β ∈ freeDivergence) (hle : β ≤ γ) :
+    γ ∈ freeDivergence :=
+  ⟨h.1.trans hle, fun hs => h.2 (Summable.of_nonneg_of_le
+    (spinState_twoPoint_nonneg .blue h.1) (free_twoPoint_mono h.1 hle) hs)⟩
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Threshold
 end

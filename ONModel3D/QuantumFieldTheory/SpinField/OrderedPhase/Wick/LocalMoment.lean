@@ -18,6 +18,13 @@ open QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram
 variable {N : ℕ+} {β ε M : ℝ} {ν : ProbabilityMeasure (SpinConfiguration N)}
   {R : ℕ → Scale} {μ : FieldLaw N}
 
+/-- Every even moment of a test supported in a small ball has the scaling of the
+free field, with a constant depending only on the degree. -/
+def HasLocalMoment (μ : FieldLaw N) : Prop :=
+  ∀ m : ℕ, ∃ C : ℝ, 0 < C ∧ ∀ (x : Point 2) (ε M : ℝ), 0 < ε → 0 ≤ M → ∀ f : SpinTest N,
+    (∀ y, ‖f y‖ ≤ M) → (∀ y, ε < ‖y-x‖ → f y = 0) →
+    (∫ ω, (ω f)^(2*m) ∂μ.toMeasure) ≤ C * (ε^5 * M^2)^m
+
 private def rescaleTest (hε : 0 < ε) (f : SpinTest N) : SpinTest N :=
   SchwartzMap.compCLMOfContinuousLinearEquiv ℝ
     (ContinuousLinearEquiv.smulLeft (Units.mk0 ε hε.ne') : Point 2 ≃L[ℝ] Point 2) f

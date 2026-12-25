@@ -40,8 +40,7 @@ private theorem Realized.cellBound_same (h : Realized μ) (hij : i ≠ j)
   intro f
   let H (ω : Field N) := ∏ k ∈ (s.erase i).erase j, ω (f k)
   have hh := h.data.integrable_finset_sq ((s.erase i).erase j) f
-  obtain ⟨_,_,_,he,hβ,_,hR,hl⟩ := h
-  obtain ⟨D,hD,hd⟩ := exists_local_pair_bound he hβ hR hl
+  obtain ⟨D,hD,hd⟩ := local_pair_bound_of_moment h.data.integrable h.moment
   let B := Real.sqrt (∫ ω, (H ω)^2 ∂μ.toMeasure)
   have hb : 0 ≤ B := Real.sqrt_nonneg _
   refine ⟨D * B * |blockMoment μ sᶜ f| + 1, by positivity,
@@ -59,8 +58,7 @@ private theorem Realized.cellBound_apart (h : Realized μ) (hij : i ≠ j)
   let H₂ (ω : Field N) := ∏ k ∈ sᶜ.erase j, ω (f k)
   have h₁ := h.data.integrable_finset_sq (s.erase i) f
   have h₂ := h.data.integrable_finset_sq (sᶜ.erase j) f
-  obtain ⟨_,_,_,he,hβ,_,hR,hl⟩ := h
-  obtain ⟨D,hD,hd⟩ := exists_local_double_bound he hβ hR hl
+  obtain ⟨D,hD,hd⟩ := local_double_bound_of_moment h.data.integrable h.moment
   let B := Real.sqrt (∫ ω, (H₁ ω)^2 ∂μ.toMeasure)
   let C := Real.sqrt (∫ ω, (H₂ ω)^2 ∂μ.toMeasure)
   have hb : 0 ≤ B := Real.sqrt_nonneg _

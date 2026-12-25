@@ -3,7 +3,6 @@ module
 public import ONModel3D.QuantumFieldTheory.SpinField.OrderedPhase.Wick.Remainder
 public import ONModel3D.QuantumFieldTheory.SpinField.OrderedPhase.Wick.Separated
 public import ONModel3D.QuantumFieldTheory.SpinField.OrderedPhase.Wick.TwoSlot
-import ONModel3D.QuantumFieldTheory.SpinField.OrderedPhase.ClusterLimit
 
 /-! Clustering after translating a selected set of slots. When a pair
 contains the Laplace insertion, the derivative translates with it and
@@ -25,9 +24,8 @@ theorem Realized.tendsto_subword_pair (h : Realized μ) (s : Finset (Fin n))
     Tendsto (fun z => wordPair μ (subword sᶜ f) ((subword s f).translate z))
       (cocompact (Point 2)) (𝓝 (h.data.splitMoment s f)) := by
   rw [h.data.splitMoment_apply, blockMoment_eq, blockMoment_eq, mul_comm]
-  obtain ⟨_,_,_,he,hβ,hr,hR,hl⟩ := h
   simp only [wordPair_eq]
-  exact spatial_cluster he hβ rfl hr hR hl (subword sᶜ f).test (subword s f).test
+  exact h.cluster (subword sᶜ f).test (subword s f).test
     (fun i => hf ((sᶜ).equivFin.symm i)) (fun i => hf (s.equivFin.symm i))
 
 theorem Realized.tendsto_block_shift (h : Realized μ) (s : Finset (Fin n))

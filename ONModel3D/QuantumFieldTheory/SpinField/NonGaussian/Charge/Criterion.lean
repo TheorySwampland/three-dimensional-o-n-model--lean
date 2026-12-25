@@ -81,6 +81,15 @@ theorem regular_gap (hν : IsFreeBoundaryState β ν) (he : 0 < ε)
   obtain ⟨D,E,hsep⟩ := hs R hr hR
   exact ht _ _ _ (hl (hM.trans_le hr) hsep) (h hR) (hu hR hsep)
 
+/-- A dyadic record of the mass is a regular radius with constant 2^ε. -/
+theorem regular_of_record (hν : IsFreeBoundaryState β ν) (he : 0 ≤ ε) {n : ℕ}
+    (hn : Budget.IsRecord (Budget.dyadicLog (mass ν)) ε n) :
+    Regular (mass ν) ε ((2:ℝ)^ε) (2^n) := by
+  intro r h1 h2
+  rw [Nat.cast_pow,Nat.cast_two]
+  exact (div_le_iff₀ (mass_pos hν _)).mp
+    (hn.ratio_le (mass_pos hν) (mass_mono hν) he h1 h2)
+
 /-- Arbitrarily late records force the exact integer-radius regularity
 condition. The power comparison is local to the chosen outer radius. -/
 theorem dyadic_mass_bound (hν : IsFreeBoundaryState β ν) (hF : IsNormalized ν F)
@@ -99,11 +108,7 @@ theorem dyadic_mass_bound (hν : IsFreeBoundaryState β ν) (hF : IsNormalized �
     (by decide)
   have hp := (gap_tendsto hν hF hW).eventually (gt_mem_nhds hc)
   obtain ⟨n,hn,h₁,h₂⟩ := (hr.and_eventually (ht.eventually (hg.and hp))).exists
-  refine h₂.not_ge (h₁ ?_)
-  intro r h1 h2
-  rw [Nat.cast_pow,Nat.cast_two]
-  exact (div_le_iff₀ (mass_pos hν _)).mp
-    (hn.ratio_le (mass_pos hν) (mass_mono hν) he.le h1 h2)
+  exact h₂.not_ge (h₁ (regular_of_record hν he.le hn))
 
 /-- The three finite-scale estimates force subpower growth in the
 diagonal Wick case. No fixed lower growth exponent for the charge mass

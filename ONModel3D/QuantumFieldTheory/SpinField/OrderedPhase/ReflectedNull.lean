@@ -16,7 +16,7 @@ open QFTInfra.LatticeMaximalCorrelation (ReflectionPositive sq_le_of_quadratic)
 open scoped Topology
 
 variable {N : ℕ+} {ν : ProbabilityMeasure (SpinConfiguration N)} {μ : FieldLaw N}
-  {I J : Type*} [Fintype I] [Fintype J] {v : SpinSpace N} {R : ℕ → Scale}
+  {I J : Type*} [Fintype I] [Fintype J] {v : SpinSpace N} {R : ℕ → Scale} {s : ℕ → ℝ}
   {H : Set Site} {θ : Site → Site} {Θ : Point 2 → Point 2}
 
 theorem fieldPolynomial_reflect (v : SpinSpace N) (r : Scale) (hΘ : Function.Involutive Θ)
@@ -27,6 +27,54 @@ theorem fieldPolynomial_reflect (v : SpinSpace N) (r : Scale) (hΘ : Function.In
   refine Finset.sum_congr rfl fun i _ => congrArg (c i * ·) (Finset.prod_congr rfl fun j _ => ?_)
   exact fluctuation_reflect v r hΘ hs _ _ (hf' i j) σ
 
+theorem integral_reflectedPolynomial_symm_at_scale
+    (hm : MeasurePreserving (fun σ => σ ∘ θ) ν.toMeasure ν.toMeasure)
+    (v : SpinSpace N) (r : Scale)
+    (hΘ : Function.Involutive Θ) (hs : ∀ x, samplePoint r (θ x) = Θ (samplePoint r x))
+    (c : I → ℝ) {n : I → ℕ} (f f' : ∀ i, Fin (n i) → SpinTest N)
+    (d : J → ℝ) {m : J → ℕ} (g g' : ∀ i, Fin (m i) → SpinTest N)
+    (hf' : ∀ i j y, f' i j y = f i j (Θ y)) (hg' : ∀ i j y, g' i j y = g i j (Θ y)) :
+    (∫ ω, fieldPolynomial c f ω * fieldPolynomial d g' ω
+        ∂(ν.map (fluctuation v r)).toMeasure) =
+      ∫ ω, fieldPolynomial c f' ω * fieldPolynomial d g ω
+        ∂(ν.map (fluctuation v r)).toMeasure := by
+  have hfg : Continuous fun ω => fieldPolynomial c f ω * fieldPolynomial d g' ω :=
+    (continuous_fieldPolynomial c f).mul (continuous_fieldPolynomial d g')
+  have hfg' : Continuous fun ω => fieldPolynomial c f' ω * fieldPolynomial d g ω :=
+    (continuous_fieldPolynomial c f').mul (continuous_fieldPolynomial d g)
+  have hr := (continuous_fluctuation v r).measurable.aemeasurable (μ := ν.toMeasure)
+  rw [ProbabilityMeasure.toMeasure_map,integral_map hr hfg.aestronglyMeasurable,
+    integral_map hr hfg'.aestronglyMeasurable]
+  have he := integral_map hm.aemeasurable
+    (hfg.comp (continuous_fluctuation v r)).aestronglyMeasurable
+  rw [hm.map_eq] at he
+  have hg (i j y) : g i j y = g' i j (Θ y) := by rw [hg',hΘ]
+  refine he.trans (integral_congr_ae (.of_forall fun σ => ?_))
+  exact congrArg₂ (· * ·) (fieldPolynomial_reflect v _ hΘ hs c f f' hf' σ)
+    (fieldPolynomial_reflect v _ hΘ hs d g' g hg σ)
+
+/-- Symmetry of the reflected pairing for a limit in arbitrary normalizations. -/
+theorem integral_reflectedPolynomial_symm_scaled
+    (hm : MeasurePreserving (fun σ => σ ∘ θ) ν.toMeasure ν.toMeasure)
+    (hΘ : Function.Involutive Θ) (hs : ∀ (r : Scale) x, samplePoint r (θ x) = Θ (samplePoint r x))
+    (hl : HasFieldLimit atTop (fun k => ν.map (fun σ => s k • fluctuation v (R k) σ)) μ)
+    (c : I → ℝ) {n : I → ℕ} (f f' : ∀ i, Fin (n i) → SpinTest N)
+    (d : J → ℝ) {m : J → ℕ} (g g' : ∀ i, Fin (m i) → SpinTest N)
+    (hf' : ∀ i j y, f' i j y = f i j (Θ y)) (hg' : ∀ i j y, g' i j y = g i j (Θ y)) :
+    (∫ ω, fieldPolynomial c f ω * fieldPolynomial d g' ω ∂μ.toMeasure) =
+      ∫ ω, fieldPolynomial c f' ω * fieldPolynomial d g ω ∂μ.toMeasure := by
+  have hfg : Continuous fun ω => fieldPolynomial c f ω * fieldPolynomial d g' ω :=
+    (continuous_fieldPolynomial c f).mul (continuous_fieldPolynomial d g')
+  have hfg' : Continuous fun ω => fieldPolynomial c f' ω * fieldPolynomial d g ω :=
+    (continuous_fieldPolynomial c f').mul (continuous_fieldPolynomial d g)
+  refine tendsto_nhds_unique_of_eventuallyEq (tendsto_integral_fieldPolynomial_mul hl c f d g')
+    (tendsto_integral_fieldPolynomial_mul hl c f' d g) (.of_forall fun k => ?_)
+  dsimp only
+  rw [integral_smul_fluctuation ν (s k) v (R k) hfg,
+    integral_smul_fluctuation ν (s k) v (R k) hfg']
+  simp only [fieldPolynomial_smul]
+  exact integral_reflectedPolynomial_symm_at_scale hm v (R k) hΘ (hs _) _ f f' _ g g' hf' hg'
+
 /-- The reflection can be moved between the two factors without a support condition. -/
 theorem integral_reflectedPolynomial_symm
     (hm : MeasurePreserving (fun σ => σ ∘ θ) ν.toMeasure ν.toMeasure)
@@ -36,24 +84,8 @@ theorem integral_reflectedPolynomial_symm
     (d : J → ℝ) {m : J → ℕ} (g g' : ∀ i, Fin (m i) → SpinTest N)
     (hf' : ∀ i j y, f' i j y = f i j (Θ y)) (hg' : ∀ i j y, g' i j y = g i j (Θ y)) :
     (∫ ω, fieldPolynomial c f ω * fieldPolynomial d g' ω ∂μ.toMeasure) =
-      ∫ ω, fieldPolynomial c f' ω * fieldPolynomial d g ω ∂μ.toMeasure := by
-  refine tendsto_nhds_unique_of_eventuallyEq (tendsto_integral_fieldPolynomial_mul hl c f d g')
-    (tendsto_integral_fieldPolynomial_mul hl c f' d g) (.of_forall fun k => ?_)
-  have hfg : Continuous fun ω => fieldPolynomial c f ω * fieldPolynomial d g' ω :=
-    (continuous_fieldPolynomial c f).mul (continuous_fieldPolynomial d g')
-  have hfg' : Continuous fun ω => fieldPolynomial c f' ω * fieldPolynomial d g ω :=
-    (continuous_fieldPolynomial c f').mul (continuous_fieldPolynomial d g)
-  have hr := (continuous_fluctuation v (R k)).measurable.aemeasurable (μ := ν.toMeasure)
-  dsimp only
-  rw [ProbabilityMeasure.toMeasure_map,integral_map hr hfg.aestronglyMeasurable,
-    integral_map hr hfg'.aestronglyMeasurable]
-  have he := integral_map hm.aemeasurable
-    (hfg.comp (continuous_fluctuation v (R k))).aestronglyMeasurable
-  rw [hm.map_eq] at he
-  have hg (i j y) : g i j y = g' i j (Θ y) := by rw [hg',hΘ]
-  refine he.trans (integral_congr_ae (.of_forall fun σ => ?_))
-  exact congrArg₂ (· * ·) (fieldPolynomial_reflect v _ hΘ (hs _) c f f' hf' σ)
-    (fieldPolynomial_reflect v _ hΘ (hs _) d g' g hg σ)
+      ∫ ω, fieldPolynomial c f' ω * fieldPolynomial d g ω ∂μ.toMeasure :=
+  integral_reflectedPolynomial_symm_scaled hm hΘ hs (fieldLimit_one_smul hl) c f f' d g g' hf' hg'
 
 /-- Pair two finite lists of monomials with independent degrees. -/
 def sumTests {n : I → ℕ} {m : J → ℕ} (f : ∀ i, Fin (n i) → SpinTest N)
@@ -92,12 +124,13 @@ private theorem reflected_integral_sq_le {Ω : Type*} [MeasurableSpace Ω] {ρ :
     integral_const_mul,integral_const_mul,hs] at h
   linarith only [h]
 
-/-- Cauchy–Schwarz for the raw reflected moments of two finite polynomials. -/
-theorem integral_reflectedPolynomial_sq_le
+/-- Cauchy–Schwarz for the raw reflected moments of two finite polynomials,
+with arbitrary normalizations of the field. -/
+theorem integral_reflectedPolynomial_sq_le_scaled
     (hr : ReflectionPositive ν.toMeasure H θ)
     (hm : MeasurePreserving (fun σ => σ ∘ θ) ν.toMeasure ν.toMeasure)
     (hΘ : Function.Involutive Θ) (hs : ∀ (r : Scale) x, samplePoint r (θ x) = Θ (samplePoint r x))
-    (hl : HasFieldLimit atTop (fun k => ν.map (fluctuation v (R k))) μ)
+    (hl : HasFieldLimit atTop (fun k => ν.map (fun σ => s k • fluctuation v (R k) σ)) μ)
     (c : I → ℝ) {n : I → ℕ} (f f' : ∀ i, Fin (n i) → SpinTest N)
     (d : J → ℝ) {m : J → ℕ} (g g' : ∀ i, Fin (m i) → SpinTest N)
     (hf : ∀ i j, HasCompactSupport (⇑(f i j))) (hg : ∀ i j, HasCompactSupport (⇑(g i j)))
@@ -111,9 +144,9 @@ theorem integral_reflectedPolynomial_sq_le
   refine reflected_integral_sq_le (integrable_fieldPolynomial_mul hi c f c f')
     (integrable_fieldPolynomial_mul hi c f d g') (integrable_fieldPolynomial_mul hi c f' d g)
     (integrable_fieldPolynomial_mul hi d g d g')
-    (integral_reflectedPolynomial_symm hm hΘ hs hl c f f' d g g' hf' hg') ?_
+    (integral_reflectedPolynomial_symm_scaled hm hΘ hs hl c f f' d g g' hf' hg') ?_
   intro t
-  have hmom := integral_reflectedPolynomial_nonneg hr hΘ hs hl
+  have hmom := integral_reflectedPolynomial_nonneg_scaled hr hΘ hs hl
     (Sum.elim (fun i => t * c i) d) (sumTests f g) (sumTests f' g')
   have hcompact : ∀ i j, HasCompactSupport (⇑(sumTests f g i j)) := by
     rintro (i|i)
@@ -130,8 +163,47 @@ theorem integral_reflectedPolynomial_sq_le
     · exact hg' i
   simpa only [fieldPolynomial_sumTests] using hmom hcompact hh hmirror
 
+/-- Cauchy–Schwarz for the raw reflected moments of two finite polynomials. -/
+theorem integral_reflectedPolynomial_sq_le
+    (hr : ReflectionPositive ν.toMeasure H θ)
+    (hm : MeasurePreserving (fun σ => σ ∘ θ) ν.toMeasure ν.toMeasure)
+    (hΘ : Function.Involutive Θ) (hs : ∀ (r : Scale) x, samplePoint r (θ x) = Θ (samplePoint r x))
+    (hl : HasFieldLimit atTop (fun k => ν.map (fluctuation v (R k))) μ)
+    (c : I → ℝ) {n : I → ℕ} (f f' : ∀ i, Fin (n i) → SpinTest N)
+    (d : J → ℝ) {m : J → ℕ} (g g' : ∀ i, Fin (m i) → SpinTest N)
+    (hf : ∀ i j, HasCompactSupport (⇑(f i j))) (hg : ∀ i j, HasCompactSupport (⇑(g i j)))
+    (hF : ∀ᶠ k in atTop, ∀ i j x, x ∉ H → f i j (samplePoint (R k) x) = 0)
+    (hG : ∀ᶠ k in atTop, ∀ i j x, x ∉ H → g i j (samplePoint (R k) x) = 0)
+    (hf' : ∀ i j y, f' i j y = f i j (Θ y)) (hg' : ∀ i j y, g' i j y = g i j (Θ y)) :
+    (∫ ω, fieldPolynomial c f' ω * fieldPolynomial d g ω ∂μ.toMeasure) ^ 2 ≤
+      (∫ ω, fieldPolynomial c f ω * fieldPolynomial c f' ω ∂μ.toMeasure) *
+      (∫ ω, fieldPolynomial d g ω * fieldPolynomial d g' ω ∂μ.toMeasure) :=
+  integral_reflectedPolynomial_sq_le_scaled hr hm hΘ hs (fieldLimit_one_smul hl)
+    c f f' d g g' hf hg hF hG hf' hg'
+
 /-- A single reflected insertion with vanishing reflected square pairs to
 zero with a product of any number of tests on the original side. -/
+theorem integral_reflected_mul_prod_eq_zero_scaled {n : ℕ}
+    (hr : ReflectionPositive ν.toMeasure H θ)
+    (hm : MeasurePreserving (fun σ => σ ∘ θ) ν.toMeasure ν.toMeasure)
+    (hΘ : Function.Involutive Θ) (hs : ∀ (r : Scale) x, samplePoint r (θ x) = Θ (samplePoint r x))
+    (hl : HasFieldLimit atTop (fun k => ν.map (fun σ => s k • fluctuation v (R k) σ)) μ)
+    (f f' : SpinTest N) (g g' : Fin n → SpinTest N)
+    (hf : HasCompactSupport (⇑f)) (hg : ∀ j, HasCompactSupport (⇑(g j)))
+    (hF : ∀ᶠ k in atTop, ∀ x, x ∉ H → f (samplePoint (R k) x) = 0)
+    (hG : ∀ᶠ k in atTop, ∀ j x, x ∉ H → g j (samplePoint (R k) x) = 0)
+    (hf' : ∀ y, f' y = f (Θ y)) (hg' : ∀ j y, g' j y = g j (Θ y))
+    (h0 : (∫ ω, ω f * ω f' ∂μ.toMeasure) = 0) :
+    (∫ ω, ω f' * (∏ j, ω (g j)) ∂μ.toMeasure) = 0 := by
+  have h := integral_reflectedPolynomial_sq_le_scaled hr hm hΘ hs hl
+    (fun _ : Fin 1 => 1) (n := fun _ => 1) (fun _ _ => f) (fun _ _ => f')
+    (fun _ : Fin 1 => 1) (m := fun _ => n) (fun _ => g) (fun _ => g')
+    (fun _ _ => hf) (fun _ => hg) (hF.mono fun _ hk _ _ => hk)
+    (hG.mono fun _ hk _ => hk) (fun _ _ => hf') (fun _ => hg')
+  apply sq_eq_zero_iff.mp
+  refine le_antisymm ?_ (sq_nonneg _)
+  simpa only [fieldPolynomial,Fin.sum_univ_one,one_mul,Fin.prod_univ_one,h0,zero_mul] using h
+
 theorem integral_reflected_mul_prod_eq_zero {n : ℕ}
     (hr : ReflectionPositive ν.toMeasure H θ)
     (hm : MeasurePreserving (fun σ => σ ∘ θ) ν.toMeasure ν.toMeasure)
@@ -143,15 +215,9 @@ theorem integral_reflected_mul_prod_eq_zero {n : ℕ}
     (hG : ∀ᶠ k in atTop, ∀ j x, x ∉ H → g j (samplePoint (R k) x) = 0)
     (hf' : ∀ y, f' y = f (Θ y)) (hg' : ∀ j y, g' j y = g j (Θ y))
     (h0 : (∫ ω, ω f * ω f' ∂μ.toMeasure) = 0) :
-    (∫ ω, ω f' * (∏ j, ω (g j)) ∂μ.toMeasure) = 0 := by
-  have h := integral_reflectedPolynomial_sq_le hr hm hΘ hs hl
-    (fun _ : Fin 1 => 1) (n := fun _ => 1) (fun _ _ => f) (fun _ _ => f')
-    (fun _ : Fin 1 => 1) (m := fun _ => n) (fun _ => g) (fun _ => g')
-    (fun _ _ => hf) (fun _ => hg) (hF.mono fun _ hk _ _ => hk)
-    (hG.mono fun _ hk _ => hk) (fun _ _ => hf') (fun _ => hg')
-  apply sq_eq_zero_iff.mp
-  refine le_antisymm ?_ (sq_nonneg _)
-  simpa only [fieldPolynomial,Fin.sum_univ_one,one_mul,Fin.prod_univ_one,h0,zero_mul] using h
+    (∫ ω, ω f' * (∏ j, ω (g j)) ∂μ.toMeasure) = 0 :=
+  integral_reflected_mul_prod_eq_zero_scaled hr hm hΘ hs (fieldLimit_one_smul hl)
+    f f' g g' hf hg hF hG hf' hg' h0
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.OrderedPhase
 end

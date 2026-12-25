@@ -43,7 +43,7 @@ theorem IsNewtonField.unique (hμ : IsNewtonField A μ) (hρ : IsNewtonField A �
 theorem gaussianClusters_of_infrared (he : InfraredControl β ν) (hβ : 0 < β)
     (hr : IsReflectionPositiveState ν.toMeasure) : GaussianClusters ν := by
   intro R μ hR hl
-  have h : Wick.Realized μ := ⟨β,ν,R,he,hβ,hr,hR,hl⟩
+  have h : Wick.Realized μ := Wick.realized_of_limit he hβ hr hR hl
   exact h.isGaussian
 
 theorem CommonAmplitude.newtonField_of_infrared (h : CommonAmplitude ν A)

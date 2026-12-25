@@ -102,9 +102,10 @@ theorem integral_fluctuationProduct_sq (ν : ProbabilityMeasure (SpinConfigurati
   simp only [fluctuationProduct,mixedMoment_fluctuation,Fin.prod_univ_add,
     Fin.append_left,Fin.append_right,sq]
 
-theorem spatialCluster_limit {ι : Type} {l : Filter ι} [l.NeBot] {R : ι → Scale} {v : SpinSpace N}
-    (hr : IsReflectionPositiveState ν.toMeasure) (hR : Tendsto R l atTop)
-    (hl : HasFieldLimit l (fun j => ν.map (fluctuation v (R j))) μ)
+/-- The cluster estimate is homogeneous in the field, so every normalization is allowed. -/
+theorem spatialCluster_limit_scaled {ι : Type} {l : Filter ι} [l.NeBot] {R : ι → Scale} {s : ι → ℝ}
+    {v : SpinSpace N} (hr : IsReflectionPositiveState ν.toMeasure) (hR : Tendsto R l atTop)
+    (hl : HasFieldLimit l (fun j => ν.map (fun σ => s j • fluctuation v (R j) σ)) μ)
     (f : Fin n → SpinTest N) (g : Fin m → SpinTest N) {L : ℝ} (hL : 0 ≤ L)
     (hf : ∀ i x, f i x ≠ 0 → ‖x‖ ≤ L) (hg : ∀ j x, g j x ≠ 0 → ‖x‖ ≤ L)
     (u : Point 2) (hu : 8 * (L + 3) ≤ ‖u‖) :
@@ -117,8 +118,27 @@ theorem spatialCluster_limit {ι : Type} {l : Filter ι} [l.NeBot] {R : ι → S
     ((hl.2 _ f).2.2.mul (hl.2 _ g').2.2)).abs)
     (((hl.2 _ (Fin.append f f)).2.2.mul (hl.2 _ (Fin.append g' g')).2.2).sqrt.const_mul _) ?_
   filter_upwards [hR.eventually (eventually_ge_atTop (⟨1,zero_lt_one⟩ : Scale))] with j hj
-  simpa only [covariance_fluctuationProduct,integral_fluctuationProduct_sq] using
-    spatialCluster_at_scale hr v (R j) hj f g hL hf hg u hu
+  have h := spatialCluster_at_scale hr v (R j) hj f g hL hf hg u hu
+  simp only [covariance_fluctuationProduct,integral_fluctuationProduct_sq] at h
+  simp only [mixedMoment_smul_fluctuation]
+  have hl (X Y Z : ℝ) : s j ^ (n + m) * X - s j ^ n * Y * (s j ^ m * Z) =
+      s j ^ (n + m) * (X - Y * Z) := by ring
+  have hr' (X Y : ℝ) : s j ^ (n + n) * X * (s j ^ (m + m) * Y) =
+      (s j ^ (n + m)) ^ 2 * (X * Y) := by ring
+  rw [hl,abs_mul,hr',Real.sqrt_mul (sq_nonneg _),Real.sqrt_sq_eq_abs,mul_left_comm]
+  exact mul_le_mul_of_nonneg_left h (abs_nonneg _)
+
+theorem spatialCluster_limit {ι : Type} {l : Filter ι} [l.NeBot] {R : ι → Scale} {v : SpinSpace N}
+    (hr : IsReflectionPositiveState ν.toMeasure) (hR : Tendsto R l atTop)
+    (hl : HasFieldLimit l (fun j => ν.map (fluctuation v (R j))) μ)
+    (f : Fin n → SpinTest N) (g : Fin m → SpinTest N) {L : ℝ} (hL : 0 ≤ L)
+    (hf : ∀ i x, f i x ≠ 0 → ‖x‖ ≤ L) (hg : ∀ j x, g j x ≠ 0 → ‖x‖ ≤ L)
+    (u : Point 2) (hu : 8 * (L + 3) ≤ ‖u‖) :
+    let g' := fun j => spatialShift (-u) (g j)
+    |mixedMoment μ (Fin.append f g') - mixedMoment μ f * mixedMoment μ g'| ≤
+      600 * (L + 3) / ‖u‖ * Real.sqrt
+        (mixedMoment μ (Fin.append f f) * mixedMoment μ (Fin.append g' g')) :=
+  spatialCluster_limit_scaled hr hR (fieldLimit_one_smul hl) f g hL hf hg u hu
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.OrderedPhase
 end

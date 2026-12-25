@@ -2,6 +2,7 @@ module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Threshold.Result
 public import ONModel3D.StatisticalMechanics.Stiffness.Planar.Cumulant
+public import ONModel3D.StatisticalMechanics.Stiffness.Planar.Quadratic
 
 /-! Subquadratic growth of the susceptibility at every planar temperature with
 zero magnetization. Quadratic growth would force Wick factorization of the box
@@ -19,23 +20,6 @@ open QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian
 open scoped Topology
 
 variable {β : ℝ} {ν : ProbabilityMeasure (SpinConfiguration 2)}
-
-/-- One radius with a large ratio propagates inward to every smaller radius. -/
-theorem quadratic_of_not_tendsto {X : ℕ → ℝ} {K : ℝ} (hK : 0 < K) (hX : ∀ n, 0 ≤ X n)
-    (hs : ∀ n m : ℕ, 0 < n → n ≤ m → X m / (m : ℝ) ^ 2 ≤ K * (X n / (n : ℝ) ^ 2))
-    (h : ¬ Tendsto (fun n : ℕ => X n / (n : ℝ) ^ 2) atTop (𝓝 0)) :
-    ∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, 0 < n → c * (n : ℝ) ^ 2 ≤ X n := by
-  obtain ⟨ε, hε, hf⟩ : ∃ ε : ℝ, 0 < ε ∧ ∀ n : ℕ, ∃ m, n ≤ m ∧ ε ≤ X m / (m : ℝ) ^ 2 := by
-    by_contra! hn
-    refine h (Metric.tendsto_atTop.mpr fun ε hε => ?_)
-    obtain ⟨n, hn⟩ := hn ε hε
-    refine ⟨n, fun m hm => ?_⟩
-    rw [Real.dist_0_eq_abs, abs_of_nonneg (div_nonneg (hX m) (sq_nonneg _))]
-    exact hn m hm
-  refine ⟨ε / K, div_pos hε hK, fun n hn => ?_⟩
-  obtain ⟨m, hm, hl⟩ := hf n
-  rw [← le_div_iff₀ (pow_pos (Nat.cast_pos.mpr hn) 2), div_le_iff₀' hK]
-  exact hl.trans (hs n m hn hm)
 
 /-- A quadratic lower bound contradicts the records of a Wick field. -/
 theorem not_quadratic [IsBoundaryPhase β] (hν : IsFreeBoundaryState β ν) {c : ℝ} (hc : 0 < c)
@@ -87,16 +71,8 @@ theorem axial_decay (hb : 0 < β) (hm : spontaneousMagnetization 2 β = 0)
     (ht : IsTranslationInvariant ν) (hg : IsGibbsState β ν) (i : Fin 3) :
     Tendsto (fun t : ℕ => (t : ℝ) * spinTwoPoint ν (Pi.single i (t : ℤ))) atTop (𝓝 0) := by
   obtain ⟨hr, hs, hp⟩ := PhaseDiagram.Threshold.signed_input hb hm ht hg
-  have h := (susceptibility_subquadratic hb hm ht hg).const_mul pointDecayConstant
-  rw [mul_zero] at h
-  refine squeeze_zero' (Eventually.of_forall fun t =>
-    mul_nonneg (Nat.cast_nonneg t) (hp.twoPoint_nonneg _)) ?_ h
-  filter_upwards [eventually_gt_atTop 0] with t h₀
-  have hd := spinTwoPoint_decay hr hs hp.twoPoint_nonneg h₀ (x := Pi.single i (t : ℤ))
-    (by simpa using QFTInfra.LatticeMaximalCorrelation.coord_le_dist_zero (Pi.single i (t : ℤ)) i)
-  have hn : (0 : ℝ) < t := Nat.cast_pos.mpr h₀
-  refine (mul_le_mul_of_nonneg_left hd hn.le).trans_eq ?_
-  field_simp
+  exact axial_decay_of_subquadratic hr hs hp.twoPoint_nonneg
+    (susceptibility_subquadratic hb hm ht hg) i
 
 end QFTModel.ONModel3D.StatisticalMechanics.Stiffness
 end

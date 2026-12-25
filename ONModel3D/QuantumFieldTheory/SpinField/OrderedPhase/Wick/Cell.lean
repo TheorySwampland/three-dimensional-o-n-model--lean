@@ -79,8 +79,7 @@ theorem Realized.cellBound (h : Realized μ) (hij : i ≠ j) :
   let s := (Finset.univ.erase i).erase j
   let H (ω : Field N) := ∏ k ∈ s, ω (f k)
   have hH := h.data.integrable_finset_sq s f
-  obtain ⟨_,_,_,he,hβ,_,hR,hl⟩ := h
-  obtain ⟨D,hD,hd⟩ := exists_local_pair_bound he hβ hR hl
+  obtain ⟨D,hD,hd⟩ := local_pair_bound_of_moment h.data.integrable h.moment
   let B := Real.sqrt (∫ ω, (H ω)^2 ∂μ.toMeasure)
   have hb : 0 ≤ B := Real.sqrt_nonneg _
   refine ⟨D * B + 1,by positivity,fun x r M L hr hM hL u v hu hv hu' hv' => ?_⟩

@@ -32,15 +32,20 @@ theorem eventually_visit_ne_zero (hy : VisitBound (pointLog P)) :
   rw [pointLog, h] at hj
   simp at hj
 
-theorem eventually_visitLog_eq (hν : IsFreeBoundaryState β ν)
-    (hy : VisitBound (pointLog P)) :
-    ∀ᶠ j in atTop, visitLog ν P j = pointLog P j - dyadicLog (boxSum ν) j + 3 * j := by
-  filter_upwards [eventually_visit_ne_zero hy] with j hj
+theorem visitLog_eq_point (hν : IsFreeBoundaryState β ν) {j : ℕ}
+    (hj : P (Pi.single 0 (↑(2^j : ℕ) : ℤ)) ≠ 0) :
+    visitLog ν P j = pointLog P j - dyadicLog (boxSum ν) j + 3 * j := by
   have hx := boxSum_pos hν (2 ^ j)
   rw [visitLog, Real.logb_div hj (div_pos hx (by positivity)).ne',
     Real.logb_div hx.ne' (by positivity), logb_two_pow, pointLog, dyadicLog]
   push_cast
   ring
+
+theorem eventually_visitLog_eq (hν : IsFreeBoundaryState β ν)
+    (hy : VisitBound (pointLog P)) :
+    ∀ᶠ j in atTop, visitLog ν P j = pointLog P j - dyadicLog (boxSum ν) j + 3 * j := by
+  filter_upwards [eventually_visit_ne_zero hy] with j hj
+  exact visitLog_eq_point hν hj
 
 theorem eventually_axialLog_eq (hν : IsFreeBoundaryState β ν)
     (hy : VisitBound (pointLog P)) :

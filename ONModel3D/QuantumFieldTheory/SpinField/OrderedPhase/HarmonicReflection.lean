@@ -58,15 +58,17 @@ theorem integral_reflected_laplace_zero (f : RealTest) (hf : HasCompactSupport (
         negativeLaplace_zero_of_nonpos i f hF _ hflip,mul_zero]
   simp only [he,integral_zero,mul_zero]
 
-include hr hl hA in
-theorem integral_reflected_laplace_mul_prod_zero (f : RealTest) (g : Fin n → SpinTest N)
+include hr hA in
+theorem integral_reflected_laplace_mul_prod_zero_scaled {s : ℕ → ℝ}
+    (hl : HasFieldLimit atTop (fun k => ν.map (fun σ => s k • fluctuation v (R k) σ)) μ)
+    (f : RealTest) (g : Fin n → SpinTest N)
     (hf : HasCompactSupport (⇑f)) (hg : ∀ j, HasCompactSupport (⇑(g j)))
     (hF : ∀ x : Point 2, x i ≤ 0 → f x = 0)
     (hG : ∀ j (x : Point 2), x i ≤ 0 → g j x = 0) :
     (∫ ω, ω (directionTest b (negativeLaplace (scalarFlip i f))) *
       (∏ j, ω (g j)) ∂μ.toMeasure) = 0 := by
   have hc : HasCubicSymmetry ν := hr.cubic
-  refine integral_reflected_mul_prod_eq_zero (hr.axis i 0) (hc.axis hr.stationary i 0)
+  refine integral_reflected_mul_prod_eq_zero_scaled (hr.axis i 0) (hc.axis hr.stationary i 0)
     (planeFlip_involutive i) (fun r => samplePoint_axisReflection r i) hl
     (directionTest b (negativeLaplace f)) _ g (fun j => vectorFlip i (g j))
     (hasCompactSupport_directionTest b (hasCompactSupport_negativeLaplace hf)) hg
@@ -78,8 +80,11 @@ theorem integral_reflected_laplace_mul_prod_zero (f : RealTest) (g : Fin n → S
   · intro y
     rw [← scalarFlip_negativeLaplace,← vectorFlip_directionTest,vectorFlip_apply]
 
-include hr hl hA in
-theorem integral_laplace_mul_prod_zero (f : RealTest) (g : Fin n → SpinTest N)
+include hr hA in
+/-- A one-sided Laplace insertion vanishes for a limit in arbitrary normalizations. -/
+theorem integral_laplace_mul_prod_zero_scaled {s : ℕ → ℝ}
+    (hl : HasFieldLimit atTop (fun k => ν.map (fun σ => s k • fluctuation v (R k) σ)) μ)
+    (f : RealTest) (g : Fin n → SpinTest N)
     (hf : HasCompactSupport (⇑f)) (hg : ∀ j, HasCompactSupport (⇑(g j)))
     (hF : ∀ x : Point 2, 0 ≤ x i → f x = 0)
     (hG : ∀ j (x : Point 2), x i ≤ 0 → g j x = 0) :
@@ -88,8 +93,27 @@ theorem integral_laplace_mul_prod_zero (f : RealTest) (g : Fin n → SpinTest N)
   have hflip (x : Point 2) (hx : x i ≤ 0) : scalarFlip i f x = 0 :=
     hF (planeFlip i x) (by simpa [planeFlip_apply] using hx)
   simpa only [scalarFlip_involutive i f] using
-    integral_reflected_laplace_mul_prod_zero hr hl i b A hA (scalarFlip i f) g
+    integral_reflected_laplace_mul_prod_zero_scaled hr i b A hA hl (scalarFlip i f) g
       (hasCompactSupport_scalarFlip i hf) hg hflip hG
+
+include hr hl hA in
+theorem integral_reflected_laplace_mul_prod_zero (f : RealTest) (g : Fin n → SpinTest N)
+    (hf : HasCompactSupport (⇑f)) (hg : ∀ j, HasCompactSupport (⇑(g j)))
+    (hF : ∀ x : Point 2, x i ≤ 0 → f x = 0)
+    (hG : ∀ j (x : Point 2), x i ≤ 0 → g j x = 0) :
+    (∫ ω, ω (directionTest b (negativeLaplace (scalarFlip i f))) *
+      (∏ j, ω (g j)) ∂μ.toMeasure) = 0 :=
+  integral_reflected_laplace_mul_prod_zero_scaled hr i b A hA (fieldLimit_one_smul hl) f g hf hg
+    hF hG
+
+include hr hl hA in
+theorem integral_laplace_mul_prod_zero (f : RealTest) (g : Fin n → SpinTest N)
+    (hf : HasCompactSupport (⇑f)) (hg : ∀ j, HasCompactSupport (⇑(g j)))
+    (hF : ∀ x : Point 2, 0 ≤ x i → f x = 0)
+    (hG : ∀ j (x : Point 2), x i ≤ 0 → g j x = 0) :
+    (∫ ω, ω (directionTest b (negativeLaplace f)) *
+      (∏ j, ω (g j)) ∂μ.toMeasure) = 0 :=
+  integral_laplace_mul_prod_zero_scaled hr i b A hA (fieldLimit_one_smul hl) f g hf hg hF hG
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.OrderedPhase
 end

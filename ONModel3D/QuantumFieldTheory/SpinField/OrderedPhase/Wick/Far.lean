@@ -2,8 +2,6 @@ module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.OrderedPhase.Wick.Remainder
 public import ONModel3D.QuantumFieldTheory.SpinField.OrderedPhase.Wick.Separated
-import ONModel3D.QuantumFieldTheory.SpinField.OrderedPhase.ClusterLimit
-import ONModel3D.QuantumFieldTheory.SpinField.OrderedPhase.TransverseLower
 
 /-! A single translated slot clusters against the remaining slots of
 its block. Its mean vanishes, so the full moment and every pairing
@@ -25,11 +23,10 @@ theorem Realized.tendsto_block_update (h : Realized μ) (s : Finset (Fin n))
     Tendsto (fun u : Point 2 =>
       blockMoment μ s (Function.update f i (spatialShift (-u) (f i))))
       (cocompact (Point 2)) (𝓝 0) := by
-  obtain ⟨_,_,_,he,hβ,hr,hR,hl⟩ := h
-  have ht := spatial_cluster he hβ rfl hr hR hl (subword (s.erase i) f).test
+  have ht := h.cluster (subword (s.erase i) f).test
     (fun _ : Fin 1 => f i) (fun _ => hf _) (fun _ => hf i)
   have hz : mixedMoment μ (fun _ : Fin 1 => f i) = 0 := by
-    simpa only [mixedMoment,Fin.prod_univ_one] using integral_subseq_zero he.stationary rfl hl (f i)
+    simpa only [mixedMoment,Fin.prod_univ_one] using h.centered (f i)
   rw [hz,mul_zero] at ht
   refine ht.congr fun u => ?_
   apply integral_congr_ae

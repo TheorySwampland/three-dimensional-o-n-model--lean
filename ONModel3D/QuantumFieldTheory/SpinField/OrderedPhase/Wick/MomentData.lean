@@ -13,7 +13,7 @@ degree, with all tests on the strict positive side for positivity. -/
 noncomputable section
 namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.OrderedPhase.Wick
 
-open Filter MeasureTheory
+open Filter MeasureTheory QFTInfra.Foundation
 open Critical (HasCubicSymmetry)
 open QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram
 open QFTInfra.LatticeMaximalCorrelation
@@ -59,14 +59,18 @@ private theorem mirror_sample (w : Normal) (r : Scale) (x : Site) :
     samplePoint r (w.mirror.site x) = w.mirror.reflect (samplePoint r x) := by
   rw [samplePoint_eq_latticePoint,samplePoint_eq_latticePoint,w.mirror.reflect_grid]
 
-theorem momentData_of_limit (he : InfraredControl β ν) (hβ : 0 < β)
-    (hr : IsReflectionPositiveState ν.toMeasure) (hR : Tendsto R atTop atTop)
-    (hl : HasFieldLimit atTop (fun n => ν.map (fluctuation (magnetization ν) (R n))) μ) :
+/-- Reflection symmetry and positivity do not depend on the normalization of the
+lattice field. Continuity and translation invariance are kept as hypotheses. -/
+theorem momentData_of_scaled {s : ℕ → ℝ} {v : SpinSpace N}
+    (hr : IsReflectionPositiveState ν.toMeasure)
+    (hl : HasFieldLimit atTop (fun n => ν.map (fun σ => s n • fluctuation v (R n) σ)) μ)
+    (hc : ∀ n, Continuous (fun f : Fin n → SpinTest N => mixedMoment μ f))
+    (ht : ∀ (x : Point 2) {n : ℕ} (f : Fin n → SpinTest N),
+      mixedMoment μ (fun i => spatialShift x (f i)) = mixedMoment μ f) :
     MomentData μ := by
-  refine ⟨fun n f => (hl.2 n f).1,continuous_mixedMoment he hβ hR hl,
-    fun x _ f => mixedMoment_spatialShift he hβ rfl hR hl x f,?_,?_⟩
+  refine ⟨fun n f => (hl.2 n f).1,hc,ht,?_,?_⟩
   · intro w a b
-    have h := integral_reflectedPolynomial_symm (mirror_properties hr w).1
+    have h := integral_reflectedPolynomial_symm_scaled (mirror_properties hr w).1
       w.mirror.reflect_involutive (mirror_sample w) hl
       (fun _ : Fin 1 => 1) (n := fun _ => a.n) (fun _ => a.test) (fun _ => (a.flip w).test)
       (fun _ : Fin 1 => 1) (m := fun _ => b.n) (fun _ => b.test) (fun _ => (b.flip w).test)
@@ -79,7 +83,7 @@ theorem momentData_of_limit (he : InfraredControl β ν) (hβ : 0 < β)
       apply (ha i).2
       rw [← w.mirror_level,samplePoint_eq_latticePoint,w.mirror.level_grid]
       exact mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.mpr (R k).property.le) (by exact_mod_cast hh)
-    have hp := integral_reflectedPolynomial_nonneg (mirror_properties hr w).2
+    have hp := integral_reflectedPolynomial_nonneg_scaled (mirror_properties hr w).2
       w.mirror.reflect_involutive (mirror_sample w) hl c (n := fun i => (a i).n)
       (fun i => (a i).test) (fun i => ((a i).flip w).test) (fun i => (ha i).1)
       (.of_forall hside) (fun i => (a i).flip_apply w)
@@ -87,6 +91,13 @@ theorem momentData_of_limit (he : InfraredControl β ν) (hβ : 0 < β)
       c (n := fun i => (a i).n) (fun i => (a i).test)
       c (m := fun i => (a i).n) (fun i => ((a i).flip w).test)
     simpa only [wordPair_eq,Word.flip] using hp.trans_eq hsum
+
+theorem momentData_of_limit (he : InfraredControl β ν) (hβ : 0 < β)
+    (hr : IsReflectionPositiveState ν.toMeasure) (hR : Tendsto R atTop atTop)
+    (hl : HasFieldLimit atTop (fun n => ν.map (fluctuation (magnetization ν) (R n))) μ) :
+    MomentData μ :=
+  momentData_of_scaled hr (fieldLimit_one_smul hl) (continuous_mixedMoment he hβ hR hl)
+    (fun x _ f => mixedMoment_spatialShift he hβ rfl hR hl x f)
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.OrderedPhase.Wick
 end

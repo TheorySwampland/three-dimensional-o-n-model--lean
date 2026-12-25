@@ -1,7 +1,7 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Threshold.State
-public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole.Reflection.Scalar
+public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole.Reflection.Complex
 import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Threshold.Axis
 
 /-!
@@ -39,40 +39,11 @@ theorem realPair_comm (ν : ProbabilityMeasure (SpinConfiguration 2))
   simp only [Complex.mul_re, Complex.conj_re, Complex.conj_im, mul_neg, sub_neg_eq_add]
   rw [mul_comm (F σ).re, mul_comm (F σ).im]
 
-private theorem realPair_split (ν : ProbabilityMeasure (SpinConfiguration 2))
-    (hF : Continuous F) (hG : Continuous G) :
-    realPair ν F G = (∫ σ, (F σ).re * (G σ).re ∂ν.toMeasure) +
-      ∫ σ, (F σ).im * (G σ).im ∂ν.toMeasure := by
-  have hr := (Complex.continuous_re.comp hF).mul (Complex.continuous_re.comp hG)
-  have hi := (Complex.continuous_im.comp hF).mul (Complex.continuous_im.comp hG)
-  simp only [realPair, Complex.mul_re, Complex.conj_re, Complex.conj_im, mul_neg, sub_neg_eq_add]
-  exact integral_add (hr.integrable_of_hasCompactSupport (.of_compactSpace _))
-    (hi.integrable_of_hasCompactSupport (.of_compactSpace _))
-
-private theorem mirror_continuous (hF : Continuous F) (i : Fin 3) (k : ℤ) :
-    Continuous (fun σ : SpinConfiguration 2 => F (σ ∘ (Normal.axis i).mirror k)) :=
-  hF.comp (continuous_pi fun x => continuous_apply ((Normal.axis i).mirror k x))
-
-private theorem parts_local (ν : ProbabilityMeasure (SpinConfiguration 2)) (hF : Continuous F)
-    (hFl : ∀ σ τ, Set.EqOn σ τ A → F σ = F τ) :
-    IsLocalL2 ν.toMeasure A (fun σ => (F σ).re) ∧
-      IsLocalL2 ν.toMeasure A (fun σ => (F σ).im) := by
-  have hr := Complex.continuous_re.comp hF
-  have hi := Complex.continuous_im.comp hF
-  exact ⟨⟨hr.measurable, hr.memLp_of_hasCompactSupport (.of_compactSpace _),
-    fun σ τ h => congrArg Complex.re (hFl σ τ h)⟩,
-    ⟨hi.measurable, hi.memLp_of_hasCompactSupport (.of_compactSpace _),
-      fun σ τ h => congrArg Complex.im (hFl σ τ h)⟩⟩
-
 private theorem mirrorPair_nonneg (hν : IsFreeBoundaryState β ν) (i : Fin 3)
     (hA : A.Finite) (hAs : A ⊆ {x | 2 * x i ≤ k} ∨ A ⊆ {x | k ≤ 2 * x i})
     (hF : Continuous F) (hFl : ∀ σ τ, Set.EqOn σ τ A → F σ = F τ) :
-    0 ≤ mirrorPair ν i k F := by
-  obtain ⟨hr, hi⟩ := parts_local ν hF hFl
-  have hp := (Threshold.reflected hν).1
-  rw [mirrorPair, realPair_split ν hF (mirror_continuous hF i k)]
-  exact add_nonneg (Reflection.scalar_nonneg hp (Normal.axis i) hA hAs hr)
-    (Reflection.scalar_nonneg hp (Normal.axis i) hA hAs hi)
+    0 ≤ mirrorPair ν i k F :=
+  Reflection.complex_nonneg (Threshold.reflected hν).1 (Normal.axis i) hA hAs hF hFl
 
 theorem mirrorPair_nonneg_left (hν : IsFreeBoundaryState β ν) (i : Fin 3)
     (hA : A.Finite) (hAs : A ⊆ {x | 2 * x i ≤ k}) (hF : Continuous F)
@@ -92,21 +63,9 @@ theorem reflection_sq_le (hν : IsFreeBoundaryState β ν) (i : Fin 3) {k j : �
     (hB : B.Finite) (hBs : B ⊆ {x | j ≤ 2 * x i})
     (hF : Continuous F) (hFl : ∀ σ τ, Set.EqOn σ τ A → F σ = F τ)
     (hG : Continuous G) (hGl : ∀ σ τ, Set.EqOn σ τ B → G σ = G τ) :
-    realPair ν F G ^ 2 ≤ mirrorPair ν i k F * mirrorPair ν i j G := by
-  obtain ⟨hrF, hiF⟩ := parts_local ν hF hFl
-  obtain ⟨hrG, hiG⟩ := parts_local ν hG hGl
-  have hp := (Threshold.reflected hν).1
-  let n := Normal.axis i
-  rw [realPair_split ν hF hG, mirrorPair, mirrorPair,
-    realPair_split ν hF (mirror_continuous hF i k),
-    realPair_split ν hG (mirror_continuous hG i j)]
-  exact Reflection.add_sq_le
-    (Reflection.scalar_nonneg hp n hA (.inl hAs) hrF)
-    (Reflection.scalar_nonneg hp n hB (.inr hBs) hrG)
-    (Reflection.scalar_nonneg hp n hA (.inl hAs) hiF)
-    (Reflection.scalar_nonneg hp n hB (.inr hBs) hiG)
-    (Reflection.scalar_sq_le hp n hk hA hAs hB hBs hrF hrG)
-    (Reflection.scalar_sq_le hp n hk hA hAs hB hBs hiF hiG)
+    realPair ν F G ^ 2 ≤ mirrorPair ν i k F * mirrorPair ν i j G :=
+  Reflection.complex_sq_le (Threshold.reflected hν).1 (Normal.axis i) hk hA hAs hB hBs
+    hF hFl hG hGl
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole
 end

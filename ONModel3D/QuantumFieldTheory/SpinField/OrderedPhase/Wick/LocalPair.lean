@@ -35,32 +35,32 @@ theorem abs_integral_mul_le_sqrt {X : Type*} [MeasurableSpace X] {ρ : Measure X
 variable {N : ℕ+} {β : ℝ} {ν : ProbabilityMeasure (SpinConfiguration N)}
   {R : ℕ → Scale} {μ : FieldLaw N}
 
-theorem exists_local_pair_bound (he : InfraredControl β ν) (hβ : 0 < β)
-    (hR : Tendsto R atTop atTop)
-    (hl : HasFieldLimit atTop (fun n => ν.map (fluctuation (magnetization ν) (R n))) μ) :
+theorem local_pair_bound_of_moment (hi : ∀ (n : ℕ) (f : Fin n → SpinTest N),
+      Integrable (fun ω : Field N => ∏ i, ω (f i)) μ.toMeasure) (hm : HasLocalMoment μ) :
     ∃ D : ℝ, 0 < D ∧ ∀ (H : Field N → ℝ), Integrable (fun ω => (H ω)^2) μ.toMeasure →
       ∀ (x : Point 2) (r M L : ℝ), 0 < r → 0 ≤ M → 0 ≤ L → ∀ f g : SpinTest N,
       (∀ y, ‖f y‖ ≤ M) → (∀ y, ‖g y‖ ≤ L) → (∀ y, r < ‖y-x‖ → f y = 0) →
       (∀ y, r < ‖y-x‖ → g y = 0) →
       |∫ ω, ω f * ω g * H ω ∂μ.toMeasure| ≤
         D * r^5 * M * L * Real.sqrt (∫ ω, (H ω)^2 ∂μ.toMeasure) := by
-  obtain ⟨C,hC,hbound⟩ := exists_local_even_bound he hβ hR hl 2
+  obtain ⟨C,hC,hbound⟩ := hm 2
   refine ⟨Real.sqrt C,Real.sqrt_pos.mpr hC,?_⟩
   intro H hH x r M L hr hM hL f g hf hg hsf hsg
-  have hi (u : SpinTest N) : Integrable (fun ω : Field N => ((ω u)^2)^2) μ.toMeasure := by
+  have hs₂ (u : SpinTest N) : Integrable (fun ω : Field N => ((ω u)^2)^2) μ.toMeasure := by
     simpa only [Finset.prod_const,Finset.card_univ,Fintype.card_fin,← pow_mul] using
-      (hl.2 (2*2) (fun _ => u)).1
+      hi (2*2) (fun _ => u)
   have hb (u : SpinTest N) {A : ℝ} (hA : 0 ≤ A) (hu : ∀ y, ‖u y‖ ≤ A)
       (hs : ∀ y, r < ‖y-x‖ → u y = 0) :
       Real.sqrt (∫ ω, ((ω u)^2)^2 ∂μ.toMeasure) ≤ Real.sqrt C * (r^5 * A^2) := by
     have hu' := hbound x r A hr hA u hu hs
     simp only [pow_mul] at hu'
-    exact (Real.sqrt_le_sqrt hu').trans_eq (by rw [Real.sqrt_mul hC.le,Real.sqrt_sq (by positivity)])
+    exact (Real.sqrt_le_sqrt hu').trans_eq
+      (by rw [Real.sqrt_mul hC.le,Real.sqrt_sq (by positivity)])
   have hfg : Integrable (fun ω : Field N => (ω f * ω g)^2) μ.toMeasure := by
-    simpa [Fin.prod_univ_succ,sq,mul_assoc] using (hl.2 4 ![f,g,f,g]).1
+    simpa [Fin.prod_univ_succ,sq,mul_assoc] using hi 4 ![f,g,f,g]
   have hp : (∫ ω, (ω f * ω g)^2 ∂μ.toMeasure) ≤ C * (r^5 * M * L)^2 := by
     simp only [mul_pow]
-    refine (le_abs_self _).trans ((abs_integral_mul_le_sqrt (hi f) (hi g)).trans ?_)
+    refine (le_abs_self _).trans ((abs_integral_mul_le_sqrt (hs₂ f) (hs₂ g)).trans ?_)
     refine (mul_le_mul (hb f hM hf hsf) (hb g hL hg hsg) (Real.sqrt_nonneg _)
       (by positivity)).trans_eq ?_
     rw [mul_mul_mul_comm,← sq,Real.sq_sqrt hC.le]
@@ -71,21 +71,31 @@ theorem exists_local_pair_bound (he : InfraredControl β ν) (hβ : 0 < β)
   rw [Real.sqrt_mul hC.le,Real.sqrt_sq (by positivity)]
   ring
 
-theorem exists_local_single_bound (he : InfraredControl β ν) (hβ : 0 < β)
+
+theorem exists_local_pair_bound (he : InfraredControl β ν) (hβ : 0 < β)
     (hR : Tendsto R atTop atTop)
     (hl : HasFieldLimit atTop (fun n => ν.map (fluctuation (magnetization ν) (R n))) μ) :
+    ∃ D : ℝ, 0 < D ∧ ∀ (H : Field N → ℝ), Integrable (fun ω => (H ω)^2) μ.toMeasure →
+      ∀ (x : Point 2) (r M L : ℝ), 0 < r → 0 ≤ M → 0 ≤ L → ∀ f g : SpinTest N,
+      (∀ y, ‖f y‖ ≤ M) → (∀ y, ‖g y‖ ≤ L) → (∀ y, r < ‖y-x‖ → f y = 0) →
+      (∀ y, r < ‖y-x‖ → g y = 0) →
+      |∫ ω, ω f * ω g * H ω ∂μ.toMeasure| ≤
+        D * r^5 * M * L * Real.sqrt (∫ ω, (H ω)^2 ∂μ.toMeasure) :=
+  local_pair_bound_of_moment (fun n f => (hl.2 n f).1) (exists_local_even_bound he hβ hR hl)
+theorem local_single_bound_of_moment (hi : ∀ (n : ℕ) (f : Fin n → SpinTest N),
+      Integrable (fun ω : Field N => ∏ i, ω (f i)) μ.toMeasure) (hm : HasLocalMoment μ) :
     ∃ D : ℝ, 0 < D ∧ ∀ (H : Field N → ℝ), Integrable (fun ω => (H ω)^2) μ.toMeasure →
       ∀ (x : Point 2) (r M : ℝ), 0 < r → r ≤ 1 → 0 ≤ M → ∀ f : SpinTest N,
       (∀ y, ‖f y‖ ≤ M) → (∀ y, r < ‖y-x‖ → f y = 0) →
       |∫ ω, ω f * H ω ∂μ.toMeasure| ≤
         D * r^2 * M * Real.sqrt (∫ ω, (H ω)^2 ∂μ.toMeasure) := by
-  obtain ⟨C,hC,hbound⟩ := exists_local_even_bound he hβ hR hl 1
+  obtain ⟨C,hC,hbound⟩ := hm 1
   refine ⟨Real.sqrt C,Real.sqrt_pos.mpr hC,?_⟩
   intro H hH x r M hr hr₁ hM f hf hsf
-  have hi : Integrable (fun ω : Field N => (ω f)^2) μ.toMeasure := by
+  have hs₂ : Integrable (fun ω : Field N => (ω f)^2) μ.toMeasure := by
     simpa only [Finset.prod_const,Finset.card_univ,Fintype.card_fin] using
-      (hl.2 2 (fun _ => f)).1
-  refine (abs_integral_mul_le_sqrt hi hH).trans (mul_le_mul_of_nonneg_right ?_
+      hi 2 (fun _ => f)
+  refine (abs_integral_mul_le_sqrt hs₂ hH).trans (mul_le_mul_of_nonneg_right ?_
     (Real.sqrt_nonneg _))
   have hb := hbound x r M hr hM f hf hsf
   rw [Nat.mul_one,pow_one] at hb
@@ -95,5 +105,15 @@ theorem exists_local_single_bound (he : InfraredControl β ν) (hβ : 0 < β)
   refine (Real.sqrt_le_sqrt (hb.trans (mul_le_mul_of_nonneg_left hs hC.le))).trans_eq ?_
   rw [Real.sqrt_mul hC.le,Real.sqrt_sq (by positivity),mul_assoc]
 
+
+theorem exists_local_single_bound (he : InfraredControl β ν) (hβ : 0 < β)
+    (hR : Tendsto R atTop atTop)
+    (hl : HasFieldLimit atTop (fun n => ν.map (fluctuation (magnetization ν) (R n))) μ) :
+    ∃ D : ℝ, 0 < D ∧ ∀ (H : Field N → ℝ), Integrable (fun ω => (H ω)^2) μ.toMeasure →
+      ∀ (x : Point 2) (r M : ℝ), 0 < r → r ≤ 1 → 0 ≤ M → ∀ f : SpinTest N,
+      (∀ y, ‖f y‖ ≤ M) → (∀ y, r < ‖y-x‖ → f y = 0) →
+      |∫ ω, ω f * H ω ∂μ.toMeasure| ≤
+        D * r^2 * M * Real.sqrt (∫ ω, (H ω)^2 ∂μ.toMeasure) :=
+  local_single_bound_of_moment (fun n f => (hl.2 n f).1) (exists_local_even_bound he hβ hR hl)
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.OrderedPhase.Wick
 end

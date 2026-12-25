@@ -150,6 +150,61 @@ theorem integral_reflectedPolynomial_nonneg_at_scale
   refine Finset.sum_congr rfl fun i _ => congrArg (c i * ·) (Finset.prod_congr rfl fun j _ => ?_)
   exact fluctuation_reflect v r hΘ hs _ _ (hg i j) σ
 
+/-- A factor on the field only changes the coefficients of a polynomial. -/
+theorem fieldPolynomial_smul (t : ℝ) (c : I → ℝ) {n : I → ℕ} (f : ∀ i, Fin (n i) → SpinTest N)
+    (ω : Field N) :
+    fieldPolynomial c f (t • ω) = fieldPolynomial (fun i => c i * t ^ n i) f ω := by
+  refine Finset.sum_congr rfl fun i _ => ?_
+  simp only [smul_apply,smul_eq_mul,Finset.prod_mul_distrib,Finset.prod_const,Finset.card_univ,
+    Fintype.card_fin,mul_assoc]
+
+theorem continuous_smul_fluctuation (t : ℝ) (v : SpinSpace N) (r : Scale) :
+    Continuous (fun σ => t • fluctuation v r σ) :=
+  (continuous_const_smul t).comp (continuous_fluctuation v r)
+
+theorem integral_smul_fluctuation (ν : ProbabilityMeasure (SpinConfiguration N)) (t : ℝ)
+    (v : SpinSpace N) (r : Scale) {P : Field N → ℝ} (hP : Continuous P) :
+    (∫ ω, P ω ∂(ν.map (fun σ => t • fluctuation v r σ)).toMeasure) =
+      ∫ ω, P (t • ω) ∂(ν.map (fluctuation v r)).toMeasure := by
+  have hc : Continuous fun ω : Field N => P (t • ω) := hP.comp (continuous_const_smul t)
+  rw [ProbabilityMeasure.toMeasure_map,ProbabilityMeasure.toMeasure_map,
+    integral_map (continuous_smul_fluctuation t v r).measurable.aemeasurable
+      hP.aestronglyMeasurable,
+    integral_map (continuous_fluctuation v r).measurable.aemeasurable hc.aestronglyMeasurable]
+
+theorem mixedMoment_smul_fluctuation (ν : ProbabilityMeasure (SpinConfiguration N)) (t : ℝ)
+    (v : SpinSpace N) (r : Scale) {n : ℕ} (f : Fin n → SpinTest N) :
+    mixedMoment (ν.map (fun σ => t • fluctuation v r σ)) f =
+      t ^ n * mixedMoment (ν.map (fluctuation v r)) f := by
+  rw [mixedMoment,integral_smul_fluctuation ν t v r (continuous_product f),mixedMoment,
+    ← integral_const_mul]
+  simp only [smul_apply,smul_eq_mul,Finset.prod_mul_distrib,Finset.prod_const,Finset.card_univ,
+    Fintype.card_fin]
+
+/-- The unscaled field is the case of the constant factor one. -/
+theorem fieldLimit_one_smul {ι : Type} {l : Filter ι} {R : ι → Scale} {v : SpinSpace N}
+    (hl : HasFieldLimit l (fun k => ν.map (fluctuation v (R k))) μ) :
+    HasFieldLimit l (fun k => ν.map (fun σ => (1 : ℝ) • fluctuation v (R k) σ)) μ := by
+  simpa only [one_smul] using hl
+
+/-- Reflection positivity for a limit in arbitrary normalizations of the field. -/
+theorem integral_reflectedPolynomial_nonneg_scaled {v : SpinSpace N} {R : ℕ → Scale} {s : ℕ → ℝ}
+    (hr : ReflectionPositive ν.toMeasure H θ) (hΘ : Function.Involutive Θ)
+    (hs : ∀ (r : Scale) x, samplePoint r (θ x) = Θ (samplePoint r x))
+    (hl : HasFieldLimit atTop (fun k => ν.map (fun σ => s k • fluctuation v (R k) σ)) μ)
+    (c : I → ℝ) {n : I → ℕ} (f g : ∀ i, Fin (n i) → SpinTest N)
+    (hf : ∀ i j, HasCompactSupport (⇑(f i j)))
+    (hH : ∀ᶠ k in atTop, ∀ i j x, x ∉ H → f i j (samplePoint (R k) x) = 0)
+    (hg : ∀ i j y, g i j y = f i j (Θ y)) :
+    0 ≤ ∫ ω, fieldPolynomial c f ω * fieldPolynomial c g ω ∂μ.toMeasure := by
+  apply ge_of_tendsto (tendsto_integral_fieldPolynomial_mul hl c f c g)
+  have hc : Continuous fun ω => fieldPolynomial c f ω * fieldPolynomial c g ω :=
+    (continuous_fieldPolynomial c f).mul (continuous_fieldPolynomial c g)
+  filter_upwards [hH] with k hk
+  rw [integral_smul_fluctuation ν (s k) v (R k) hc]
+  simp only [fieldPolynomial_smul]
+  exact integral_reflectedPolynomial_nonneg_at_scale hr v (R k) hΘ (hs _) _ f g hf hk hg
+
 /-- Reflection positivity survives any mixed-moment limit. Only the eventual
 one-sided support of the sampled tests is needed along the sequence. -/
 theorem integral_reflectedPolynomial_nonneg {v : SpinSpace N} {R : ℕ → Scale}
@@ -160,10 +215,8 @@ theorem integral_reflectedPolynomial_nonneg {v : SpinSpace N} {R : ℕ → Scale
     (hf : ∀ i j, HasCompactSupport (⇑(f i j)))
     (hH : ∀ᶠ k in atTop, ∀ i j x, x ∉ H → f i j (samplePoint (R k) x) = 0)
     (hg : ∀ i j y, g i j y = f i j (Θ y)) :
-    0 ≤ ∫ ω, fieldPolynomial c f ω * fieldPolynomial c g ω ∂μ.toMeasure := by
-  apply ge_of_tendsto (tendsto_integral_fieldPolynomial_mul hl c f c g)
-  filter_upwards [hH] with k hk
-  exact integral_reflectedPolynomial_nonneg_at_scale hr v (R k) hΘ (hs _) c f g hf hk hg
+    0 ≤ ∫ ω, fieldPolynomial c f ω * fieldPolynomial c g ω ∂μ.toMeasure :=
+  integral_reflectedPolynomial_nonneg_scaled hr hΘ hs (fieldLimit_one_smul hl) c f g hf hH hg
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.OrderedPhase
 end
