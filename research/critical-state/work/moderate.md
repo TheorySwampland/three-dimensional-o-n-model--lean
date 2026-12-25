@@ -118,9 +118,9 @@ $$
 
 * $\mathbf1_{x\ge l}tx^{-2}$ 与 $\mathbf1_{x<l}x$ 合计至多 $C(tM^{-2}+t^{1/3}P_0)$。
 * $\mathbb EZ\le C(p^e+s^{1/3}+h^2)+\epsilon$，用 `PredictionBound` 与 `AnisotropyBound`。
-* 取 $L=2M+p^{1/8}$，$\mathbb E xZ\le L\,\mathbb EZ+2\mathbb E[x;x>L]\le C[L(p^e+s^{1/3}+h^2)+pL^{-5+4e}\log^2(2/p)]+\epsilon$。
+* 取 $L=2M+p^{1/12}$，$\mathbb E xZ\le L\,\mathbb EZ+2\Pr(x>L)\le C[L(p^e+s^{1/3}+h^2)+pL^{-6+4e}\log^2(2/p)]+\epsilon$。
 
-以 $M=u^a$，$1\le a\le2$ 计，各项乘 $M$ 后的幂是 $8$、$17.66-4.74a$、$2a+(15-2a)e$、$2a+19/3$、$a+(15-2a)(1/8+e)$、$a+(15-2a)\cdot0.617$，都不小于八，除第一项外都有余量。$M>u$ 时含 $M^2$ 的项至多多出 $(M/u)^2$。所以 $B\le Cu^8(1+(M/u)^2)+\epsilon$。
+以 $M=u^a$，$1\le a\le2$ 计，各项乘 $M$ 后的幂是 $8$、$17.66-4.74a$、$2a+(15-2a)e$、$2a+19/3$、$a+(15-2a)(1/12+e)$、$a+(15-2a)\cdot0.66$，都不小于八，除第一项外都有余量。$M>u$ 时含 $M^2$ 的项至多多出 $(M/u)^2$。所以 $B\le Cu^8(1+(M/u)^2)+\epsilon$。
 
 ## 六、压强（Pressure）
 
