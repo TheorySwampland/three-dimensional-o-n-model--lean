@@ -9,6 +9,14 @@
 * **全列判据。** 证明 $\Phi_a$ 的序列弱聚点集非空，且下列条件等价。某个确定性正函数 $z(a)$ 使 $z(a)S_a$ 有非零全弱极限。$\Phi_a$ 的弱聚点至多可数。该聚点集是单点。任意两种正单位和两列趋零格距下的非零弱极限仅差正倍数。最后一项也可以用任一固定的非零竞争极限作参照，特别是已知的非高斯子列极限。
 * **成立时的结论。** 在同一探针单位下证明全律与全混合矩收敛、伸缩律、$1/2<\Delta\le3/4$、非高斯边缘、每方向四窗严格亏损与同一联合重构的同分量截断四点非零。任意正函数 $w$ 在任意趋零格距列上若只给出非零弱极限，则原列的 $w(a)b(a)$ 趋于唯一的正常数 $c$，极限为 $c\Phi$，各阶矩随之收敛，所有重构在 $n$ 阶按 $c^n$ 比例变化。保留同一态和单位，禁止在结论中再抽列。重构的唯一性见[竞争极限](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/ddcdecfaf71cca2b2dc1d7171638d3cada91c177/research/ising-to-o-n/work/xy-cft/transfer.md#L29-L36)。
 
+## 交付顺序
+
+以题面仓中 `Planar.Scaling` 的声明为准。各批分开验收，先交前一批，保留原声明。共用格点场、联合重构和尺度作用的定义沿用原命名空间。
+
+1. **归一化与标度。** 题面版本 `05dfa3adc480116a0ee90434f7c92ae1ccf74996`。证明 `full_limit_iff` 与 `scaling_of_full_limit`。第二条上端为 $\Delta\le3/4$。
+2. **严格端点与同号点裂。** 题面版本 `dc36b749ea1d82faea51a668cc2bc03a4c791b17`，`Collision.strict_dimension_and_collisions`。见[严格端点](input/README.md#严格端点)。在第一批的非零全弱极限条件下，给出同一正单位和极限场，使 $1/2<\Delta<3/4$，分片常值二点局部平方收敛，且每个 $k\ge2$ 的两组同号磁窗在不同中心各自收缩时，平衡矩趋零。复磁场二点系数为一。先取格距极限，再收缩测试。无需共形性。
+3. **局部首零点判据。** 题面版本 `e93dd8278ab4c193a3861261213a2a5a84f57612`，`FirstZero.full_limit_iff_local_convergence` 与 `FirstZero.conformal_limit_iff_inversion_test`。见[两个格距](input/README.md#两个格距)。前者在任一有界非空开域中检验首参数。后者取反演保持的球和加权反演不变的主窗，两个格距独立趋零，只比较差的正部。单位二点按每个实分量各自取一。只证明等价关系，原模型是否满足测试仍待研究。
+
 ## 接续
 
 主要落点为仓根 Lake 工程的 `ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/`，命名空间 `QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling`。先接局部紧性、方差换元和聚点判据。共用定义取题面仓的对应文件，按工程布局映射导入，不导入待证声明。源版本与入口见[输入](input/README.md)。进度、已证范围和缺口留在本单元的 `work/STATE.md`。
