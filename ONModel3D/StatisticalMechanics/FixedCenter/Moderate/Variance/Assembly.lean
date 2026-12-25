@@ -104,6 +104,7 @@ theorem variance_of_input (hca : c ≠ a) (hS : SweepBound hab β c) (hP : Predi
     hlog.trans (pow_le_pow_left₀ (by positivity) hrL 4)
   let e := (Fintype.equivFin (DyadicTorus k)).symm
   have hl0 : 0 < pace u M ^ (1/3 : ℝ) := Real.rpow_pos_of_pos ht _
+  have hact := Compare.continuous_pendant β (dyadicProjection k) a b s h
   have key := spread_le (hab := hab) (M := M) hCs.le e (by positivity)
     (hS k e s h (price u M) (pace u M ^ (1/3 : ℝ)) hs.1 hs.2 hh0 hh.2 hp0 hp1 hl0
       (by linarith)) fun n =>
@@ -112,11 +113,11 @@ theorem variance_of_input (hca : c ≠ a) (hS : SweepBound hab β c) (hP : Predi
       (sum_small hu hu4 hM hl hh' hs' hK hu2)
       (hA k s h hs.1 hs.2 hh0 hh.2) (hC k s h hs.1 hs.2 hh0 hh.2) hD hp1
       (hW h hhI s hs)
-      (hP h hhI s hs _ hp0 hp2 hhp hsp _ (Record.reads_visited hab e _ n) (e n) c hca)
+      (hP h hhI s hs _ hp0 hp2 hhp hsp _ (Record.reads_visited hab e _ hact n) (e n) c hca)
       (hT h hhI s hs _ hp0 hp2 hhp hsp _ ⟨hrM, hrL.trans hr1'⟩ hlog _
-        (Record.reads_visited hab e _ n) (e n))
+        (Record.reads_visited hab e _ hact n) (e n))
       (hT h hhI s hs _ hp0 hp2 hhp hsp _ ⟨hrM.trans hrL, hr1'⟩ hlogL _
-        (Record.reads_visited hab e _ n) (e n))) hM.le).trans
+        (Record.reads_visited hab e _ hact n) (e n))) hM.le).trans
       (total_le q' K' hu hu4 hM hM1 hl hh' hh0 hs.1 hs' hp1 hr hCt hCa hCp hε'.le)
   refine key.trans_eq ?_
   rw [mul_add, ← mul_assoc, ← mul_assoc, mul_div_cancel₀ _ (by positivity)]

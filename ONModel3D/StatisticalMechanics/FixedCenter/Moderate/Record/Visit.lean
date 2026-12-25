@@ -95,8 +95,9 @@ theorem levels_visited (hH : Continuous H) (n : ℕ) :
     exact .iUnion fun R => (ih R).inter (measurable_step hab e l ω hH n R S)
 
 /-- The sets of a sweep are known from what they have read. -/
-theorem reads_visited (n : ℕ) : Moderate.Reads a b fun ω σ => visited hab H e l ω σ n :=
-  fun ω => ⟨adapted_visited hab e l ω n, visited_subset hab e l ω n⟩
+theorem reads_visited (hH : Continuous H) (n : ℕ) :
+    Moderate.Reads a b fun ω σ => visited hab H e l ω σ n :=
+  fun ω => ⟨adapted_visited hab e l ω n, levels_visited hab e l ω hH n, visited_subset hab e l ω n⟩
 
 end QFTModel.ONModel3D.StatisticalMechanics.FixedCenter.Moderate.Record
 end

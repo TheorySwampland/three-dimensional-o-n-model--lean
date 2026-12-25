@@ -50,10 +50,11 @@ variable {a b : Fin N} (hab : a ≠ b) (β : ℝ)
 /-- The coordinate `c` of the spin at `v`. -/
 def coordinate {I : Type} (v : I) (c : Fin N) (σ : I → Spin N) : ℝ := (σ v).val c
 
-/-- Families of sets of read pendants, known from what they have read. -/
+/-- Families of sets of read pendants, known from what they have read, with measurable
+level sets. -/
 def Reads {T : Type} [Fintype T] [DecidableEq T] (a b : Fin N)
     (R : (T → Bool) → (Vertex T → Spin N) → Finset (Vertex T)) : Prop :=
-  ∀ ω, Adapted a b (R ω) ∧ ∀ σ, R ω σ ⊆ chosen ω
+  ∀ ω, Adapted a b (R ω) ∧ (∀ S, MeasurableSet {σ | R ω σ = S}) ∧ ∀ σ, R ω σ ⊆ chosen ω
 
 /-- Sparse records predict a mean-zero lattice coordinate only weakly. -/
 def PredictionBound : Prop := ∀ e : ℝ, 0 < e → e < 1/2 → ∃ C : ℝ, 0 < C ∧
