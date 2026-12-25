@@ -73,7 +73,8 @@ def matchings (s : Finset ι) : Finset (Equiv.Perm ι) :=
   univ.filter fun σ => (∀ i, σ (σ i) = i) ∧ ∀ i, σ i ≠ i ↔ i ∈ s
 
 /-- The product of the kernel over the edges of a matching. -/
-def edgeProd (W : ι → ι → ℝ) (σ : Equiv.Perm ι) : ℝ := ∏ i with i < σ i, W i (σ i)
+def edgeProd {R : Type*} [CommMonoid R] (W : ι → ι → R) (σ : Equiv.Perm ι) : R :=
+  ∏ i with i < σ i, W i (σ i)
 
 theorem mem_matchings {s : Finset ι} {σ : Equiv.Perm ι} :
     σ ∈ matchings s ↔ (∀ i, σ (σ i) = i) ∧ ∀ i, σ i ≠ i ↔ i ∈ s := by
@@ -136,7 +137,7 @@ theorem mem_swap {s : Finset ι} {m : ι} {σ : Equiv.Perm ι} (hσ : σ ∈ mat
     rw [e k h h', h2]
     simp [h, h']
 
-theorem edgeProd_swap (W : ι → ι → ℝ) {m j : ι} (hmj : m < j) {τ : Equiv.Perm ι} (hm : τ m = m)
+theorem edgeProd_swap {R : Type*} [CommMonoid R] (W : ι → ι → R) {m j : ι} (hmj : m < j) {τ : Equiv.Perm ι} (hm : τ m = m)
     (hj : τ j = j) : edgeProd W (Equiv.swap m j * τ) = W m j * edgeProd W τ := by
   obtain ⟨e1, e2, e3⟩ := swap_mul hm hj
   have hs : univ.filter (fun i => i < (Equiv.swap m j * τ) i) =
@@ -154,6 +155,36 @@ theorem edgeProd_swap (W : ι → ι → ℝ) {m j : ι} (hmj : m < j) {τ : Equ
   refine congrArg _ (prod_congr rfl fun k hk => ?_)
   have hk := (mem_filter.mp hk).2
   rw [e3 k (fun h => by subst h; exact hk.ne hm.symm) fun h => by subst h; exact hk.ne hj.symm]
+
+theorem matchings_empty : matchings (∅ : Finset ι) = {1} := by
+  ext σ
+  simp only [mem_matchings, notMem_empty, iff_false, not_not, mem_singleton]
+  exact ⟨fun h => Equiv.ext h.2, fun h => by simp [h]⟩
+
+/-- A sum over perfect matchings by the partner of one element. -/
+theorem sum_matchings {R : Type*} [AddCommMonoid R] {s : Finset ι} {m : ι} (hm : m ∈ s)
+    (f : Equiv.Perm ι → R) : ∑ σ ∈ matchings s, f σ =
+      ∑ j ∈ s.erase m, ∑ τ ∈ matchings ((s.erase m).erase j), f (Equiv.swap m j * τ) := by
+  have hmaps : ∀ σ ∈ matchings s, σ m ∈ s.erase m := fun σ hσ => by
+    obtain ⟨h1, h2⟩ := mem_matchings.mp hσ
+    have h3 := (h2 m).mpr hm
+    exact mem_erase.mpr ⟨h3, (h2 _).mp fun h => h3 (σ.injective h)⟩
+  rw [← sum_fiberwise_of_maps_to hmaps]
+  refine sum_congr rfl fun j hj => ?_
+  refine sum_nbij' (fun σ => Equiv.swap m j * σ) (fun τ => Equiv.swap m j * τ) ?_ ?_ ?_ ?_ ?_
+  · intro σ hσ
+    obtain ⟨h1, h2⟩ := mem_filter.mp hσ
+    have h3 := mem_swap (m := m) h1
+    rwa [h2] at h3
+  · intro τ hτ
+    have fm : τ m = m := by simpa using ((mem_matchings.mp hτ).2 m).not.mpr (by simp)
+    exact mem_filter.mpr ⟨swap_mem hm hj hτ, by simp [fm]⟩
+  · intro σ _
+    simp [← mul_assoc]
+  · intro τ _
+    simp [← mul_assoc]
+  · intro σ _
+    simp [← mul_assoc]
 
 /-- The recursive sum is the sum over all perfect matchings. -/
 theorem pairSum_eq_matchings (W : ι → ι → ℝ) (s : Finset ι) :
