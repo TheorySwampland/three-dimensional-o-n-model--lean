@@ -167,16 +167,17 @@ private theorem toll_single (h : Threshold.BoundaryState β ν) (hij : i ≠ j) 
     show (9:ℝ) = 3 ^ 2 by norm_num,Real.sqrt_sq (by norm_num),Real.rpow_neg ht.le,
     Real.sqrt_eq_rpow t]
 
-/-- The size of a word whose `k`-th label is at distance `t k * R` from all others. The
-constant depends on the number of labels only. -/
-theorem size (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsFree i j ν)
-    (hr : Regular i j ν) (hρ : 1 < ρ) (n : ℕ) :
+/-- The size of a word whose `k`-th label is at distance `t k * R` from all others, when the
+smoothed amplitude of the double labels grows at most with the exponent `ρ`. -/
+theorem size_toll (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsFree i j ν)
+    {ρ' : ℝ} (hρ : 0 ≤ ρ') (hE : ∃ K : ℝ, 0 < K ∧ ∀ t : ℝ, 0 < t → ∀ᶠ R : ℕ in atTop,
+      envelope i j ν ρ' ⌊t * R⌋₊ ≤ K * (min t 1) ^ (-ρ) * double i j ν R) (n : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ t : Fin n → ℝ, (∀ k, 0 < t k) → ∀ᶠ R : ℕ in atTop, ∀ a : Fin n → Atom,
       (∀ k l, k ≠ l → ∀ x ∈ (a k).region, ∀ y ∈ (a l).region, t k * R ≤ dist x y) →
         |mean i j ν R (List.ofFn a)| ≤
           C * ∏ k, ((a k).weight * rate ρ (a k).isDouble (t k)) := by
-  obtain ⟨C,hC,h1⟩ := word_bound h hij (by linarith : 0 ≤ ρ) n
-  obtain ⟨K,hK,h2⟩ := toll_double h hij hr hρ
+  obtain ⟨C,hC,h1⟩ := word_bound h hij hρ n
+  obtain ⟨K,hK,h2⟩ := hE
   have p := Growth.profile h hij
   refine ⟨C * (max K 3) ^ n,by positivity,fun t ht => ?_⟩
   have h3 (k : Fin n) : ∀ᶠ R : ℕ in atTop, 1 ≤ t k * R :=
@@ -186,7 +187,7 @@ theorem size (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsFree i 
     with R h4 h5 h6 a ha
   refine (h1 R a (fun k => ⌊t k * R⌋₊) (fun k => Nat.le_floor (by exact_mod_cast h6 k))
     fun k l hkl x hx y hy => (Nat.floor_le (by linarith [h6 k])).trans (ha k l hkl x hx y hy)).trans ?_
-  have h7 (k : Fin n) : toll i j ν ρ (a k).isDouble ⌊t k * R⌋₊ / unit i j ν R (a k).isDouble ≤
+  have h7 (k : Fin n) : toll i j ν ρ' (a k).isDouble ⌊t k * R⌋₊ / unit i j ν R (a k).isDouble ≤
       max K 3 * rate ρ (a k).isDouble (t k) := by
     have ht' := ht k
     cases (a k).isDouble with
@@ -203,7 +204,7 @@ theorem size (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsFree i 
       refine (h5 k).trans ?_
       gcongr
       exact le_max_right _ _
-  have h8 (k : Fin n) : 0 ≤ toll i j ν ρ (a k).isDouble ⌊t k * R⌋₊ / unit i j ν R (a k).isDouble := by
+  have h8 (k : Fin n) : 0 ≤ toll i j ν ρ' (a k).isDouble ⌊t k * R⌋₊ / unit i j ν R (a k).isDouble := by
     cases (a k).isDouble with
     | true =>
       simp only [toll,unit,ite_true]
@@ -217,6 +218,15 @@ theorem size (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsFree i 
   simp only [mul_left_comm _ (max K 3)]
   rw [Finset.prod_mul_distrib,Finset.prod_const,Finset.card_univ,Fintype.card_fin]
   ring
+
+/-- The size for every exponent above one. The constant depends on the number of labels only. -/
+theorem size (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsFree i j ν)
+    (hr : Regular i j ν) (hρ : 1 < ρ) (n : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ t : Fin n → ℝ, (∀ k, 0 < t k) → ∀ᶠ R : ℕ in atTop, ∀ a : Fin n → Atom,
+      (∀ k l, k ≠ l → ∀ x ∈ (a k).region, ∀ y ∈ (a l).region, t k * R ≤ dist x y) →
+        |mean i j ν R (List.ofFn a)| ≤
+          C * ∏ k, ((a k).weight * rate ρ (a k).isDouble (t k)) :=
+  size_toll h hij hf (by linarith) (toll_double h hij hr hρ) n
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Chain
 end

@@ -101,32 +101,47 @@ theorem continuous_vacuum_joint (J : V → V → ℝ) :
   simp only [vacuum, shell, total]
   exact h2.mul h1
 
-/-- The mean over the observed spins of the partition function of the other sites. -/
-theorem integral_core_vacuum (hJ : ∀ x y, J x y = J y x) (S : Finset V) {r : V → ℝ}
-    (hr : ∀ x ∈ S, r x = 1) : ∫ ξ : V → Spin N, Real.exp (core J h S (vectors ξ)) *
-      vacuum (off J (S : Set V)) (rest J h S (vectors ξ)) r ∂prior V N = vacuum J h r := by
+/-- The mean over the observed spins of the partition function of the other sites, with a
+reading of the observed spins. -/
+theorem integral_core_shell (hJ : ∀ x y, J x y = J y x) (S : Finset V) {f : (V → SpinSpace N) → ℝ}
+    (hf : Continuous f) (hfS : DependsOn f (S : Set V)) {r : V → ℝ} (hr : ∀ x ∈ S, r x = 1) :
+    ∫ ξ : V → Spin N, f (vectors ξ) * Real.exp (core J h S (vectors ξ)) *
+      vacuum (off J (S : Set V)) (rest J h S (vectors ξ)) r ∂prior V N = shell J h f r := by
   have hj (η ξ : V → Spin N) : joined (r, splice S η ξ) =
       fun x => if x ∈ S then vectors ξ x else joined (r, η) x := by
     funext x
     by_cases hx : x ∈ S
     · simp [joined, splice, hx, hr x hx, vectors]
     · simp [joined, splice, hx]
-  have hc : Continuous fun σ : V → Spin N => 1 * Real.exp (action J h (joined (r, σ))) :=
-    continuous_const.mul (continuous_action.comp
-      (continuous_joined.comp (continuous_const.prodMk continuous_id))).rexp
-  have h1 : total J h (fun _ => 1) r = ∫ ξ : V → Spin N, Real.exp (core J h S (vectors ξ)) *
+  have hc : Continuous fun σ : V → Spin N => f (joined (r, σ)) *
+      Real.exp (action J h (joined (r, σ))) := by
+    have hp : Continuous fun σ : V → Spin N => joined (r, σ) :=
+      continuous_joined.comp (continuous_const.prodMk continuous_id)
+    exact (hf.comp hp).mul (continuous_action.comp hp).rexp
+  have h1 : total J h f r = ∫ ξ : V → Spin N, f (vectors ξ) * Real.exp (core J h S (vectors ξ)) *
       total (off J (S : Set V)) (rest J h S (vectors ξ)) (fun _ => 1) r ∂prior V N := by
     rw [total, Markov.integral_splice S hc]
     refine integral_congr_ae (ae_of_all _ fun ξ => ?_)
     simp only [total]
     rw [← integral_const_mul]
     refine integral_congr_ae (ae_of_all _ fun η => ?_)
+    have h2 : f (joined (r, splice S η ξ)) = f (vectors ξ) := hfS fun x hx => by
+      rw [hj]; exact ite_eq_left (Finset.mem_coe.mp hx)
     simp only [one_mul]
-    rw [hj, Markov.action_split hJ, Real.exp_add]
-  rw [vacuum, shell, h1, ← integral_const_mul]
+    rw [h2, hj, Markov.action_split hJ, Real.exp_add]
+    ring
+  rw [shell, h1, ← integral_const_mul]
   refine integral_congr_ae (ae_of_all _ fun ξ => ?_)
   simp only [vacuum, shell]
   ring
+
+/-- The mean over the observed spins of the partition function of the other sites. -/
+theorem integral_core_vacuum (hJ : ∀ x y, J x y = J y x) (S : Finset V) {r : V → ℝ}
+    (hr : ∀ x ∈ S, r x = 1) : ∫ ξ : V → Spin N, Real.exp (core J h S (vectors ξ)) *
+      vacuum (off J (S : Set V)) (rest J h S (vectors ξ)) r ∂prior V N = vacuum J h r := by
+  have h1 := integral_core_shell (h := h) (f := fun _ => 1) hJ S continuous_const (fun _ _ _ => rfl) hr
+  simp only [one_mul] at h1
+  exact h1
 
 theorem moment_one (hJ : ∀ x y, J x y = J y x) (S : Finset V) (ξ : V → Spin N) :
     Markov.moment J h S (fun _ => 1) ξ = Real.exp (core J h S (vectors ξ)) *
@@ -137,27 +152,27 @@ theorem moment_one (hJ : ∀ x y, J x y = J y x) (S : Finset V) (ξ : V → Spin
   rw [spins, Markov.action_splice hJ, Real.exp_add]
   rfl
 
-/-- The mean of the path kernel in the field of the observed spins. The kernel is
-taken in the graph without the observed set, continuity/predict-ward.md, lines 30–36. -/
-theorem integral_openKernel (hJ : ∀ x y, J x y = J y x) {i : V} (hi : i ∉ S) (j : V) :
-    ∫ ξ : V → Spin N, Markov.moment J h S (fun _ => 1) ξ *
+/-- The mean of the path kernel in the field of the observed spins against a reading of
+them. The paths avoid the observed set, and end at the source with the reading. -/
+theorem integral_mul_openKernel (hJ : ∀ x y, J x y = J y x) {f : (V → SpinSpace N) → ℝ}
+    (hf : Continuous f) (hfS : DependsOn f (S : Set V)) {i : V} (hi : i ∉ S) (j : V) :
+    ∫ ξ : V → Spin N, f (vectors ξ) * Markov.moment J h S (fun _ => 1) ξ *
       openKernel (off J (S : Set V)) (rest J h S (vectors ξ)) i j ∂prior V N =
-        vacuum J h 1 * avoidKernel J h S i j := by
-  have hZ : vacuum J h 1 ≠ 0 := (vacuum_pos fun _ => one_ne_zero).ne'
+        path (off J (S : Set V)) (Mark.pin (shell J h f) j) i 1 := by
   let J' := off J (S : Set V)
   let c (ξ : V → Spin N) : V × Fin N → ℝ := flatten (vectors ξ)
   have hc : Continuous c := by
     refine continuous_pi fun p => ?_
     exact (EuclideanSpace.proj (𝕜 := ℝ) p.2).continuous.comp
       ((continuous_apply p.1).comp Markov.continuous_vectors)
-  let g (z : V × Fin N → ℝ) (x : V) (r : V → ℝ) : ℝ := Real.exp (core J h S (gather z)) *
-    Mark.pin (vacuum J' (rest J h S (gather z))) j x r
+  let g (z : V × Fin N → ℝ) (x : V) (r : V → ℝ) : ℝ := f (gather z) *
+    Real.exp (core J h S (gather z)) * Mark.pin (vacuum J' (rest J h S (gather z))) j x r
   have hgat := continuous_gather (V := V) (N := N)
-  have hcore : Continuous fun z : V × Fin N → ℝ => Real.exp (core J h S (gather z)) := by
+  have hcore : Continuous fun z : V × Fin N → ℝ => f (gather z) * Real.exp (core J h S (gather z)) := by
     have : Continuous (core J h S) := by
       unfold core
       fun_prop
-    exact (this.comp hgat).rexp
+    exact (hf.comp hgat).mul (this.comp hgat).rexp
   have hvac : Continuous fun p : (V × Fin N → ℝ) × (V → ℝ) =>
       vacuum J' (rest J h S (gather p.1)) p.2 :=
     (continuous_vacuum_joint J').comp (f := fun p : (V × Fin N → ℝ) × (V → ℝ) =>
@@ -168,26 +183,37 @@ theorem integral_openKernel (hJ : ∀ x y, J x y = J y x) {i : V} (hi : i ∉ S)
     unfold Mark.pin
     split_ifs
     exacts [hvac, continuous_const]
-  have h1 (ξ : V → Spin N) : Markov.moment J h S (fun _ => 1) ξ *
+  have h1 (ξ : V → Spin N) : f (vectors ξ) * Markov.moment J h S (fun _ => 1) ξ *
       openKernel J' (rest J h S (vectors ξ)) i j = path J' (g (c ξ)) i 1 := by
     have h2 : 0 < vacuum J' (rest J h S (vectors ξ)) 1 := vacuum_pos fun _ => one_ne_zero
-    have h3 : g (c ξ) = fun x r => Real.exp (core J h S (vectors ξ)) *
+    have h3 : g (c ξ) = fun x r => f (vectors ξ) * Real.exp (core J h S (vectors ξ)) *
         Mark.pin (vacuum J' (rest J h S (vectors ξ))) j x r := rfl
     rw [h3, Mark.path_const_mul _ (continuous_pin_vacuum j), moment_one hJ, openKernel, openPath]
     field_simp
-    exact mul_comm _ _
+    exact mul_right_comm _ _ _
   have h4 : path J' (fun x r => ∫ ξ, g (c ξ) x r ∂prior V N) i 1 =
-      path J' (Mark.pin (vacuum J h) j) i 1 := by
+      path J' (Mark.pin (shell J h f) j) i 1 := by
     refine path_congr_off (S := (S : Set V)) (fun x _ r hr => ?_) (by simpa using hi) fun _ _ => rfl
     by_cases hx : x = j
     · simp only [g, Mark.pin, hx, ite_true]
-      exact integral_core_vacuum hJ S hr
+      exact integral_core_shell hJ S hf hfS hr
     · simp [g, Mark.pin, hx]
-  change ∫ ξ : V → Spin N, Markov.moment J h S (fun _ => 1) ξ *
-    openKernel J' (rest J h S (vectors ξ)) i j ∂prior V N = _
+  simp only [J'] at h1
   simp only [h1]
-  rw [path_average (prior V N) hc hg, h4, avoidKernel, mul_div_cancel₀ _ hZ, avoiding,
-    ite_eq_right (by simpa using hi)]
+  rw [path_average (prior V N) hc hg, h4]
+
+/-- The mean of the path kernel in the field of the observed spins. The kernel is
+taken in the graph without the observed set, continuity/predict-ward.md, lines 30–36. -/
+theorem integral_openKernel (hJ : ∀ x y, J x y = J y x) {i : V} (hi : i ∉ S) (j : V) :
+    ∫ ξ : V → Spin N, Markov.moment J h S (fun _ => 1) ξ *
+      openKernel (off J (S : Set V)) (rest J h S (vectors ξ)) i j ∂prior V N =
+        vacuum J h 1 * avoidKernel J h S i j := by
+  have hZ : vacuum J h 1 ≠ 0 := (vacuum_pos fun _ => one_ne_zero).ne'
+  have h1 := integral_mul_openKernel (h := h) (f := fun _ => 1) hJ continuous_const
+    (fun _ _ _ => rfl) hi j
+  simp only [one_mul] at h1
+  rw [h1, avoidKernel, mul_div_cancel₀ _ hZ, avoiding, ite_eq_right (by simpa using hi)]
+  rfl
 
 end QFTModel.ONModel3D.StatisticalMechanics.Stiffness.Predict
 end

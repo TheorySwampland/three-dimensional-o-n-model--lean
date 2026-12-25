@@ -77,24 +77,35 @@ theorem cost_pos (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (s l : ℕ)
   add_pos_of_pos_of_nonneg ((Energy.base h i j).excess_pos _)
     (Fourth.deficit_nonneg (fun f _ _ => Fourth.Cone.form_nonneg h hij f) _)
 
+/-- The bound of `Sided` for a potential beyond any of the six coordinate planes. -/
+theorem defect_sector (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hs : Sided i j ν) (K : ℝ) :
+    ∃ (C : ℝ) (s l₀ : ℕ), 0 ≤ C ∧ ∀ (l : ℕ) (p g : Window) (t : Fin 6), l₀ ≤ l →
+      IsSource p (2 ^ l / 1000) →
+      (∀ x ∈ g.support, 2 ^ l ≤ 4 * (sign t * x (side t)) ∧ Radial.rad x ≤ 4 * 2 ^ l) →
+      (∀ x, |g x| ≤ K) → (∀ x, |scalarLaplace g x| ≤ K / 4 ^ l) →
+        defect i j ν p (scalarLaplace g) (scalarLaplace g) ≤ C * cost i j ν s l := by
+  obtain ⟨C, s, l₀, hC, h1⟩ := hs K
+  refine ⟨C, s, l₀, hC, fun l p g t hl hp hg hK hL => ?_⟩
+  rw [← defect_map h hij t, laplace_map]
+  refine h1 l _ _ hl (source_map t hp) (fun x hx => ?_) (fun x => ?_) fun x => ?_
+  · obtain ⟨h2, h3⟩ := hg _ (mem_map hx)
+    rw [← turn_zero, turn_turn t x] at h2
+    rw [rad_turn] at h3
+    exact ⟨h2, h3⟩
+  · rw [map_apply]
+    exact hK _
+  · rw [← laplace_map, map_apply]
+    exact hL _
+
 /-- The bound beyond the first coordinate plane holds in every direction. -/
 theorem defect_piece (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hs : Sided i j ν) :
     ∃ (C : ℝ) (s l₀ : ℕ), 0 ≤ C ∧ ∀ (l : ℕ) (p : Window) (t : Fin 6), l₀ ≤ l →
       IsSource p (2 ^ l / 1000) → defect i j ν p (scalarLaplace (piece l t))
         (scalarLaplace (piece l t)) ≤ C * cost i j ν s l := by
   obtain ⟨K, hK⟩ := piece_bound
-  obtain ⟨C, s, l₀, hC, h1⟩ := hs K
-  refine ⟨C, s, l₀, hC, fun l p t hl hp => ?_⟩
-  rw [← defect_map h hij t, laplace_map]
-  refine h1 l _ _ hl (source_map t hp) (fun x hx => ?_) (fun x => ?_) fun x => ?_
-  · obtain ⟨h2, h3⟩ := piece_support (mem_map hx)
-    rw [← turn_zero, turn_turn t x] at h2
-    rw [rad_turn] at h3
-    exact ⟨h2, h3⟩
-  · rw [map_apply]
-    exact (hK l t _).1
-  · rw [← laplace_map, map_apply]
-    exact (hK l t _).2
+  obtain ⟨C, s, l₀, hC, h1⟩ := defect_sector h hij hs K
+  exact ⟨C, s, l₀, hC, fun l p t hl hp => h1 l p _ t hl hp (fun _ hx => piece_support hx)
+    (fun x => (hK l t x).1) fun x => (hK l t x).2⟩
 
 end Sector
 
