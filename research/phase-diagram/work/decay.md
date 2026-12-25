@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | XY 全温段 | $0<\beta\le\beta_c(2)$，所有格点 | 已证，`Planar.free_power_decay` |
 | 红外尺度消失 | $N=2$ | 已证，`Planar.star_axial_decay` |
-| 红外尺度消失 | $N\ge3$ | 汇总已证，`Combine.axial_decay`；还差 `Combine.Output` 七项估计中的六项（`volume` 已证，`Fourth.summable_deficit`），模块见[依赖页](decay-vanish.md#拆分) |
+| 红外尺度消失 | $N\ge3$ | 汇总已证，`Combine.axial_decay_direct`。区间上界（`Triangle.interval`）、体积亏损（`Fourth.summable_deficit`）和接触上界（`Contact.touch_bound`）已证。还差两项：静段上比值几乎不变（`Combine.Constant`）和静段上的反向跨越（`Combine.Inward`），见[依赖页](decay-vanish.md) |
 | 严格幂次与盒和 | $N=2$ | 已证，`Planar.star_power` |
 | 严格幂次与盒和 | $N=3,4$ | 条件归约已证，`Result.strict_at_star`；唯一前提 `Deficit.HasDeficit`（快纪录的四阶亏损）有候选证明、待译，拆分见[四阶亏损](deficit.md) |
 
