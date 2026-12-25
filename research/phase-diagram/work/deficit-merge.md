@@ -188,6 +188,35 @@ $$
 
 $d=2$ 时可直接核对：$D=|x_1-x_2|\ge1$，$V_j<D$ 的层两枚都更新，$s_j\ge D$ 的第一层以末步结束，得 $n^C\beta^2(L/D)^{2\rho+C\varepsilon}$，与 (P4) 相符。
 
+## 四之二、一般形式
+
+镜像矩（[deficit-mirror.md](deficit-mirror.md)）与本页共用下述形式。定理 A 是它的特例：$H=\varnothing$，$\mathcal U$ 只有一点，末态界取引理 3.1 与 (V5)。
+
+**资料。** 有限标签集 $\iota$（$|\iota|=d$），位置 $x$，对称关系 $\sim$，至多一枚固定插入 $Z$。更新判据是位置上的谓词 $\operatorname{free}_j(C,i)$。另有保留集 $H\subset\iota$ 和带实权 $a_u$ 的有限参数集 $\mathcal U$，只有 $F_i$（$i\in H$）可以依赖 $u$。装饰状态 $D=(\mathfrak s,\lambda,F,\theta,a,m)$ 如第四节，所代表的数是
+$$
+ \operatorname{val}(D)=\sum_{u\in\mathcal U}a_u\,\lambda\prod_C\operatorname{cum}(G_i^u:i\in C).
+$$
+可达关系与第三节相同，只把更新判据换成 $\operatorname{free}$，「未更新」即 $\neg\operatorname{free}$。
+
+**前提。**
+
+* (G1) 读数类上的包络、截断和引理 1 的矩界。读数不必是 $q$ 的函数。
+* (G2) 若 $\operatorname{free}_j(C,i)$，支撑半径如 (V4)，则对每个 $C'\subset C\setminus\{i\}$、有界读数和消去次数 $<K$ 多项式的 $\gamma$，
+$$\Bigl|\mathbb E\Bigl[\gamma F_i\prod_{k\in C'}G_k\,(Z)\Bigr]\Bigr|\le\|\gamma\|_1\,\mathsf g_j\,\|F_i\|_\infty\prod\|G_k\|_\infty .$$
+* (G3) 任何可达状态的近对都不含 $H$ 的标签，$\operatorname{free}$ 不依赖 $u$。
+* (G4) $\mathcal W\le Z_0$ 于全部可达节点。
+* (G5) 第 $J$ 层做完后，满足 (V1)–(V5) 且 $F_i=F_i^{\text{初}}$（$i\in H$）的每个装饰状态都有 $|\operatorname{val}(D)|\le T$。
+
+**结论。** 对第 $j_0$ 层满足 (V1)–(V5) 的任意初态 $D_0$，
+$$
+ |\operatorname{val}(D_0)|\le\phi(\mathfrak s_0)\Bigl[T+2d\sum_u|a_u|\sum_{j_0<j\le J}\mathrm{Err}_j\Bigr],
+$$
+$\mathrm{Err}_j$ 中的 $M^{-K}(s_j/L)^{3d}$ 换成 $\mathsf g_j^{1/4}$。
+
+*证明。* 第四节逐字适用。引理 7 只动不在 $H$ 中的两枚，$\lambda'$、截断和误差都不依赖 $u$；引理 8 对每个 $u$ 用同一份权。两步都对 $\operatorname{val}$ 线性，误差多付 $\sum_u|a_u|$。最后一层不再取引理 3.1，改用 (G5)。∎
+
+末态界作为前提，所以可以分段使用：前一段的 (G5) 由后一段的结论给出，后一段可换用另一个 $\sim$ 和另一个 $\operatorname{free}$。历史的性质一律对可达关系归纳，不进入定理。
+
 ## 五、计数
 
 以下 $\sim$ 取全部对。$T\subset[d]$ 是例外标签，$t_0=|T|$。设 $x_{i,1}\in[\alpha,\alpha+C_5wL]$（$i\notin T$），$1/L\le w\le1$，$C_5\ge1$ 固定，$n_0$ 可依赖它。$T=\varnothing$、$w=1$ 即无薄层的情形。若有 $*$，设 $\operatorname{supp}Z$ 在 $z$ 的半径 $M$ 盒内。仿射表

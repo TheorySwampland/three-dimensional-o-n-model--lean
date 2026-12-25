@@ -1,6 +1,6 @@
 # 快纪录的四阶亏损
 
-拆分与接口，尚无 Lean 证明。目标是[严格幂次](decay-strict.md)第九节的 `HasDeficit`，$N=3,4$，态为任意 `Threshold.BoundaryState β ν`。
+拆分与接口。磁源、报告和收口已证：`Close/Final.lean` 的 `has_deficit_of_response` 由 `Response` 推出 `HasDeficit`。目标是[严格幂次](decay-strict.md)第九节的 `HasDeficit`，$N=3,4$，态为任意 `Threshold.BoundaryState β ν`。
 
 数学依据是题源 `4730c9d` 的 `non-gaussianity/positive/active.md`。下文页名相对 `non-gaussianity/`，`P/` 表示 `positive/`。行数是阅读估计，没有试写。
 
@@ -150,6 +150,8 @@ theorem fine_zero (j ≥ 2) : ‖H_D K j‖_op ≤ (C*j)^(C*j) * ∏ i ∈ D, (d
 
 ## 七、镜像矩（Mirror）
 
+完整论证见 [deficit-mirror.md](deficit-mirror.md)。原页的负幂依赖平移校正 $J$：没有它，高斯模型中三枚以上的分量是 $O(1)$。
+
 **5200–7800 行，最难。** 依赖一、四、五、六。来源 `slow/exchange.md` (2)，`slow/doublet.md` 的分拆与计数。
 
 $U$ 为粗格方向上的坐标，$\Theta$ 为对真面的反射，$R_*=U\cdot\Theta U+J+\Theta J$ 是校正后的交叠，$F$ 有 $f$ 枚槽，$t$ 枚例外。
@@ -192,12 +194,35 @@ theorem terminal : ∀ P, 除概率 O_P(j^(-P)), ∀ L ≤ j ≤ J, ∀ s ∈ �
 
 ```lean
 theorem far_rows (hC : ‖C‖_{7/2} ≤ c_*) : ∃ ξ > 0,                                                          -- (a)
-  ‖‖Q‖₂‖_{L^p} ≤ C_p * m_*^(-ξ) * ‖‖Q‖₂ + ‖Q̄‖₂ + ‖E‖₂ + m_*^2*c_*‖L‖₄ + d_*^2 + f_*^2‖_{L^p}
+  ‖‖Q‖₂‖_{L^p} ≤ C_p * m_*^(-ξ) *
+    ‖‖Q‖₂ + ‖Q̄‖₂ + ‖E‖₂ + m_*^2*c_*‖L‖₄ + d_*^2 + f_*^2 + m_*^2 * max_j ‖N_j‖₂^2‖_{L^p}
 theorem cap : 每段可按停时再分至多 j^C 子段, 其上 Ẽ_s[Y_s Y_sᵀ] ≤ C_I ∀ s ∧                                 -- (b)
   ‖C_I‖_{7/2}^(1/2) + ‖子段内的筛选扣除‖_{7/2}^(1/2) ≤ j^(-0.03*j) * w(I)^(1/1000)
 ```
 
 $Q,\bar Q$ 是列侧、行侧平方函数，$C$ 支配行侧，$L$ 支配尚存列，$E$ 是全部冻结行的粗上界，$d_*,f_*$ 是两种有限变差的费用。
+
+### 远端行的离散形式
+
+在有限树上，$M_{j+1}-M_j=\varepsilon_jN_j+F_j+D_j$，$0\le j<K$，$\mathbb E_j\varepsilon_j=0$，$\frac12\le|\varepsilon_j|\le\frac32$。$N_j,A_j$ 在第 $j$ 步已知，$D_j$ 在第 $j+1$ 步已知，$Q=\sum N_j^*N_j$，$\bar Q=\sum N_jN_j^*$。因 $N_j$ 可预测，列的选取、门槛停时都用 $Q$ 含第 $j$ 步的值，没有跳跃误差。与原页相比改动两处：
+
+* **多一项 $m_*^2\max_j\|N_j\|_2^2$。** 没有它不成立：一步、一维，$N_0=1$，$D_0=-\varepsilon_0$，则 $M=0$，$Q=\bar Q=d_*=1$。在报告中 $R,n$ 固定而每单位时段的步数趋于无穷，此项趋于零。
+* **分割可漏掉每段的末步。** $F$ 的分解只须在每段除末步外成立，末步的 $\varepsilon_jN_j$ 直接由上项支付。
+
+### 小秩处的有限变差
+
+原页把 $D$ 的费用估为 $C\sqrt k\,m^{-0.02}$，实际得到的是 $Cd_*^2r^{13/28}\log^2$，$r\le km^{2\tau}$。当 $k$ 小于 $m_*$ 的一个小幂时，前者不能由后者推出。补法如下，单位取 $d=1$，$k<m_*^{0.05}$，此时没有移除行，$H=1$。
+
+1. 对区间 $[a,b)$，若有分解 $D_j=\sum_{t(i)=j}U_i^*V_i$ 且 $\|U\|_7\|V\|_8\le\eta$，称它便宜，$\eta=m_*^{-0.15}$。自左向右分段：$[a,j)$ 便宜时第 $j$ 步仍归当前段，否则另起一段。$D_{j-1}$ 在第 $j$ 步已知，故归属适应。每段去掉末步后便宜。
+2. 除最后一段外各段都不便宜。取整段的分解，$\|U\|_7\|V\|_8\le1$，以 $U_B$ 表段内的行。$\sum_B\|U_B\|_7^7\le\|U\|_7^7$，故至多 $\eta^{-7}+1$ 段。
+3. 取 $\varphi=m_*^{-0.03}$。$\|U_B\|_7\|V\|_8>\varphi$ 的段至多 $\varphi^{-7}$ 个，每段用 $|D_Ix|\le\eta|x|$；其余段用 $|D_Ix|\le\|U_B\|_7|V_Ix|$ 并对 $I$ 求平方和。于是
+$$
+ \sum_I|D_Ix|^2\le\bigl(\varphi^{-7}\eta^2+\varphi^2\bigr)|x|^2\le2m_*^{-0.06}|x|^2 .
+$$
+   对 $r\le m_*^{0.05+2\tau}$ 枚切向量求和，得 $Cm_*^{-0.009}$。
+4. 段数增至 $m_*^{1.05+\nu_0}$，端点项由 $\|L\|_4\le m_*^{-2}$ 支付，末步由上节的新项支付。$F$ 在细分后仍按原来的每一段估计：细分只把行分块，两种范数都不增。
+
+$k\ge m_*^{0.05}$ 时用原页的估计。在算子范数与平方和之间按奇异值切分，指数得 $r^{99/200}$，仍小于 $\sqrt k$ 的一个负幂倍。
 
 ## 十一、观察方程（Ladder）
 
@@ -253,6 +278,30 @@ $$
  \operatorname{Cov}(T_1,T_2)\ge\frac{\tau|V|}{R^3}v^2\Bigl[\frac{c_0^2c_1}{16}-\frac{c_0}{2}\,\theta_0^{-1/2}n^{a/2}\varepsilon\Bigr].
 $$
 取 $P_0=12$，再取 $n$ 大、$\tau$ 小，方括号为正。这一形式不用时钟的伴随估计。
+
+## 接口文件
+
+`Deficit/Interface/` 中的命题为准，正文的 Lean 片段只是概要。
+
+| 模块 | 文件 | 命题 |
+| --- | --- | --- |
+| 一 | `Source` | `SourceDeficit`、`SourcePositive`、`SourceMoment`、`SourceLower`、`SourceRow`，均已证 |
+| 二 | `Report` | `Posterior`、`Budget`、`Mass`，均已证 |
+| 五 | `Cumulant` | `CumulantSquare`、`CumulantLow`、`CumulantBox`、`CumulantExcept`、`CumulantStart` |
+| 六 | `Fine` | `FineCoarse`、`FineLow`、`FineZero`，行核类 `Local`、`High`、`Low` |
+| 七 | `Mirror` | `MirrorMoment` |
+| 八 | `Screen` | `Report.Keep`、`FacesExist`、`Screen` |
+| 九 | `Terminal` | `Terminal` |
+| 十 (b) | `Cap` | `Cap` |
+| 十二 | `Stop` | `Response` |
+
+**中心的取法。** 报告是离散的，保留事件 $G$ 可以由最后几枚报告决定，这时附加漂移 $v_k$ 不随 $m$ 变小。若中心取精确的三阶截断，三次余项就不可忽略。改为让中心只跟随小的部分：保留律下单步为 $r_k=g_kq+v_k$，$\chi=r-\bar r$，$\varepsilon=(y-\bar r)/(1-\bar r^2)$，
+$$
+ \mathcal W_k=e^{z\cdot Q-\widehat T_k},\qquad \widehat R_k=\bigl[\mathbb E^G_k[g_k(q-\bar q)\mathcal W_k]\bigr]_{\le3},\qquad \widehat T_{k+1}=\widehat T_k+\bigl[\log(1+\varepsilon\widehat R_k)\bigr]_{\le3}.
+$$
+乘性因子只含 $\widehat R$，大小为 $O_{R,n}(g_k)$；$v_k$ 只线性、可加地出现。二阶以后的各项都带 $g_k^2(g_k+|v_k|)$ 或 $g_k|\bar v_k||v_k|$，其和随 $m\to\infty$ 趋零，对任何取零或一的 $G$ 成立。只须在 $|\bar r_k|>\frac12$ 时停止。代价是 $\mathbb E^G_k\mathcal W_k$ 的一至三阶不为零，记为亏量 $d_k$，它由 $\sum\alpha_k^2$ 支付，平方和范数至多 $e^{-L^\beta/8}$，带标号时另有 $w(I)^{\delta/2}$。不需要把报告加细：加细后每枚报告的步数随机，总时钟不再有确定上界。
+
+`Terminal` 和 `Cap` 目前对精确中心陈述，须改成允许亏量小的中心 $\widehat T$，`Cap` 中的 `partway` 随之删去。
 
 ## 分工与次序
 
