@@ -73,18 +73,19 @@ theorem measurable_bond (hJ : ∀ e, 0 ≤ J e) (x : ι → I) (s : Finset ι) (
         (x (σ (s.min' hs))))).measurable
 
 omit [DecidableEq I] in
+theorem mom_unit (u v : E → I) (J : E → ℝ) (q : I → ℝ) :
+    mom u v J (1 : Field I N) q = 1 := by
+  have hz : (LeeYang.partition (exchange (N := N) u v (dim u v J q)) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (LeeYang.partition_pos
+      (continuous_exchange (u := u) (v := v) (J := dim u v J q) N)).ne'
+  simp only [mom, map_one, Graph.Source.average, one_mul]
+  rw [integral_complex_ofReal]
+  exact div_self hz
+
+omit [DecidableEq I] in
 theorem full_one (hJ : ∀ e, 0 ≤ J e) (q : I → ℝ) : full u v hJ i j (1 : Field I N) q =
     ((vacancy (graph u v J hJ) i j q).toReal : ℂ) := by
-  have h := Graph.Source.average_labels (N := N) (u := u) (v := v) (J := dim u v J q)
-    (i := i) (j := j)
-  have h1 : mom u v J (1 : Field I N) q = 1 := by
-    have hz : (LeeYang.partition (exchange (N := N) u v (dim u v J q)) : ℂ) ≠ 0 :=
-      Complex.ofReal_ne_zero.mpr (LeeYang.partition_pos
-        (continuous_exchange (u := u) (v := v) (J := dim u v J q) N)).ne'
-    simp only [mom, map_one, Graph.Source.average, one_mul]
-    rw [integral_complex_ofReal]
-    exact div_self hz
-  rw [full, h1, mul_one]
+  rw [full, mom_unit, mul_one]
 
 /-- The weight along an edge. -/
 def half (w : ι → Fin N → ℂ) (k l : ι) : ℂ := 1 / 2 * (w k ⬝ᵥ w l)

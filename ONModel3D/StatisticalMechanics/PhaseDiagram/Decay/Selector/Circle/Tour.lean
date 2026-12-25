@@ -104,27 +104,32 @@ theorem measurable_tour (hJ : ∀ e, 0 ≤ J e) (x : ι → I) (S : Finset ι) :
     · simp only [ite_eq_right hk]
       exact (measurable_rest hJ (h1 σ) _ _).const_mul _
 
-omit [LinearOrder ι] in
-/-- A nonnegative decomposition of a mean at all radii is integrated along a bridge. -/
-theorem left_spread (h : i ≠ j) (hJ : ∀ e, 0 ≤ J e) (hq : ∀ x, 0 < q x) (hQ : q ≤ 1) (y z : I)
-    {P : Finset ι} {t : ι → (I → ℝ) → ℝ} (ht : ∀ σ ∈ P, Measurable (t σ)) {F₁ : Field I N}
+theorem left_integrable {A : Type} (h : i ≠ j) (hJ : ∀ e, 0 ≤ J e) (hq : ∀ x, 0 < q x) (hQ : q ≤ 1)
+    (y z : I) {P : Finset A} {t : A → (I → ℝ) → ℝ} (ht : ∀ σ ∈ P, Measurable (t σ)) {F₁ : Field I N}
     (hb : ∀ r : I → ℝ, (∀ x, 0 < r x) → r ≤ 1 → ∀ σ ∈ P,
       0 ≤ t σ r ∧ t σ r ≤ ‖full u v hJ i j F₁ r‖) :
-    (∀ σ ∈ P, 0 ≤ ∫ T, left q (t σ) T ∂link u v hJ y z) ∧ ∀ (F : Field I N) (c : ι → ℂ),
+    ∀ σ ∈ P, Integrable (left q (t σ)) (link u v hJ y z) := fun σ hσ => by
+  refine ((integrable_left h hJ hq hQ y z F₁).norm).mono'
+    (measurable_left (ht σ hσ) q).aestronglyMeasurable ?_
+  filter_upwards [raw_nonneg (graph u v J hJ) (Pi.single y 1) (Pi.single z 1)] with T hT
+  by_cases hT' : T ∈ below q
+  · have hr := hb _ (left_pos hT') ((sub_le_self _ hT).trans hQ) σ hσ
+    simp only [left, indicator_of_mem hT']
+    rw [Real.norm_of_nonneg hr.1]
+    exact hr.2
+  · simp only [left, indicator_of_notMem hT', norm_zero, le_refl]
+
+/-- A nonnegative decomposition of a mean at all radii is integrated along a bridge. -/
+theorem left_spread {A : Type} (h : i ≠ j) (hJ : ∀ e, 0 ≤ J e) (hq : ∀ x, 0 < q x) (hQ : q ≤ 1)
+    (y z : I) {P : Finset A} {t : A → (I → ℝ) → ℝ} (ht : ∀ σ ∈ P, Measurable (t σ)) {F₁ : Field I N}
+    (hb : ∀ r : I → ℝ, (∀ x, 0 < r x) → r ≤ 1 → ∀ σ ∈ P,
+      0 ≤ t σ r ∧ t σ r ≤ ‖full u v hJ i j F₁ r‖) :
+    (∀ σ ∈ P, 0 ≤ ∫ T, left q (t σ) T ∂link u v hJ y z) ∧ ∀ (F : Field I N) (c : A → ℂ),
       (∀ r : I → ℝ, (∀ x, 0 < r x) → r ≤ 1 → full u v hJ i j F r = ∑ σ ∈ P, c σ * t σ r) →
         ∫ T, left q (full u v hJ i j F) T ∂link u v hJ y z =
           ∑ σ ∈ P, c σ * ((∫ T, left q (t σ) T ∂link u v hJ y z : ℝ) : ℂ) := by
   have hn := raw_nonneg (graph u v J hJ) (Pi.single y 1) (Pi.single z 1)
-  have hi : ∀ σ ∈ P, Integrable (left q (t σ)) (link u v hJ y z) := fun σ hσ => by
-    refine ((integrable_left h hJ hq hQ y z F₁).norm).mono'
-      (measurable_left (ht σ hσ) q).aestronglyMeasurable ?_
-    filter_upwards [hn] with T hT
-    by_cases hT' : T ∈ below q
-    · have hr := hb _ (left_pos hT') ((sub_le_self _ hT).trans hQ) σ hσ
-      simp only [left, indicator_of_mem hT']
-      rw [Real.norm_of_nonneg hr.1]
-      exact hr.2
-    · simp only [left, indicator_of_notMem hT', norm_zero, le_refl]
+  have hi := left_integrable h hJ hq hQ y z ht hb
   refine ⟨fun σ hσ => integral_nonneg_of_ae ?_, fun F c hF => ?_⟩
   · filter_upwards [hn] with T hT
     by_cases hT' : T ∈ below q
