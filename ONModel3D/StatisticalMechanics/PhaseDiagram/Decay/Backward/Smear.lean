@@ -93,6 +93,58 @@ theorem heap_defect (hN : 2 ≤ N.val) (h : BoundaryState β ν) (hij : i ≠ j)
     (mul_le_mul_of_nonneg_left h1 zero_le_one) 2) (by positivity))).trans_eq ?_
   field_simp
 
+/-- An outer window seen from an inner site, with its response normalized. -/
+theorem shell_slide (h : BoundaryState β ν) {n : ℕ} (hw : IsShell i j ν a b C (2 ^ n) W)
+    {y : Site}
+    (hy : ‖point (2 ^ n) y‖ ≤ min (a / 2) b) (hr : 1 / 2 ≤ two i j ν (unit y) W) :
+    IsShell i j ν (a / 2) (2 * b) (2 * C) (2 ^ n) ((two i j ν (unit y) W)⁻¹ • slide (-y) W) := by
+  set V := two i j ν (unit y) W
+  have hV : 0 < V := by linarith
+  have hu : unit y = slide y (unit 0) := by
+    ext x
+    rw [slide_apply]
+    simp only [unit, Finsupp.single_apply]
+    exact if_congr (by rw [eq_comm (a := (0 : Site)), sub_eq_zero, eq_comm]) rfl rfl
+  have hW : W = slide y (slide (-y) W) := by
+    ext x
+    rw [slide_apply, slide_apply]
+    congr 1
+    abel
+  let w := V⁻¹ • slide (-y) W
+  have hx (x : Site) : w x = V⁻¹ * W (x + y) := by
+    simp only [w, Finsupp.smul_apply, slide_apply, smul_eq_mul, sub_neg_eq_add]
+  have hVi : V⁻¹ ≤ 2 := by
+    rw [inv_le_comm₀ hV two_pos]
+    linarith
+  have htwo : Duration.two i j ν (unit 0) (slide (-y) W) = V := by
+    have h1 := windowed_slide (i := i) (j := j) h.stationary y {unit 0} {slide (-y) W}
+    simp only [Multiset.map_singleton, ← hu, ← hW] at h1
+    exact h1.symm
+  change IsShell i j ν (a / 2) (2 * b) (2 * C) (2 ^ n) w
+  exact {
+    nonneg := fun x => by
+      rw [hx]
+      exact mul_nonneg (inv_nonneg.mpr hV.le) (hw.nonneg _)
+    support := fun x h0 => by
+      rw [hx] at h0
+      obtain ⟨h1, h2⟩ := hw.support _ (right_ne_zero_of_mul h0)
+      have h3 := norm_sub_le (point (2 ^ n) (x + y)) (point (2 ^ n) y)
+      have h4 := Combine.norm_point_add (R := 2 ^ n) x y
+      rw [← Far.point_sub, add_sub_cancel_right] at h3
+      have h5 := hy.trans (min_le_left _ _)
+      have h6 := hy.trans (min_le_right _ _)
+      constructor <;> linarith
+    unit := by
+      have h1 : Duration.two i j ν (unit 0) w = V⁻¹ * Duration.two i j ν (unit 0) (slide (-y) W) := by
+        change Duration.slot i j ν {unit 0} 0 w = _ * Duration.slot i j ν {unit 0} 0 (slide (-y) W)
+        rw [map_smul, smul_eq_mul]
+      rw [h1, htwo, inv_mul_cancel₀ hV.ne']
+    height := fun x => by
+      rw [hx]
+      have h1 := hw.height (x + y)
+      refine (mul_le_mul hVi h1 (hw.nonneg _) two_pos.le).trans_eq ?_
+      ring }
+
 /-- One double label at an inner site is the second arm mass of a shifted window. -/
 theorem pole_lower (h : BoundaryState β ν) {n : ℕ} (hw : IsShell i j ν a b C (2 ^ n) W)
     {y : Site}
@@ -121,29 +173,7 @@ theorem pole_lower (h : BoundaryState β ν) {n : ℕ} (hw : IsShell i j ν a b 
     have h1 := windowed_slide (i := i) (j := j) h.stationary y {unit 0} {slide (-y) W}
     simp only [Multiset.map_singleton, ← hu, ← hW] at h1
     exact h1.symm
-  have hshell : IsShell i j ν (a / 2) (2 * b) (2 * C) (2 ^ n) w := {
-    nonneg := fun x => by
-      rw [hx]
-      exact mul_nonneg (inv_nonneg.mpr hV.le) (hw.nonneg _)
-    support := fun x h0 => by
-      rw [hx] at h0
-      obtain ⟨h1, h2⟩ := hw.support _ (right_ne_zero_of_mul h0)
-      have h3 := norm_sub_le (point (2 ^ n) (x + y)) (point (2 ^ n) y)
-      have h4 := Combine.norm_point_add (R := 2 ^ n) x y
-      rw [← Far.point_sub, add_sub_cancel_right] at h3
-      have h5 := hy.trans (min_le_left _ _)
-      have h6 := hy.trans (min_le_right _ _)
-      constructor <;> linarith
-    unit := by
-      have h1 : Duration.two i j ν (unit 0) w = V⁻¹ * Duration.two i j ν (unit 0) (slide (-y) W) := by
-        change Duration.slot i j ν {unit 0} 0 w = _ * Duration.slot i j ν {unit 0} 0 (slide (-y) W)
-        rw [map_smul, smul_eq_mul]
-      rw [h1, htwo, inv_mul_cancel₀ hV.ne']
-    height := fun x => by
-      rw [hx]
-      have h1 := hw.height (x + y)
-      refine (mul_le_mul hVi h1 (hw.nonneg _) two_pos.le).trans_eq ?_
-      ring }
+  have hshell : IsShell i j ν (a / 2) (2 * b) (2 * C) (2 ^ n) w := shell_slide h hw hy hr
   have h1 := hs w hshell
   have h2 : arm i j ν w 2 = (V⁻¹) ^ 2 * pole i j ν W y := by
     have h3 := Duration.windowed_smul (i := i) (j := j) (ν := ν) (Multiset.replicate 2 (unit 0)) 0 V⁻¹

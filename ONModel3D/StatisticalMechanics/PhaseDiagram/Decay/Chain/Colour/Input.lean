@@ -78,11 +78,13 @@ def Colour (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) : Prop 
       ((pullings (coefficient i j ν R) v f W).map fun t => t.1 * paint i j ν L R t.2).sum)
       atTop (𝓝 0)
 
-/-- The two-point function of the double labels, output C2. -/
+/-- The two-point function of the double labels, output C2. The lower bound comes from reflection
+positivity, so it is a statement about mirror images; for several points see `reserve`. -/
 def Pinch (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) : Prop :=
   ∀ p q : Space, p ≠ q → ∀ η : ℝ, 0 < η → ∀ᶠ R in atTop,
-    2 * coefficient i j ν R ^ 2 * ‖p - q‖⁻¹ ^ 2 - η ≤ read i j ν [.pole true p,.pole false q] R ∧
-      read i j ν [.pole true p,.pole false q] R ≤ 4 * coefficient i j ν R ^ 2 * ‖p - q‖⁻¹ ^ 2 + η
+    ((∃ a : Fin 3, ∀ l, l ≠ a → p l = q l) →
+      2 * coefficient i j ν R ^ 2 * ‖p - q‖⁻¹ ^ 2 - η ≤ read i j ν [.pole true p,.pole false q] R) ∧
+        read i j ν [.pole true p,.pole false q] R ≤ 4 * coefficient i j ν R ^ 2 * ‖p - q‖⁻¹ ^ 2 + η
 
 /-- The entries of a label are at most `H`. -/
 def Paint.Small (H : ℝ) : Paint N → Prop

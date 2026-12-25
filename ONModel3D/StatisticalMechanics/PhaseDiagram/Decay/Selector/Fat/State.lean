@@ -25,9 +25,12 @@ def echo (g : ℕ) (P : Finset Cell) (x : Space) : ℝ≥0∞ :=
 /-- The reflected square of the magnetic part. -/
 def core_square (g : ℕ) (P : Finset Cell) : ℝ≥0∞ := ∑ p ∈ P, ∫⁻ x in room g p, echo g P x
 
-/-- The cells of level `g` in the cells of level `g₁`. -/
-def refine_cells (g₁ g : ℕ) (P : Finset Cell) : Finset Cell :=
-  P.biUnion fun p => Fintype.piFinset fun k => Ico (p k * 2 ^ (g - g₁)) (p k * 2 ^ (g - g₁) + 2 ^ (g - g₁))
+/-- The cells of level `g` in one cell of level `g₁`. -/
+def parts (g₁ g : ℕ) (p : Cell) : Finset Cell :=
+  Fintype.piFinset fun k => Ico (p k * 2 ^ (g - g₁)) (p k * 2 ^ (g - g₁) + 2 ^ (g - g₁))
+
+/-- The cells of level `g` in some cells of level `g₁`. -/
+def refine_cells (g₁ g : ℕ) (P : Finset Cell) : Finset Cell := P.biUnion (parts g₁ g)
 
 /-- The circles of the state in the limit of the lattice. `α` is the coefficient of the chains,
 the labels lie in the cube of side `2 D` with distance `2 ^ (-b)` from the plane. -/

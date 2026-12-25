@@ -20,17 +20,13 @@ variable {α : ℝ} {H : ℕ → ℝ} {D b : ℕ} {V ι : Type} [Fintype V] {g :
 def word (g : ℕ) (z : V → Cell) : Word := ⟨V, z, colour g z⟩
 
 /-- The number of the permutations with the weights of their cycles. -/
-def weights (V : Type) [Fintype V] : ℝ := ∑ σ : Equiv.Perm V, (3 / 2) ^ σ.cycleFactorsFinset.card
+def weights (V : Type) [Fintype V] : ℝ := ∑ σ : Equiv.Perm V, (3 / 2) ^ turns σ
 
-theorem weights_ge (σ : Equiv.Perm V) : (3 / 2 : ℝ) ^ σ.cycleFactorsFinset.card ≤ weights V :=
-  single_le_sum (f := fun σ : Equiv.Perm V => (3 / 2 : ℝ) ^ σ.cycleFactorsFinset.card)
+theorem weights_ge (σ : Equiv.Perm V) : (3 / 2 : ℝ) ^ turns σ ≤ weights V :=
+  single_le_sum (f := fun σ : Equiv.Perm V => (3 / 2 : ℝ) ^ turns σ)
     (fun _ _ => by positivity) (mem_univ σ)
 
 theorem weights_nonneg : 0 ≤ weights V := sum_nonneg fun _ _ => by positivity
-
-/-- The permutations which move every mark and join only neutral sets. -/
-def neutral (c : V → ZMod 3) : Finset (Equiv.Perm V) :=
-  univ.filter fun σ => (∀ v, σ v ≠ v) ∧ Quiet σ c
 
 theorem mean_nonneg (T : Soup α H D b) (z : V → Cell) (c : V → ZMod 3) : 0 ≤ mean (T.mass g V) z c :=
   sum_nonneg fun σ _ => mul_nonneg (by positivity) (T.nonneg g V z σ)

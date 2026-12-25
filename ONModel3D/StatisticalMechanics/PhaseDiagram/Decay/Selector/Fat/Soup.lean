@@ -47,14 +47,23 @@ def passage (g : ℕ) (F F' : Space → ℝ≥0∞) : List Cell → ℝ≥0∞
   | [] => 0
   | x :: l => ∫⁻ u, ENNReal.ofReal (bump g x u) * (F u * relay g F' l u)
 
+/-- The permutations with one cycle. -/
+def cycles (V : Type) [Fintype V] : Finset (Equiv.Perm V) := Circle.wheels univ
+
+/-- The number of the cycles. -/
+def turns {V : Type} [Fintype V] (σ : Equiv.Perm V) : ℕ := σ.cycleFactorsFinset.card
+
+/-- The permutations which move every mark and join only neutral sets. -/
+def neutral {V : Type} [Fintype V] (c : V → ZMod 3) : Finset (Equiv.Perm V) :=
+  univ.filter fun σ => (∀ v, σ v ≠ v) ∧ Quiet σ c
+
 /-- The mass of all circles through the marks. -/
 def circle {V : Type} [Fintype V] (m : (V → Cell) → Equiv.Perm V → ℝ) (z : V → Cell) : ℝ :=
-  ∑ σ ∈ Circle.wheels univ, m z σ
+  ∑ σ ∈ cycles V, m z σ
 
 /-- The mean of the double labels with charges at the marks. -/
 def mean {V : Type} [Fintype V] (m : (V → Cell) → Equiv.Perm V → ℝ) (z : V → Cell)
-    (c : V → ZMod 3) : ℝ :=
-  ∑ σ with (∀ v, σ v ≠ v) ∧ Quiet σ c, (3 / 2) ^ σ.cycleFactorsFinset.card * m z σ
+    (c : V → ZMod 3) : ℝ := ∑ σ ∈ neutral c, (3 / 2) ^ turns σ * m z σ
 
 /-- A magnetic square: pairs of windows of ordinary labels, given by the potentials of their
 mirror images, and its reflected norm. -/
