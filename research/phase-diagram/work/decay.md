@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | XY 全温段 | $0<\beta\le\beta_c(2)$，所有格点 | 已证，`Planar.free_power_decay` |
 | 红外尺度消失 | $N=2$ | 已证，`Planar.star_axial_decay` |
-| 红外尺度消失 | $N\ge3$ | 进行中，模块见[依赖页](decay-vanish.md#拆分) |
+| 红外尺度消失 | $N\ge3$ | 汇总已证，`Combine.axial_decay`；还差 `Combine.Output` 中的七项估计，模块见[依赖页](decay-vanish.md#拆分) |
 | 严格幂次与盒和 | $N=2$ | 已证，`Planar.star_power` |
 | 严格幂次与盒和 | $N=3,4$ | 条件归约已证，`Result.strict_at_star`；唯一前提 `Deficit.HasDeficit`（快纪录的四阶亏损）有候选证明、待译，拆分见[四阶亏损](deficit.md) |
 

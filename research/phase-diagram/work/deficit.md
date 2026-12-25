@@ -231,6 +231,27 @@ $$
 $$
 先取 $P_0$，再取 $n$，最后取 $\tau$，右端为与 $R$ 无关的正数。$T_k$ 只差一个 $n$ 的小幂就有界，所以开关不必要。
 
+### 收口的确切输入
+
+基础定义在 `Deficit/Base/`：`Report`（报告树、后验、保留后验）、`Tensor`（累积量、Appell 表、三阶校正表、单槽展开）、`Norm`（Schatten 范数）。各模块应直接引用。
+
+不归一，记 $v=\mathbb E(s^i_f)^2$，$V$ 为薄层格点，$|V|\ge\theta_0n^{-a}R^3$。`response_stable` 按下式陈述，时钟藏在内部。存在 $\eta_1>0$，对 $\eta\le\eta_1$、任意 $C_0$ 与磁窗，存在与 $n,\tau$ 无关的 $c_1>0$，使对任意 $P_0$ 及充分大的 $n$，存在 $C_n$，对任意 $0<\tau\le1$ 和充分大的纪录 $R$，有报告树、`{0,1}` 值的 $G$ 和适应的存活指示 $\alpha_k$，满足：
+
+1. 每点读 $m$ 次，$g_k^2\le\tau/(Ym)$，且 $\mathbb E\sum_k\alpha_kg_k^2\ge c_1\tau|V|/Y$。
+2. $\mathbb P(G^c)\le n^{-P_0}$；$G$ 上 $|T_1|,|T_2|\le nv$；$\alpha_k=1$ 时 $\mathbb P_k(G)\ge\tfrac12$。
+3. 对 $T=T_1,T_2$，$\frac1m\sum_k\mathbb E\,\alpha_k|c^G_T(k)-c^G_T(0)|^2\le Yv^2(C_n\tau+n^{-P_0})$，两处都取第 $k$ 步所读的位置。
+
+其余输入是模块一的 `source_cov`、`tilt_nonneg`、`source_lower`、行和 $\sum_y\operatorname{Cov}(q_x,q_y)\le CY$、$\mathbb ET^4\le Cv^4$，以及模块二的 `budget` 和下述形式的 `dual_mass`。每个位置可取自己的时刻 $\kappa_x$，$F$ 可用全部报告：
+$$
+ \sum_x\mathbb E\bigl|\mathbb E_{\kappa_x}[F(q_x-\mathbb E_{\kappa_x}q_x)]\bigr|\le\|F\|_2\Bigl(\sum_{x,y}\operatorname{Cov}(q_x,q_y)\Bigr)^{1/2}.
+$$
+
+**推导。** 记 $\beta=c_0b_Rv$ 为初值下界，$e_k$ 为 $c_T(k)-(\pi_k/\pi_0)c_T(0)$。两份 $|e_k|\le\beta/4$ 时 $c_1c_2\ge\beta^2/16$，否则用 $c_1c_2\ge0$，所以总有 $c_1c_2\ge\frac{\beta^2}{16}-\frac\beta4(|e^1_k|+|e^2_k|)$。由 `active.md` (3) 把 $e_k$ 分成三份，首末两份用 `dual_mass`，中间一份用第 3 条和 Cauchy，得 $\frac1m\sum_k\mathbb E\alpha_k|e_k|\le(|V|Y)^{1/2}v\,\varepsilon$，其中 $\varepsilon\le C'n^{1-P_0/4}+(C_n\tau+n^{-P_0})^{1/2}$。因此
+$$
+ \operatorname{Cov}(T_1,T_2)\ge\frac{\tau|V|}{R^3}v^2\Bigl[\frac{c_0^2c_1}{16}-\frac{c_0}{2}\,\theta_0^{-1/2}n^{a/2}\varepsilon\Bigr].
+$$
+取 $P_0=12$，再取 $n$ 大、$\tau$ 小，方括号为正。这一形式不用时钟的伴随估计。
+
 ## 分工与次序
 
 | 模块 | 行数 | 依赖 | 可否立即开工 |
