@@ -8,7 +8,7 @@
 
 * **悬挂点。** 每个格点自旋 $\sigma_x$ 接一个悬挂自旋 $\tau_x$，键强为一。场 $hX$ 与易平面项 $s(X^2+W^2)$ 只加在 $\tau$ 上。因为 $\int e^{\sigma\cdot\tau}d\tau$ 与单位向量 $\sigma$ 无关，$h=s=0$ 时 $\sigma$ 的律正是原模型。记录是 $\tau_x$ 在平面 $(X,W)$ 外的投影 $z$，给定 $\sigma_x$ 后它的密度有正上下界。这样记录等于图中另一些点的精确坐标，顺序分部可直接用，不需要高斯噪声、部分记录的转动试验和椭圆正则性。
 * **一次扫描。** 只用一轮，辅助源取真实场。预测磁化不小于阈值的点当场以概率 $p$ 抽取，其余点留到最后全部读取。
-* **交换平面。** 用一次逐点的最大单调耦合得到零偏移律与单平面偏移律之间的 Hamming 距离，再把改动过的少量点换成各平面半径都有正下界的独立值。这代替原稿的输运中点及其 Jacobian 定理。
+* **交换平面。** 仍用原稿两份单平面偏移律之间的有序耦合，但不取输运中点。以第一平面的偏移律为底，只在另一平面的半径会被放大超过固定倍数的少量点上，换成各平面半径都有正下界的独立值。这些点数由相对熵支付，因此不需要中点及其 Jacobian 定理。
 
 ## 记号
 
@@ -140,12 +140,20 @@ $$
 $$
  a(x,g)\le\tfrac1pa(v,pg)+\tfrac1pF(v)+\tfrac1{p'}F(x^{p'}v^{1-p'})-F(x)\qquad(v>0).
 $$
-2. **Hamming 耦合（Coupling）。** 固定平面 $l$。以 $v_i=x_{il}$ 和其余分量除以 $\sqrt{1-v_i}$ 后的平方组成 $\theta_i$ 为坐标，先验是乘积。奇数 $N$ 剩下一根轴，只留绝对值，符号求和得 Ising 配分。固定 $\theta$，$v$ 表的密度相对乘积先验对数上模：$F(v)$ 如此，其余平面的 $F((1-v)\theta)$ 是两个减函数的复合，也如此。倾斜 $e^{a(v,tg)}$ 递增。逐点揭示，前缀保持 $v\le v'$ 时，下一点两份条件密度之比递增，用最大耦合，留下的质量不动，其余从亏损处移到盈余处。先验在 $[0,1]$ 上与 $(1-v)^{(N-4)/2}dv$ 双向可比，亏损密度递减、盈余密度递增，所以每次移动的平均位移不小于固定正数。因此存在耦合 $x\sim\mu$，$x'\sim\lambda_l\propto e^{a(x_l,tg)}\mu$，改动点数的期望至多 $C\,\mathbb E\sum_i(x'_{il}-x_{il})\le C\eta|I|$。
-3. **合并。** 在同一份 $x\sim\mu$ 上取六个耦合 $x^{(l)}$，$H$ 是全部改动点。令 $w=x$ 于 $H$ 外，在 $H$ 上换成独立同分布、各平面半径平方不小于 $c_0$ 的值。对任意函数 $f$，按 $H$ 的取值用 $\varepsilon$ 抛币，密度比有界和 Jensen 给
+2. **有序耦合（Coupling）。** $\lambda_l\propto e^{a(x_l,tg)}\mu$，$D_t=D(\lambda_l\Vert\mu)\le Ct^2|I|$。对 $l\ne1$，$\lambda_1$ 与 $\lambda_l$ 在给定 $d=x_1+x_l$ 和其他坐标后边缘相同。这时 $v=x_l$ 的零偏移密度 $e^{F(v)+F(d-v)}$ 对数上模，$\lambda_1$ 给它乘 $v$ 的递减函数，$\lambda_l$ 乘递增函数，故可逐点耦合使 $x_l\le x'_l$。称 $x'_{il}>Kx_{il}$ 的点为坏点。零偏移的单点条件密度在 $[0,d_i]$ 上双向可比于均匀，坏点要求两份倾斜之一在零点附近一段上至少改变 $K$ 的固定比例，而该段的质量至多是 $C/K$ 乘这一步的条件相对熵。链式法则给 $\mathbb E\#\{\text{坏点}\}\le\delta D_t$，$K=K(N,D,\delta)$。Lean 中写成不等式 `transfer`：若对一切 $x\le y$ 有 $\Psi(y)\le\Phi(x)+\Lambda\#\{i:Kx_i<y_i\}$，则 $\lambda_l\Psi(x_l)\le\lambda_1\Phi(x_l)+\Lambda\delta D_t$。
+3. **合并。** 写 $p=q^2$，$u=2^jpt$，
 $$
- \log\mu e^f\ge\mathbb Ef(w)-\mathbb E|H|\,(C+\log(1/\varepsilon))-|I|\log\tfrac1{1-\varepsilon}.
+ \Phi_l(x)=\max_S\bigl[q\,a(x^{S},ug/q)-C\sum_ix_i-\Lambda_1|S|\bigr],\qquad \Psi_l(y)=p4^ja(y,tg)-C\sum_iy_i,
 $$
-取 $\varepsilon=\eta/2$，$f=\sum_la(x_l,2^jptg)$。在 $H$ 外 $w=x^{(l)}$，在 $H$ 上 $w_l\ge c_0x^{(l)}_l$，第 1 条给 $a(w_l,2^jptg)\ge p4^ja(x^{(l)}_l,tg)-C|H|$，而 $\mathbb E a(x^{(l)}_l,tg)\ge\log\mu e^{a(x_l,tg)}$。求和即得。
+$x^S$ 是在 $S$ 上换成 $c_0$ 的表。取 $S$ 为坏点集，第 1 条的 Hölder 给出 `transfer` 的前提。对底律 $\lambda_1$ 的样本取 $S=\bigcup_lS_l$，$w$ 在 $S$ 外等于 $x$，在 $S$ 上是独立的安全值，各平面半径平方不小于 $c_0$。对任意函数 $f$，以 $\varepsilon$ 抛币，由密度比有界、Jensen 和 Gibbs 变分，
+$$
+ \log\mu e^f\ge\lambda_1\bigl[f(w)-|S|(C+\log(1/\varepsilon))\bigr]-D_t-|I|\log\tfrac1{1-\varepsilon}.
+$$
+取 $\varepsilon=\eta/2$，$f=\sum_la(x_l,ug)$，再用一次 Hölder，$a(w_l,ug)\ge q\,a(x_l^{S_l},ug/q)-C|S|$。于是
+$$
+ \log\mu e^{\sum_la(x_l,ug)}\ge\sum_l\lambda_1\Phi_l(x_l)-D_t-\eta|I|\ge p4^j\sum_l\lambda_la(x_l,tg)-C\sum_l(\lambda_l-\lambda_1)\sum_ix_{il}-C\log(2/\eta)D_t-\eta|I| .
+$$
+$\lambda_la(x_l,tg)\ge\log\mu e^{a(x_l,tg)}$，中间一项由各向异性前提至多 $C\eta|I|$，再用 $t^2\le\eta$ 吸收 $D_t$。
 
 ## 八、回到自由盒（Closure）
 
@@ -159,4 +167,5 @@ $$
 | 部分 | 状态 |
 | --- | --- |
 | Definition, Statement | 已编译 |
-| Compare, Domination, Record, Sweep, Variance, Pressure, Exchange, Closure | 进行中 |
+| Closure | 已证。由 `PressureBound` 与 `ExchangeBound` 得 `RateStep` 和自由盒结论（`free_of_bounds`） |
+| Compare, Domination, Record, Anisotropy, Sweep, Variance, Pressure, Exchange, Coupling | 进行中 |

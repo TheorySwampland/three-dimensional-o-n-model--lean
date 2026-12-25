@@ -126,7 +126,7 @@ def ExchangeBound (N : ℕ+) (D : ℝ) : Prop := ∀ p : ℝ, 1 < p → ∃ C : 
     (∀ e, u e ≠ v e) → (∀ e, 0 ≤ J e) →
     (∀ i, ∑ e, (if u e = i ∨ v e = i then J e else 0) ≤ D) →
     ∀ (P : Large.Plane.Family N (Fin 6)) (g : E → ℝ), (∀ e, |g e| ≤ 1) →
-      ∀ (j : ℕ) (t : ℝ), 0 < t → 2 ^ j * p * t ≤ 1 → ∀ η : ℝ, 0 < η → η ≤ 1 →
+      ∀ (j : ℕ) (t : ℝ), 0 < t → 2 ^ j * p * t ≤ 1 → ∀ η : ℝ, t ^ 2 ≤ η → η ≤ 1 →
         (∀ l, mean (exchange u v J) (fun σ =>
           Large.Plane.localRatio (P.first l) (P.second l) u v J 0 (fun e => t * g e) σ *
             ∑ i, (planar (P.first l) (P.second l) (σ i) - 2 / N)) ≤
