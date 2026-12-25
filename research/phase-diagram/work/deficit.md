@@ -295,13 +295,12 @@ $$
 | 十 (b) | `Cap` | `Cap` |
 | 十二 | `Stop` | `Response` |
 
-**中心的取法。** 报告是离散的，保留事件 $G$ 可以由最后几枚报告决定，这时附加漂移 $v_k$ 不随 $m$ 变小。若中心取精确的三阶截断，三次余项就不可忽略。改为让中心只跟随小的部分：保留律下单步为 $r_k=g_kq+v_k$，$\chi=r-\bar r$，$\varepsilon=(y-\bar r)/(1-\bar r^2)$，
-$$
- \mathcal W_k=e^{z\cdot Q-\widehat T_k},\qquad \widehat R_k=\bigl[\mathbb E^G_k[g_k(q-\bar q)\mathcal W_k]\bigr]_{\le3},\qquad \widehat T_{k+1}=\widehat T_k+\bigl[\log(1+\varepsilon\widehat R_k)\bigr]_{\le3}.
-$$
-乘性因子只含 $\widehat R$，大小为 $O_{R,n}(g_k)$；$v_k$ 只线性、可加地出现。二阶以后的各项都带 $g_k^2(g_k+|v_k|)$ 或 $g_k|\bar v_k||v_k|$，其和随 $m\to\infty$ 趋零，对任何取零或一的 $G$ 成立。只须在 $|\bar r_k|>\frac12$ 时停止。代价是 $\mathbb E^G_k\mathcal W_k$ 的一至三阶不为零，记为亏量 $d_k$，它由 $\sum\alpha_k^2$ 支付，平方和范数至多 $e^{-L^\beta/8}$，带标号时另有 $w(I)^{\delta/2}$。不需要把报告加细：加细后每枚报告的步数随机，总时钟不再有确定上界。
+**离散化的余项。** 报告是离散的，保留事件 $G$ 可以由最后几枚报告决定，这时附加漂移 $v_k$ 不随 $m$ 变小，不能把单步按 $g_k+|v_k|$ 展开到二阶而丢掉三次项。中心仍取精确的三阶截断，只把余项分开。单步信号 $r=gq+v$，$\theta=(y-\bar r)/(1-\bar r^2)$，$R=R^g+D$。
 
-`Terminal` 和 `Cap` 目前对精确中心陈述，须改成允许亏量小的中心 $\widehat T$，`Cap` 中的 `partway` 随之删去。
+* **含 $g$ 的项。** 二阶以后至少带一个 $g_k$ 的项至多 $C_{R,n}\,g_k(g_k+|v_k|)^2$，其和随 $m\to\infty$ 趋零。
+* **纯 $v$ 的项。** 不在 $\ell^1$ 中展开。乘一张低阶表（一至三阶，平方和范数 $\alpha$，带标号时另有 $w(I)^{\delta/2}$）是全部阶数加权直和上的有界算子，范数至多 $C\alpha L^3v_0^{-3}$，所以 $\exp$ 减去一阶部分为 $O(\alpha_k^2L^6v_0^{-6})$，合计由 $\sum\alpha_k^2\le e^{-L^\beta/2}$ 支付，是总变差很小的漂移。
+
+只须在 $|\bar r_k|>\frac12$ 时停止。不必把报告加细，也不必让 $G$ 光滑。
 
 ## 分工与次序
 

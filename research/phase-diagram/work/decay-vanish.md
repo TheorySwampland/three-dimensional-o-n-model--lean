@@ -409,6 +409,8 @@ B′ 由输出 R 和 `Combine.Inward` 得到（`Combine.onward_of_constant`，�
 
 得到 $u_j/u_i\to1$ 以后，第十节所需的双远腿就是 `NG/arrival/square.md` (2) 的原假设，不经过 `ratio.md`。
 
+**`Quadratic → Comparable` 不是可以单独证明的一步。** `NG/summable/charge.md` (1) 对每个边界态给 $Rb_R\to0$，而 (H) 下 $Rg_R$ 有正下界，所以反设下必有 $u_j\to0$，`Combine.Comparable` 不成立；证明它就等于直接证明 (H) 不成立（与 `Combine.not_comparable` 合起来）。上述 (a)–(d) 只控制 $u$ 的相对变化（平方可和）或给 $u$ 的上界，都给不出正下界。
+
 ### 接口的来源
 
 `adjacent` 是 S，`upper` 是 F1，`halving` 是 F2 加 T（$c_0\le Cm\log(2+n+1/m)$ 推出 $m\ge c/\log(2+n)$），`cross` 是 B，$D$ 是 V2。`contact` 由 K 得到：取 $\varphi$ 在足够大的盒上不小于一，$B$ 为正比例小盒，则 $f\ge cR^{-1/2}\tau_ih$ 对一切 $i\in B$、$h\in\mathcal H_R$ 成立，$|B|\asymp R^3$。
