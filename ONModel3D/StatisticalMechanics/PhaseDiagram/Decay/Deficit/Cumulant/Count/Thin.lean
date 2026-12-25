@@ -71,6 +71,46 @@ theorem push_first {W : Type} [DecidableEq W] (f : ι → W) {n : Fin 2} {i : ι
     split_ifs <;> simp
   rw [e, push_single]
 
+/-- Two directions along the layer have partners in different clusters. -/
+theorem along_ne {u V g : ℝ} (hu : 0 ≤ u) (h : u ≤ V)
+    (hV : 3 * (g + 4 * (Fintype.card ι * u)) ≤ V) {i k l : ι}
+    (hs : Stable Set.univ y h (cluster Set.univ y u i))
+    (hk : cluster Set.univ y u k ≠ cluster Set.univ y u i) {m n : Fin 3} (hmn : m ≠ n)
+    (h1 : |pair (along m) (point y i - point y k)| ≤ g)
+    (h2 : |pair (along n) (point y i - point y l)| ≤ g) (hd : |(y (i, 0) : ℝ) - y (k, 0)| ≤ V) :
+    cluster Set.univ y u k ≠ cluster Set.univ y u l := fun e => by
+  have a3 := along_le hmn (pair_move hu rfl rfl h1) (pair_move hu rfl e.symm h2)
+  have hb : 2 * (g + 4 * (Fintype.card ι * u)) ≤ V := by
+    have h0 := (abs_nonneg _).trans h1
+    have : 0 ≤ (Fintype.card ι : ℝ) * u := by positivity
+    linarith
+  have a4 := merge_of_near (y := y) h (i := i) (k := k) fun c => by
+    fin_cases c
+    · exact hd
+    · exact a3.1.trans hb
+    · exact a3.2.trans hb
+  exact hk (hs _ a4.symm)
+
+/-- In a thin layer a jammed cluster needs three other ones. -/
+theorem jam_four {u V g : ℝ} (hu : 0 ≤ u) (h : u ≤ V)
+    (hV : 3 * (g + 4 * (Fintype.card ι * u)) ≤ V)
+    (hd : ∀ i k, |(y (i, 0) : ℝ) - y (k, 0)| ≤ V) {q : Cluster Set.univ y u} (hq : Jam y g h q) :
+    4 ≤ Fintype.card ι := by
+  classical
+  obtain ⟨hs, i, rfl, hk⟩ := hq
+  choose k hk1 hk2 using hk
+  have hne (m n : Fin 3) (hmn : m ≠ n) := along_ne hu h hV hs (hk1 (along m)) hmn (hk2 (along m))
+    (hk2 (along n)) (hd _ _)
+  let e : Option (Fin 3) → ι := fun o => o.elim i fun m => k (along m)
+  have he : Function.Injective e := by
+    rintro (_ | m) (_ | n) h
+    · rfl
+    · exact absurd (congrArg (cluster Set.univ y u) h).symm (hk1 (along n))
+    · exact absurd (congrArg (cluster Set.univ y u) h) (hk1 (along m))
+    · by_contra hmn
+      exact hne m n (fun e => hmn (by rw [e])) (congrArg (cluster Set.univ y u) h)
+  simpa using Fintype.card_le_of_injective e he
+
 open scoped Classical in
 /-- The rank of the contracted rows in a thin layer with the exceptional labels `T`. -/
 theorem thin_rank {u V g : ℝ} (hu : 0 ≤ u) (h : u ≤ V)
@@ -160,21 +200,10 @@ theorem thin_rank {u V g : ℝ} (hu : 0 ≤ u) (h : u ≤ V)
     · have e3 := Sum.inl.inj e
       obtain ⟨hi, hk⟩ := hik q hq
       have hqE := (mem_sdiff.1 hq).2
-      have a1 := pair_move hu rfl rfl (hk m).2
-      have a2 := pair_move hu rfl e3.symm (hk n).2
-      have a3 := along_le hmn a1 a2
-      have hb : 2 * (g + 4 * (Fintype.card ι * u)) ≤ V := by
-        have : 0 ≤ (Fintype.card ι : ℝ) * u := by positivity
-        linarith
-      have a4 := merge_of_near (y := y) h (i := i q) (k := k q m) fun c => by
-        fin_cases c
-        · exact hd _ (hE _ (by rw [hi]; exact hqE)) _ (hE _ e1)
-        · exact a3.1.trans hb
-        · exact a3.2.trans hb
-      have hs := (hB q (mem_sdiff.1 hq).1).1 (f (k q m))
-      change merge Set.univ y h (f (i q)) = _ at a4
-      rw [hi] at a4
-      exact (hk m).1 (hs a4.symm)
+      have hs := (hB q (mem_sdiff.1 hq).1).1
+      rw [← hi] at hs
+      exact along_ne hu h hV hs (by rw [show cluster Set.univ y u (i q) = q from hi]; exact (hk m).1)
+        hmn (hk m).2 (hk n).2 (hd _ (hE _ (by rw [hi]; exact hqE)) _ (hE _ e1)) e3
   · change π q m ≠ .inl q
     simp only [π]
     split_ifs with e1

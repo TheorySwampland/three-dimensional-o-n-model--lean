@@ -52,7 +52,7 @@ def Late (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) (η C₀ 
 /-- Square sums of the cumulants from the fourth order on, in a thin layer and with one slot
 in an interval, positive/bulk.md (1). -/
 def CumulantSquare (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) : Prop :=
-  ∃ c > 0, ∃ B : ℝ, ∃ η₁ > 0, ∀ η : ℝ, 0 < η → η ≤ η₁ → ∀ C₀ : ℝ, ∃ C ≥ (1:ℝ), Late i j ν η C₀ fun R =>
+  ∃ c > (0:ℝ), ∃ B : ℝ, ∃ η₁ > 0, ∀ η : ℝ, 0 < η → η ≤ η₁ → ∀ C₀ : ℝ, ∃ C ≥ (1:ℝ), Late i j ν η C₀ fun R =>
     ∀ w : ℝ, 1/R ≤ w → w ≤ 1 → ∀ (t : ℤ) (u : ℝ), 1/R ≤ u → u ≤ 1 → ∀ r ≥ 4, ∀ a : Fin r,
       Tensor.square (Tensor.restrict a (band (slab 1 w R) t u R) (zero i j ν R (slab 1 w R))) ≤
         (C*r)^(B*r) * w^(c*r) * u^c
@@ -87,7 +87,7 @@ open scoped Classical in
 cumulants stay close to those without a density, and the tables corrected to the third order
 have small second moments, slow/start.md. -/
 def CumulantStart (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) : Prop :=
-  ∃ c > 0, ∃ η₁ > 0, ∀ a : ℝ, 0 < a → a ≤ 1 → ∃ κ₀ > 0, ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ → ∀ β > 0,
+  ∃ c > (0:ℝ), ∃ η₁ > 0, ∀ a : ℝ, 0 < a → a ≤ 1 → ∃ κ₀ > 0, ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ → ∀ β > (0:ℝ),
     ∀ η : ℝ, 0 < η → η ≤ η₁ → ∀ C₀ : ℝ, ∃ n₀ : ℕ, ∀ n ≥ n₀, Late i j ν η C₀ fun R =>
       ∀ g : SpinConfiguration N → ℝ, Measurable g → (∀ σ, 0 ≤ g σ ∧ g σ ≤ 1) →
         1 - ∫ σ, g σ ∂ν.toMeasure ≤ Real.exp (-((n:ℝ)^κ)^β) →
