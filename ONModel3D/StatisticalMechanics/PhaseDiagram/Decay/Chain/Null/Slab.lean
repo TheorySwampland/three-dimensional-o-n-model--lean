@@ -18,13 +18,13 @@ variable {N : ℕ+} {i j : Fin N} {β : ℝ} {ν : ProbabilityMeasure (SpinConfi
   {κ L C M Λ l : ℝ} {R n : ℕ} {A : Finset Site} {O : SpinConfiguration N → ℂ} {W : List Atom}
 
 /-- The sites read by a word. -/
-def sites (W : List Atom) : Finset Site := W.foldr (fun d s => d.region ∪ s) ∅
+def reach (W : List Atom) : Finset Site := W.foldr (fun d s => d.region ∪ s) ∅
 
-theorem mem_sites {x : Site} : x ∈ sites W ↔ ∃ d ∈ W, x ∈ d.region := by
+theorem mem_reach {x : Site} : x ∈ reach W ↔ ∃ d ∈ W, x ∈ d.region := by
   induction W with
-  | nil => simp [sites]
+  | nil => simp [reach]
   | cons d W ih =>
-    have h : sites (d :: W) = d.region ∪ sites W := rfl
+    have h : reach (d :: W) = d.region ∪ reach W := rfl
     rw [h,Finset.mem_union,ih]
     simp
 
@@ -34,19 +34,19 @@ theorem moved_value (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)
   funext σ
   exact (value_push i j ν R (v + ·) W σ).symm
 
-theorem push_all {P : Site → Prop} {v : Site} (h : ∀ x ∈ sites W, P (v + x)) :
+theorem push_all {P : Site → Prop} {v : Site} (h : ∀ x ∈ reach W, P (v + x)) :
     ∀ d ∈ W.map (Atom.push (v + ·)), ∀ x ∈ d.region, P x := by
   intro d hd x hx
   obtain ⟨d',hd',rfl⟩ := List.mem_map.mp hd
   obtain ⟨y,hy,rfl⟩ := region_push hx
-  exact h y (mem_sites.mpr ⟨d',hd',hy⟩)
+  exact h y (mem_reach.mpr ⟨d',hd',hy⟩)
 
 /-- The bounds of the reflected squares used by the slab principle. -/
-theorem tame_word (hO : Continuous O) (hH : Held i j ν κ Λ C (2 * n) R A O M)
+theorem checked_word (hO : Continuous O) (hH : Held i j ν κ Λ C (2 * n) R A O M)
     (h1 : Held i j ν κ Λ C (2 * n) R ∅ (fun _ => 1) M) {U : Bool → List Atom}
     (hn : (U false ++ U true).length ≤ n) (hS : Spread κ L C R (U false ++ U true)) (hL : 0 ≤ L)
     (hl : 0 ≤ l) (hΛ : 3 * (L + l) + l ≤ Λ) :
-    Tame ν κ l R A O (fun t => sites (U t)) (fun t => value i j ν R (U t)) M := by
+    Checked ν κ l R A O (fun t => reach (U t)) (fun t => value i j ν R (U t)) M := by
   have hR : (0:ℝ) ≤ R := Nat.cast_nonneg R
   have hn' (t : Bool) : (U t).length ≤ n := by
     rw [List.length_append] at hn
@@ -74,7 +74,7 @@ theorem tame_word (hO : Continuous O) (hH : Held i j ν κ Λ C (2 * n) R A O M)
       refine ⟨fun a ha => (List.mem_append.mp ha).elim ((hm false u hu).bounded a)
         ((hm true v hv).bounded a),List.pairwise_append.mpr ⟨(hm false u hu).apart,
           (hm true v hv).apart,fun a ha b hb x hx y hy => ?_⟩⟩
-      exact push_all (P := fun x => ∀ y ∈ sites (U true), κ * R ≤ dist x (v + y)) hd a ha x hx
+      exact push_all (P := fun x => ∀ y ∈ reach (U true), κ * R ≤ dist x (v + y)) hd a ha x hx
         |> fun h => push_all (P := fun y => κ * R ≤ dist x y) h b hb y hy
     have h2 := echo_le (V := (U false).map (Atom.push (u + ·)) ++ (U true).map (Atom.push (v + ·)))
       (m := m) h1 (by simpa using hn) h3 hk hΛ (by positivity) hl he (by simp)
@@ -113,9 +113,9 @@ theorem slab (h : Threshold.BoundaryState β ν) (hb : Bounded i j ν) : Slab i 
   have hU : (U false ++ U true).Perm V := List.filter_append_perm q V
   have hUS := (hVS.perm hU.symm).mono (show κ / 8 ≤ κ by linarith) le_rfl
   have hUn : (U false ++ U true).length ≤ n := hU.length_eq.trans_le hVn
-  have hbox (t : Bool) (x : Site) (hx : x ∈ sites (U t)) :
+  have hbox (t : Bool) (x : Site) (hx : x ∈ reach (U t)) :
       ‖x‖ ≤ L * R ∧ 2 * δ * R ≤ sgn t * (x a - c * R) := by
-    obtain ⟨d,hd,hxd⟩ := mem_sites.mp hx
+    obtain ⟨d,hd,hxd⟩ := mem_reach.mp hx
     have hdV : d ∈ V := hU.mem_iff.mp (by
       cases t
       · exact List.mem_append_left _ hd
@@ -135,8 +135,8 @@ theorem slab (h : Threshold.BoundaryState β ν) (hb : Bounded i j ν) : Slab i 
       rw [abs_of_nonneg (by linarith [not_le.mp (show ¬ (x a : ℝ) ≤ c * R from h5)])] at h3
       simpa [sgn] using h3
   have hT (l : ℕ) (hl : l ≤ Λ) :
-      Tame ν (κ / 8) l R A O (fun t => sites (U t)) (fun t => value i j ν R (U t)) (M' l) := by
-    refine tame_word (Λ := (Λ' l : ℕ)) hO ?_ ?_ hUn hUS hL (Nat.cast_nonneg l) ?_
+      Checked ν (κ / 8) l R A O (fun t => reach (U t)) (fun t => value i j ν R (U t)) (M' l) := by
+    refine checked_word (Λ := (Λ' l : ℕ)) hO ?_ ?_ hUn hUS hL (Nat.cast_nonneg l) ?_
     · exact fun m k V h1 h2 h3 h4 h5 => (hH (Λ' l) (by simp only [Λ']; omega) m k V h1 h2 h3 h4
         h5).trans (le_max_left _ _)
     · refine held_one fun V hV hVS => (hMb l R ?_ V hV hVS).trans
@@ -148,7 +148,7 @@ theorem slab (h : Threshold.BoundaryState β ν) (hb : Bounded i j ν) : Slab i 
       push_cast
       linarith
   have hscene (s : ℤ) (hs : s = 1 ∨ s = -1) : Scene κ δ L c R ⌊κ * R / 8⌋₊ A O
-      (fun t => sites (U t)) (fun t => value i j ν R (U t)) a b s :=
+      (fun t => reach (U t)) (fun t => value i j ν R (U t)) a b s :=
     { ne := hab
       sign := hs
       pos := hκ
@@ -162,7 +162,7 @@ theorem slab (h : Threshold.BoundaryState β ν) (hb : Bounded i j ν) : Slab i 
       smooth := hO
       local_ := hOl
       smooth' := fun t => continuous_value i j ν R (U t)
-      local' := fun t σ τ h => value_congr fun d hd x hx => h (mem_sites.mpr ⟨d,hd,hx⟩)
+      local' := fun t σ τ h => value_congr fun d hd x hx => h (mem_reach.mpr ⟨d,hd,hx⟩)
       inside := hA
       outside := hbox }
   have h6 : against i j ν R O V =

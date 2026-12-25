@@ -28,10 +28,10 @@ theorem abs_sum_le {ι : Type*} {T : List ι} {f : ι → ℝ} {K : ℝ} (h : �
     linarith
 
 /-- The sites read by a combination. -/
-def places (T : List (ℝ × List Atom)) : Finset Site := sites (T.flatMap Prod.snd)
+def places (T : List (ℝ × List Atom)) : Finset Site := reach (T.flatMap Prod.snd)
 
 theorem mem_places {x : Site} : x ∈ places T ↔ ∃ t ∈ T, ∃ d ∈ t.2, x ∈ d.region := by
-  rw [places,mem_sites]
+  rw [places,mem_reach]
   constructor
   · rintro ⟨d,hd,hx⟩
     obtain ⟨t,ht,hd⟩ := List.mem_flatMap.mp hd

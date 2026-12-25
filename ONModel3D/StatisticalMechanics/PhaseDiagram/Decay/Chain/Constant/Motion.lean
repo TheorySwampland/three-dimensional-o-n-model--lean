@@ -77,8 +77,8 @@ theorem Shape.append (h : Shape κ w τ R a) (h' : Shape κ' w' τ R a')
       exact hd l k y hy x hx
     · exact fun hkl => h'.apart k l fun h => hkl (h ▸ rfl)
 
-theorem price_append : price (Fin.append κ κ') (Fin.append w w') τ = price κ w τ * price κ' w' τ := by
-  simp only [price,Fin.prod_univ_add,Fin.append_left,Fin.append_right]
+theorem Shape.price_append : Shape.price (Fin.append κ κ') (Fin.append w w') τ = Shape.price κ w τ * Shape.price κ' w' τ := by
+  simp only [Shape.price,Fin.prod_univ_add,Fin.append_left,Fin.append_right]
 
 theorem append_nonneg (hw : ∀ k, 0 ≤ w k) (hw' : ∀ k, 0 ≤ w' k) :
     ∀ k, 0 ≤ (Fin.append w w' : Fin (n + m) → ℝ) k := fun k => by

@@ -33,7 +33,7 @@ theorem echo_shape (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsF
       ∀ᶠ R : ℕ in atTop, ∀ (a : Fin n → Atom) (m : Normal) (u : ℤ), Shape κ w τ R a →
         (∀ k l, ∀ x ∈ (a k).region, ∀ y ∈ (a l).region, τ * R ≤ dist x (m.mirror u y)) →
           |mean i j ν R (List.ofFn a ++ mirrored (m.mirror u) (List.ofFn a))| ≤
-            C * price κ w τ ^ 2 := by
+            C * Shape.price κ w τ ^ 2 := by
   obtain ⟨C,hC,h1⟩ := sharp_append h hij hf hr hn hp (n + n) 0 one_pos 0
   refine ⟨C,hC,fun κ w τ hτ hw => ?_⟩
   filter_upwards [h1 (Fin.append κ κ) (Fin.append w w) τ 0 hτ (append_nonneg hw hw)]
@@ -41,7 +41,7 @@ theorem echo_shape (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsF
   have h3 := h2 _ [] (ha.append (ha.push (m.mirror_isometry u)).flip fun k l x hx y hy => by
     obtain ⟨z,hz,rfl⟩ := region_mirrored hy
     exact hd k l x hx z hz) le_rfl ⟨by simp,List.Pairwise.nil⟩ (by simp)
-  rw [List.append_nil,List.ofFn_fin_append,price_append,← sq] at h3
+  rw [List.append_nil,List.ofFn_fin_append,Shape.price_append,← sq] at h3
   rwa [mirrored_ofFn]
 
 /-- The distant estimate for a shape. -/
@@ -52,7 +52,7 @@ theorem distant (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsFree
         Shape κ w τ R a → (∀ k, ∀ y ∈ (a k).region, dist y x ≤ ω * R) →
           D * R ≤ |(u:ℝ) - 2 * x b| →
             echo ν (.axis b) u (fun σ => value i j ν R (List.ofFn a) σ -
-              (mean i j ν R (List.ofFn a) : ℂ)) ≤ C * price κ w τ ^ 2 * (ω / D) := by
+              (mean i j ν R (List.ofFn a) : ℂ)) ≤ C * Shape.price κ w τ ^ 2 * (ω / D) := by
   obtain ⟨K,hK,hE⟩ := estimate (Spin N)
   obtain ⟨C,hC,h1⟩ := echo_shape h hij hf hr hn hp n
   refine ⟨24 * (K * C),by positivity,fun κ w τ ω D hτ hw hτω hD => ?_⟩
@@ -95,8 +95,8 @@ theorem distant (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsFree
     rw [inv_mul_le_iff₀ (by positivity)]
     linarith
   have hF : Family ν.toMeasure r (signals i j ν κ w τ R r c) := family h hij hc.le hcQ
-  have hP := price_nonneg (κ := κ) hτ hw
-  have hcap : Cap ν.toMeasure (signals i j ν κ w τ R r c) l (c ^ 2 * (C * price κ w τ ^ 2)) := by
+  have hP := Shape.price_nonneg (κ := κ) hτ hw
+  have hcap : Cap ν.toMeasure (signals i j ν κ w τ R r c) l (c ^ 2 * (C * Shape.price κ w τ ^ 2)) := by
     rintro e _ ⟨a',b',ha',rfl⟩
     rw [reflectedCov_scale]
     refine mul_le_mul_of_nonneg_left ?_ (by positivity)
@@ -133,7 +133,7 @@ theorem distant (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsFree
   have hrate := hE hF (by omega : 2 * r ≤ l) hl0 (by positivity) hcap d hld
   have hcov (b' : Bool) : (Normal.axis b).reflectedCov ν.toMeasure u
       (fun σ => part b' (value i j ν R (List.ofFn a) σ)) ≤
-        K * (C * price κ w τ ^ 2) * l / d := by
+        K * (C * Shape.price κ w τ ^ 2) * l / d := by
     have hX : signals i j ν κ w τ R r c x fun σ => c * part b' (value i j ν R (List.ofFn a) σ) :=
       ⟨a,b',⟨ha,fun k y hy => (hx k y hy).trans hr1⟩,rfl⟩
     have h3 := (hrate.translated hF (by omega : 2 * r ≤ d) hX b (u := u) (by
@@ -151,8 +151,8 @@ theorem distant (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsFree
     have h4 : 12 * (ω / D) * (D * R / 2) = 6 * (ω * R) := by field_simp; norm_num
     have h5 : 12 * (ω / D) * (D * R / 2) ≤ 12 * (ω / D) * d := by gcongr
     linarith
-  calc _ = 2 * (K * (C * price κ w τ ^ 2)) * ((l:ℝ) / d) := by ring
-    _ ≤ 2 * (K * (C * price κ w τ ^ 2)) * (12 * (ω / D)) := by gcongr
+  calc _ = 2 * (K * (C * Shape.price κ w τ ^ 2)) * ((l:ℝ) / d) := by ring
+    _ ≤ 2 * (K * (C * Shape.price κ w τ ^ 2)) * (12 * (ω / D)) := by gcongr
     _ = _ := by ring
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Chain

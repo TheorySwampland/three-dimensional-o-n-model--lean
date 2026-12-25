@@ -54,10 +54,10 @@ structure Shape {n : ℕ} (κ : Fin n → Bool) (w : Fin n → ℝ) (τ : ℝ) (
   apart : ∀ k l, k ≠ l → ∀ x ∈ (a k).region, ∀ y ∈ (a l).region, τ * R ≤ dist x y
 
 /-- The size of a shape. -/
-def price {n : ℕ} (κ : Fin n → Bool) (w : Fin n → ℝ) (τ : ℝ) : ℝ := ∏ k, (w k * rate 1 (κ k) τ)
+def Shape.price {n : ℕ} (κ : Fin n → Bool) (w : Fin n → ℝ) (τ : ℝ) : ℝ := ∏ k, (w k * rate 1 (κ k) τ)
 
-theorem price_nonneg {n : ℕ} {κ : Fin n → Bool} {w : Fin n → ℝ} {τ : ℝ} (hτ : 0 < τ)
-    (hw : ∀ k, 0 ≤ w k) : 0 ≤ price κ w τ :=
+theorem Shape.price_nonneg {n : ℕ} {κ : Fin n → Bool} {w : Fin n → ℝ} {τ : ℝ} (hτ : 0 < τ)
+    (hw : ∀ k, 0 ≤ w k) : 0 ≤ Shape.price κ w τ :=
   Finset.prod_nonneg fun k _ => mul_nonneg (hw k) (rate_pos _ _ hτ).le
 
 /-- A shape in front of a word of separated labels. -/
@@ -67,7 +67,7 @@ theorem sharp_append (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : I
       (∀ k, 0 ≤ w k) → ∀ᶠ R : ℕ in atTop, ∀ (a : Fin n → Atom) (V : List Atom), Shape κ w τ R a →
         V.length ≤ m → Spread δ L D R V → (∀ k, ∀ x ∈ (a k).region, ∀ b ∈ V, ∀ y ∈ b.region,
           τ * R ≤ dist x y ∧ δ * R ≤ dist x y) →
-            |mean i j ν R (List.ofFn a ++ V)| ≤ C * price κ w τ := by
+            |mean i j ν R (List.ofFn a ++ V)| ≤ C * Shape.price κ w τ := by
   choose K hK h1 using fun q : ℕ => sharp h hij hf hr hn hp (n + q)
   let b := max D 1 * max (rate 1 true δ) (rate 1 false δ)
   have hb1 (s : Bool) : rate 1 s δ ≤ max (rate 1 true δ) (rate 1 false δ) := by
@@ -107,8 +107,8 @@ theorem sharp_append (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : I
         exact hw l k h7 y hy x hx)
   rw [List.ofFn_fin_append,List.ofFn_get,Fin.prod_univ_add] at h4
   simp only [Fin.append_left,Fin.append_right] at h4
-  have hP := price_nonneg (κ := κ) hτ hw
-  have h5 : ∏ k, ((a k).weight * rate 1 (a k).isDouble τ) ≤ price κ w τ :=
+  have hP := Shape.price_nonneg (κ := κ) hτ hw
+  have h5 : ∏ k, ((a k).weight * rate 1 (a k).isDouble τ) ≤ Shape.price κ w τ :=
     Finset.prod_le_prod₀ (fun k _ => mul_nonneg (Atom.weight_nonneg _) (rate_pos _ _ hτ).le)
       fun k _ => by
         rw [ha.kind k]
@@ -122,9 +122,9 @@ theorem sharp_append (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : I
   have h7 : 0 ≤ ∏ k : Fin V.length, ((V.get k).weight * rate 1 (V.get k).isDouble δ) :=
     Finset.prod_nonneg fun k _ => mul_nonneg (Atom.weight_nonneg _) (rate_pos _ _ hδ).le
   refine h4.trans ?_
-  calc _ ≤ K V.length * (price κ w τ * b ^ V.length) :=
+  calc _ ≤ K V.length * (Shape.price κ w τ * b ^ V.length) :=
         mul_le_mul_of_nonneg_left (mul_le_mul h5 h6 h7 hP) (hK _).le
-    _ = K V.length * b ^ V.length * price κ w τ := by ring
+    _ = K V.length * b ^ V.length * Shape.price κ w τ := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_right (Finset.single_le_sum (f := fun q => K q * b ^ q)
         (fun q _ => (mul_pos (hK q) (pow_pos hb q)).le) hq) hP
 

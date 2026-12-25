@@ -21,7 +21,7 @@ variable {N : ℕ+} {ν : ProbabilityMeasure (SpinConfiguration N)} {κ δ L c M
 
 /-- Both sides are beyond the plane given on the axis `b`. -/
 theorem far_move (hr : IsReflectionPositiveState ν.toMeasure) (hS : Scene κ δ L c R w A O B X a b s)
-    {Λ : ℝ} (hT : Tame ν (κ / 8) Λ R A O B X M) {p q p' q' : ℕ}
+    {Λ : ℝ} (hT : Checked ν (κ / 8) Λ R A O B X M) {p q p' q' : ℕ}
     (hq : (4 * L + 4 * δ) * R ≤ q * w) (hq' : (4 * L + 4 * δ) * R ≤ q' * w)
     (hΛ : 2 * L + κ * (p + 2 * q + p' + 2 * q') ≤ Λ) {k : ℤ} (hk : |(k:ℝ)| ≤ 2 * L * R)
     (hA : ∀ x ∈ A, s * (2 * x b) ≤ s * k) :
@@ -134,7 +134,7 @@ theorem slab_core (hr : IsReflectionPositiveState ν.toMeasure) {η : ℝ} (hκ 
       ∀ (c : ℝ) (R w : ℕ) (A : Finset Site) (O : SpinConfiguration N → ℂ)
         (B : Bool → Finset Site) (X : Bool → SpinConfiguration N → ℂ) (a b : Fin 3) (s k : ℤ),
         Scene κ δ L c R w A O B X a b s →
-        (∀ l : ℕ, l ≤ Λ → Tame ν (κ / 8) l R A O B X (M l)) → |(k:ℝ)| ≤ 2 * L * R →
+        (∀ l : ℕ, l ≤ Λ → Checked ν (κ / 8) l R A O B X (M l)) → |(k:ℝ)| ≤ 2 * L * R →
         (∀ x ∈ A, s * (2 * x b) ≤ s * k) → echo ν (.axis b) k O ≤ ζ →
           |(∫ σ, O σ * X false σ * X true σ ∂ν.toMeasure).re| ≤ η := by
   have hδ0 : 0 < δ := hκ.trans_le hδ

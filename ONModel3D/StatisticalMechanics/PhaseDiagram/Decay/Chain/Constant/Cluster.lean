@@ -31,7 +31,7 @@ theorem centered_value (R : ℕ) (W : List Atom) (σ : SpinConfiguration N) :
 theorem held_shape (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsFree i j ν)
     (hr : Regular i j ν) (hn : Null i j ν) (hp : Positive i j ν) (n q : ℕ) {δ : ℝ} (hδ : 0 < δ)
     (D P : ℝ) (hP : 0 ≤ P) : ∃ M : ℝ, ∀ (κ : Fin n → Bool) (w : Fin n → ℝ) (τ L : ℝ), 0 < τ →
-      τ ≤ δ → (∀ k, 0 ≤ w k) → price κ w τ ≤ P → ∀ᶠ R : ℕ in atTop, ∀ (a : Fin n → Atom)
+      τ ≤ δ → (∀ k, 0 ≤ w k) → Shape.price κ w τ ≤ P → ∀ᶠ R : ℕ in atTop, ∀ (a : Fin n → Atom)
         (A : Finset Site), Shape κ w τ R a → (∀ k, (a k).region ⊆ A) →
           Held i j ν δ L D q R A (combination i j ν R (centered i j ν R (List.ofFn a))) M := by
   obtain ⟨C₂,hC₂,h2⟩ := sharp_append h hij hf hr hn hp (n + n) q hδ D
@@ -42,7 +42,7 @@ theorem held_shape (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsF
   filter_upwards [h2 (Fin.append κ κ) (Fin.append w w) τ L hτ (append_nonneg hw hw),
     h1 κ w τ L hτ hw,h0 Fin.elim0 Fin.elim0 τ L hτ fun k => k.elim0]
     with R g2 g1 g0 a A ha hA m k V hk hside hV hS hd
-  have hp0 := price_nonneg (κ := κ) hτ hw
+  have hp0 := Shape.price_nonneg (κ := κ) hτ hw
   have hτR : τ * R ≤ δ * R := by gcongr
   have ha' := (ha.push (m.mirror_isometry k)).flip
   have hfar : ∀ x ∈ A, ∀ y ∈ A, δ * R ≤ dist x (m.mirror k y) := by
@@ -73,7 +73,7 @@ theorem held_shape (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsF
           have g4 := (hd b hb y hy z (hA l hz)).2
           rw [dist_comm] at g4
           exact ⟨hτR.trans g4,g4⟩)
-    rw [List.ofFn_fin_append,price_append,List.append_assoc] at g3
+    rw [List.ofFn_fin_append,Shape.price_append,List.append_assoc] at g3
     rw [mirrored_ofFn]
     refine g3.trans ?_
     gcongr
@@ -92,7 +92,7 @@ theorem held_shape (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsF
   have b0 : |mean i j ν R V| ≤ C₀ := by
     have g3 := g0 Fin.elim0 V ⟨fun k => k.elim0,fun k => k.elim0,fun k => k.elim0⟩ hV hS
       fun k => k.elim0
-    simpa [price] using g3
+    simpa [Shape.price] using g3
   have bm : |mean i j ν R (List.ofFn a)| ≤ C₁ * P := by
     have g3 := g1 a [] ha (Nat.zero_le _) ⟨by simp,List.Pairwise.nil⟩ (by simp)
     rw [List.append_nil] at g3
@@ -116,7 +116,7 @@ theorem cluster (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsFree
     (hr : Regular i j ν) (hn : Null i j ν) (hp : Positive i j ν) (hs : Slab i j ν) (n : ℕ)
     {W : List Piece} {p : Space} {r : ℝ} (hr0 : 0 < r) (hW : Clear W) (hW' : Free p r W) {P η : ℝ}
     (hP : 0 ≤ P) (hη : 0 < η) : ∃ ω₀ : ℝ, 0 < ω₀ ∧ ∀ (ω τ : ℝ) (κ : Fin n → Bool) (w : Fin n → ℝ),
-      0 < τ → τ ≤ ω → ω ≤ ω₀ → (∀ k, 0 ≤ w k) → price κ w τ ≤ P → ∀ᶠ R : ℕ in atTop,
+      0 < τ → τ ≤ ω → ω ≤ ω₀ → (∀ k, 0 ≤ w k) → Shape.price κ w τ ≤ P → ∀ᶠ R : ℕ in atTop,
         ∀ a : Fin n → Atom, Shape κ w τ R a →
           (∀ k, ∀ y ∈ (a k).region, dist y (corner R p) ≤ ω * R) →
             |mean i j ν R (List.ofFn a ++ W.map (Piece.atom R)) -
@@ -141,7 +141,7 @@ theorem cluster (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsFree
   have hω1 : ω ≤ κ₀ / 8 := hω.trans (min_le_left _ _)
   have hω2 : ω ≤ r / 8 := hω.trans ((min_le_right _ _).trans (min_le_left _ _))
   have hω3 : ω ≤ ζ * r / (C * P ^ 2 + 1) := hω.trans ((min_le_right _ _).trans (min_le_right _ _))
-  have hp0 := price_nonneg (κ := κ) hτ hw
+  have hp0 := Shape.price_nonneg (κ := κ) hτ hw
   have hheld : ∀ᶠ R : ℕ in atTop, ∀ l ∈ Finset.range (l₀ + 1), ∀ (a : Fin n → Atom)
       (A : Finset Site), Shape κ w τ R a → (∀ k, (a k).region ⊆ A) → Held i j ν (κ₀ / 8) (l:ℝ) D
         (2 * W.length) R A (combination i j ν R (centered i j ν R (List.ofFn a))) M :=
@@ -244,8 +244,8 @@ theorem cluster (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsFree
         funext fun σ => centered_value R _ σ
       rw [h6]
       refine h5.trans ?_
-      have h7 : price κ w τ ^ 2 ≤ P ^ 2 := pow_le_pow_left₀ hp0 hPw 2
-      calc C * price κ w τ ^ 2 * (ω / r) ≤ (C * P ^ 2 + 1) * (ω / r) := by
+      have h7 : Shape.price κ w τ ^ 2 ≤ P ^ 2 := pow_le_pow_left₀ hp0 hPw 2
+      calc C * Shape.price κ w τ ^ 2 * (ω / r) ≤ (C * P ^ 2 + 1) * (ω / r) := by
             gcongr
             nlinarith
         _ ≤ ζ := by
