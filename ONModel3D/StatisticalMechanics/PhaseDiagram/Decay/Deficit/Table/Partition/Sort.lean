@@ -31,32 +31,50 @@ theorem bound_one [Unique α] [Unique β] : Bound (fun (_ : α) (_ : β) => 1) 1
   refine ⟨zero_le_one, fun u v => ?_⟩
   simp [size, Real.sqrt_sq_eq_abs, abs_mul]
 
+/-- The norms of matrices which are multiplicative for tensor products and lie below the
+square norm, as upper bounds. -/
+structure IsCross (B : ∀ {α β : Type} [Fintype α] [Fintype β], (α → β → ℝ) → ℝ → Prop) :
+    Prop where
+  equiv : ∀ {α β α' β' : Type} [Fintype α] [Fintype β] [Fintype α'] [Fintype β']
+    {M : α → β → ℝ} {c : ℝ}, B M c → ∀ (e : α' ≃ α) (f : β' ≃ β), B (fun p q => M (e p) (f q)) c
+  one : ∀ {α β : Type} [Fintype α] [Fintype β] [Unique α] [Unique β],
+    B (fun (_ : α) (_ : β) => 1) 1
+  prod : ∀ {α β α' β' : Type} [Fintype α] [Fintype β] [Fintype α'] [Fintype β']
+    {M : α → β → ℝ} {M' : α' → β' → ℝ} {c c' : ℝ}, B M c → B M' c' →
+      B (fun (p : α × α') (q : β × β') => M p.1 q.1 * M' p.2 q.2) (c * c')
+  add : ∀ {α β : Type} [Fintype α] [Fintype β] {M M' : α → β → ℝ} {c c' : ℝ}, B M c → B M' c' →
+    B (fun p q => M p q + M' p q) (c + c')
+  zero : ∀ {α β : Type} [Fintype α] [Fintype β], B (fun (_ : α) (_ : β) => 0) 0
+  square : ∀ {α β : Type} [Fintype α] [Fintype β] (M : α → β → ℝ),
+    B M (size fun p : α × β => M p.1 p.2)
+
 /-- The tensor product of finitely many bounded matrices. -/
-theorem bound_pi {A : Type} [Fintype A] [DecidableEq A] {α β : A → Type} [∀ a, Fintype (α a)]
-    [∀ a, Fintype (β a)] {M : ∀ a, α a → β a → ℝ} {c : A → ℝ} (h : ∀ a, Bound (M a) (c a)) :
-    Bound (fun (p : ∀ a, α a) (q : ∀ a, β a) => ∏ a, M a (p a) (q a)) (∏ a, c a) := by
+theorem IsCross.pi {B : ∀ {α β : Type} [Fintype α] [Fintype β], (α → β → ℝ) → ℝ → Prop}
+    (hB : IsCross B) {A : Type} [Fintype A] [DecidableEq A] {α β : A → Type} [∀ a, Fintype (α a)]
+    [∀ a, Fintype (β a)] {M : ∀ a, α a → β a → ℝ} {c : A → ℝ} (h : ∀ a, B (M a) (c a)) :
+    B (fun (p : ∀ a, α a) (q : ∀ a, β a) => ∏ a, M a (p a) (q a)) (∏ a, c a) := by
   let P (A : Type) [Fintype A] : Prop := ∀ [DecidableEq A] (α β : A → Type)
     [∀ a, Fintype (α a)] [∀ a, Fintype (β a)] (M : ∀ a, α a → β a → ℝ) (c : A → ℝ),
-    (∀ a, Bound (M a) (c a)) →
-    Bound (fun (p : ∀ a, α a) (q : ∀ a, β a) => ∏ a, M a (p a) (q a)) (∏ a, c a)
+    (∀ a, B (M a) (c a)) →
+    B (fun (p : ∀ a, α a) (q : ∀ a, β a) => ∏ a, M a (p a) (q a)) (∏ a, c a)
   suffices k : P A from k α β M c h
   refine Fintype.induction_empty_option (P := P) ?_ ?_ ?_ A
-  · intro A B _ e hA _ α β _ _ M c h
+  · intro A A' _ e hA _ α β _ _ M c h
     classical
-    let := Fintype.ofEquiv B e.symm
+    let := Fintype.ofEquiv A' e.symm
     have k := hA (fun a => α (e a)) (fun a => β (e a)) (fun a => M (e a)) (fun a => c (e a))
       fun a => h (e a)
-    have k := k.equiv (Equiv.piCongrLeft α e).symm (Equiv.piCongrLeft β e).symm
+    have k := hB.equiv k (Equiv.piCongrLeft α e).symm (Equiv.piCongrLeft β e).symm
     rw [Equiv.prod_comp e c] at k
     convert k using 3 with p q
     exact (Equiv.prod_comp e fun a => M a (p a) (q a)).symm
   · intro _ α β _ _ M c h
-    simpa using bound_one (α := ∀ a, α a) (β := ∀ a, β a)
+    simpa using hB.one (α := ∀ a, α a) (β := ∀ a, β a)
   · intro A _ hA _ α β _ _ M c h
     classical
-    have k := (h none).prod (hA (fun a => α (some a)) (fun a => β (some a)) (fun a => M (some a))
+    have k := hB.prod (h none) (hA (fun a => α (some a)) (fun a => β (some a)) (fun a => M (some a))
       (fun a => c (some a)) fun a => h (some a))
-    have k := k.equiv (Equiv.piOptionEquivProd (β := α)) (Equiv.piOptionEquivProd (β := β))
+    have k := hB.equiv k (Equiv.piOptionEquivProd (β := α)) (Equiv.piOptionEquivProd (β := β))
     rw [Fintype.prod_option]
     convert k using 3 with p q
     exact Fintype.prod_option _
@@ -105,12 +123,13 @@ def sortOn (e : (Σ a, I a) ≃ J) (s : J → Prop) :
       subst h; rfl
     exact this _ (e.symm_apply_apply _) _
 
-/-- The operator norm of a tensor product. -/
-theorem bound_tensor (e : (Σ a, I a) ≃ J) (s : J → Prop) [DecidablePred s]
+/-- The norm of a tensor product as a matrix. -/
+theorem IsCross.tensor {B : ∀ {α β : Type} [Fintype α] [Fintype β], (α → β → ℝ) → ℝ → Prop}
+    (hB : IsCross B) (e : (Σ a, I a) ≃ J) (s : J → Prop) [DecidablePred s]
     {K : ∀ a, (I a → V) → ℝ} {c : A → ℝ}
-    (h : ∀ a, Bound (bend (fun i => s (e ⟨a, i⟩)) (K a)) (c a)) :
-    Bound (bend s fun x : J → V => ∏ a, K a fun i => x (e ⟨a, i⟩)) (∏ a, c a) := by
-  exact (bound_pi h).equiv (sortOn e s) (sortOn e fun j => ¬ s j)
+    (h : ∀ a, B (bend (fun i => s (e ⟨a, i⟩)) (K a)) (c a)) :
+    B (bend s fun x : J → V => ∏ a, K a fun i => x (e ⟨a, i⟩)) (∏ a, c a) :=
+  hB.equiv (hB.pi h) (sortOn e s) (sortOn e fun j => ¬ s j)
 
 theorem Bound.add {M M' : α → β → ℝ} {c c' : ℝ} (h : Bound M c) (h' : Bound M' c') :
     Bound (fun p q => M p q + M' p q) (c + c') := by
@@ -121,15 +140,30 @@ theorem Bound.add {M M' : α → β → ℝ} {c c' : ℝ} (h : Bound M c) (h' : 
 theorem bound_zero : Bound (fun (_ : α) (_ : β) => 0) 0 :=
   ⟨le_rfl, fun u v => by simp⟩
 
-theorem bound_sum {S : Type} (s : Finset S) {M : S → α → β → ℝ} {c : S → ℝ}
-    (h : ∀ i ∈ s, Bound (M i) (c i)) :
-    Bound (fun p q => ∑ i ∈ s, M i p q) (∑ i ∈ s, c i) := by
+theorem IsCross.sum {B : ∀ {α β : Type} [Fintype α] [Fintype β], (α → β → ℝ) → ℝ → Prop}
+    (hB : IsCross B) {S : Type} (s : Finset S) {M : S → α → β → ℝ} {c : S → ℝ}
+    (h : ∀ i ∈ s, B (M i) (c i)) : B (fun p q => ∑ i ∈ s, M i p q) (∑ i ∈ s, c i) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simpa using bound_zero
+  | empty => simpa using hB.zero
   | insert i s hi ih =>
     simp only [sum_insert hi]
-    exact (h i (mem_insert_self i s)).add (ih fun j hj => h j (mem_insert_of_mem hj))
+    exact hB.add (h i (mem_insert_self i s)) (ih fun j hj => h j (mem_insert_of_mem hj))
+
+/-- The operator norm. -/
+theorem isCross_bound : IsCross @Bound where
+  equiv h e f := h.equiv e f
+  one := bound_one
+  prod h h' := h.prod h'
+  add h h' := h.add h'
+  zero := bound_zero
+  square := bound_size
+
+/-- The tensor product of finitely many bounded matrices. -/
+theorem bound_pi {A : Type} [Fintype A] [DecidableEq A] {α β : A → Type} [∀ a, Fintype (α a)]
+    [∀ a, Fintype (β a)] {M : ∀ a, α a → β a → ℝ} {c : A → ℝ} (h : ∀ a, Bound (M a) (c a)) :
+    Bound (fun (p : ∀ a, α a) (q : ∀ a, β a) => ∏ a, M a (p a) (q a)) (∏ a, c a) :=
+  isCross_bound.pi h
 
 theorem Bound.mono {M : α → β → ℝ} {c c' : ℝ} (h : Bound M c) (hc : c ≤ c') : Bound M c' :=
   ⟨h.1.trans hc, fun u v => (h.2 u v).trans (mul_le_mul_of_nonneg_right
@@ -152,6 +186,15 @@ theorem size_sum {S : Type} (s : Finset S) (u : S → α → ℝ) :
   | insert i s hi ih =>
     simp only [sum_insert hi]
     exact (size_add _ _).trans (by gcongr)
+
+variable {A J V : Type} {I : A → Type} [Fintype A] [DecidableEq A] [Fintype V] [Fintype J]
+  [DecidableEq J] [∀ a, Fintype (I a)] [∀ a, DecidableEq (I a)] in
+/-- The operator norm of a tensor product. -/
+theorem bound_tensor (e : (Σ a, I a) ≃ J) (s : J → Prop) [DecidablePred s]
+    {K : ∀ a, (I a → V) → ℝ} {c : A → ℝ}
+    (h : ∀ a, Bound (bend (fun i => s (e ⟨a, i⟩)) (K a)) (c a)) :
+    Bound (bend s fun x : J → V => ∏ a, K a fun i => x (e ⟨a, i⟩)) (∏ a, c a) :=
+  isCross_bound.tensor e s h
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Table.Partition
 end

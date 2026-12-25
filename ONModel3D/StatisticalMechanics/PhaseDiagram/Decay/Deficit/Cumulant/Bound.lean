@@ -38,6 +38,19 @@ theorem Fit.subset (h : Fit μ D G H C) {A : Finset (Option ι)} (hA : A ⊆ C) 
 
 theorem Fit.pos (h : Fit μ D G H C) : 0 < mass H C := mass_pos fun i hi => (h.2.2 i hi).1
 
+/-- The product of the sizes with a common factor. -/
+theorem mass_scale_le {c : ℝ} (hc : 1 ≤ c) (h : ∀ i, some i ∈ C → 0 < H i) :
+    mass (fun l => c * H l) C ≤ c ^ #C * mass H C := by
+  have h1 : mass (fun l => c * H l) C ≤ ∏ k ∈ C, c * k.elim 1 H := prod_le_prod₀
+    (fun k hk => by
+      cases k with
+      | none => exact zero_le_one
+      | some l => exact mul_nonneg (by linarith) (h l hk).le) fun k _ => by
+        cases k with
+        | none => simpa using hc
+        | some l => exact le_rfl
+  rwa [prod_mul_distrib, prod_const] at h1
+
 variable [DecidableEq ι]
 
 theorem mass_update {i : ι} (hi : some i ∉ C) (h : ℝ) : mass (update H i h) C = mass H C :=

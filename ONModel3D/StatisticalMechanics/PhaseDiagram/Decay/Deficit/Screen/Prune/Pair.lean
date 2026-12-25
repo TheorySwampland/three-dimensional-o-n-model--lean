@@ -27,6 +27,9 @@ theorem tame_add (hF : Tame F) (hG : Tame G) : Tame fun ω => F ω + G ω := by
 theorem tame_sub_const (hF : Tame F) (c : ℝ) : Tame fun ω => F ω - c := by
   simpa only [sub_eq_add_neg] using tame_add hF (tame_const (-c))
 
+theorem tame_sub (hF : Tame F) (hG : Tame G) : Tame fun ω => F ω - G ω := by
+  simpa only [neg_one_mul, ← sub_eq_add_neg] using tame_add hF ((tame_const (-1)).mul hG)
+
 theorem tame_sum (s : Finset I) {F : I → Ω → ℝ} (h : ∀ i ∈ s, Tame (F i)) :
     Tame fun ω => ∑ i ∈ s, F i ω := by
   classical
@@ -61,6 +64,38 @@ theorem inner_pow [DecidableEq J] (x y : I → ℝ) : (∑ i, x i * y i) ^ Finty
   rw [h]
   exact Finset.sum_congr rfl fun α _ => Finset.prod_mul_distrib
 
+omit [Fintype I] in
+theorem tame_slot {a : Record K → Ω → ℝ} {x : I → Record K → Ω → ℝ} (ha : ∀ ξ, Tame (a ξ))
+    (hx : ∀ i ξ, Tame (x i ξ)) (α : J → I) (ξ : Record K) :
+    Tame fun ω => a ξ ω * ∏ j, x (α j) ξ ω :=
+  (ha ξ).mul (tame_prod univ fun j _ => hx (α j) ξ)
+
+/-- The mean over the second sample. -/
+theorem cond_pow [DecidableEq J] (hq : Regular q μ) (a : ℝ) {b : Record K → Ω → ℝ} (x : I → ℝ)
+    {y : I → Record K → Ω → ℝ} (hb : ∀ ξ, Tame (b ξ)) (hy : ∀ i ξ, Tame (y i ξ)) :
+    P.cond q μ l (fun ξ ω => a * b ξ ω * (∑ i, x i * y i ξ ω) ^ Fintype.card J) ξ =
+      ∑ α : J → I, P.cond q μ l (fun ξ ω => b ξ ω * ∏ j, y (α j) ξ ω) ξ *
+        (a * ∏ j, x (α j)) := by
+  have h2 : (fun ξ ω => a * b ξ ω * (∑ i, x i * y i ξ ω) ^ Fintype.card J) = fun ξ ω =>
+        ∑ α : J → I, (a * ∏ j, x (α j)) * (b ξ ω * ∏ j, y (α j) ξ ω) := by
+    funext ξ ω
+    rw [inner_pow, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun α _ => by ring
+  rw [h2, P.cond_sum hq _ fun α _ ξ => (tame_slot hb hy α ξ).integrable.const_mul _]
+  exact Finset.sum_congr rfl fun α _ => by rw [P.cond_smul, mul_comm]
+
+/-- The mean over the second sample is a bounded reading of the first one. -/
+theorem tame_cond_pow (hq : Regular q μ) (n : ℕ) {a b : Record K → Ω → ℝ}
+    {x y : I → Record K → Ω → ℝ} (ha : ∀ ξ, Tame (a ξ)) (hb : ∀ ξ, Tame (b ξ))
+    (hx : ∀ i ξ, Tame (x i ξ)) (hy : ∀ i ξ, Tame (y i ξ)) (ξ₁ : Record K) :
+    Tame fun ω₁ => P.cond q μ l (fun ξ₂ ω₂ => a ξ₁ ω₁ * b ξ₂ ω₂ *
+      (∑ i, x i ξ₁ ω₁ * y i ξ₂ ω₂) ^ n) ξ := by
+  have h (ω₁ : Ω) := cond_pow (J := Fin n) (P := P) (l := l) (ξ := ξ) hq (a ξ₁ ω₁)
+    (fun i => x i ξ₁ ω₁) hb hy
+  simp only [Fintype.card_fin] at h
+  simp only [h]
+  exact tame_sum univ fun α _ => (tame_const _).mul (tame_slot ha hx α ξ₁)
+
 /-- A power of the scalar product of two samples. -/
 theorem pair_pow [DecidableEq J] (hq : Regular q μ) {a b : Record K → Ω → ℝ}
     {x y : I → Record K → Ω → ℝ} (ha : ∀ ξ, Tame (a ξ)) (hb : ∀ ξ, Tame (b ξ))
@@ -69,24 +104,10 @@ theorem pair_pow [DecidableEq J] (hq : Regular q μ) {a b : Record K → Ω → 
       (∑ i, x i ξ₁ ω₁ * y i ξ₂ ω₂) ^ Fintype.card J) ξ =
         ∑ α : J → I, P.cond q μ l (fun ξ ω => a ξ ω * ∏ j, x (α j) ξ ω) ξ *
           P.cond q μ l (fun ξ ω => b ξ ω * ∏ j, y (α j) ξ ω) ξ := by
-  have hB (α : J → I) (ξ : Record K) : Integrable (fun ω => b ξ ω * ∏ j, y (α j) ξ ω) μ :=
-    ((hb ξ).mul (tame_prod univ fun j _ => hy (α j) ξ)).integrable
-  have hA (α : J → I) (ξ : Record K) : Integrable (fun ω => a ξ ω * ∏ j, x (α j) ξ ω) μ :=
-    ((ha ξ).mul (tame_prod univ fun j _ => hx (α j) ξ)).integrable
-  have h1 (ξ₁ : Record K) (ω₁ : Ω) : P.cond q μ l (fun ξ₂ ω₂ => a ξ₁ ω₁ * b ξ₂ ω₂ *
-      (∑ i, x i ξ₁ ω₁ * y i ξ₂ ω₂) ^ Fintype.card J) ξ =
-        ∑ α : J → I, P.cond q μ l (fun ξ ω => b ξ ω * ∏ j, y (α j) ξ ω) ξ *
-          (a ξ₁ ω₁ * ∏ j, x (α j) ξ₁ ω₁) := by
-    have h2 : (fun ξ₂ ω₂ => a ξ₁ ω₁ * b ξ₂ ω₂ *
-        (∑ i, x i ξ₁ ω₁ * y i ξ₂ ω₂) ^ Fintype.card J) = fun ξ₂ ω₂ =>
-          ∑ α : J → I, (a ξ₁ ω₁ * ∏ j, x (α j) ξ₁ ω₁) * (b ξ₂ ω₂ * ∏ j, y (α j) ξ₂ ω₂) := by
-      funext ξ₂ ω₂
-      rw [inner_pow, Finset.mul_sum]
-      exact Finset.sum_congr rfl fun α _ => by ring
-    rw [h2, P.cond_sum hq _ fun α _ ξ => (hB α ξ).const_mul _]
-    exact Finset.sum_congr rfl fun α _ => by rw [P.cond_smul, mul_comm]
+  have h1 (ξ₁ : Record K) (ω₁ : Ω) := cond_pow (J := J) (P := P) (l := l) (ξ := ξ) hq (a ξ₁ ω₁)
+    (fun i => x i ξ₁ ω₁) hb hy
   simp only [Protocol.pair, h1]
-  rw [P.cond_sum hq _ fun α _ ξ => (hA α ξ).const_mul _]
+  rw [P.cond_sum hq _ fun α _ ξ => (tame_slot ha hx α ξ).integrable.const_mul _]
   exact Finset.sum_congr rfl fun α _ => by rw [P.cond_smul, mul_comm]
 
 /-- The two samples may be exchanged. -/

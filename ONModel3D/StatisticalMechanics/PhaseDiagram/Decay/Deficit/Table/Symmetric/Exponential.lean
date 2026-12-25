@@ -1,9 +1,8 @@
 module
 
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Table.Symmetric.Result
-public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Table.Partition.Exponential
+public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Table.Partition.Block
 public import Mathlib.Combinatorics.Enumerative.Bell
-public import Mathlib.Data.Finset.Preimage
 
 /-! The derivative tables of the exponential of a form of a fixed degree are
 symmetrized tensor powers, non-gaussianity/slow/stitch.md (9), the identity. -/
@@ -18,30 +17,9 @@ open Tensor Partition Partition.Series
 
 variable {ι ι' : Type} [DecidableEq ι] [DecidableEq ι'] {V : Type}
 
-/-- A series read on the images of an embedding. -/
-def pull {K : Type} (f : ι' ↪ ι) (κ : Series ι K) : Series ι' K := fun C => κ (C.map f)
-
-omit [DecidableEq ι] [DecidableEq ι'] in
-theorem pull_apply {K : Type} (f : ι' ↪ ι) (κ : Series ι K) (C : Finset ι') :
-    pull f κ C = κ (C.map f) := rfl
-
 /-- The exponential is natural in the slots. -/
 theorem expo_map {K : Type} [CommRing K] (f : ι' ↪ ι) (κ : Series ι K) (B : Finset ι') :
-    expo κ (B.map f) = expo (pull f κ) B := by
-  refine congrFun (eq_expo (κ := pull f κ) (F := pull f (expo κ)) ?_ ?_) B
-  · rw [pull_apply, map_empty, expo_empty]
-  · intro a B h
-    have h' : f a ∉ B.map f := by simpa using h
-    rw [pull_apply, map_insert, expo_insert κ h', Series.mul_apply, Series.mul_apply]
-    symm
-    refine sum_bij (fun S _ => S.map f) (fun S hS => ?_) (fun S _ S' _ e => map_injective f e)
-      (fun S hS => ?_) fun S hS => ?_
-    · exact mem_powerset.2 (map_subset_map.2 (mem_powerset.1 hS))
-    · obtain ⟨u, hu, rfl⟩ := subset_map_iff.1 (mem_powerset.1 hS)
-      exact ⟨u, mem_powerset.2 hu, rfl⟩
-    · have n : a ∉ S := fun k => h (mem_powerset.1 hS k)
-      rw [slot_apply _ n, slot_apply _ (by simpa using n), pull_apply, pull_apply, map_insert,
-        map_sdiff]
+    expo κ (B.map f) = expo (pull f κ) B := congrFun (pull_expo f κ) B
 
 /-- A table with `r` slots read on the sets with `r` elements. -/
 def layerAt (r : ℕ) (A : (Fin r → V) → ℝ) (x : ι → V) (C : Finset ι) : ℝ :=

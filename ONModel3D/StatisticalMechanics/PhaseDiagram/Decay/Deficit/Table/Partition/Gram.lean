@@ -73,10 +73,11 @@ theorem size_bend [Fintype J] (s : J → Prop) [DecidablePred s] (T : (J → V) 
     size (fun z : ({j // s j} → V) × ({j // ¬ s j} → V) => bend s T z.1 z.2) = size T :=
   size_equiv (Equiv.piEquivPiSubtypeProd s fun _ => V).symm T
 
-/-- The square norm bounds the operator norm for any choice of the rows. -/
-theorem bound_bend [Fintype J] (s : J → Prop) [DecidablePred s] (T : (J → V) → ℝ) :
-    Bound (bend s T) (size T) := by
-  have := bound_size (bend s T)
+/-- The square norm bounds the other norms for any choice of the rows. -/
+theorem IsCross.bending {B : ∀ {α β : Type} [Fintype α] [Fintype β], (α → β → ℝ) → ℝ → Prop}
+    (hB : IsCross B) [Fintype J] (s : J → Prop) [DecidablePred s] (T : (J → V) → ℝ) :
+    B (Partition.bend s T) (size T) := by
+  have := hB.square (Partition.bend s T)
   rwa [size_bend] at this
 
 /-- The sites of the left slots. -/
@@ -126,22 +127,23 @@ theorem mean_pair {E' : (Ω → ℝ) → ℝ} (y : I → V) (z : I' → V)
   rw [← compl_eq_univ_sdiff, mixed_expo]
   exact congrArg (· * _) (congrArg E' (funext fun ω => removed_block p E Q _ S ω))
 
-/-- The operator norm of the mean of a product of two tables, the rows are the slots of the
-first one. The blocks with slots on both sides count with their operator norm, and the
+/-- The norm of the mean of a product of two tables, the rows are the slots of the
+first one. The blocks with slots on both sides count with this norm, and the
 remaining table with its square norm. -/
-theorem gram_bound {E' : (Ω → ℝ) → ℝ} (h : ∀ x : I ⊕ I' → V, Linear E' fun i => Q (x i))
+theorem IsCross.gram {B : ∀ {α β : Type} [Fintype α] [Fintype β], (α → β → ℝ) → ℝ → Prop}
+    (hB : IsCross B) {E' : (Ω → ℝ) → ℝ} (h : ∀ x : I ⊕ I' → V, Linear E' fun i => Q (x i))
     {c : Series (I ⊕ I') ℝ} (hc : ∀ A, ¬ Within Sum.isLeft A → p #A →
-      Bound (bend (fun i : {i // i ∈ A} => i.1.isLeft = true) (joint E Q)) (c A)) :
-    Bound (fun (y : I → V) (z : I' → V) => E' fun ω => removed p E Q y ω * removed p E Q z ω)
+      B (bend (fun i : {i // i ∈ A} => i.1.isLeft = true) (joint E Q)) (c A)) :
+    B (fun (y : I → V) (z : I' → V) => E' fun ω => removed p E Q y ω * removed p E Q z ω)
       (∑ S : Finset (I ⊕ I'), size (fun x : {i // i ∈ S} → V => E' (removed p E Q x)) *
         expo (cross Sum.isLeft (level p c)) Sᶜ) := by
-  have k := bound_sum (univ : Finset (Finset (I ⊕ I'))) fun S _ =>
-    bound_halves S (fun j => j.isLeft = true)
+  have k := hB.sum (univ : Finset (Finset (I ⊕ I'))) fun S _ =>
+    hB.halves S (fun j => j.isLeft = true)
       (F := fun x : {i // i ∈ S} → V => E' (removed p E Q x))
       (G := fun x : {i // i ∈ Sᶜ} → V => expo ((mixed p E Q Sum.isLeft).at x) Sᶜ)
-      (bound_bend _ _) (Family.bound_expo Sᶜ (c := cross Sum.isLeft (level p c)) (fun j => j.isLeft = true)
+      (hB.bending _ _) (hB.exponential Sᶜ (c := cross Sum.isLeft (level p c)) (fun j => j.isLeft = true)
         fun A _ _ => ?_)
-  · have k := k.equiv leftPart rightPart
+  · have k := hB.equiv k leftPart rightPart
     refine Eq.mp ?_ k
     congr 1
     ext y z
@@ -159,7 +161,16 @@ theorem gram_bound {E' : (Ω → ℝ) → ℝ} (h : ∀ x : I ⊕ I' → V, Line
         · exact ite_eq_right (not_not.2 a)
         · exact (ite_eq_left a).trans (ite_eq_right fun b => w ⟨a, b⟩)
       rw [e1, e2]
-      exact bound_zero
+      exact hB.zero
+
+/-- The operator norm of the mean of a product of two tables. -/
+theorem gram_bound {E' : (Ω → ℝ) → ℝ} (h : ∀ x : I ⊕ I' → V, Linear E' fun i => Q (x i))
+    {c : Series (I ⊕ I') ℝ} (hc : ∀ A, ¬ Within Sum.isLeft A → p #A →
+      Bound (bend (fun i : {i // i ∈ A} => i.1.isLeft = true) (joint E Q)) (c A)) :
+    Bound (fun (y : I → V) (z : I' → V) => E' fun ω => removed p E Q y ω * removed p E Q z ω)
+      (∑ S : Finset (I ⊕ I'), size (fun x : {i // i ∈ S} → V => E' (removed p E Q x)) *
+        expo (cross Sum.isLeft (level p c)) Sᶜ) :=
+  isCross_bound.gram p E Q h hc
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Table.Partition
 end
