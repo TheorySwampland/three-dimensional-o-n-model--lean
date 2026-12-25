@@ -24,7 +24,7 @@
 
 ### 在途证明
 
-* 选择器的二次型下界见 `Chain.reserve`，轴向下界和一般上界见 `Chain.pinch`。正性只用于无迹标记，`Selector.Fat.colour_ne_zero` 验证实际用词。单圈高次矩的阶乘增长仍缺 `nullcone/diagram.md` 的估计。
+* 选择器的二次型下界见 `Chain.reserve`，轴向下界和一般上界见 `Chain.pinch`。正性只用于无迹标记，`Selector.Fat.colour_ne_zero` 验证实际用词。单圈高次矩改用 `405f1a36` 的[柱矩 (8)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/405f1a362f493dcb05c03aadbcff82ee1097ef49/research/ising-to-o-n/work/non-gaussianity/nullcone/weight.md#单圈的柱矩)，待译。
 * 四阶亏损沿用 `Layers.apart` 和 `Layers.side_small`，分别对应二进深度和格胞边长的上界。格胞、行核与消矩见 `Deficit/Mirror` 及 `Deficit/Fine/Offset`。薄层应用按 `slow/fine.md` (1) 与 `slow/stratum.md` (2) 取 $d_i\le W(R/W)^{-\epsilon}$。原 `FineLow` 缺少此限制，不能直接从这两式引用，未将它作为已证结论。
 * 递进的两条低阶回复已分出静态相位和余项，见 `Deficit/Ladder/Pinch`。还要接存活步的漂移和共同停止。
 
