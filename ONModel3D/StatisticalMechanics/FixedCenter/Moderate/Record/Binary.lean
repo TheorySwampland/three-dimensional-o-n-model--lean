@@ -53,8 +53,6 @@ theorem two_point_le {m : ℝ} (hm : |m| ≤ 1) (v : ℝ) :
   rw [mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one, ← Real.exp_add] at h9
   rwa [add_comm (v * m)]
 
-set_option linter.unusedSectionVars false
-
 variable {Ω A κ : Type} [TopologicalSpace Ω] [CompactSpace Ω] [MeasurableSpace Ω]
   [BorelSpace Ω] [SecondCountableTopology Ω] [TopologicalSpace A] [CompactSpace A] [T2Space A]
   [MeasurableSpace A] [BorelSpace A] [SecondCountableTopology A] [Fintype κ] [DecidableEq κ]
@@ -68,6 +66,7 @@ structure Fair (ρ : Measure A) (s : A → ℝ) : Prop where
   square : ∀ a, s a * s a = 1
   mean : ∫ a, s a ∂ρ = 0
 
+omit [T2Space A] [SecondCountableTopology A] in
 theorem Fair.integral_exp (hs : Fair ρ s) (t v : ℝ) :
     ∫ a, (1 + s a * t) * Real.exp (v * s a) ∂ρ = Real.cosh v + t * Real.sinh v := by
   have h (a : A) : (1 + s a * t) * Real.exp (v * s a) =
@@ -79,6 +78,7 @@ theorem Fair.integral_exp (hs : Fair ρ s) (t v : ℝ) :
     integral_const_mul, hs.mean]
   simp
 
+omit [T2Space A] [SecondCountableTopology A] in
 theorem Fair.integral_affine (hs : Fair ρ s) (t v : ℝ) :
     ∫ a, s a * (t + s a * v) ∂ρ = v := by
   have h (a : A) : s a * (t + s a * v) = v + t * s a := by

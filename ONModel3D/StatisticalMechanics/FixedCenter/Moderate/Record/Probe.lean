@@ -14,8 +14,6 @@ namespace QFTModel.ONModel3D.StatisticalMechanics.FixedCenter.Moderate.Record
 open MeasureTheory LeeYang PhaseDiagram
 open QuantumFieldTheory.SpinField.Critical.Charge
 
-set_option linter.unusedSectionVars false
-
 variable {Ω A κ : Type} [TopologicalSpace Ω] [CompactSpace Ω] [MeasurableSpace Ω]
   [BorelSpace Ω] [SecondCountableTopology Ω] [TopologicalSpace A] [CompactSpace A] [T2Space A]
   [MeasurableSpace A] [BorelSpace A] [SecondCountableTopology A] [Fintype κ] [DecidableEq κ]
@@ -28,6 +26,8 @@ variable {Y : Type} [Fintype Y] {ρ : Measure A} [IsProbabilityMeasure ρ] {μ :
 def combine (J₀ : Finset κ) (M : Y → κ → ℝ) (m : κ → Ω → ℝ) (y : Y) (ω : Ω) : ℝ :=
   ∑ i ∈ J₀, M y i * m i ω
 
+omit [CompactSpace Ω] [MeasurableSpace Ω] [BorelSpace Ω] [SecondCountableTopology Ω] [Fintype κ]
+  [DecidableEq κ] [Fintype Y] in
 theorem continuous_combine (M : Y → κ → ℝ) (hc : ∀ i, Continuous (m i)) (y : Y) :
     Continuous (combine J₀ M m y) :=
   continuous_finsetSum _ fun i _ => continuous_const.mul (hc i)
@@ -35,6 +35,8 @@ theorem continuous_combine (M : Y → κ → ℝ) (hc : ∀ i, Continuous (m i))
 variable (hf : Kernel ρ f)
 include hf
 
+omit [SecondCountableTopology Ω] [CompactSpace A] [T2Space A] [BorelSpace A]
+  [SecondCountableTopology A] [Fintype κ] [DecidableEq κ] [Fintype Y] [IsProbabilityMeasure ρ] in
 theorem Kernel.moment_combine (M : Y → κ → ℝ) (hc : ∀ i, Continuous (m i)) (y : Y) (x : κ → A) :
     moment μ f S (combine J₀ M m y) x = ∑ i ∈ J₀, M y i * moment μ f S (m i) x := by
   simp only [moment, combine, Finset.sum_mul, mul_assoc]

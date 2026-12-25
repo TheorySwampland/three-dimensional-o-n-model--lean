@@ -137,7 +137,7 @@ $\bar f(t)=\limsup_nf_{M_n}(t)$，$M_n=2\cdot n!$。由 Spectrum 与 Charge，$\
 
 ## 进度
 
-目标已无条件证完。`lake build ONModel3D.StatisticalMechanics.FixedCenter.Large.Result` 通过，两条终点定理只用 `propext`、`Classical.choice`、`Quot.sound`。未运行 Comparator。$5\le N\le851$ 仍缺数学论证。
+目标已无条件证完。`lake build ONModel3D.StatisticalMechanics.FixedCenter.Large.Result` 通过，两条终点定理只用 `propext`、`Classical.choice`、`Quot.sound`。未运行 Comparator。后来 [至少十二个分量的固定中心](moderate.md) 覆盖了 $N\ge12$，$5\le N\le11$ 仍缺数学论证。
 
 | 模块 | 状态 |
 | --- | --- |

@@ -13,8 +13,6 @@ namespace QFTModel.ONModel3D.StatisticalMechanics.FixedCenter.Moderate.Record
 open MeasureTheory LeeYang PhaseDiagram
 open QuantumFieldTheory.SpinField.Critical.Charge
 
-set_option linter.unusedSectionVars false
-
 variable {Ω A κ : Type} [TopologicalSpace Ω] [CompactSpace Ω] [MeasurableSpace Ω]
   [BorelSpace Ω] [SecondCountableTopology Ω] [TopologicalSpace A] [CompactSpace A] [T2Space A]
   [MeasurableSpace A] [BorelSpace A] [SecondCountableTopology A] [Fintype κ] [DecidableEq κ]
@@ -52,10 +50,10 @@ theorem gibbs_le {t q y : ℝ} (ht : 0 < t) (hq : 0 < q) :
   rw [h3] at h2
   linarith
 
-variable (hf : Kernel ρ f)
-include hf
-
-theorem Kernel.local_ratio : Local (J₀ ∪ S) fun x =>
+omit [TopologicalSpace Ω] [CompactSpace Ω] [BorelSpace Ω] [SecondCountableTopology Ω]
+  [TopologicalSpace A] [CompactSpace A] [T2Space A] [MeasurableSpace A] [BorelSpace A]
+  [SecondCountableTopology A] [Fintype κ] [IsProbabilityMeasure ρ] [IsProbabilityMeasure μ] in
+theorem local_ratio : Local (J₀ ∪ S) fun x =>
     Real.log (evidence μ f (J₀ ∪ S) x / split μ f J₀ S x) := fun x y h => by
   have h1 : evidence μ f (J₀ ∪ S) x = evidence μ f (J₀ ∪ S) y := local_moment x y h
   have h2 : evidence μ f J₀ x = evidence μ f J₀ y :=
@@ -64,6 +62,10 @@ theorem Kernel.local_ratio : Local (J₀ ∪ S) fun x =>
     Finset.prod_congr rfl fun i hi => by rw [h i (Finset.mem_union_right _ hi)]
   simp only [split, h1, h2, h3]
 
+variable (hf : Kernel ρ f)
+include hf
+
+omit [SecondCountableTopology Ω] [BorelSpace A] [DecidableEq κ] [IsProbabilityMeasure ρ] in
 theorem Kernel.ratio_continuous : Continuous fun x =>
     Real.log (evidence μ f J x / split μ f J₀ S x) :=
   (hf.evidence_continuous.div hf.split_continuous fun x => (hf.split_pos x).ne').log
@@ -129,7 +131,7 @@ theorem Kernel.entropy_step (hc : 0 < c) (hm : ∀ i a ω, c ≤ f i a ω) (hi :
   have hiS : i ∉ S := fun h => hi (Finset.mem_union_right _ h)
   have h1 := hf.integral_marginal (μ := μ) (Finset.subset_insert i (J₀ ∪ S))
     (hf.ratio_continuous (μ := μ) (J := J₀ ∪ S) (J₀ := J₀) (S := S))
-      (hf.local_ratio (J₀ := J₀) (S := S)) (continuous_const (y := (1 : ℝ)))
+      (local_ratio (J₀ := J₀) (S := S)) (continuous_const (y := (1 : ℝ)))
   have hP : Continuous fun x : κ → A => post μ f (J₀ ∪ S) (f i (x i)) x :=
     (hf.predict_continuous (J₀ ∪ S) i).comp (continuous_id.prodMk (continuous_apply i))
   have hb : Continuous fun x : κ → A => single μ f i (x i) :=

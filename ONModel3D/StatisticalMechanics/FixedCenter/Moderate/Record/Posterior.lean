@@ -13,8 +13,6 @@ namespace QFTModel.ONModel3D.StatisticalMechanics.FixedCenter.Moderate.Record
 open MeasureTheory LeeYang PhaseDiagram
 open QuantumFieldTheory.SpinField.Critical.Charge
 
-set_option linter.unusedSectionVars false
-
 variable {Ω A κ : Type} [TopologicalSpace Ω] [CompactSpace Ω] [MeasurableSpace Ω]
   [BorelSpace Ω] [SecondCountableTopology Ω] [TopologicalSpace A] [CompactSpace A] [T2Space A]
   [MeasurableSpace A] [BorelSpace A] [SecondCountableTopology A] [Fintype κ] [DecidableEq κ]
@@ -51,20 +49,29 @@ theorem integral_combine {X : Type} [TopologicalSpace X] [CompactSpace X] [Measu
     integral_add (hi hu) ((hi hv).const_mul r)]
   simp only [integral_const_mul]
 
+omit [TopologicalSpace Ω] [CompactSpace Ω] [BorelSpace Ω] [SecondCountableTopology Ω]
+  [TopologicalSpace A] [CompactSpace A] [T2Space A] [MeasurableSpace A] [BorelSpace A]
+  [SecondCountableTopology A] [Fintype κ] [DecidableEq κ] [IsProbabilityMeasure μ] in
 theorem local_moment : Local J (moment μ f J G) := fun x y h => by
   simp only [moment, local_joint (f := f) _ x y h]
 
+omit [TopologicalSpace Ω] [CompactSpace Ω] [BorelSpace Ω] [SecondCountableTopology Ω]
+  [TopologicalSpace A] [CompactSpace A] [T2Space A] [MeasurableSpace A] [BorelSpace A]
+  [SecondCountableTopology A] [Fintype κ] [DecidableEq κ] [IsProbabilityMeasure μ] in
 theorem local_post : Local J (post μ f J G) := fun x y h => by
   rw [post, evidence, local_moment x y h, local_moment x y h, post, evidence]
 
 variable (hf : Kernel ρ f)
 include hf
 
+omit [SecondCountableTopology Ω] [CompactSpace A] [T2Space A] [BorelSpace A]
+  [SecondCountableTopology A] [Fintype κ] [DecidableEq κ] [IsProbabilityMeasure ρ] in
 theorem Kernel.integrable_section (hG : Continuous G) (x : κ → A) :
     Integrable (fun ω => G ω * joint f J x ω) μ :=
   integrable_continuous (hG.mul ((hf.joint_continuous J).comp
     (continuous_const.prodMk continuous_id)))
 
+omit [SecondCountableTopology Ω] [BorelSpace A] [DecidableEq κ] [IsProbabilityMeasure ρ] in
 theorem Kernel.moment_continuous (hG : Continuous G) : Continuous (moment μ f J G) := by
   change Continuous fun x => ∫ ω, G ω * joint f J x ω ∂μ
   simpa only [Measure.restrict_univ] using
@@ -72,9 +79,12 @@ theorem Kernel.moment_continuous (hG : Continuous G) : Continuous (moment μ f J
       (f := fun x ω => G ω * joint f J x ω)
         ((hG.comp continuous_snd).mul (hf.joint_continuous J)) isCompact_univ
 
+omit [SecondCountableTopology Ω] [BorelSpace A] [DecidableEq κ] [IsProbabilityMeasure ρ] in
 theorem Kernel.evidence_continuous : Continuous (evidence μ f J) :=
   hf.moment_continuous continuous_const
 
+omit [SecondCountableTopology Ω] [CompactSpace A] [T2Space A] [BorelSpace A]
+  [SecondCountableTopology A] [Fintype κ] [DecidableEq κ] [IsProbabilityMeasure ρ] in
 theorem Kernel.evidence_pos (x : κ → A) : 0 < evidence μ f J x := by
   have hi := hf.integrable_section (μ := μ) (J := J) (G := fun _ => 1) continuous_const x
   refine (integral_pos_iff_support_of_nonneg
@@ -84,13 +94,17 @@ theorem Kernel.evidence_pos (x : κ → A) : 0 < evidence μ f J x := by
   rw [h, measure_univ]
   exact one_pos
 
+omit [SecondCountableTopology Ω] [BorelSpace A] [DecidableEq κ] [IsProbabilityMeasure ρ] in
 theorem Kernel.post_continuous (hG : Continuous G) : Continuous (post μ f J G) :=
   (hf.moment_continuous hG).div hf.evidence_continuous fun x => (hf.evidence_pos x).ne'
 
+omit [SecondCountableTopology Ω] [CompactSpace A] [T2Space A] [BorelSpace A]
+  [SecondCountableTopology A] [Fintype κ] [DecidableEq κ] [IsProbabilityMeasure ρ] in
 theorem Kernel.evidence_mul_post (x : κ → A) :
     evidence μ f J x * post μ f J G x = moment μ f J G x :=
   mul_div_cancel₀ _ (hf.evidence_pos x).ne'
 
+omit [T2Space A] [DecidableEq κ] in
 theorem Kernel.integral_moment (hΦ : Continuous Φ) (hG : Continuous G) :
     ∫ x, Φ x * moment μ f J G x ∂(Measure.pi fun _ => ρ) =
       ∫ ω, G ω * ∫ x, Φ x * joint f J x ω ∂(Measure.pi fun _ => ρ) ∂μ := by
@@ -159,6 +173,8 @@ theorem Kernel.gap_mono (hJ : J ⊆ J') (hG : Continuous G) (c : ℝ) :
   rw [h4, ← h7, h1, h2, h3, h8] at h0
   linarith
 
+omit [SecondCountableTopology Ω] [CompactSpace A] [T2Space A] [BorelSpace A]
+  [SecondCountableTopology A] [DecidableEq κ] [IsProbabilityMeasure ρ] in
 theorem Kernel.gap_nonneg (c : ℝ) : 0 ≤ gap μ ρ f J G c :=
   integral_nonneg fun x => mul_nonneg (hf.evidence_pos x).le (sq_nonneg _)
 

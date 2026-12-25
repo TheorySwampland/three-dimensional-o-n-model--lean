@@ -13,8 +13,6 @@ namespace QFTModel.ONModel3D.StatisticalMechanics.FixedCenter.Moderate.Record
 open MeasureTheory LeeYang PhaseDiagram
 open QuantumFieldTheory.SpinField.Critical.Charge
 
-set_option linter.unusedSectionVars false
-
 variable {Ω A κ : Type} [TopologicalSpace Ω] [CompactSpace Ω] [MeasurableSpace Ω]
   [BorelSpace Ω] [SecondCountableTopology Ω] [TopologicalSpace A] [CompactSpace A] [T2Space A]
   [MeasurableSpace A] [BorelSpace A] [SecondCountableTopology A] [Fintype κ] [DecidableEq κ]
@@ -27,6 +25,8 @@ section Gap
 variable (hf : Kernel ρ f)
 include hf
 
+omit [SecondCountableTopology Ω] [CompactSpace A] [T2Space A] [BorelSpace A]
+  [SecondCountableTopology A] [Fintype κ] [DecidableEq κ] [IsProbabilityMeasure ρ] in
 theorem Kernel.post_affine (hG : Continuous G) (t r : ℝ) (x : κ → A) :
     post μ f J (fun ω => t + r * G ω) x = t + r * post μ f J G x := by
   have h1 (ω : Ω) : (t + r * G ω) * joint f J x ω =
@@ -40,6 +40,8 @@ theorem Kernel.post_affine (hG : Continuous G) (t r : ℝ) (x : κ → A) :
   have := (hf.evidence_pos (μ := μ) (J := J) x).ne'
   field_simp
 
+omit [SecondCountableTopology Ω] [CompactSpace A] [T2Space A] [BorelSpace A]
+  [SecondCountableTopology A] [DecidableEq κ] [IsProbabilityMeasure ρ] in
 theorem Kernel.gap_affine (hG : Continuous G) (t r c : ℝ) :
     gap μ ρ f J (fun ω => t + r * G ω) (t + r * c) = r ^ 2 * gap μ ρ f J G c := by
   rw [gap, gap, ← integral_const_mul]
@@ -47,17 +49,21 @@ theorem Kernel.gap_affine (hG : Continuous G) (t r c : ℝ) :
   simp only [hf.post_affine hG]
   ring
 
+omit [SecondCountableTopology Ω] [CompactSpace A] [T2Space A] [BorelSpace A]
+  [SecondCountableTopology A] [Fintype κ] [DecidableEq κ] [IsProbabilityMeasure ρ] in
 theorem Kernel.post_add (hG : Continuous G) (hG' : Continuous G') (x : κ → A) :
     post μ f J (fun ω => G ω + G' ω) x = post μ f J G x + post μ f J G' x := by
   simp only [post, moment, add_mul]
   rw [integral_add (hf.integrable_section hG x) (hf.integrable_section hG' x), add_div]
 
+omit [SecondCountableTopology Ω] [DecidableEq κ] in
 theorem Kernel.gap_integrable (hG : Continuous G) (c : ℝ) :
     Integrable (fun x => evidence μ f J x * (post μ f J G x - c) ^ 2)
       (Measure.pi fun _ : κ => ρ) :=
   integrable_continuous (hf.evidence_continuous.mul
     (((hf.post_continuous hG).sub continuous_const).pow 2))
 
+omit [SecondCountableTopology Ω] [DecidableEq κ] in
 theorem Kernel.gap_add_le (hG : Continuous G) (hG' : Continuous G') (c c' : ℝ) :
     gap μ ρ f J (fun ω => G ω + G' ω) (c + c') ≤ 2 * gap μ ρ f J G c + 2 * gap μ ρ f J G' c' := by
   have h := integral_add ((hf.gap_integrable (μ := μ) (J := J) hG c).const_mul 2)
@@ -74,6 +80,7 @@ theorem Kernel.gap_add_le (hG : Continuous G) (hG' : Continuous G') (c c' : ℝ)
 
 end Gap
 
+omit [SecondCountableTopology Ω] [DecidableEq κ] in
 /-- The readings of the first record keep their joint law when a second record is added. -/
 theorem gap_sum {ι : Type} [Fintype ι] [DecidableEq ι] {g : ι → A → Ω → ℝ}
     (hf : Kernel ρ f) (hG : Continuous G) (c : ℝ) :
@@ -97,6 +104,9 @@ theorem gap_sum {ι : Type} [Fintype ι] [DecidableEq ι] {g : ι → A → Ω �
   simp only [gap, post, evidence, h1]
   exact h2.symm
 
+omit [CompactSpace Ω] [MeasurableSpace Ω] [BorelSpace Ω] [SecondCountableTopology Ω]
+  [CompactSpace A] [T2Space A] [BorelSpace A] [SecondCountableTopology A] [Fintype κ]
+  [DecidableEq κ] [IsProbabilityMeasure ρ] in
 theorem Kernel.sum {ι : Type} {g : ι → A → Ω → ℝ} (hf : Kernel ρ f)
     (hg : Kernel ρ g) : Kernel ρ (Sum.elim f g) where
   continuous i := by
@@ -120,6 +130,8 @@ def Sparse (ν : Measure (T → Spin N)) (ρ : Measure A) (S : Set (Spin N → �
       Fintype.card T * m) → ∑ i, ∫ a, gap ν ρ g Finset.univ (f i a) (single ν f i a) ∂ρ ≤
         K * (u * (Fintype.card T * (m + δ)))
 
+omit [CompactSpace A] [T2Space A] [BorelSpace A] [SecondCountableTopology A]
+  [IsProbabilityMeasure ρ] [IsProbabilityMeasure ν] in
 theorem Sparse.sum {ι ι' : Type} [Fintype ι] [Fintype ι'] {f : ι → A → (T → Spin N) → ℝ}
     {g : ι' → A → (T → Spin N) → ℝ} (hf : Sparse ν ρ S f K δ u) (hg : Sparse ν ρ S g K δ v) :
     Sparse ν ρ S (Sum.elim f g) K δ (u + v) := by
@@ -133,11 +145,15 @@ theorem Sparse.sum {ι ι' : Type} [Fintype ι] [Fintype ι'] {f : ι → A → 
 def probe (s : A → ℝ) (l : ℝ) (F : Spin N → ℝ) (t : T) (a : A) (ω : T → Spin N) : ℝ :=
   1 + s a * (l * F (ω t))
 
+omit [CompactSpace A] [T2Space A] [BorelSpace A] [SecondCountableTopology A]
+  [IsProbabilityMeasure ρ] in
 theorem Fair.abs_le (hs : Fair ρ s) (a : A) : |s a| ≤ 1 := by
   have h := hs.square a
   rw [← abs_mul_abs_self] at h
   nlinarith [abs_nonneg (s a)]
 
+omit [Fintype T] [CompactSpace A] [T2Space A] [BorelSpace A] [SecondCountableTopology A]
+  [IsProbabilityMeasure ρ] in
 theorem probe_ge (hs : Fair ρ s) {l : ℝ} (hl : ∀ s, |l * F s| ≤ 1 / 2) (t : T) (a : A)
     (ω : T → Spin N) : 1 / 2 ≤ probe s l F t a ω := by
   have h1 : |s a * (l * F (ω t))| ≤ 1 / 2 := by
@@ -146,6 +162,7 @@ theorem probe_ge (hs : Fair ρ s) {l : ℝ} (hl : ∀ s, |l * F s| ≤ 1 / 2) (t
   rw [probe]
   linarith [(abs_le.mp h1).1]
 
+omit [Fintype T] [T2Space A] [SecondCountableTopology A] in
 theorem kernel_probe (hs : Fair ρ s) (hF : Continuous F) {l : ℝ} (hl : ∀ s, |l * F s| ≤ 1 / 2) :
     Kernel ρ (probe (T := T) s l F) where
   continuous t := continuous_const.add ((hs.continuous.comp continuous_fst).mul
@@ -157,6 +174,7 @@ theorem kernel_probe (hs : Fair ρ s) (hF : Continuous F) {l : ℝ} (hl : ∀ s,
       integral_mul_const, hs.mean]
     simp
 
+omit [CompactSpace A] [T2Space A] [BorelSpace A] [SecondCountableTopology A] in
 theorem sparse_probe (hs : Fair ρ s) (hF : Continuous F) (hS : F ∈ S) (l : ℝ) (hK : 1 ≤ K)
     (hδ : 0 ≤ δ) : Sparse ν ρ S (probe (T := T) s l F) K δ (l ^ 2) := by
   intro κ _ _ g m hm hg h

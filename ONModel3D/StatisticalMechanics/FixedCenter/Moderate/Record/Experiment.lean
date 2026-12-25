@@ -16,8 +16,6 @@ namespace QFTModel.ONModel3D.StatisticalMechanics.FixedCenter.Moderate.Record
 open MeasureTheory LeeYang PhaseDiagram
 open QuantumFieldTheory.SpinField.Critical.Charge
 
-set_option linter.unusedSectionVars false
-
 variable {Ω A κ : Type} [TopologicalSpace Ω] [CompactSpace Ω] [MeasurableSpace Ω]
   [BorelSpace Ω] [SecondCountableTopology Ω] [TopologicalSpace A] [CompactSpace A] [T2Space A]
   [MeasurableSpace A] [BorelSpace A] [SecondCountableTopology A] [Fintype κ] [DecidableEq κ]
@@ -40,15 +38,24 @@ def Local (J : Finset κ) (Φ : (κ → A) → ℝ) : Prop := ∀ x y, (∀ i �
 variable {ρ : Measure A} [IsProbabilityMeasure ρ] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {f : κ → A → Ω → ℝ} {J J' : Finset κ} {Φ Ψ : (κ → A) → ℝ} {G : Ω → ℝ}
 
+omit [TopologicalSpace A] [CompactSpace A] [T2Space A] [MeasurableSpace A] [BorelSpace A]
+  [SecondCountableTopology A] [Fintype κ] [DecidableEq κ] in
 theorem Local.mono (h : Local J Φ) (hJ : J ⊆ J') : Local J' Φ :=
   fun x y he => h x y fun i hi => he i (hJ hi)
 
+omit [TopologicalSpace A] [CompactSpace A] [T2Space A] [MeasurableSpace A] [BorelSpace A]
+  [SecondCountableTopology A] [Fintype κ] in
 theorem Local.mix (h : Local J Φ) (x y : κ → A) : Φ (mix J x y) = Φ x :=
   h _ _ fun i hi => by simp [Record.mix, hi]
 
+omit [TopologicalSpace Ω] [CompactSpace Ω] [MeasurableSpace Ω] [BorelSpace Ω]
+  [SecondCountableTopology Ω] [TopologicalSpace A] [CompactSpace A] [T2Space A]
+  [MeasurableSpace A] [BorelSpace A] [SecondCountableTopology A] [Fintype κ] [DecidableEq κ] in
 theorem local_joint (ω : Ω) : Local J fun x => joint f J x ω := fun x y h =>
   Finset.prod_congr rfl fun i hi => by rw [h i hi]
 
+omit [CompactSpace A] [T2Space A] [MeasurableSpace A] [BorelSpace A] [SecondCountableTopology A]
+  [Fintype κ] in
 theorem continuous_mix (J : Finset κ) :
     Continuous fun p : (κ → A) × (κ → A) => mix J p.1 p.2 := by
   refine continuous_pi fun i => ?_
@@ -98,6 +105,9 @@ theorem integral_table (J : Finset κ) (g : κ → A → ℝ) :
 variable (hf : Kernel ρ f)
 include hf
 
+omit [CompactSpace Ω] [MeasurableSpace Ω] [BorelSpace Ω] [SecondCountableTopology Ω]
+  [CompactSpace A] [T2Space A] [BorelSpace A] [SecondCountableTopology A] [Fintype κ]
+  [DecidableEq κ] [IsProbabilityMeasure ρ] in
 theorem Kernel.joint_continuous (J : Finset κ) :
     Continuous fun p : (κ → A) × Ω => joint f J p.1 p.2 :=
   continuous_finsetProd _ fun i _ => by
@@ -105,9 +115,13 @@ theorem Kernel.joint_continuous (J : Finset κ) :
       ((continuous_apply i).comp continuous_fst).prodMk continuous_snd
     exact (hf.continuous i).comp h
 
+omit [CompactSpace Ω] [MeasurableSpace Ω] [BorelSpace Ω] [SecondCountableTopology Ω]
+  [CompactSpace A] [T2Space A] [BorelSpace A] [SecondCountableTopology A] [Fintype κ]
+  [DecidableEq κ] [IsProbabilityMeasure ρ] in
 theorem Kernel.joint_pos (J : Finset κ) (x : κ → A) (ω : Ω) : 0 < joint f J x ω :=
   Finset.prod_pos fun i _ => hf.pos i (x i) ω
 
+omit [CompactSpace Ω] [MeasurableSpace Ω] [BorelSpace Ω] [SecondCountableTopology Ω] in
 /-- A reading outside the support of `Φ` has total mass one. -/
 theorem Kernel.integral_joint (hJ : J ⊆ J') (hΦ : Continuous Φ) (hl : Local J Φ) (ω : Ω) :
     ∫ x, Φ x * joint f J' x ω ∂(Measure.pi fun _ => ρ) =
