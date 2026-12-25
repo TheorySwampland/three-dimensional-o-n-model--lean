@@ -99,7 +99,7 @@ def CumulantStart (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) 
               fun x => Tensor.joint E Q x - zero i j ν R S x) ≤
                 Real.exp (-((n:ℝ)^κ)^β/8) * u^c) ∧
               ∀ r : ℕ, 1 ≤ r → (r:ℝ) ≤ (n:ℝ)^κ → ∀ b : Fin r,
-                Schatten.norm 4 (gram E fun x : {x : Fin r → ↥S // x b ∈ band S t u R} =>
+                Schatten.norm 4 (gram (state ν.toMeasure) fun x : {x : Fin r → ↥S // x b ∈ band S t u R} =>
                   Tensor.third E Q x.val) ^ (1/2 : ℝ) ≤ ((n:ℝ)^(-a))^(c*r) * u^c
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit
