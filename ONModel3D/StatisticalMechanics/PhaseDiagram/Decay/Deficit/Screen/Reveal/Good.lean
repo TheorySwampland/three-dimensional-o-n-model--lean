@@ -150,7 +150,8 @@ theorem lost_survive (hq : Signal q) (hX : ∀ i, Measurable (X i)) (ha : 0 < a)
   have h10 := P.cond_mono (k := 0) (ξ := ξ₀) (Φ := fun ξ ω => 1 - good P q μ E η X κ ξ ω)
     (Ψ := fun ξ ω => (if ¬E ξ then 1 else 0) +
       ∑ x, (η ^ 2)⁻¹ * (q x ω - P.cond q μ K (fun _ => q x) ξ) ^ 2 +
-        ∑ i, Real.exp (-(κ / a)) * Real.exp (|X i ω| / a)) hq' (fun ξ => (integrable_const 1).sub (hg ξ))
+        ∑ i, Real.exp (-(κ / a)) * Real.exp (|X i ω| / a)) hq'
+    (fun ξ => (integrable_const 1).sub (hg ξ))
     (fun ξ => ((integrable_const _).add (integrable_finsetSum _ fun x _ => h8 x ξ)).add
       (integrable_finsetSum _ fun i _ => h9 i)) h2
   rw [P.cond_sub hq' (fun _ => integrable_const _) hg, P.cond_const hq',
@@ -158,7 +159,8 @@ theorem lost_survive (hq : Signal q) (hX : ∀ i, Measurable (X i)) (ha : 0 < a)
       ∑ x, (η ^ 2)⁻¹ * (q x ω - P.cond q μ K (fun _ => q x) ξ) ^ 2) hq'
       (fun ξ => (integrable_const _).add (integrable_finsetSum _ fun x _ => h8 x ξ))
       (fun _ => integrable_finsetSum _ fun i _ => h9 i),
-    P.cond_add hq' (fun _ => integrable_const _) (fun ξ => integrable_finsetSum _ fun x _ => h8 x ξ),
+    P.cond_add hq' (fun _ => integrable_const _)
+      (fun ξ => integrable_finsetSum _ fun x _ => h8 x ξ),
     P.cond_sum hq' _ (fun x _ ξ => h8 x ξ),
     P.cond_sum hq' (Φ := fun i _ ω => Real.exp (-(κ / a)) * Real.exp (|X i ω| / a)) _
       (fun i _ _ => h9 i)] at h10

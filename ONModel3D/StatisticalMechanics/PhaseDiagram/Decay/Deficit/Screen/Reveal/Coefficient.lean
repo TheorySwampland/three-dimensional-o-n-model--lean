@@ -111,7 +111,8 @@ theorem abs_shift_le (hq : Regular q μ) (hc : ∀ x y, Correlated q μ (q x) (q
   have h3 : |sign (ξ i)| = 1 := by rcases sign_eq (ξ i) with h | h <;> simp [h]
   rw [shift, P.cond_step hq i (integrable_read hq v), abs_div, abs_of_pos h1, div_le_iff₀ h1,
     abs_mul, abs_mul, h3, mul_one, abs_of_nonneg (P.nonneg i ξ)]
-  have h4 := mul_le_mul_of_nonneg_left (abs_cov_read (P := P) hq hc hv i.val (P.site i) ξ) (P.nonneg i ξ)
+  have h4 := mul_le_mul_of_nonneg_left (abs_cov_read (P := P) hq hc hv i.val (P.site i) ξ)
+    (P.nonneg i ξ)
   have h5 := mul_le_mul_of_nonneg_left h2
     ((mul_nonneg (P.nonneg i ξ) (abs_nonneg _)).trans h4)
   linarith
