@@ -48,7 +48,7 @@ structure Soup (α : ℝ) (H : ℕ → ℝ) (D b : ℕ) where
     (∀ k y, 0 < Q.first k y ∧ 0 < Q.second k y) ∧ 0 ≤ Q.norm ∧
       ∃ M : ℝ, ∀ k y, Q.first k y ≤ M ∧ Q.second k y ≤ M
   positive : ∀ g Q, fair Q → ∀ (n : ℕ) (c : Fin n → ℝ) (w : Fin n → Word),
-    (∀ k, Apart (w k).place ∧ ∀ v, (w k).place v ∈ half D b g) →
+    (∀ k, Apart (w k).place ∧ ∀ v, (w k).place v ∈ half D b g ∧ (w k).charge v ≠ 0) →
       (∑ k, c k * meet α mass g Q (w k)) ^ 2 ≤
         Q.norm * ∑ k, ∑ l, c k * c l * mirrored mass g (w k) (w l)
   square : ∀ g₁ (P : Finset Cell), P ⊆ half D b g₁ → ∀ ε : ℝ, 0 < ε → ∃ Q, fair Q ∧

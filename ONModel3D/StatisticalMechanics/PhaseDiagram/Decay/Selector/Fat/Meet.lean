@@ -19,6 +19,13 @@ variable {α : ℝ} {H : ℕ → ℝ} {D b : ℕ} {V ι : Type} [Fintype V] {g :
 /-- The marks of one label with their charges. -/
 def word (g : ℕ) (z : V → Cell) : Word := ⟨V, z, colour g z⟩
 
+/-- The charges at the initial stage are all nonzero, so the labels have trace zero. -/
+theorem colour_ne_zero (g : ℕ) (z : V → Cell) (v : V) : colour g z v ≠ 0 := by
+  have h := Tube.load_charge (q := 3) le_rfl one_ne_zero (dist (side g) z) (Nat.zero_le _) v
+  rw [Tube.load, sum_eq_single_of_mem v (mem_filter.mpr ⟨mem_univ _, (Tube.stage _ 0).refl _⟩)
+    (fun u hu huv => absurd (Tube.stage_zero _ _ _ (mem_filter.mp hu).2).symm huv)] at h
+  exact h
+
 /-- The number of the permutations with the weights of their cycles. -/
 def weights (V : Type) [Fintype V] : ℝ := ∑ σ : Equiv.Perm V, (3 / 2) ^ turns σ
 
