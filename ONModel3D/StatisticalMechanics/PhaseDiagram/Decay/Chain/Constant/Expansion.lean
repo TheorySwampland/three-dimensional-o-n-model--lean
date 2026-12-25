@@ -166,23 +166,23 @@ theorem expansion (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsFr
       · exact disjoint_left.mp (hball hkl (by linarith : 3 / 2 * ε' + 3 / 2 * ε ≤ 4 * r))
           (by rw [mem_closedBall,dist_eq_norm]; exact g1.2) hy
   have T6 (k : Fin n) : Tendsto (fun R =>
-      read i j ν (.wave s L' (near δ (4 * e) u (c k)) :: W₁) R -
-        read i j ν (.wave s L' (near δ (4 * e) u (c k)) :: (rest k ++ (κ k).pieces L e (c k))) R)
+      read i j ν (.wave s L' (remnant δ (4 * e) u (c k)) :: W₁) R -
+        read i j ν (.wave s L' (remnant δ (4 * e) u (c k)) :: (rest k ++ (κ k).pieces L e (c k))) R)
       atTop (𝓝 0) := by
-    have hreg : tsupport (near δ (4 * e) u (c k)) ⊆ {x | 4 * e ≤ ‖x - c k‖ ∧
+    have hreg : tsupport (remnant δ (4 * e) u (c k)) ⊆ {x | 4 * e ≤ ‖x - c k‖ ∧
         ‖x - c k‖ ≤ 3 / 2 * (4 * e)} := near_region (d := r) hδ (by positivity)
           (by simp only [δ]; linarith) fun x hx => by
       have g1 := norm_sub_le_norm_sub_add_norm_sub u x (c k)
       rw [norm_sub_rev u x] at g1
       linarith [hdu k]
-    have hnr : (Piece.wave s L' (near δ (4 * e) u (c k))).Regular := by
+    have hnr : (Piece.wave s L' (remnant δ (4 * e) u (c k))).Regular := by
       refine ⟨continuous_near hδ _ _ _,.of_support_subset_isCompact
         (isCompact_closedBall (c k) (3 / 2 * (4 * e))) fun x hx => ?_,fun x hx => ?_⟩
       · rw [mem_closedBall,dist_eq_norm]
         exact (hreg (subset_closure hx)).2
       · rw [mem_ball_zero_iff]
         linarith [(hreg hx).2,norm_le_norm_sub_add x (c k),hc k]
-    have hV : Clear ([Piece.wave s L' (near δ (4 * e) u (c k))] ++ (κ k).pieces L e (c k)) := by
+    have hV : Clear ([Piece.wave s L' (remnant δ (4 * e) u (c k))] ++ (κ k).pieces L e (c k)) := by
       refine Clear.append ⟨by simpa using hnr,List.pairwise_singleton _ _⟩
         (Kind.clear he (by linarith [hc k]) _) fun b hb b' hb' => ?_
       rw [List.mem_singleton.mp hb]
@@ -216,7 +216,7 @@ theorem expansion (h : Threshold.BoundaryState β ν) (hij : i ≠ j) (hf : IsFr
     hfar M s L' hM2 hML hMu,eventually_all.mpr fun k =>
       hnear k e s L L' he he1 (by linarith)] with R g1 g2 g3
   rw [dist_zero_right,Real.norm_eq_abs] at g1 ⊢
-  have g4 : |∑ k, read i j ν (.wave s L' (near δ (4 * e) u (c k)) ::
+  have g4 : |∑ k, read i j ν (.wave s L' (remnant δ (4 * e) u (c k)) ::
       (rest k ++ (κ k).pieces L e (c k))) R| ≤ (∑ k, C k) * e ^ (1/4 : ℝ) := by
     rw [Finset.sum_mul]
     exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun k _ => g3 k)
