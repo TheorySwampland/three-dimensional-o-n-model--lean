@@ -74,7 +74,7 @@ def squareNorm (ν : ProbabilityMeasure (SpinConfiguration N)) (q : ℕ) {r : �
 /-- High frequencies in some slots of a table of any order in the full box, slow/fine.md (1)
 with a rough constant. The gain `c` does not depend on the moment `q`. -/
 def FineCoarse (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) : Prop :=
-  ∃ c > 0, ∃ k₀ : ℕ, ∃ η₁ > 0, ∀ η : ℝ, 0 < η → η ≤ η₁ → ∀ C₀ b : ℝ, ∀ k ≥ k₀, ∀ q : ℕ, 2 ≤ q →
+  ∃ c > (0:ℝ), ∃ k₀ : ℕ, ∃ η₁ > 0, ∀ η : ℝ, 0 < η → η ≤ η₁ → ∀ C₀ b : ℝ, ∀ k ≥ k₀, ∀ q : ℕ, 2 ≤ q →
     ∃ B : ℝ, ∃ C ≥ (1:ℝ), Late i j ν η C₀ fun R => ∀ g : ℕ, 1 ≤ g → g ≤ R → ∀ (p : ℤ) (o : Site),
       ∀ r ≥ 1, ∀ (D : Finset (Fin r)) (d : Fin r → ℕ) (H : Fin r → Site → Site → ℝ),
         (∀ a ∈ D, High o (d a) k b (H a) ∧ 8 * d a ≤ g) →
@@ -86,7 +86,7 @@ def FineCoarse (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) : P
 /-- High frequencies in all slots of a table of the first or second order in a layer of the
 depth `W`. The loss is a small power of the relative depth. -/
 def FineLow (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) : Prop :=
-  ∃ c > 0, ∃ k₀ : ℕ, ∃ η₁ > 0, ∀ η : ℝ, 0 < η → η ≤ η₁ → ∀ C₀ b : ℝ, ∀ k ≥ k₀, ∀ q : ℕ, 2 ≤ q →
+  ∃ c > (0:ℝ), ∃ k₀ : ℕ, ∃ η₁ > 0, ∀ η : ℝ, 0 < η → η ≤ η₁ → ∀ C₀ b : ℝ, ∀ k ≥ k₀, ∀ q : ℕ, 2 ≤ q →
     ∃ B : ℝ, ∃ C ≥ (1:ℝ), Late i j ν η C₀ fun R => ∀ g W : ℕ, 1 ≤ g → g ≤ W → W ≤ R →
       ∀ (p : ℤ) (o : Site) (r : ℕ), r = 1 ∨ r = 2 → ∀ (d : Fin r → ℕ) (H : Fin r → Site → Site → ℝ),
         (∀ a, High o (d a) k b (H a) ∧ 8 * d a ≤ g) →
@@ -97,7 +97,7 @@ def FineLow (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) : Prop
 /-- High frequencies in the cumulants without a report, as operators between any two groups of
 slots, slow/fine.md (2). -/
 def FineZero (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) : Prop :=
-  ∃ c > 0, ∃ B : ℝ, ∃ k₀ : ℕ, ∃ η₁ > 0, ∀ η : ℝ, 0 < η → η ≤ η₁ → ∀ C₀ b : ℝ, ∀ k ≥ k₀, ∃ C ≥ (1:ℝ),
+  ∃ c > (0:ℝ), ∃ B : ℝ, ∃ k₀ : ℕ, ∃ η₁ > 0, ∀ η : ℝ, 0 < η → η ≤ η₁ → ∀ C₀ b : ℝ, ∀ k ≥ k₀, ∃ C ≥ (1:ℝ),
     Late i j ν η C₀ fun R => ∀ (o : Site) (p : ℤ), ∀ r ≥ 2, ∀ (D : Finset (Fin r)) (d : Fin r → ℕ)
       (H : Fin r → Site → Site → ℝ), (∀ a ∈ D, High o (d a) k b (H a) ∧ d a ≤ R) →
         (∀ a ∉ D, d a = 1 ∧ H a = fun x y => if x = y then 1 else 0) →

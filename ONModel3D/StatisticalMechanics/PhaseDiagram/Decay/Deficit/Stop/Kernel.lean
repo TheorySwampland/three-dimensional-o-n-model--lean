@@ -39,6 +39,37 @@ theorem kernel_mean {w : Ω → ℝ} (hw : Integrable w μ) (h0 : ∀ ω, 0 ≤ 
     rw [h₁]
     exact div_nonneg (integral_nonneg fun ω => mul_nonneg (h0 ω) (sq_nonneg _)) hz
 
+/-- A positive kernel on a finite family. -/
+theorem Kernel.posSemidef {D : X → X → ℝ} (hD : Kernel D) {n : Type} [Fintype n] (p : n → X) :
+    (Matrix.of fun a b => D (p a) (p b)).PosSemidef := by
+  refine posSemidef_iff.mpr ⟨?_,fun z => ?_⟩
+  · ext a b
+    simp only [Matrix.of_apply,Matrix.conjTranspose_apply,star_trivial]
+    exact hD.1 _ _
+  · refine (hD.2 n p z).trans (le_of_eq ?_)
+    simp only [dotProduct,Matrix.mulVec,Matrix.of_apply,mul_sum]
+    exact sum_congr rfl fun a _ => sum_congr rfl fun b _ => by ring
+
+/-- The second moments grow with the density. -/
+theorem moment_below {n : Type} [Fintype n] {w w' : Ω → ℝ} (hw : Integrable w μ)
+    (hw' : Integrable w' μ) (h : ∀ ω, w ω ≤ w' ω) {W : n → Ω → ℝ}
+    (hW : ∀ x, Ladder.Walk.Tame μ (W x)) : Below (Matrix.of fun x y => ∫ ω, w ω * (W x ω * W y ω) ∂μ)
+      (Matrix.of fun x y => ∫ ω, w' ω * (W x ω * W y ω) ∂μ) := by
+  have h₁ := (kernel_mean (hw'.sub hw) (fun ω => sub_nonneg.mpr (h ω)) zero_le_one hW).posSemidef
+    (fun x : n => x)
+  have h₂ : (Matrix.of fun x y => ∫ ω, w' ω * (W x ω * W y ω) ∂μ) -
+      (Matrix.of fun x y => ∫ ω, w ω * (W x ω * W y ω) ∂μ) =
+        Matrix.of fun x y => (∫ ω, (w' - w) ω * (W x ω * W y ω) ∂μ) / 1 := by
+    ext x y
+    have hi := (hW x).mul (hW y)
+    rw [Matrix.sub_apply,Matrix.of_apply,Matrix.of_apply,Matrix.of_apply,div_one,
+      ← integral_sub (hi.integrable hw') (hi.integrable hw)]
+    refine integral_congr_ae (ae_of_all _ fun ω => ?_)
+    simp only [Pi.sub_apply]
+    ring
+  rw [Below,h₂]
+  exact h₁
+
 end Schatten
 
 namespace Ladder.Walk
@@ -63,11 +94,14 @@ theorem tame_sum {ι : Type} (s : Finset ι) {F : ι → Ω → ℝ} (h : ∀ i 
     simp only [sum_insert hi]
     exact (h i (mem_insert_self i s)).add (ih fun j hj => h j (mem_insert_of_mem hj))
 
+theorem tame_third {Q : V → Ω → ℝ} (hQ : ∀ a, Tame μ (Q a)) (E : (Ω → ℝ) → ℝ) {r : ℕ}
+    (x : Fin r → V) : Tame μ (Tensor.third E Q x) := by
+  change Tame μ fun ω => ∑ S : Finset (Fin r), (∏ i ∈ S, Q (x i) ω) * Tensor.removal
+    (fun B => if #B ≤ 3 then Tensor.cumulant E (fun i => Q (x i)) B else 0) Sᶜ
+  exact tame_sum _ fun S _ => (Tame.prod S fun i => hQ (x i)).mul (Tame.const _)
+
 theorem tame_reading {Q : V → Ω → ℝ} (hQ : ∀ a, Tame μ (Q a)) (k : ℕ) (ξ : Record K) (a : Entry V) :
-    Tame μ (T.reading Q k ξ a) := by
-  change Tame μ fun ω => ∑ S : Finset (Fin a.1), (∏ i ∈ S, Q (a.2 i) ω) * Tensor.removal
-    (fun B => if #B ≤ 3 then Tensor.cumulant (T.mean k ξ) (fun i => Q (a.2 i)) B else 0) Sᶜ
-  exact tame_sum _ fun S _ => (Tame.prod S fun i => hQ (a.2 i)).mul (Tame.const _)
+    Tame μ (T.reading Q k ξ a) := tame_third hQ _ _
 
 /-- The pair table after `k` reports. -/
 def pairTable (Q : V → Ω → ℝ) (k : ℕ) (ξ : Record K) (a b : Entry V) : ℝ :=

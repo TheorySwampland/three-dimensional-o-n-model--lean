@@ -19,7 +19,7 @@ variable {V Z C : Type} [Fintype V] [DecidableEq V] [Fintype Z] [Fintype C] [Dec
 
 omit [DecidableEq V] in
 /-- The rows of replies which are the kernel at the observed site times a small gain, plus a part
-with a small square norm. -/
+with a small norm. -/
 theorem norm_replies_le (step : V × Fin m ≃ Fin K) (start : V → Fin m → ℕ) {w γ : Fin K → ℝ} {l : ℝ}
     (hl : 0 ≤ l) (hw : ∀ k, (w k * γ k) ^ 2 ≤ l / m) (κ : ℕ → Matrix (V × Z) C ℝ) (stop : C → ℕ)
     (alive : Fin K × Z → Prop) [DecidablePred alive] (T : Fin m → Matrix (V × Z) C ℝ)
@@ -30,7 +30,7 @@ theorem norm_replies_le (step : V × Fin m ≃ Fin K) (start : V → Fin m → �
     norm 4 R ≤ √2 * √(l * ((∑ u, norm 4 (T u) ^ 2) / m)) +
       norm 2 (rowsAt step (fun k => w k * γ k) κ stop alive -
         rowsStart step start (fun k => w k * γ k) κ stop alive) +
-      norm 2 (Matrix.of fun p c => if p.1.val < stop c ∧ alive p then w p.1 * δ p c else 0) := by
+      norm 4 (Matrix.of fun p c => if p.1.val < stop c ∧ alive p then w p.1 * δ p c else 0) := by
   have h1 : R = rowsAt step (fun k => w k * γ k) κ stop alive +
       Matrix.of fun p c => if p.1.val < stop c ∧ alive p then w p.1 * δ p c else 0 := by
     refine Matrix.ext fun p c => ?_
@@ -39,8 +39,8 @@ theorem norm_replies_le (step : V × Fin m ≃ Fin K) (start : V → Fin m → �
     · ring
     · rw [add_zero]
   rw [h1]
-  refine (Schatten.norm_add_le (by norm_num) _ _).trans (add_le_add
-    (norm_rowsAt_le step start hl hw κ stop alive T hT) (norm_four_le_two _))
+  exact (Schatten.norm_add_le (by norm_num) _ _).trans (add_le_add
+    (norm_rowsAt_le step start hl hw κ stop alive T hT) le_rfl)
 
 omit [Fintype V] [DecidableEq V] [DecidableEq C] in
 /-- The square norm is monotone in the absolute values of the entries. -/

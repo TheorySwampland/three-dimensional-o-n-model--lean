@@ -1,7 +1,7 @@
 module
 
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Stop.Change
-public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Schatten.Tree.Record
+public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Report.Tree
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Row.Noise
 
 /-! One column of tables, frozen at the endpoints, as a vector valued martingale with drift,
@@ -11,16 +11,16 @@ positive/single.md (5). -/
 noncomputable section
 namespace QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Report
 
-open Finset MeasureTheory
+open Finset
 
-variable {V Ω : Type} [MeasurableSpace Ω] {K : ℕ} {P : Protocol V K} {q : V → Ω → ℝ} {μ : Measure Ω}
-  [IsProbabilityMeasure μ]
+variable {K : ℕ} {T : Schatten.Tree (Record K)}
 
 /-- The sum of a centered noise over the later reports is zero. -/
-theorem sum_block_noise (hq : Regular q μ) {ε : ℕ → Record K → ℝ} (hε : Row.Noise (P.tree hq) K ε)
-    (i : Fin K) (ξ : Record K) : ∑ ξ' ∈ block i.val ξ, (P.tree hq).weight ξ' * ε i.val ξ' = 0 := by
+theorem sum_block_noise (hT : T.same = Same) {ε : ℕ → Record K → ℝ} (hε : Row.Noise T K ε)
+    (i : Fin K) (ξ : Record K) : ∑ ξ' ∈ block i.val ξ, T.weight ξ' * ε i.val ξ' = 0 := by
   classical
   have h₁ := hε.center i.val i.isLt (fun ξ' => if ξ' ∈ block i.val ξ then 1 else 0) fun ξ₁ ξ₂ h => by
+    rw [hT] at h
     have h₂ : ξ₁ ∈ block i.val ξ ↔ ξ₂ ∈ block i.val ξ := by
       rw [mem_block,mem_block]
       exact ⟨fun h₃ => h₃.trans h,fun h₃ => h₃.trans h.symm⟩
@@ -78,11 +78,11 @@ theorem vector_eq {b : ℕ → Record K → X → ℝ} {h f : Fin K → Record K
     abel
 
 /-- The noise of a column is a martingale difference. -/
-theorem shift_difference (hq : Regular q μ) {ε : ℕ → Record K → ℝ} (hε : Row.Noise (P.tree hq) K ε)
+theorem shift_difference (hT : T.same = Same) {ε : ℕ → Record K → ℝ} (hε : Row.Noise T K ε)
     {h : Fin K → Record K → X → ℝ} (hh : ∀ i : Fin K, Known i.val (h i)) :
-    Difference (P.tree hq).weight (shift e c p fun i ξ x => ε i.val ξ * h i ξ x) := by
+    Difference T.weight (shift e c p fun i ξ x => ε i.val ξ * h i ξ x) := by
   refine ⟨fun i ξ ξ' hs => ?_,fun i ξ => ?_⟩
-  · have h₁ : ε i.val ξ = ε i.val ξ' := hε.known i.val i.isLt ξ ξ' hs
+  · have h₁ : ε i.val ξ = ε i.val ξ' := hε.known i.val i.isLt ξ ξ' (hT ▸ hs)
     have h₂ := hh i ξ ξ' (hs.mono (Nat.le_succ _))
     simp only [shift,h₁,h₂]
   · ext a
@@ -90,9 +90,9 @@ theorem shift_difference (hq : Regular q μ) {ε : ℕ → Record K → ℝ} (h�
       WithLp.ofLp_zero,Pi.zero_apply,smul_eq_mul]
     by_cases h₁ : i.val < e a
     · simp only [h₁,ite_true]
-      have h₂ := sum_block_noise hq hε i ξ
-      have h₃ : ∑ ξ' ∈ block i.val ξ, (P.tree hq).weight ξ' * (c a * (ε i.val ξ' * h i ξ' (p a))) =
-          c a * h i ξ (p a) * ∑ ξ' ∈ block i.val ξ, (P.tree hq).weight ξ' * ε i.val ξ' := by
+      have h₂ := sum_block_noise hT hε i ξ
+      have h₃ : ∑ ξ' ∈ block i.val ξ, T.weight ξ' * (c a * (ε i.val ξ' * h i ξ' (p a))) =
+          c a * h i ξ (p a) * ∑ ξ' ∈ block i.val ξ, T.weight ξ' * ε i.val ξ' := by
         rw [mul_sum]
         refine sum_congr rfl fun ξ' hξ' => ?_
         rw [← hh i ξ ξ' (mem_block.mp hξ')]

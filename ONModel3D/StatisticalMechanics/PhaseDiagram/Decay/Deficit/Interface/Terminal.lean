@@ -81,7 +81,7 @@ open scoped Classical in
 to `J`, after a screening which fails with a small probability. The bound holds for every
 density of a kept event whose low cumulants are small on short intervals. -/
 def Terminal (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) : Prop :=
-  ∀ a : ℝ, 0 < a → a ≤ 1 → ∃ A₀ : ℝ, ∀ A ≥ A₀, ∃ κ₀ > 0, ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ → ∃ β > 0,
+  ∀ a : ℝ, 0 < a → a ≤ 1 → ∃ A₀ : ℝ, ∀ A ≥ A₀, ∃ κ₀ > 0, ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ → ∃ β > (0:ℝ),
     ∀ γ > 0, ∃ η₁ > 0, ∀ η : ℝ, 0 < η → η ≤ η₁ → ∀ C₀ c C : ℝ, 0 < c → ∀ p : ℕ, ∃ n₀ : ℕ, ∀ n ≥ n₀,
       Late i j ν η C₀ fun R => ∃ m₀ : ℕ, ∀ (s τ : ℝ), 0 < s → s ≤ 1 → 0 < τ → τ ≤ 1 →
         ∀ (K m : ℕ) (P : Report.Protocol ↥(slab s ((n:ℝ)^(-a)) R) K)

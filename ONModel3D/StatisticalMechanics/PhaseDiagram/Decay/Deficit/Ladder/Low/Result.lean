@@ -98,29 +98,39 @@ theorem rows_general {Z C : Type} [Fintype Z] [Fintype C] [DecidableEq C]
     · simp only [h7, h8, and_false, ite_false, abs_zero, mul_zero, le_refl]
     · simp only [h7, h8, false_and, ite_false, mul_zero, ite_self, abs_zero, le_refl]
     · simp only [h7, h8, false_and, ite_false, mul_zero, abs_zero, le_refl]
-  exact h1.trans (add_le_add (add_le_add le_rfl h4) h5)
+  exact h1.trans (add_le_add (add_le_add le_rfl h4) ((norm_four_le_two _).trans h5))
 
-/-- The rows of the first replies, with the columns restricted. -/
-theorem rowOne_le (h : Observed F step start γ δ₁ δ₂ l N)
+/-- The same path up to an earlier time. -/
+def Flow.cut (F : Flow V K) (t : ℕ) (ht : t ≤ F.τ) : Flow V K :=
+  { F with
+    τ := t
+    τ_le := ht.trans F.τ_le
+    two_succ := fun k hk => F.two_succ k (hk.trans_le ht)
+    three_succ := fun k hk => F.three_succ k (hk.trans_le ht) }
+
+/-- The rows of the first replies, with the columns restricted, in terms of the cumulants frozen
+at most one step before the end. -/
+theorem rowOne_before {t : ℕ} (ht : t ≤ F.τ) (ht' : F.τ ≤ t + 1)
+    (h : Observed F step start γ δ₁ δ₂ l N)
     (hs : ∀ x u y, (step (x,u)).val < s y → start x u ≤ start y u) (P : V → Prop) :
     norm 4 (keep (fun _ x => P x) (F.rowOne s)) ≤
-      √2 * √(l * phaseMean fun u => keep (fun _ y => P y) (F.frozenTwo fun x => start x u)) +
+      √2 * √(l * phaseMean fun u => keep (fun _ y => P y) ((F.cut t ht).frozenTwo fun x => start x u)) +
         √(l / m * (N^2 * moveTwo F)) + 2 * norm 2 (keep (fun k x => P x ∧ k.val < s x ∧
           k.val < F.τ) (Matrix.of δ₁)) := by
   have h1 := rows_general (Z := Unit) (C := V) h.sweep.before h.short h.nonneg h.gain h.strength
     (fun k => Matrix.of fun q c => F.two k q.1 c) s (fun p => p.1.val < F.τ) (τ := F.τ)
-    (fun _ hp => hp) (fun u => (F.frozenTwo fun x => start x u).submatrix Prod.fst id)
+    (fun _ hp => hp) (fun u => ((F.cut t ht).frozenTwo fun x => start x u).submatrix Prod.fst id)
     (fun x u z c hc ha => by
       have h2 := hs x u c hc
       have h3 := h.sweep.before x u
-      have h4 : min (min (start x u) (start c u)) F.τ = start x u := by
+      have h4 : min (min (start x u) (start c u)) t = start x u := by
         have h5 : (step (x,u)).val < F.τ := ha
         omega
-      simp only [Flow.frozenTwo, submatrix_apply, of_apply, id, h4]) (fun _ c => P c)
+      simp only [Flow.frozenTwo, Flow.cut, submatrix_apply, of_apply, id, h4]) (fun _ c => P c)
     fun k _ c => δ₁ k c
   have e1 := Insert.norm_rows (Equiv.prodPUnit (Fin K)) (keep (fun _ x => P x) (F.rowOne s)) 4
   have e2 (u : Fin m) := Insert.norm_rows (Equiv.prodPUnit V)
-    (keep (fun _ y => P y) (F.frozenTwo fun x => start x u)) 4
+    (keep (fun _ y => P y) ((F.cut t ht).frozenTwo fun x => start x u)) 4
   have e3 := Insert.norm_rows (Equiv.prodPUnit (Fin K)) (keep (fun (k : Fin K) x =>
     P x ∧ k.val < s x ∧ k.val < F.τ) (Matrix.of δ₁)) 2
   have e4 : keep (fun (p : Fin K × Unit) c => P c ∧ p.1.val < s c ∧ p.1.val < F.τ)
@@ -138,29 +148,39 @@ theorem rowOne_le (h : Observed F step start γ δ₁ δ₂ l N)
   · simp only [moveTwo, Fintype.sum_prod_type, univ_unique, sum_singleton]
   · rw [← e3]; rfl
 
-/-- The rows of the second replies against both slots. -/
-theorem rowTwo_le (h : Observed F step start γ δ₁ δ₂ l N)
+/-- The rows of the first replies, with the columns restricted. -/
+theorem rowOne_le (h : Observed F step start γ δ₁ δ₂ l N)
+    (hs : ∀ x u y, (step (x,u)).val < s y → start x u ≤ start y u) (P : V → Prop) :
+    norm 4 (keep (fun _ x => P x) (F.rowOne s)) ≤
+      √2 * √(l * phaseMean fun u => keep (fun _ y => P y) (F.frozenTwo fun x => start x u)) +
+        √(l / m * (N^2 * moveTwo F)) + 2 * norm 2 (keep (fun k x => P x ∧ k.val < s x ∧
+          k.val < F.τ) (Matrix.of δ₁)) := rowOne_before le_rfl (Nat.le_succ _) h hs P
+
+/-- The rows of the second replies against both slots, in terms of the cumulants frozen at most
+one step before the end. -/
+theorem rowTwo_before {t : ℕ} (ht : t ≤ F.τ) (ht' : F.τ ≤ t + 1)
+    (h : Observed F step start γ δ₁ δ₂ l N)
     (hs : ∀ x u y, (step (x,u)).val < s y → start x u ≤ start y u) (P : V × V → Prop) :
     norm 4 (keep (fun _ c => P c) (F.rowTwo s)) ≤
-      √2 * √(l * phaseMean fun u => keep (fun _ c => P c) (F.frozenThree fun x => start x u)) +
+      √2 * √(l * phaseMean fun u => keep (fun _ c => P c) ((F.cut t ht).frozenThree fun x => start x u)) +
         √(l / m * (N^2 * moveThree F)) + 2 * norm 2 (keep (fun (k : Fin K) (c : V × V) => P c ∧
           k.val < min (s c.1) (s c.2) ∧ k.val < F.τ) (Matrix.of fun k c => δ₂ k c.1 c.2)) := by
   have h1 := rows_general (Z := Unit) (C := V × V) h.sweep.before h.short h.nonneg h.gain h.strength
     (fun k => Matrix.of fun q c => F.three k q.1 c.1 c.2) (fun c => min (s c.1) (s c.2))
     (fun p => p.1.val < F.τ) (τ := F.τ)
-    (fun _ hp => hp) (fun u => (F.frozenThree fun x => start x u).submatrix Prod.fst id)
+    (fun _ hp => hp) (fun u => ((F.cut t ht).frozenThree fun x => start x u).submatrix Prod.fst id)
     (fun x u z c hc ha => by
       have h2 := hs x u c.1 (hc.trans_le (min_le_left _ _))
       have h2' := hs x u c.2 (hc.trans_le (min_le_right _ _))
       have h3 := h.sweep.before x u
-      have h4 : min (min (start x u) (min (start c.1 u) (start c.2 u))) F.τ = start x u := by
+      have h4 : min (min (start x u) (min (start c.1 u) (start c.2 u))) t = start x u := by
         have h5 : (step (x,u)).val < F.τ := ha
         omega
-      simp only [Flow.frozenThree, submatrix_apply, of_apply, id, h4]) (fun _ c => P c)
+      simp only [Flow.frozenThree, Flow.cut, submatrix_apply, of_apply, id, h4]) (fun _ c => P c)
     fun k _ c => δ₂ k c.1 c.2
   have e1 := Insert.norm_rows (Equiv.prodPUnit (Fin K)) (keep (fun _ c => P c) (F.rowTwo s)) 4
   have e2 (u : Fin m) := Insert.norm_rows (Equiv.prodPUnit V)
-    (keep (fun _ c => P c) (F.frozenThree fun x => start x u)) 4
+    (keep (fun _ c => P c) ((F.cut t ht).frozenThree fun x => start x u)) 4
   have e3 := Insert.norm_rows (Equiv.prodPUnit (Fin K)) (keep (fun (k : Fin K) (c : V × V) =>
     P c ∧ k.val < min (s c.1) (s c.2) ∧ k.val < F.τ) (Matrix.of fun k c => δ₂ k c.1 c.2)) 2
   have e4 : keep (fun (p : Fin K × Unit) (c : V × V) => P c ∧ p.1.val < min (s c.1) (s c.2) ∧
@@ -179,6 +199,15 @@ theorem rowTwo_le (h : Observed F step start γ δ₁ δ₂ l N)
     rfl
   · simp only [moveThree, Fintype.sum_prod_type, univ_unique, sum_singleton]
   · rw [← e3]; rfl
+
+/-- The rows of the second replies against both slots. -/
+theorem rowTwo_le (h : Observed F step start γ δ₁ δ₂ l N)
+    (hs : ∀ x u y, (step (x,u)).val < s y → start x u ≤ start y u) (P : V × V → Prop) :
+    norm 4 (keep (fun _ c => P c) (F.rowTwo s)) ≤
+      √2 * √(l * phaseMean fun u => keep (fun _ c => P c) (F.frozenThree fun x => start x u)) +
+        √(l / m * (N^2 * moveThree F)) + 2 * norm 2 (keep (fun (k : Fin K) (c : V × V) => P c ∧
+          k.val < min (s c.1) (s c.2) ∧ k.val < F.τ) (Matrix.of fun k c => δ₂ k c.1 c.2)) :=
+  rowTwo_before le_rfl (Nat.le_succ _) h hs P
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Ladder.Low
 end

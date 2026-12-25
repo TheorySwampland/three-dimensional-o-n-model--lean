@@ -117,7 +117,7 @@ fails with a small probability, and outside a small set of records the overlap o
 independent screened predictions has moments of the order `k ^ 0.53` at every time of the
 segment. -/
 def Screen (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) : Prop :=
-  ∀ (A γ : ℝ), 1 ≤ A → 0 < γ → ∃ ε > 0, ∃ η₁ > 0, ∃ δ > 0, ∃ D : ℝ, ∀ η : ℝ, 0 < η → η ≤ η₁ →
+  ∀ (A γ : ℝ), 1 ≤ A → 0 < γ → ∃ ε > 0, ∃ η₁ > 0, ∃ δ > (0:ℝ), ∃ D : ℝ, ∀ η : ℝ, 0 < η → η ≤ η₁ →
     ∀ C₀ c C : ℝ, 0 < c → ∃ k₀ : ℕ, Late i j ν η C₀ fun R => ∀ k ≥ k₀, ∀ (s w τ : ℝ), 0 < s → s ≤ 1 →
       0 < w → w ≤ 1 → 0 < τ → τ ≤ 1 →
         ∀ (K m : ℕ) (P : Report.Protocol ↥(slab s w R) K) (step : ↥(slab s w R) × Fin m ≃ Fin K),

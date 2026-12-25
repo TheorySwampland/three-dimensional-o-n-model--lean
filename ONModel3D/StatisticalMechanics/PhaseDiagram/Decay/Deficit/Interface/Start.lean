@@ -19,7 +19,7 @@ open scoped Classical in
 every order from `L` to `J`, after a screening which fails with a small probability. The bound
 holds for every density below the tests whose low cumulants are small on short intervals. -/
 def TerminalStart (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) : Prop :=
-  ∀ a : ℝ, 0 < a → a ≤ 1 → ∃ A₀ : ℝ, ∀ A ≥ A₀, ∃ κ₀ > 0, ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ → ∃ β > 0,
+  ∀ a : ℝ, 0 < a → a ≤ 1 → ∃ A₀ : ℝ, ∀ A ≥ A₀, ∃ κ₀ > 0, ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ → ∃ β > (0:ℝ),
     ∃ η₁ > 0, ∀ η : ℝ, 0 < η → η ≤ η₁ → ∀ C₀ : ℝ, ∃ n₀ : ℕ, ∀ n ≥ n₀, Late i j ν η C₀ fun R =>
       ∀ s : ℝ, 0 < s → s ≤ 1 →
       let S := slab s ((n:ℝ)^(-a)) R
