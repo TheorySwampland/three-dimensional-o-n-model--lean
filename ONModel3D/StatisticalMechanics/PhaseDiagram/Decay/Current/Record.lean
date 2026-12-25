@@ -23,8 +23,8 @@ def count (b : ℕ → ℝ) (ρ : ℝ) (n : ℕ) : ℕ := ((Finset.range (n+1)).
 
 variable {b : ℕ → ℝ} {ρ : ℝ}
 
-/-- A record on the dyadic scales is a record on all scales. -/
-theorem wide (hbm : ∀ m n : ℕ, 1 ≤ m → m ≤ n → b n ≤ b m) (hb : ∀ n, 0 ≤ b n) (hρ : 2 < ρ)
+/-- A record on the dyadic scales is a record on all scales, for every exponent. -/
+theorem wide_nonneg (hbm : ∀ m n : ℕ, 1 ≤ m → m ≤ n → b n ≤ b m) (hb : ∀ n, 0 ≤ b n) (hρ : 0 ≤ ρ)
     {n : ℕ} (h : Record b ρ n) : IsRecord b ρ ((2:ℝ)^ρ) (2^n) := by
   intro l hl hln
   have hm := Nat.pow_log_le_self 2 (by omega : l ≠ 0)
@@ -51,6 +51,11 @@ theorem wide (hbm : ∀ m n : ℕ, 1 ≤ m → m ≤ n → b n ≤ b m) (hb : �
       nlinarith
     _ = (2:ℝ)^ρ * (((2^n : ℕ) : ℝ) / l)^ρ * b (2^n) := by
       rw [Real.mul_rpow (by norm_num) (by positivity)]; push_cast; rfl
+
+/-- A record on the dyadic scales is a record on all scales. -/
+theorem wide (hbm : ∀ m n : ℕ, 1 ≤ m → m ≤ n → b n ≤ b m) (hb : ∀ n, 0 ≤ b n) (hρ : 2 < ρ)
+    {n : ℕ} (h : Record b ρ n) : IsRecord b ρ ((2:ℝ)^ρ) (2^n) :=
+  wide_nonneg hbm hb (by linarith) h
 
 /-- The running maximum grows only at records, by at most `2 ^ ρ` each. -/
 theorem le_count (hbm : ∀ m n : ℕ, 1 ≤ m → m ≤ n → b n ≤ b m) (hb : ∀ n, 0 ≤ b n) (hρ : 2 < ρ)
