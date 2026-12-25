@@ -258,6 +258,30 @@ $$
 $$
 先取 $P_0$，再取 $n$，最后取 $\tau$，右端为与 $R$ 无关的正数。$T_k$ 只差一个 $n$ 的小幂就有界，所以开关不必要。
 
+### 十二的分解
+
+由 `CumulantStart`、`Terminal`、`Cap`、`Keep`、`FacesExist` 和 `Ladder/` 推出 `Response`。文件在 `Deficit/Stop/`。
+
+**空间。** `Cell J K V` 是阶数至多 $J$ 的表连同一个终点 $e\le K$。每点在自己的 $m$ 次读取中存活度由一线性降到一半，再随末次读取归零；表的存活度是各槽之积，终点的质量是存活度的减量。权的平方为 $\rho_r(\mathbf x)/(r!\,v^{2r})$ 乘终点质量。冻结矩阵 $\mathbb A_k$ 的元取在时刻 $\min(k,e_a,e_b)$，冻结列 $\mathbb Z_k$ 同理。第 $k$ 步只改变 $e>k$ 的行列。基准树是未筛选的报告律 `Protocol.tree`；保留律下的漂移差由鞅 $\mathbb P_k(G)$ 的平方变差支付，$\sum_k\pi_k^2(\bar r_k-g_k\bar q_k)^2$ 的均值至多 $\nu(G^c)$。
+
+| 步 | 内容 | 文件 | 状态 |
+| --- | --- | --- | --- |
+| 1 | 终点质量，下一阶由各槽分摊 | `Endpoint` `share_le` | 已证 |
+| 2 | 槽的独立终点之最小值 | `Slot` `min_mass` | 已证 |
+| 3 | 取出大名次的标签 | `Insert` `insert_alternative` | 已证 |
+| 4 | 继续上升的行，$S_4$ 范数得因子 $\sqrt\tau\,v$ | `Rise`、`Frozen`、`Matrix` `rise_pair_norm` | 已证 |
+| 5 | 累计扣除由支配矩阵控制 | `Deduct` `loss_norm_le` | 已证 |
+| 6 | 附加噪声的条件 Cauchy | `Cauchy` `sum_sq_le_top` | 已证 |
+| 7 | 由一阶冻结列读出各自时刻的响应 | `Read` `read_le` | 已证 |
+| 8 | 初值：$\mathbb A_0$、$\mathbb Z_0$、低阶表 | `Start` | 待做，用 `CumulantStart` 和零时刻的 `Terminal` |
+| 9 | 终止的行，矩阵侧 | `Matrix` 侧用 `Row` 的主定理和 `Cap` | 待做 |
+| 10 | 终止的行，单列：段的两端加漂移，反向平方函数 | `Column` | 待做 |
+| 11 | 二、三阶的相位表 | `Low` | 待做，用 `Ladder` |
+| 12 | 公共停止、共同常数的吸收、对标号求和 | `Stop` | 待做 |
+| 13 | 带读数 $T$ 的列，`Response` | `Response` | 待做，用 7、10、12 |
+
+第 9 至 11 步之间没有循环：每一步只用停止以前的确定门槛和共同常数 $B$ 的定义，第 12 步才吸收 $B$。
+
 ### 收口的确切输入
 
 基础定义在 `Deficit/Base/`：`Report`（报告树、后验、保留后验）、`Tensor`（累积量、Appell 表、三阶校正表、单槽展开）、`Norm`（Schatten 范数）。各模块应直接引用。

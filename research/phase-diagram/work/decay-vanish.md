@@ -411,6 +411,8 @@ B′ 由输出 R 和 `Combine.Inward` 得到（`Combine.onward_of_constant`，�
 
 **`Quadratic → Comparable` 不是可以单独证明的一步。** `NG/summable/charge.md` (1) 对每个边界态给 $Rb_R\to0$，而 (H) 下 $Rg_R$ 有正下界，所以反设下必有 $u_j\to0$，`Combine.Comparable` 不成立；证明它就等于直接证明 (H) 不成立（与 `Combine.not_comparable` 合起来）。上述 (a)–(d) 只控制 $u$ 的相对变化（平方可和）或给 $u$ 的上界，都给不出正下界。
 
+**`Backward.Pairs` 的归约（已证）。** 由 Rayleigh 的斜率单调，对每个外窗有 $M_w(y^2y'^2)\le M_w(y^2)M_w(y'^2)$（`Backward.Double.pair_le`）。所以只需在光滑源 $p_m$ 加权下平均成立 $\bigl(\sum p_m(y)M_w(y^2)\bigr)^2-\sum p_m(y)p_m(y')M_w(y^2y'^2)\le\varepsilon u_m^2$（`Backward.Double.Average`），坏对的个数由此和 $M_w(y^2)\ge\theta u_m$ 控制（`pairs_of_average`、`inward_of_average`）。平均下界本身按 `NG/replica/reserve.md`「从头三项到全部远腿」的实根论证，只需三项系数；缺的一步是 `NG/arrival/mixed.md` 的二远腿下界 $\liminf\langle D^2\bar z_U^2\bar z_W^2\rangle/(4u_m^2)\ge6$，$D=\sum p_m(y)z_y^2$。四远腿的 $L^4$ 条件矩界不需要，也没有证明。
+
 ### 接口的来源
 
 `adjacent` 是 S，`upper` 是 F1，`halving` 是 F2 加 T（$c_0\le Cm\log(2+n+1/m)$ 推出 $m\ge c/\log(2+n)$），`cross` 是 B，$D$ 是 V2。`contact` 由 K 得到：取 $\varphi$ 在足够大的盒上不小于一，$B$ 为正比例小盒，则 $f\ge cR^{-1/2}\tau_ih$ 对一切 $i\in B$、$h\in\mathcal H_R$ 成立，$|B|\asymp R^3$。
