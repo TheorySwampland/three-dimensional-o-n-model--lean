@@ -93,14 +93,14 @@ $\mathbb E\phi(q_\kappa m_x-\sum_yM_{xy}g^\kappa_y)=\mathbb E M_{vx}w_\kappa\par
 $$
  F_i=2c_iY_i+\frac{I_i}p(Y_i^2-2c_iY_i),\quad c_i=d_i/x_i\quad(\text{已决定}),\qquad F_i=Y_i^2\quad(\text{留待}).
 $$
-给定全表时 $\mathbb E\sum F_i=Q$，所以 $\operatorname{Var}Q\le\operatorname{Var}\sum F_i$。诸 $R_\kappa$ 与 $N_i=(I_i-p)\eta_i(\mathcal H_{i-1})$ 互相正交（$N$ 与 $R$、$N$ 之间），它们的线性和在零均值平方可积函数中稠密：从最后一个坐标倒推，与 $R_\kappa$ 正交说明不依赖该坐标，因为 $\rho m_v$ 在内部光滑且严格正。
+给定全表时 $\mathbb E\sum F_i=Q$，所以 $\operatorname{Var}Q\le\operatorname{Var}\sum F_i$。对每个固定的币的结果，零均值的 $Q-\mathbb EQ$ 本身可由 $\sum_\kappa R_\kappa$ 在平方平均中逼近，系数只用到自己那一步为止的币：从最后一个坐标倒推，逐次解一维方程，因为 $\rho m_v$ 在内部光滑且严格正。于是 $\operatorname{Var}Q=\mathbb E[\sum_iF_i\cdot\sum_\kappa R_\kappa]$ 可由下面的配对与平方不等式估计。
 
 **配对。** 未来各项先换成 $Y_j^2$，导数只作用在当前项。以 $b(y)$、$M(y)$、$q(y)$ 记再给定 $Y_i=y$ 后的 $m$、$M_{ii}$ 和条件密度。
 
 * 成功读取：$\mathbb E F R_i=2\int b q\,w\,[pc_i+(y-c_i)]dy$，$\int bq(y-c_i)dy=0$。第一部分用质量项，费用 $pc_i^2x_i/h$。第二部分减去 $w(0)$，用 $M(y)$ 项。
 * 未成功：线性项 $2c_iY_i$ 在最后补齐时付 $c_i^2\mathbb E m_i/h=c_i^2x_i/h=d_i^2/(hx_i)$。
 * 留待：$2Y_i$，质量项付 $\mathbb E m_i/h=x_i/h$。
-* 指标差付 $C/p$。
+* 系数界 $|c_i|\le1$ 与 $p\le1$ 使其余常数项不超过 $C/p$。
 
 **悬挂点的单点界。** 用 $r^2=1-y^2$，$q(y)\asymp r^{N-3}$，$b(y)\asymp r^2x_i$，$M(y)\ge b(y)^4\ge cr^8x_i^4$。第二式：给定 $\sigma_i$ 与 $Y(\tau_i)=y$ 后，$\tau_i$ 的其余坐标是半径 $r$ 的球面。先给定 $\sigma_i$、$\tau_i$ 的 $|X|$ 和其他坐标，对 $X(\tau_i)$ 的符号求和得 $\varepsilon\sinh(rAB)\cosh(hrB)+\cosh(rAB)\sinh(hrB)$，$A=|X(\sigma_i)|$，$B$ 是单位球面上的 $|X|$，$\varepsilon$ 是 $X(\sigma_i)$ 的符号，给定其余资料其均值非负。所以分子与 $r^2(\langle X(\sigma_i)\rangle+h)$ 双向可比，常数与 $y$ 无关。于是
 $$
