@@ -8,7 +8,7 @@
 
 * 整条链在任何 `Threshold.BoundaryState β ν` 上成立，即零磁化、纯、平移不变且磁化率发散的态。不用 W、快纪录无穷多或 $\beta_*=\beta_c$。
 * 除快纪录的四阶亏损外，其余部分约 1.0–1.6 万行。其中三段换成了短得多的论证，不再需要 `NG/arrival/radial.md`、`NG/tensor/` 各页和 `ward/peak.md`。
-* 快纪录的四阶亏损（第九节，`NG/positive/active.md`）约 11–18 万行，占总量九成。没有找到更短的证法。
+* 快纪录的四阶亏损（第九节，`NG/positive/active.md`）约 5–8 万行，仍是最大的一块。拆分见[四阶亏损](deficit.md)。
 * 先证条件定理 `strict_of_deficit`，把第九节作为唯一前提隔开。研究端核过，`active.md` 就是现有的短版，这一节属于已有候选证明、待译，不是缺口。
 
 $N=3,4$ 只在两处使用：逐项积的半正定（第七节）和两块振幅的正关联（第九节）。其余各节对所有 $N\ge2$ 成立，可与第 1 项共用。
@@ -166,16 +166,16 @@ $$
 
 ## 九、快纪录的四阶亏损（Deficit）
 
-**需证，11–18 万行，$N=3,4$。** 来源 `NG/positive/active.md`。`finish.md` 严格更长，不取。
+**需证，约 5–8 万行，$N=3,4$，拆分见[四阶亏损](deficit.md)。** 来源 `NG/positive/active.md`。`finish.md` 严格更长，不取。
 
 ```lean
-def HasDeficit (i j : Fin N) (ν) : Prop := ∃ η, 0 < η ∧ η < 1/10 ∧ ∃ φ : RealTest, IsWindow φ ∧
-  ∀ C : ℝ, ∃ c > 0, ∃ n₀ : ℕ, ∀ n ≥ n₀, IsRecord (double i j ν) (1+η) C (2^n) →
+def HasDeficit (i j : Fin N) (ν) : Prop := ∃ η, 0 < η ∧ η < 1/10 ∧ ∀ C : ℝ, ∃ φ : RealTest, IsWindow φ ∧
+  ∃ c > 0, ∃ n₀ : ℕ, ∀ n ≥ n₀, IsRecord (double i j ν) (1+η) C (2^n) →
     c * (∫ σ, windowField φ i (2^n) σ ^ 2 ∂ν)^2 ≤
       (∫ σ, windowField φ i (2^n) σ ^ 2 ∂ν)^2 - (∫ σ, windowField φ i (2^n) σ ^ 4 ∂ν)/3
 ```
 
-只收 `active.md` (1) 原文的范围：二进半径，一个固定的非零非负光滑紧支窗 `φ`（`windowField φ i R σ` 是 $\sum_x\varphi(x/R)s_x^i$），足够小的固定 $\eta$。题面只用 $\nu=\pi_N$，$\beta=\beta_*$，汇总时只在该态上代入。这一项是**已有候选证明、待译**，不是数学缺口。
+只收 `active.md` (1) 原文的范围：二进半径，一个非零非负光滑紧支窗 `φ`（可依赖纪录常数 $C$，`windowField φ i R σ` 是 $\sum_x\varphi(x/R)s_x^i$），足够小的固定 $\eta$。题面只用 $\nu=\pi_N$，$\beta=\beta_*$，汇总时只在该态上代入。这一项是**已有候选证明、待译**，不是数学缺口。
 
 与第二节合用即得快纪录上 $\lambda_j\ge\delta$。实际需要的更弱：不存在快纪录列 $R_n\to\infty$ 使 $\lambda\to0$。沿这样的列，每个固定倍率上已有 Wick、牛顿核、$M(1,1)\ge c_0$ 和第六节的增长。
 
@@ -233,7 +233,7 @@ theorem strict_of_deficit (h : BoundaryState β ν) (hN : N = 3 ∨ N = 4) (hij 
 | 六 Growth | 1200–1750 | 二、四、五的接口 | $N\ge2$ |
 | 七 Product | 900–1400 | 二、三、四、五的接口 | $N=3,4$ |
 | 八 Wide | 900–1300 | 四的接口 | $N\ge2$ |
-| 九 Deficit | 11–18 万 | 五的同侧形式 | $N=3,4$ |
+| 九 Deficit | 5–8 万 | 五的同侧形式 | $N=3,4$ |
 | 十 Result | 150–300 | 全部 | $N=3,4$ |
 
 条件定理的关键路径是三、四、五、六。第一、二节和第七节第 1 条、第八节第 2 条现在就能独立开工。完整定理的关键路径在第九节内部：谱锥、振幅矩、逐层合并、细格增益、镜像计数、终止输入、共同停止。
