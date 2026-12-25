@@ -1,10 +1,10 @@
 module
 
+public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Cumulant.Model.Growth
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Cumulant.Model.Kernel
 
 /-! The moments of an averaged reading, lemma 1 of research/phase-diagram/work/deficit-merge.md,
-from the comparison (P2) with the envelope, the moments (P3) of nonnegative sums of amplitudes
-and the sums (P4) of their covariances over a cube. -/
+from the moments of a centred reading and the sums (P4) of the covariances over a cube. -/
 
 @[expose] public section
 noncomputable section
@@ -13,23 +13,6 @@ namespace QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Cum
 open Finset MeasureTheory
 
 variable {N : ℕ+}
-
-/-- The sum of the amplitudes with the weight `w`. -/
-def linear (i j : Fin N) (w : Site →₀ ℝ) (σ : SpinConfiguration N) : ℝ :=
-  ∑ x ∈ w.support, w x * amp i j x σ
-
-/-- (P2): a centred reading has at most twice the moment norms of its envelope. -/
-def Compare (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) : Prop :=
-  ∀ (w : Site →₀ ℝ) (F : SpinConfiguration N → ℝ), Envelope i j w F →
-    ∫ σ, F σ ∂ν.toMeasure = 0 → ∀ p : ℕ, 2 ≤ p →
-      ∫ σ, |F σ| ^ p ∂ν.toMeasure ≤ 2 ^ p * ∫ σ, |linear i j w σ| ^ p ∂ν.toMeasure
-
-/-- (P3): the moment norms of a nonnegative sum of amplitudes grow linearly, in units of its
-standard deviation. -/
-def Growth (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) (C : ℝ) : Prop :=
-  ∀ w : Site →₀ ℝ, (∀ x, 0 ≤ w x) → ∀ b : ℝ, 0 ≤ b →
-    ∑ x ∈ w.support, w x * ∑ y ∈ w.support, w y * link ν.toMeasure (amp i j x) (amp i j y) ≤ b ^ 2 →
-      ∀ p : ℕ, 2 ≤ p → ∫ σ, |linear i j w σ| ^ p ∂ν.toMeasure ≤ (C * p * b) ^ p
 
 /-- (P4): the covariances of the amplitudes are nonnegative, and their sum over a cube of the
 radius `s` is at most that of the constant `b ^ 2`. -/
@@ -114,10 +97,10 @@ theorem spreadOut_variance {C b m S a : ℝ} {s : ℕ} (hs : Spread i j ν C s b
     _ ≤ _ := mul_le_mul_of_nonneg_right total (by positivity)
 
 /-- Lemma 1: the moments of an averaged reading. -/
-theorem average_moment (h2 : Compare i j ν) {C₁ C b a Λ : ℝ} (h3 : Growth i j ν C₁) {K s : ℕ}
+theorem average_moment {β : ℝ} (h2 : Setting β ν i j) {C b a Λ : ℝ} {K s : ℕ}
     (h4 : Spread i j ν C s b) (hmove : ∀ z, MeasurePreserving (move z) ν.toMeasure ν.toMeasure)
-    (hs : 1 ≤ s) (hθ : IsKernel K s θ) (hC₁ : 0 ≤ C₁) (hC : 0 ≤ C) (hb : 0 ≤ b) (hΛ : 0 ≤ Λ)
-    (hK : 4 * C₁ ^ 2 * (512 * (K:ℝ) ^ 12 * C) ≤ Λ ^ 2) (hF : Lip i j a F)
+    (hs : 1 ≤ s) (hθ : IsKernel K s θ) (hC : 0 ≤ C) (hb : 0 ≤ b) (hΛ : 0 ≤ Λ)
+    (hK : 640 ^ 2 * (512 * (K:ℝ) ^ 12 * C) ≤ Λ ^ 2) (hF : Lip i j a F)
     (h0 : ∫ σ, F σ ∂ν.toMeasure = 0) : Mom ν.toMeasure (a * Λ * b) (avg move θ F) := by
   obtain ⟨w, hw, ha⟩ := hF
   have ha0 : 0 ≤ a := hw.total_nonneg.trans ha
@@ -130,18 +113,19 @@ theorem average_moment (h2 : Compare i j ν) {C₁ C b a Λ : ℝ} (h3 : Growth 
     rw [hc, mul_pow, mul_pow, Real.sq_sqrt (by positivity)]
     field_simp
     ring
-  have h7 := h3 _ (spreadOut_nonneg (θ := θ) hw.nonneg) c hc0 (h5.trans h6.le) p hp
   have hm : ∫ σ, avg move θ F σ ∂ν.toMeasure = 0 := by
     rw [mean_avg (lip_tame ⟨w, hw, ha⟩) hmove, h0, mul_zero]
-  refine (h2 _ _ (envelope_avg hw) hm p hp).trans
-    ((mul_le_mul_of_nonneg_left h7 (by positivity)).trans ?_)
-  rw [← mul_pow]
+  have h7 : Source.ampForm ν (spreadOut θ w).support (spreadOut θ w) i j ≤ c ^ 2 := by
+    refine le_of_eq_of_le (sum_congr rfl fun x _ => ?_) (h5.trans h6.le)
+    rw [mul_sum]
+    exact sum_congr rfl fun y _ => mul_assoc _ _ _
+  refine (reading_moment h2 (envelope_avg hw) hm hc0 h7 (by omega)).trans ?_
   refine pow_le_pow_left₀ (by positivity) ?_ p
-  have h8 : 2 * C₁ * Real.sqrt (512 * (K:ℝ) ^ 12 * C) ≤ Λ := by
+  have h8 : 640 * Real.sqrt (512 * (K:ℝ) ^ 12 * C) ≤ Λ := by
     refine le_of_sq_le_sq ?_ hΛ
-    rw [mul_pow, mul_pow, Real.sq_sqrt (by positivity)]
-    linarith
-  calc 2 * (C₁ * p * c) = p * (a * (2 * C₁ * Real.sqrt (512 * (K:ℝ) ^ 12 * C)) * b) := by
+    rw [mul_pow, Real.sq_sqrt (by positivity)]
+    exact hK
+  calc 640 * p * c = p * (a * (640 * Real.sqrt (512 * (K:ℝ) ^ 12 * C)) * b) := by
         rw [hc]; ring
     _ ≤ _ := by gcongr
 

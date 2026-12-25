@@ -44,31 +44,32 @@ theorem amp_home {A : Set Site} {x : Site} (hx : x ∈ A) : Measurable[sites A] 
   exact h.comp (comap_measurable _)
 
 /-- The size of one amplitude. -/
-theorem amp_moment {C₁ C : ℝ} (I : Input i j ν C₁ C P) (hP : P.Fits)
+theorem amp_moment {β C : ℝ} (I : Input β i j ν C P) (hP : P.Fits)
+    (hsym : IsSpinSymmetric ν)
     (h0 : ∀ x, link ν.toMeasure (amp i j x) (amp i j x) ≤ C * P.size 0 ^ 2) (x : Site) :
     Mom ν.toMeasure (1 * P.Λ * P.size 0) (amp i j x) := by
   have hs := hP.size_pos 0
   have hΛ := zero_le_one.trans hP.one
   intro p hp
-  have h := I.growth (.single x 1) (fun y => by
-    rw [Finsupp.single_apply]; split_ifs <;> norm_num) (Real.sqrt C * P.size 0) (by positivity)
-      (by
-        simp only [Finsupp.support_single _ (one_ne_zero (α := ℝ)), sum_singleton,
-          Finsupp.single_eq_same, one_mul]
-        rw [mul_pow, Real.sq_sqrt I.spread_nonneg]; exact h0 x) p hp
-  have e : linear i j (.single x 1) = amp i j x := funext fun σ => by
-    rw [linear, Finsupp.support_single _ one_ne_zero, sum_singleton, Finsupp.single_eq_same,
-      one_mul]
-  rw [e] at h
-  refine h.trans (pow_le_pow_left₀ (by have := I.growth_nonneg; positivity) ?_ p)
+  have hE : Envelope i j (.single x 1) (amp i j x) := ⟨continuous_amp i j x, fun y => by
+    rw [Finsupp.single_apply]; split_ifs <;> norm_num, fun σ σ' => by
+      rw [Finsupp.support_single _ one_ne_zero, sum_singleton, Finsupp.single_eq_same, one_mul]⟩
+  have hw : Source.ampForm ν (Finsupp.single x (1:ℝ)).support (Finsupp.single x (1:ℝ)) i j ≤
+      (Real.sqrt C * P.size 0) ^ 2 := by
+    simp only [Source.ampForm, Finsupp.support_single _ (one_ne_zero (α := ℝ)), sum_singleton,
+      Finsupp.single_eq_same, one_mul]
+    rw [mul_pow, Real.sq_sqrt I.spread_nonneg]; exact h0 x
+  have h := reading_moment I.setting hE (amp_mean hsym x) (by positivity) hw
+    (p := p) (by omega)
+  refine h.trans (pow_le_pow_left₀ (by positivity) ?_ p)
   have hK : (1:ℝ) ≤ (P.K:ℝ) ^ 12 := one_le_pow₀ (by exact_mod_cast hP.K)
-  have h1 : C₁ * Real.sqrt C ≤ P.Λ := by
+  have h1 : 640 * Real.sqrt C ≤ P.Λ := by
     refine le_of_sq_le_sq ?_ hΛ
     rw [mul_pow, Real.sq_sqrt I.spread_nonneg]
     refine le_trans ?_ I.norm
-    have h2 : 0 ≤ C₁ ^ 2 * C := mul_nonneg (sq_nonneg _) I.spread_nonneg
-    nlinarith
-  calc C₁ * p * (Real.sqrt C * P.size 0) = p * (C₁ * Real.sqrt C * P.size 0) := by ring
+    have h2 := mul_le_mul_of_nonneg_right hK I.spread_nonneg
+    linarith [I.spread_nonneg]
+  calc 640 * p * (Real.sqrt C * P.size 0) = p * (640 * Real.sqrt C * P.size 0) := by ring
     _ ≤ p * (1 * P.Λ * P.size 0) := by rw [one_mul]; gcongr
 
 /-- The amplitudes at the positions of the labels. -/
@@ -96,7 +97,7 @@ theorem prod_mass {D : Finset (Finset (Option ι))} (hD : Family D)
     | none => rfl
     | some k => exact absurd (mem_map.2 ⟨k, mem_univ k, rfl⟩) hq
 
-theorem start_valid {C₁ C : ℝ} (I : Input i j ν C₁ C P) (hP : P.Fits) (hs : IsSpinSymmetric ν)
+theorem start_valid {β C : ℝ} (I : Input β i j ν C P) (hP : P.Fits) (hs : IsSpinSymmetric ν)
     (h0 : ∀ x, link ν.toMeasure (amp i j x) (amp i j x) ≤ C * P.size 0 ^ 2)
     (h : ∀ z, MeasurePreserving (move z) ν.toMeasure ν.toMeasure) (x : ι → Site) (E : Set Site)
     (Z : SpinConfiguration N → ℝ) {D : Finset (Finset (Option ι))} (hD : Family D)
@@ -115,7 +116,7 @@ theorem start_valid {C₁ C : ℝ} (I : Input i j ν C₁ C P) (hP : P.Fits) (hs
       filter := .inl rfl
       moment := fun _ => by
         change Mom _ _ (avg _ (.single 0 1) (amp i j (x k)))
-        rw [avg_single]; exact amp_moment I hP h0 (x k)
+        rw [avg_single]; exact amp_moment I hP hs h0 (x k)
       count := le_rfl
       home := fun _ => hm _
       home' := fun _ => by

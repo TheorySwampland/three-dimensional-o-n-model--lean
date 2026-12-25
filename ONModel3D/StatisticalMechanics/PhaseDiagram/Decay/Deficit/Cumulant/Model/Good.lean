@@ -3,7 +3,8 @@ module
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Cumulant.Model.Tower
 
 /-! The data of the merging for the amplitudes satisfy the hypotheses of the merging theorem,
-with the inputs (P2), (P3) and (P4) of research/phase-diagram/work/deficit-merge.md. -/
+with the sums (P4) of the covariances as a hypothesis, section 一 of
+research/phase-diagram/work/deficit-merge.md. -/
 
 @[expose] public section
 noncomputable section
@@ -15,16 +16,13 @@ open QFTInfra.LatticeMaximalCorrelation (Normal IsReflectionPositiveState)
 variable {N : ℕ+} {ι : Type} [DecidableEq ι] {P : Param} {i j : Fin N}
   {ν : ProbabilityMeasure (SpinConfiguration N)}
 
-/-- The inputs on the state: the comparison with the envelope, the growth of the moments, and the
-sums of the covariances in the layers. -/
-structure Input (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) (C₁ C : ℝ)
+/-- The hypotheses on the state: the setting, and the sums of the covariances in the layers. -/
+structure Input (β : ℝ) (i j : Fin N) (ν : ProbabilityMeasure (SpinConfiguration N)) (C : ℝ)
     (P : Param) : Prop where
-  growth_nonneg : 0 ≤ C₁
+  setting : Setting β ν i j
   spread_nonneg : 0 ≤ C
-  compare : Compare i j ν
-  growth : Growth i j ν C₁
   spread : ∀ r, 1 ≤ r → r ≤ P.J → Spread i j ν C (P.M ^ r) (P.size r)
-  norm : 4 * C₁ ^ 2 * (512 * (P.K:ℝ) ^ 12 * C) ≤ P.Λ ^ 2
+  norm : 640 ^ 2 * (512 * (P.K:ℝ) ^ 12 * C) ≤ P.Λ ^ 2
 
 theorem Param.Fits.deep (hP : P.Fits) (l : ℕ) :
     ((1:ℝ) + (⌊P.cut l / (6 * P.d)⌋₊ - 1 : ℕ)) * (2 * P.d : ℕ) * 3 ≤ P.cut l := by
@@ -118,8 +116,8 @@ theorem separate_block (hr : IsReflectionPositiveState ν.toMeasure) (hP : P.Fit
     exact mul_nonneg ((abs_nonneg _).trans (hA σ)) (prod_nonneg fun q hq => (hB q hq).1)
 
 /-- The hypotheses of the merging theorem. -/
-theorem tower_good (hr : IsReflectionPositiveState ν.toMeasure) (hP : P.Fits) {C₁ C : ℝ}
-    (I : Input i j ν C₁ C P) (h : ∀ z, MeasurePreserving (move z) ν.toMeasure ν.toMeasure)
+theorem tower_good (hr : IsReflectionPositiveState ν.toMeasure) (hP : P.Fits) {β C : ℝ}
+    (I : Input β i j ν C P) (h : ∀ z, MeasurePreserving (move z) ν.toMeasure ν.toMeasure)
     (x : ι → Site) {E : Set Site} {Z : SpinConfiguration N → ℝ} (hZ : Tame Z)
     (hZ2 : ∫ σ, Z σ ^ 2 ∂ν.toMeasure ≤ 1) (hZE : Measurable[sites E] Z) :
     (tower P i j ν h x E Z).Good where
@@ -149,9 +147,9 @@ theorem tower_good (hr : IsReflectionPositiveState ν.toMeasure) (hP : P.Fits) {
     · exact (kernel_spec hP.K hP.order hl).mass.trans hP.norm
   size_pos := hP.size_pos
   size_anti := hP.size_anti
-  moment l hl hJ a F _ hF h0 := average_moment I.compare I.growth (I.spread l hl hJ) h
+  moment l hl hJ a F _ hF h0 := average_moment I.setting (I.spread l hl hJ) h
     (Nat.one_le_pow _ _ (by have := hP.three; omega)) (kernel_spec hP.K hP.order hl)
-    I.growth_nonneg I.spread_nonneg (hP.size_pos l).le (zero_le_one.trans hP.one) I.norm hF h0
+    I.spread_nonneg (hP.size_pos l).le (zero_le_one.trans hP.one) I.norm hF h0
   cut l := (by exact_mod_cast (by have := hP.three; omega : 1 ≤ P.M) : (1:ℝ) ≤ P.M).trans
     (hP.cut_ge l)
   deep := hP.deep
