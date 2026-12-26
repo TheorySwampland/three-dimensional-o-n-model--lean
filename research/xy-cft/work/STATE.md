@@ -131,3 +131,7 @@
 ## 径向谱版本
 
 [92ee268f](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/92ee268f/research/xy-cft/ENTRY.md) 在前十批后追加 `fb324277147d41b99a6683ec177ed509e777db99` 的 `IntegerCharge.Radial.charge_convexity_and_gap`。已给共形子列，采用复二点单位，按 $e^{-D}$ 的变分能量计重数。
+
+## 格点窗与碰撞控制
+
+[Cloud](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Cloud/) 直接对全格有限支撑的非负窗给出两种标签独立的稳定表。每次出现独立抽样，按同一磁单位还原格点词。[Local.read](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Cloud/Local/Read.lean) 对异号分离的紧集把分离点估计传到格点读数，允许同号窗重叠。仅要求各对独立抽样的近邻概率一致趋小，因而能在连续窗外保留已经互离的单点探针。[内侧线性组合](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Cloud/Linear/) 给出归一化反射 Cauchy、双层张量积和同一站点的两种竖边插入。联合核验仅标准三公理，无题面声明导入。
