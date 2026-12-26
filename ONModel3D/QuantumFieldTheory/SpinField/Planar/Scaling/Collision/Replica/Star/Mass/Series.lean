@@ -26,7 +26,9 @@ private theorem mix_symm_le {F G : Payoff I} (hw : 0 ≤ w)
   rw [mix_add hs hs.swap, mix_add hG hG.swap, mix_swap w F, mix_swap w G] at hh
   linarith only [hh]
 
-private theorem mixed_le {F G : (I → ℕ) → (I → ℕ) → Payoff I} (hv : 0 ≤ v) (hw : 0 ≤ w)
+/-- Compare two successive vertical sums by pairing the two orientations
+  of the inner sum. -/
+theorem mixed_le {F G : (I → ℕ) → (I → ℕ) → Payoff I} (hv : 0 ≤ v) (hw : 0 ≤ w)
     (hF : ∀ c d a b, 0 ≤ F c d a b) (hG : ∀ c d a b, |G c d a b| ≤ 1)
     (h : ∀ c d a b, F c d a b + F c d b a ≤ G c d a b + G c d b a) :
     mix v (fun c d => mix w (F c d)) ≤ mix v (fun c d => mix w (G c d)) := by

@@ -80,3 +80,13 @@
 * [Replica/Response.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Replica/Response.lean) 的 `Response.signed` 已实现 [7bef3252 删路估计](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/7bef3252/research/ising-to-o-n/work/xy-cft/endpoint/finite.md)和 [a83d08c2 一阶尾界](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/a83d08c2/research/ising-to-o-n/work/xy-cft/endpoint/perturb.md)所需的有限图比较。用圆盘微分递推先消去负色外腿，控制原有符号的单标与全正剂量下的二标近对、三标分离余项。二标保留扣除短边平方的 Gram 组合。另有折叠正性、实际两层图读数及其第一次竖步链上解。
 * [Group/Pair.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Group/Pair.lean) 的 `Pair.bound` 按[保留真实配对](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/85128b98c0129445d27bc7ac69549bc22b41f781/research/ising-to-o-n/work/xy-cft/stress/ring.md)估计加一组标签前后的误差。主项保留原真空及恰一枚共同标记。误差的每一项至少抽取两枚不同标记，允许两枚落在同一点。已形式化整个标签组的翻转比较。
 * [Replica/Series.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Replica/Series.lean) 的 `counted_two_mix` 可对任意两组带符号剂量逐项展开，保持第二层反号。翻转时的独立余组由 [Replica/Star.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Replica/Star.lean) 的三层有限图实现。`Star.mass_star` 给出三层真空比值的两层上界，`Star.chain_le` 允许两组竖边支撑交叠。仍需将带标记余项求和并控制各尺度，尚未得出多环转移。
+
+## 单环求和与端点归约
+
+* [Replica/Truncate.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Replica/Truncate.lean) 的 `Truncate.bound` 已完成一枚环的求和。两组剂量均可变号，新环的零次、一次项乘其实际真空。余项均在正图上计算且含两次标记。两次命中外腿时保留原重数，命中另一组竖边时保留对侧的余腿。用 [Replica/Ratio.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Replica/Ratio.lean) 的 `mass_add_le` 通过两次变参把正图真空比值控制在两组之间的二点平方和上，无同组平方和。
+* [Stable/Cluster.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Stable/Cluster.lean) 使两种符号可用完全不同的标签映射。逐对二点有界即可沿同一超滤子取得所有词的聚点，保留半平面判据和指定边移除界。无需同一位置放入异号点源。
+* [Terminal](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Terminal/) 给出两端矩阵的带误差极限与主方向、由折叠抽样比较得到有限正次数、由两符号小扰动和可积尾界推出双探针消失的条件推论。尚未在极限场上验证这些条件。以上与当前有限图定理合并核验，仅标准三公理，无 `Challenge`。
+
+## 强融合版本
+
+[708a87b7](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/708a87b7/research/xy-cft/ENTRY.md) 追加第六批 `e1120feec9837953f75eba710233bc4132486449` 的 `Planar.IntegerCharge.Exponent.Fusion.charge_two_fusion`，指纹 `4e9001c508993db1`。按[强融合输入](../input/README.md#强融合)沿用第五批同一单位、场律和指数。连续场内各对位移独立，保留中心导数与同侧反射范数。前五批次序不变。
