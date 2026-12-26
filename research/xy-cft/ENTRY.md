@@ -34,7 +34,7 @@
 接在已有两条补充题之后，按[输入与假设](input/README.md#谱底与角流的补充题)逐条验收。沿用原 `Current/` 与 `IntegerCharge/Radial/`，不改在途声明。
 
 1. `Current.current_lower_density`。在 $\beta_\chi$ 的全格自由态，原点二进前缀下密度严格超过 $3/4$，同时给出全部带内整数距离的两向角流下界和盒和增长。只有升级到全距离时加半盒比条件。
-2. `IntegerCharge.Radial.charge_ground_law`。接第十一批同一径向空间。无剪切前提时只断言谱底投影秩至多一。$B>0$ 给出基态和相邻跃迁。再加非零全极限，荷二孤立。
+2. `IntegerCharge.Radial.charge_ground_law`。接第十一批同一共形子列和径向空间。一般情形谱底投影秩至多一。$B>0$ 时各荷有基态且相邻磁跃迁非零。荷二谱隙有三条独立充分条件，分别为 $B>0$、非零全格距弱极限、非高斯且前三个正荷取到谱底并有两个非零相邻跃迁。
 3. `Current.spectral_edge_of_bounded_twist` 与 `Current.current_bounds_of_bounded_twist` 用同一个临界标准柱界。两条分别给出全部聚点的谱底和原格全距离估计。假设中的柱界本身仍待证明。
 
 ## 接续
