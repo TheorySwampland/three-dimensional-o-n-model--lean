@@ -113,7 +113,7 @@ theorem furnish [Finite P] (W : World ν η U v) (C : Cast t r δ π a ψ) : ∃
     (∀ᶠ i in U, Λ₀ i ⊆ Λ i) → Nonempty (Hall ν U v r δ π a ψ Λ) := by
   classical
   have := Fintype.ofFinite P
-  obtain ⟨F,hF,hW⟩ := W.normal
+  obtain ⟨P₀,hscope,hindex⟩ := W.scope
   have hν := W.joint.free
   have hv := W.joint.grows
   obtain ⟨X₀,hX₀⟩ : ∃ X, π X ≠ 0 := by
@@ -177,7 +177,7 @@ theorem furnish [Finite P] (W : World ν η U v) (C : Cast t r δ π a ψ) : ∃
       (full_head W (C.mark q.1 X₀ hX₀) (C.leg q.2) C.near).1
   choose Λ₈ h₈ using fun q : P × P => pairing_boxes W.joint W.pos.le (C.leg q.1).continuous (C.leg q.2).continuous
     (hw.leg q.1) (hw.leg q.2)
-  choose Λ' h' using fun k => supply W.joint hF hW W.pos W.small hAc hAz hw.base (fun j : Bool =>
+  choose Λ' h' using fun k => supply_on W.joint hscope hindex W.pos W.small hAc hAz hw.base (fun j : Bool =>
     (Bool.rec (hw.mark k) hw.site j : Bump (cond j π (ψ k)) M L)) C.gap (hap k)
   obtain ⟨Ω₁,g₁⟩ := common_boxes hv Λ₁
   obtain ⟨Ω₂,g₂⟩ := common_boxes hv Λ₂

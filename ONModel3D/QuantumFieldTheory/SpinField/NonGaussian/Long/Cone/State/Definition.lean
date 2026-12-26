@@ -94,12 +94,10 @@ def moment (ν : ProbabilityMeasure (SpinConfiguration 2)) (v : ℕ) (f w : Spac
 
 end Arrival
 
-/-- The ordered time law of the bridges started in arrival states with
-vanishing relative damage, along a joint limit of the harmonic words. The boxes obey the
-condition r. -/
-def LimitAt (ν : ProbabilityMeasure (SpinConfiguration 2)) (η : ℝ) (M : ℕ) (ρ : ℝ)
-    (r : Demand) : Prop :=
-  ∀ v : ℕ → ℕ, Harmonic.Limit.Joint ν η atTop v →
+/-- Ordered time law of bridges in states with vanishing relative damage
+along a fixed sequence of scales. -/
+abbrev TimeLaw (ν : ProbabilityMeasure (SpinConfiguration 2)) (M : ℕ) (ρ : ℝ)
+    (r : Demand) (v : ℕ → ℕ) : Prop :=
   ∀ 𝒰 : Ultrafilter ℕ, (𝒰 : Filter ℕ) ≤ atTop →
   ∀ S : ℕ → Arrival, (∀ i, (S i).Ready M (v i)) → (∀ i, (S i).Wide r (v i)) →
     (∀ ε : ℝ, 0 < ε → ∀ᶠ i in (𝒰 : Filter ℕ), (S i).Small ν ρ (v i) ε) →
@@ -108,6 +106,26 @@ def LimitAt (ν : ProbabilityMeasure (SpinConfiguration 2)) (η : ℝ) (M : ℕ)
       ∀ f w : Space → ℝ, Window f 5 → Window w 2 → ∀ j : ℕ,
         Tendsto (fun i => (S i).moment ν (v i) f w j) 𝒰
           (𝓝 (chain (potential α (Harmonic.Pair.profile ν atTop v .magnetic)) w (smear f h) j))
+
+/-- Require the time law along joint limits eventually in a specified family. -/
+def LimitOn (ν : ProbabilityMeasure (SpinConfiguration 2)) (η : ℝ) (M : ℕ) (ρ : ℝ)
+    (r : Demand) (P : ℕ → Prop) : Prop :=
+  ∀ v : ℕ → ℕ, Harmonic.Limit.Joint ν η atTop v →
+    (∀ᶠ i in atTop, P (v i)) → TimeLaw ν M ρ r v
+
+def StateOn (ν : ProbabilityMeasure (SpinConfiguration 2)) (η : ℝ) (M : ℕ) (ρ : ℝ)
+    (P : ℕ → Prop) : Prop :=
+  ∃ r : Demand, r.Ample ∧ LimitOn ν η M ρ r P
+
+/-- Time law along every joint limit of the harmonic words. -/
+def LimitAt (ν : ProbabilityMeasure (SpinConfiguration 2)) (η : ℝ) (M : ℕ) (ρ : ℝ)
+    (r : Demand) : Prop :=
+  ∀ v : ℕ → ℕ, Harmonic.Limit.Joint ν η atTop v → TimeLaw ν M ρ r v
+
+theorem LimitAt.on {ν : ProbabilityMeasure (SpinConfiguration 2)} {η ρ : ℝ}
+    {M : ℕ} {r : Demand} (h : LimitAt ν η M ρ r) (P : ℕ → Prop) :
+    LimitOn ν η M ρ r P :=
+  fun v hv _ => h v hv
 
 /-- The time law holds once the boxes are large enough at every scale and around every centre. -/
 def StateLimit (ν : ProbabilityMeasure (SpinConfiguration 2)) (η : ℝ) (M : ℕ) (ρ : ℝ) : Prop :=

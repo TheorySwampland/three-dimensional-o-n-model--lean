@@ -75,18 +75,18 @@ theorem chain_one (hj : Limit.Joint ν η atTop v) (hη : 0 < η) (hη' : η < 1
   exact mul_le_of_le_one_right (mul_nonneg hα.le hy)
     ((mul_le_mul (hp y).2 (h₁ y) (h₀ y) zero_le_one).trans_eq (one_mul 1))
 
-theorem first_lower (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
-    (hW : VanishingFourth ν F) (hη : 0 < η) (hη' : η < 1/8)
-    (hB : Shrink ν B) (hM : B*16 ≤ M) {R : Demand} (hs : LimitAt ν η M ρ R) :
-    ∃ n : ℕ, ∀ᶠ v in atTop, Selected ν η v → ∀ S : Arrival, S.Ready M v →
+theorem first_lower_on {P : ℕ → Prop} (hν : IsFreeBoundaryState betaChi ν)
+    (hw : Long.Profile.Scope ν η P) (hη : 0 < η) (hη' : η < 1/8)
+    (hB : Shrink ν B) (hM : B*16 ≤ M) {R : Demand} (hs : LimitOn ν η M ρ R P) :
+    ∃ n : ℕ, ∀ᶠ v in atTop, P v → ∀ S : Arrival, S.Ready M v →
       S.Wide R v → S.Small ν ρ v (1/((n:ℝ)+1)) →
         1/((n:ℝ)+1) ≤ S.moment ν v (plateau 4) (plateau 1) 1 := by
   obtain ⟨d,hd,hrow⟩ := Height.Local.mean hν
-  refine select hν hF hW hη hη' (P := fun n v S =>
-    1/((n:ℝ)+1) ≤ S.moment ν v (plateau 4) (plateau 1) 1) fun k v S hk hj hS hr he => ?_
+  refine select_on hν hw hη hη' (Q := fun n v S =>
+    1/((n:ℝ)+1) ≤ S.moment ν v (plateau 4) (plateau 1) 1) fun k v S hk hj hv hS hr he => ?_
   let 𝒰 := hyperfilter ℕ
   have hu : (𝒰 : Filter ℕ) ≤ atTop := Nat.hyperfilter_le_atTop
-  obtain ⟨α,hα,-,h,hh,ht⟩ := hs v hj 𝒰 hu S hS hr fun ε hε => (he ε hε).filter_mono hu
+  obtain ⟨α,hα,-,h,hh,ht⟩ := hs v hj hv 𝒰 hu S hS hr fun ε hε => (he ε hε).filter_mono hu
   have hf : IsFiniteMeasure h := ⟨hh.trans_lt ENNReal.one_lt_top⟩
   have hz : d ≤ ∫ x, plateau 2 x ∂h := by
     have hl := ht (plateau 2) (plateau 1) ((plateau_window 2).mono (by norm_num))
@@ -106,6 +106,14 @@ theorem first_lower (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν
       ((plateau_window 1).mono (by norm_num)) 1
   have hr := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).comp hk.tendsto_atTop
   exact ((hr.mono_left hu).eventually_lt hl hp).exists.imp fun i hi => le_of_lt hi
+
+theorem first_lower (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
+    (hW : VanishingFourth ν F) (hη : 0 < η) (hη' : η < 1/8)
+    (hB : Shrink ν B) (hM : B*16 ≤ M) {R : Demand} (hs : LimitAt ν η M ρ R) :
+    ∃ n : ℕ, ∀ᶠ v in atTop, Selected ν η v → ∀ S : Arrival, S.Ready M v →
+      S.Wide R v → S.Small ν ρ v (1/((n:ℝ)+1)) →
+        1/((n:ℝ)+1) ≤ S.moment ν v (plateau 4) (plateau 1) 1 :=
+  first_lower_on hν (Long.Profile.Scope.of_vanishing hν hF hW hη hη') hη hη' hB hM (hs.on _)
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Cone.State
 end

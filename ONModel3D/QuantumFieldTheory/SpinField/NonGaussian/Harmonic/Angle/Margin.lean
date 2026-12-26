@@ -53,7 +53,7 @@ theorem spaced (hx : AngularClusterMargin i γ x) (ht : 0 < t) (htγ : t ≤ γ)
     exact (htγ.trans (hx.2 _ _ e)).trans (le_abs_self _)
   exact (htγ.trans (hx.2 _ _ e)).trans (le_abs_self _)
 
-theorem insert (A : Family h i) (hc : Scale.Control ν η C) (hC : 0 < C)
+theorem insert_along (A : Family h i) (hc : Scale.Along ν η C f v) (hC : 0 < C)
     (hη : 0 < η) (hη' : η < 1/8) (ht : 0 < t) (ht' : t ≤ 1) (htγ : t ≤ γ)
     (hq : 16384 * log (exp 1 + k) ≤ q) (hx : AngularClusterMargin i γ x)
     (l : Fin k → Tag) (d : Tag) :
@@ -61,17 +61,26 @@ theorem insert (A : Family h i) (hc : Scale.Control ν η C) (hC : 0 < C)
     ‖U‖ ≤ size k (price C η t) ∧
       ‖A.cut d t (price C η t*q^2) (vector h i l x) - U‖ ≤ size k (price C η t) * decay q := by
   have hp := spaced hx ht htγ
-  refine ⟨?_,(A.error hc hC hη hη' ht ht ht' le_rfl l d hp hq).trans
+  refine ⟨?_,(A.error_along hc hC hη hη' ht ht ht' le_rfl l d hp hq).trans
     (mul_le_mul_of_nonneg_right (size_ge _ (zero_lt_one.trans_le (price_one hC hη' ht ht')))
       (Real.exp_nonneg _))⟩
-  have hu := Insertion.gap h hc hC hη hη' ht ht' (Fin.cons d l) (hp.head ht)
+  have hu := Insertion.gap_along h hc hC hη hη' ht ht' (Fin.cons d l) (hp.head ht)
   simpa only [size,Nat.cast_add,Nat.cast_one,add_assoc,add_comm (1:ℝ) (k:ℝ)] using hu
+
+theorem insert (A : Family h i) (hc : Scale.Control ν η C) (hC : 0 < C)
+    (hη : 0 < η) (hη' : η < 1/8) (ht : 0 < t) (ht' : t ≤ 1) (htγ : t ≤ γ)
+    (hq : 16384 * log (exp 1 + k) ≤ q) (hx : AngularClusterMargin i γ x)
+    (l : Fin k → Tag) (d : Tag) :
+    let U := vector h i (Fin.cons d l) (prepend i t x)
+    ‖U‖ ≤ size k (price C η t) ∧
+      ‖A.cut d t (price C η t*q^2) (vector h i l x) - U‖ ≤ size k (price C η t) * decay q :=
+  insert_along A (hc.along h.selected) hC hη hη' ht ht' htγ hq hx l d
 
 def approx (E : Ends h i j D a w) (A : Family h i) (t R : ℝ) :=
   pair E.L E.R (link h i j D t 0) (link h i j D t 1) (link h i j D t 2)
     (A.cut (middleLabel a 0) t R) (A.cut (middleLabel a 1) t R)
 
-theorem error (E : Ends h i j D a w) (A : Family h i) (hc : Scale.Control ν η C)
+theorem error_along (E : Ends h i j D a w) (A : Family h i) (hc : Scale.Along ν η C f v)
     (hC : 0 < C) (hη : 0 < η) (hη' : η < 1/8) (hij : i ≠ j)
     (hγ : 0 < γ) (hs : AngularPhysicalMargin D i j (2*w) γ)
     (ht : 0 < t) (ht' : t ≤ 1) (htγ : t ≤ γ)
@@ -84,8 +93,8 @@ theorem error (E : Ends h i j D a w) (A : Family h i) (hc : Scale.Control ν η 
   obtain ⟨hl,hr⟩ := hfold t htγ
   have hh (p : Fin 3) : angularLinkDelay t p ≤ D.linkAt i j θ p i :=
     (angularLinkDelay_le ht.le p).trans (htγ.trans (hgap p))
-  obtain ⟨hu,hx⟩ := insert A hc hC hη hη' ht ht' htγ hq hl (leftLabels a) (middleLabel a 0)
-  obtain ⟨hv,hy⟩ := insert A hc hC hη hη' ht ht' htγ hq hr (rightLabels a) (middleLabel a 1)
+  obtain ⟨hu,hx⟩ := insert_along A hc hC hη hη' ht ht' htγ hq hl (leftLabels a) (middleLabel a 0)
+  obtain ⟨hv,hy⟩ := insert_along A hc hC hη hη' ht ht' htγ hq hr (rightLabels a) (middleLabel a 1)
   rw [approx,pair.real,E.left_real θ hθ,E.right_real θ hθ,
     left_link h hij D _ (positive_of_margin hγ hL) (hh 0),
     right_link h hij D _ (positive_of_margin hγ hR) (hh 2),
@@ -100,6 +109,16 @@ theorem error (E : Ends h i j D a w) (A : Family h i) (hc : Scale.Control ν η 
   · simpa only [Real.sqrt_sq hsz,one_mul] using hv
   · simpa only [Real.sqrt_sq hsz] using hx
   · simpa only [Real.sqrt_sq hsz] using hy
+
+theorem error (E : Ends h i j D a w) (A : Family h i) (hc : Scale.Control ν η C)
+    (hC : 0 < C) (hη : 0 < η) (hη' : η < 1/8) (hij : i ≠ j)
+    (hγ : 0 < γ) (hs : AngularPhysicalMargin D i j (2*w) γ)
+    (ht : 0 < t) (ht' : t ≤ 1) (htγ : t ≤ γ)
+    (hq : 16384 * log (exp 1 + k) ≤ q) (hθ : |θ| < w) :
+    ‖approx E A t (price C η t*q^2) θ -
+      (eval ν f v a (planeConfigRotation i j hij θ (D.reconstruct i)) : ℂ)‖ ≤
+      3 * (size k (price C η t))^2 * decay q :=
+  error_along E A (hc.along h.selected) hC hη hη' hij hγ hs ht ht' htγ hq hθ
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Harmonic.Angle
 end

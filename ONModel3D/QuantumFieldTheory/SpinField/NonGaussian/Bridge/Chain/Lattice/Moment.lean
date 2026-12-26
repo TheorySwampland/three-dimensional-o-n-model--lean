@@ -1,6 +1,7 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Chain.Lattice.Time
+public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Profile.Scope
 
 /-! Boundedness of every one-chain time moment of a rescaled mark, for all large boxes at each long record. -/
 
@@ -13,7 +14,7 @@ open Prediction (observedSites mem_observedSites region)
 open Relative (points Pristine duration duration_pos duration_grow powers)
 open Relative.Probe (frame lifted_points frame_lower)
 open Long.Margin (bulk bulk_pos mag_upper ceiling ceiling_pos)
-open Long.Profile (Selected)
+open Long.Profile (Selected Scope)
 open Marks (dose powerTime ensemble)
 open scoped Topology ENNReal
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {η M M' : ℝ} {n L j : ℕ} {a ψ : Point 2 → ℝ}
@@ -26,11 +27,11 @@ theorem pristine_one (hν : IsFreeBoundaryState betaChi ν) (o : Site) (i : ℕ)
   exact ⟨h (Finset.mem_singleton_self 0),frame_lower hν hB h' (by exact zero_le_one) fun _ _ => rfl⟩
 
 /-- The smoothed time unit at a fixed enlargement is below a multiple of the mark unit. -/
-theorem duration_le (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
-    (hW : VanishingFourth ν F) (hη : 0 < η) (hη' : η < 1/8) :
-    ∃ ρ C : ℝ, 0 ≤ ρ ∧ ρ < 3 ∧ 0 < C ∧ ∀ᶠ n in atTop, Selected ν η n →
+theorem duration_le_on {P : ℕ → Prop} (hν : IsFreeBoundaryState betaChi ν)
+    (hw : Scope ν η P) (_hη : 0 < η) (hη' : η < 1/8) :
+    ∃ ρ C : ℝ, 0 ≤ ρ ∧ ρ < 3 ∧ 0 < C ∧ ∀ᶠ n in atTop, P n →
       ∀ j, duration ν ρ (n+j) ≤ ((2:ℝ)^j)^3 * (C * markUnit ν n) := by
-  obtain ⟨ρ,C,hρ,hρ',hC,h⟩ := Long.Profile.bounds hν hF hW hη hη'
+  obtain ⟨ρ,C,hρ,hρ',hC,h⟩ := hw.bounds
   have h0 : 0 ≤ ρ := by linarith only [hρ,hη']
   refine ⟨ρ,C,h0,hρ',hC,?_⟩
   filter_upwards [h 0] with n hn hs j
@@ -42,12 +43,18 @@ theorem duration_le (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν
   rw [duration,markUnit,mul_left_comm]
   exact mul_le_mul_of_nonneg_left hb (by positivity)
 
-theorem mark_time (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
-    (hW : VanishingFourth ν F) (hη : 0 < η) (hη' : η < 1/8) (ha : Bump a M L) (hψ : Bump ψ M' L) (m : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ n in atTop, Selected ν η n → ∀ᶠ Λ in atTop,
+theorem duration_le (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
+    (hW : VanishingFourth ν F) (hη : 0 < η) (hη' : η < 1/8) :
+    ∃ ρ C : ℝ, 0 ≤ ρ ∧ ρ < 3 ∧ 0 < C ∧ ∀ᶠ n in atTop, Selected ν η n →
+      ∀ j, duration ν ρ (n+j) ≤ ((2:ℝ)^j)^3 * (C * markUnit ν n) :=
+  duration_le_on hν (Scope.of_vanishing hν hF hW hη hη') hη hη'
+
+theorem mark_time_on {P : ℕ → Prop} (hν : IsFreeBoundaryState betaChi ν)
+    (hw : Scope ν η P) (hη : 0 < η) (hη' : η < 1/8) (ha : Bump a M L) (hψ : Bump ψ M' L) (m : ℕ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ n in atTop, P n → ∀ᶠ Λ in atTop,
       powerTime (freeGraph betaChi_pos.le Λ) (inside Λ (leg ν n a)) (inside Λ (mark ν n ψ)) 1 m ≤ C := by
   obtain ⟨j,hj⟩ : ∃ j : ℕ, L ≤ 2^j := ⟨L,Nat.lt_two_pow_self.le⟩
-  obtain ⟨ρ,C₁,hρ,hρ',hC₁,h₁⟩ := duration_le hν hF hW hη hη'
+  obtain ⟨ρ,C₁,hρ,hρ',hC₁,h₁⟩ := duration_le_on hν hw hη hη'
   obtain ⟨C₂,hC₂,h₂⟩ := powers hν hρ hρ' 5 m
   obtain ⟨C₃,hC₃,h₃⟩ := bulk_le hν hη.le j
   have hM := ha.scale_nonneg
@@ -67,7 +74,8 @@ theorem mark_time (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F
     (by positivity) (below_flat ha hj hu) (fun x => mark_nonneg hν hψ x.val) (by positivity)
     (below_flat hψ hj hU) hτ m hC₂.le hcell
   refine ht.trans ?_
-  have hb := (mag_upper hν hf (q := (1 : ↥Λ → ℝ)) le_rfl).trans (mul_le_mul_of_nonneg_left (h₃ n h3 hs) hc.le)
+  have hb := (mag_upper hν hf (q := (1 : ↥Λ → ℝ)) le_rfl).trans
+    (mul_le_mul_of_nonneg_left (h₃ n h3 (hw.selected n hs)) hc.le)
   have hd : M'/markUnit ν n*duration ν ρ (n+j) ≤ M'*(((2:ℝ)^j)^3*C₁) := by
     rw [div_mul_eq_mul_div,div_le_iff₀ hU,mul_assoc]
     refine mul_le_mul_of_nonneg_left ((hn hs j).trans_eq (by ring)) hM'
@@ -75,6 +83,12 @@ theorem mark_time (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F
         have hz := mag_nonneg (freeGraph betaChi_pos.le Λ) 1 D
         gcongr
     _ = _ := by field_simp
+
+theorem mark_time (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
+    (hW : VanishingFourth ν F) (hη : 0 < η) (hη' : η < 1/8) (ha : Bump a M L) (hψ : Bump ψ M' L) (m : ℕ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ n in atTop, Selected ν η n → ∀ᶠ Λ in atTop,
+      powerTime (freeGraph betaChi_pos.le Λ) (inside Λ (leg ν n a)) (inside Λ (mark ν n ψ)) 1 m ≤ C :=
+  mark_time_on hν (Scope.of_vanishing hν hF hW hη hη') hη hη' ha hψ m
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Chain.Lattice
 end

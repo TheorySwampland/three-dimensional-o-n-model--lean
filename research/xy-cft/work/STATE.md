@@ -296,3 +296,13 @@
 * [Slice](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Growth/Slice.lean) 复用短段试验。在两种定向的四腿上先用双复本乘积下界和求和 Cauchy 不等式，再以环内消去估计换回同点读数。短段界只需这一处的慢增条件及实际纪录，去掉全格的四阶消失前提。以上模块原生构建与公理核验通过。
 
 尚缺长段在局部四阶消失下的估计、非纯幂复返表与二荷下界的矛盾。下一步将已有长段证明中的全局条件限于给定的尺度列，保留原定理并核验受影响模块。与相图端、题面端已协调。后续真二荷盒和另见 [a5f5e4ca](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/a5f5e4ca/research/ising-to-o-n/work/xy-cft/endpoint/power.md)，仍按原顺序处理。
+
+## 二荷幂降失败时的纪录
+
+[Length.rich](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Growth/Length/Result.lean) 已把第四批第一条的反设归约为一族指标。对某个固定正 $η<1/8$，这族指标有正上密度，每个都是斜率 $1+η$ 的普通纪录。固定放大盒的四阶亏损有统一严格正下界。平滑指数 $3-η/2$ 下，全部过去的平均代价最终小于任意指定正数。这里只取正上密度，未宣称这族指标具有正下密度。
+
+* [Long.Profile.Scope](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Long/Profile/Scope.lean) 将长段输入限制在指定列。固定偏移与盒大小后才取该列的极限。原本从全局四阶消失推出的长段结论仍保留。
+* [Length.Expense](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Growth/Length/Expense.lean) 删除慢增条件或指定列失效的端点，再对同一次有限盒试验比较长短段和首穿越。端点总开销仍小于线性余量。若每一放大盒的固定正亏损都稀少，这一比较给出矛盾。
+* 原生共锁逐文件检查已通过改动的长段模块、非高斯性结论和相图侧受影响的下游。新归约和旧非高斯性定理均只依赖三条标准公理。原格二荷幂降尚待把复返样本的同号二次正下界与降阶矛盾合并。
+
+[aa95ef4c](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/aa95ef4c/research/xy-cft/input/README.md) 追加补充组。按原顺序，题面 `ecd02297` 的 `charge_two_power_growth` 接真二荷盒和与同一批半径的四阶亏损。之后 `878e5ff4` 的 `exists_joint_harmonic_limit` 用 [63e07fb4](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/63e07fb4/research/ising-to-o-n/work/xy-cft/companion.md) 的一、二荷共同四分量极限及重构。只取一列，不要求全格距弱极限。

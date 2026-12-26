@@ -24,15 +24,15 @@ def shiftCost (C η t : ℝ) (q : ι → Label) (P : ι → Prop) [DecidablePred
   2 * Real.sqrt (price C η t (fun i : {j // P j} => q i) *
     price C η t (fun i : {j // ¬P j} => (q i).flip)) / t
 
-theorem shifts (hν : IsFreeBoundaryState betaChi ν) (hc : Scale.Control ν η C)
+theorem shifts_on (hν : IsFreeBoundaryState betaChi ν) {Q : ℕ → Prop} (hc : Scale.Restricted ν η C Q)
     (ht : 0 < t) (ht' : t ≤ 1) (q : ι → Label) (P : ι → Prop) [DecidablePred P] :
-    ∀ᶠ v : ℕ in atTop, Long.Profile.Selected ν η v → ∀ (n : Normal) (u : ℝ) (x : ι → Site),
+    ∀ᶠ v : ℕ in atTop, Q v → ∀ (n : Normal) (u : ℝ) (x : ι → Site),
       Scale.Gap x (t*(2:ℝ)^v) → Cut n P (t*(2:ℝ)^v) u x → ∀ m : ℕ,
       |kernel ν (2^v) q x - kernel ν (2^v) q (splitSites n P (-(m:ℤ)) x)| ≤
         shiftCost C η t q P * ((m:ℝ)/(2:ℝ)^v) := by
   let p := fun i : {j // P j} => q i
   let s := fun i : {j // ¬P j} => q i
-  filter_upwards [ready hc ht ht' p,ready hc ht ht' (Label.flip ∘ s),
+  filter_upwards [ready_on hc ht ht' p,ready_on hc ht ht' (Label.flip ∘ s),
     (tendsto_pow_atTop_atTop_of_one_lt (by norm_num : (1:ℝ)<2)).eventually_ge_atTop (1/t)]
       with v hv hv' hm hs n u x hx hh m
   let j := ⌊t*(2:ℝ)^v⌋₊
@@ -57,6 +57,14 @@ theorem shifts (hν : IsFreeBoundaryState betaChi ν) (hc : Scale.Control ν η 
   rw [he,hf]
   exact (cost hν ht hu (restrict_gap hx P) (restrict_gap hx fun i => ¬P i) hp hq
     (hv hs) (hv' hs) m).trans_eq (by unfold shiftCost p s Function.comp; ring)
+
+theorem shifts (hν : IsFreeBoundaryState betaChi ν) (hc : Scale.Control ν η C)
+    (ht : 0 < t) (ht' : t ≤ 1) (q : ι → Label) (P : ι → Prop) [DecidablePred P] :
+    ∀ᶠ v : ℕ in atTop, Long.Profile.Selected ν η v → ∀ (n : Normal) (u : ℝ) (x : ι → Site),
+      Scale.Gap x (t*(2:ℝ)^v) → Cut n P (t*(2:ℝ)^v) u x → ∀ m : ℕ,
+      |kernel ν (2^v) q x - kernel ν (2^v) q (splitSites n P (-(m:ℤ)) x)| ≤
+        shiftCost C η t q P * ((m:ℝ)/(2:ℝ)^v) :=
+  shifts_on hν (Q := Long.Profile.Selected ν η) hc ht ht' q P
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Harmonic.Word
 end

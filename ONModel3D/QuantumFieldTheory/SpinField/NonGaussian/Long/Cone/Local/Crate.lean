@@ -15,8 +15,8 @@ open _root_.QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Con
 open _root_.QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Chain
 open Bridge (freeGraph)
 open Bridge.Chain.Marks (lag dose powerTime measurable_lag)
-open Bridge.Chain.Lattice (Bump inside leg_nonneg mark_nonneg legUnit markUnit legUnit_pos markUnit_pos mark_time)
-open Bridge.Chain.Local (cap cap_bump cap_one cap_continuous nears grain_sum)
+open Bridge.Chain.Lattice (Bump inside leg_nonneg mark_nonneg legUnit markUnit legUnit_pos markUnit_pos mark_time mark_time_on)
+open Bridge.Chain.Local (cap cap_bump cap_one cap_continuous nears grain_sum grain_sum_on)
 open Harmonic (Limit.Joint)
 open Harmonic.Spatial (point)
 open Qualification (amplitude amplitude_pos)
@@ -113,32 +113,42 @@ def Grained (ν : ProbabilityMeasure (SpinConfiguration 2)) (o : ℕ → ℕ →
       1/((N:ℝ)+1)
 
 /-- One condition on the boxes for all moments. -/
-theorem exists_crates (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F) (hW : VanishingFourth ν F) (hη : 0 < η) (hη' : η < 1/8) :
+theorem exists_crates_on {P : ℕ → Prop} (hν : IsFreeBoundaryState betaChi ν) (hscope : Long.Profile.Scope ν η P) (hη : 0 < η) (hη' : η < 1/8) :
     ∃ (r : Demand) (C : ℕ → ℕ → ℕ → ℝ) (o : ℕ → ℕ → ℕ), r.Ample ∧ (∀ K L m, 0 ≤ C K L m) ∧
-      ∀ (v : ℕ → ℕ) (𝒰 : Ultrafilter ℕ), Limit.Joint ν η atTop v → (𝒰:Filter ℕ) ≤ atTop → ∀ Λ : ℕ → Finset Site, (∀ i, r (v i) 0 (Λ i)) →
+      ∀ (v : ℕ → ℕ) (𝒰 : Ultrafilter ℕ), Limit.Joint ν η atTop v → (∀ᶠ i in atTop, P (v i)) → (𝒰:Filter ℕ) ≤ atTop → ∀ Λ : ℕ → Finset Site, (∀ i, r (v i) 0 (Λ i)) →
         (∀ K L m, ∀ᶠ i in (𝒰:Filter ℕ), Timely ν C K L m (v i) 0 (Λ i)) ∧
           ∀ K L N, ∃ j₀, ∀ j ≥ j₀, ∀ᶠ i in (𝒰:Filter ℕ), Grained ν o K L j N (v i) 0 (Λ i) := by
-  have h₁ (K L m : ℕ) := mark_time hν hF hW hη hη' (slab_bump K L) (slab_bump K L) m
-  have h₂ (K L : ℕ) := grain_sum hν hF hW hη hη' (slab_bump K L) (Nat.cast_nonneg (α := ℝ) K) 1
+  have h₁ (K L m : ℕ) := mark_time_on hν hscope hη hη' (slab_bump K L) (slab_bump K L) m
+  have h₂ (K L : ℕ) := grain_sum_on hν hscope hη hη' (slab_bump K L) (Nat.cast_nonneg (α := ℝ) K) 1
   choose C hC hc using h₁
   choose o ho hg using h₂
   obtain ⟨e,he⟩ := exists_surjective_nat (ℕ × ℕ × ℕ)
   obtain ⟨e',he'⟩ := exists_surjective_nat (ℕ × ℕ × ℕ × ℕ)
   obtain ⟨r₁,hr₁,k₁⟩ := Demand.collect fun n => Timely ν C (e n).1 (e n).2.1 (e n).2.2
   obtain ⟨r₂,hr₂,k₂⟩ := Demand.collect fun n => Grained ν o (e' n).1 (e' n).2.1 (e' n).2.2.1 (e' n).2.2.2
-  refine ⟨_,C,o,hr₁.and hr₂,hC,fun v 𝒰 hj h𝒰 Λ hΛ => ⟨fun K L m => ?_,fun K L N => ?_⟩⟩
+  refine ⟨_,C,o,hr₁.and hr₂,hC,fun v 𝒰 hj hv h𝒰 Λ hΛ => ⟨fun K L m => ?_,fun K L N => ?_⟩⟩
   · obtain ⟨n,hn⟩ := he (K,L,m)
-    filter_upwards [h𝒰 (hj.grows.eventually (hc K L m)),h𝒰 hj.selected,h𝒰 (hj.grows.eventually (eventually_ge_atTop n))] with i i₁ i₂ i₃
+    filter_upwards [h𝒰 (hj.grows.eventually (hc K L m)),h𝒰 hv,h𝒰 (hj.grows.eventually (eventually_ge_atTop n))] with i i₁ i₂ i₃
     have h := k₁ n (v i) 0 (Λ i) i₃ (hΛ i).1
     rw [hn] at h
     exact h (i₁ i₂)
   · obtain ⟨j₀,hj₀⟩ := hg K L (1/((N:ℝ)+1)) (by positivity)
     refine ⟨j₀,fun j hjj => ?_⟩
     obtain ⟨n,hn⟩ := he' (K,L,j,N)
-    filter_upwards [h𝒰 (hj.grows.eventually (hj₀ j hjj)),h𝒰 hj.selected,h𝒰 (hj.grows.eventually (eventually_ge_atTop n))] with i i₁ i₂ i₃
+    filter_upwards [h𝒰 (hj.grows.eventually (hj₀ j hjj)),h𝒰 hv,h𝒰 (hj.grows.eventually (eventually_ge_atTop n))] with i i₁ i₂ i₃
     have h := k₂ n (v i) 0 (Λ i) i₃ (hΛ i).2
     rw [hn] at h
     exact h (i₁ i₂)
+
+theorem exists_crates (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F) (hW : VanishingFourth ν F) (hη : 0 < η) (hη' : η < 1/8) :
+    ∃ (r : Demand) (C : ℕ → ℕ → ℕ → ℝ) (o : ℕ → ℕ → ℕ), r.Ample ∧ (∀ K L m, 0 ≤ C K L m) ∧
+      ∀ (v : ℕ → ℕ) (𝒰 : Ultrafilter ℕ), Limit.Joint ν η atTop v → (𝒰:Filter ℕ) ≤ atTop → ∀ Λ : ℕ → Finset Site, (∀ i, r (v i) 0 (Λ i)) →
+        (∀ K L m, ∀ᶠ i in (𝒰:Filter ℕ), Timely ν C K L m (v i) 0 (Λ i)) ∧
+          ∀ K L N, ∃ j₀, ∀ j ≥ j₀, ∀ᶠ i in (𝒰:Filter ℕ), Grained ν o K L j N (v i) 0 (Λ i) :=
+  by
+    obtain ⟨r,C,o,hr,hC,h⟩ := exists_crates_on hν
+      (Long.Profile.Scope.of_vanishing hν hF hW hη hη') hη hη'
+    exact ⟨r,C,o,hr,hC,fun v 𝒰 hj => h v 𝒰 hj hj.selected⟩
 
 theorem exists_height (hκ : Window κ ρ) (hf : Window f ρ) (hφ : Window φ ρ) : ∃ K : ℕ, (∀ x, κ x ≤ K) ∧ (∀ x, f x ≤ K) ∧ ∀ x, φ x ≤ K := by
   obtain ⟨A,_,ha⟩ := Order.Window.bounded hκ

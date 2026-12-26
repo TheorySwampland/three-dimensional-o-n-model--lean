@@ -41,7 +41,7 @@ theorem powers (h : Limit.Joint ν η f v) :
     rw [Fintype.card_fin,Nat.cast_two,show ((2:ℝ)+1)/(‖X‖/2) = 6/‖X‖ by ring]
   rw [← hd]
   have hd' : 0 ≤ D := by unfold D; positivity
-  have he (b : Mode) := Limit.upper h hc ht (by linarith only [hX,hs]) (labels b)
+  have he (b : Mode) := Limit.upper_along h hc ht (by linarith only [hX,hs]) (labels b)
     (distinct hx) (clearance hx)
   constructor
   · refine (he .magnetic).trans_eq ?_

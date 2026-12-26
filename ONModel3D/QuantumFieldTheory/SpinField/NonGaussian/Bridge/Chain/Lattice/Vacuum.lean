@@ -11,7 +11,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Cha
 
 open MeasureTheory Filter Set QFTInfra.Foundation Threshold
 open Harmonic (Label norm)
-open Harmonic.Scale (Control Gap)
+open Harmonic.Scale (Control Restricted Gap)
 open Harmonic.Spatial (point)
 open Long.Profile (Selected)
 open Qualification (amplitude amplitude_pos)
@@ -80,12 +80,13 @@ theorem doubled_counts (Y : J → I) {S U : Finset J} (h : U ⊆ S) :
     exact Finset.sum_congr rfl fun j hj => by
       rw [ite_eq_right (Finset.mem_sdiff.mp hj).2]; exact hd _
 
-/-- All vacuum readings of separated marks have one bound per set of marks. -/
-theorem vacuum_bound (hν : IsFreeBoundaryState betaChi ν) (hc : Control ν η C) (hC : 0 < C)
+/-- A common bound for the vacuum readings on the prescribed radii. -/
+theorem vacuum_bound_on {P : ℕ → Prop} (hν : IsFreeBoundaryState betaChi ν)
+    (hc : Restricted ν η C P) (hC : 0 < C)
     (ht : 0 < t) (ht' : t ≤ 1) (hψ : ∀ j, Bump (ψ j) M L) (hA : Apart ψ t) (S : Finset J) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ n in atTop, Selected ν η n → ∀ Λ : Finset Site, Nonempty ↥Λ →
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ n in atTop, P n → ∀ Λ : Finset Site, Nonempty ↥Λ →
       Panel.background (freeGraph betaChi_pos.le Λ) (fun j => inside Λ (mark ν n (ψ j))) S 1 ≤ K := by
-  obtain ⟨K,hK,h⟩ := separated_le hν hc hC ht ht' ↥S
+  obtain ⟨K,hK,h⟩ := separated_le_on hν hc hC ht ht' ↥S
   by_cases hS : S.Nonempty
   swap
   · refine ⟨1,zero_le_one,.of_forall fun n _ Λ _ => ?_⟩
@@ -137,6 +138,13 @@ theorem vacuum_bound (hν : IsFreeBoundaryState betaChi ν) (hc : Control ν η 
     _ = K*(M*(2*(L:ℝ)+1)^3)^S.card := by
         rw [Finset.prod_ite_mem,Finset.univ_inter,Finset.prod_const,div_pow]
         field_simp
+
+/-- All vacuum readings of separated marks have one bound per set of marks. -/
+theorem vacuum_bound (hν : IsFreeBoundaryState betaChi ν) (hc : Control ν η C) (hC : 0 < C)
+    (ht : 0 < t) (ht' : t ≤ 1) (hψ : ∀ j, Bump (ψ j) M L) (hA : Apart ψ t) (S : Finset J) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ n in atTop, Selected ν η n → ∀ Λ : Finset Site, Nonempty ↥Λ →
+      Panel.background (freeGraph betaChi_pos.le Λ) (fun j => inside Λ (mark ν n (ψ j))) S 1 ≤ K :=
+  vacuum_bound_on (P := Selected ν η) hν hc hC ht ht' hψ hA S
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Chain.Lattice
 end

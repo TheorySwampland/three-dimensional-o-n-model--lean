@@ -146,7 +146,7 @@ theorem shortfall_nonpos (W : World ν η U v) (hX : Function.Injective X) : sho
   classical
   by_contra! hn
   have hν := W.joint.free
-  obtain ⟨F,hF,hW⟩ := W.normal
+  obtain ⟨P₀,hscope,hindex⟩ := W.scope
   obtain ⟨ρ,hρ,hnear⟩ := shortfall_near W.joint hX (half_lt_self hn)
   set c := shortfall ν U v X/2 with hc
   have hc₀ : 0 < c := half_pos hn
@@ -157,10 +157,9 @@ theorem shortfall_nonpos (W : World ν η U v) (hX : Function.Injective X) : sho
     exact_mod_cast this
   choose κ hκ hcount using fun j => near_count W.joint.grows (X j) hρ (hL' j)
   obtain ⟨C,hC,hbulk⟩ := bulk_le hν W.pos.le 0
-  have hlim := (Charge.boxDeficit_mul hν hF hW hL₀).comp
-    ((tendsto_pow_atTop_atTop_of_one_lt (by decide : (1:ℕ) < 2)).comp W.joint.grows)
   have hκ' : 0 < κ 0*κ 1*κ 2*κ 3*c/C^2 := by have := hκ 0; have := hκ 1; have := hκ 2; have := hκ 3; positivity
-  obtain ⟨i,hi,hi₁,hi₂,hi₃,hi₄⟩ := ((hlim.eventually (gt_mem_nhds hκ')).and (hnear.and ((eventually_all.mpr hcount).and
+  have hlim := W.joint.grows.eventually (hscope.quiet 0 L hL₀ _ hκ')
+  obtain ⟨i,hi,hi₁,hi₂,hi₃,hi₄⟩ := (((hlim.and hindex).mono fun _ h => h.1 h.2).and (hnear.and ((eventually_all.mpr hcount).and
     (W.joint.selected.and (W.joint.grows.eventually (eventually_ge_atTop 3)))))).exists
   set n := v i
   let T (j : Fin 4) : Finset Site := (box (L*2^n)).filter fun w => ‖point n w-X j‖ < ρ
@@ -183,7 +182,7 @@ theorem shortfall_nonpos (W : World ν η U v) (hX : Function.Injective X) : sho
   have h₂ := hbulk n hi₄ hi₃
   rw [add_zero,legUnit,mul_pow,Real.sq_sqrt hA.le] at h₂
   have hB : 0 < ((2^n:ℕ):ℝ)^3*boxSum ν (2^n) := Long.Margin.bulk_pos hν n
-  simp only [Function.comp_apply] at hi
+  simp only [Long.Profile.deficitAt,Long.Margin.quad,Nat.add_zero] at hi
   rw [div_lt_iff₀ (pow_pos hB 2)] at hi
   have h₃ : (((2^n:ℕ):ℝ)^3*boxSum ν (2^n))^2 ≤ (C*((((2:ℝ)^n)^3)^2*axial ν (2^n)))^2 := pow_le_pow_left₀ hB.le h₂ 2
   have h₄ : κ 0*κ 1*κ 2*κ 3*c*((((2:ℝ)^n)^3)^4*axial ν (2^n)^2) ≤

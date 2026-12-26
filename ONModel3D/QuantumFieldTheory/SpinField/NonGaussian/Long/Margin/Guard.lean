@@ -61,10 +61,10 @@ theorem one_pristine (h : Relative.Pristine ν q D) (hq : q ≤ 1) :
     Relative.Pristine ν 1 D :=
   ⟨fun _ _ => rfl,fun a ha b hb => (h.lower a ha b hb).trans (response_mono G hq ..)⟩
 
-theorem quiet (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
-    (hW : VanishingFourth ν F) (hB : Shrink ν B) :
+theorem quiet_on {P : ℕ → Prop} (hν : IsFreeBoundaryState betaChi ν)
+    (hq : Long.Profile.Quiet ν P) (hB : Shrink ν B) :
     ∃ b : ℕ, ∀ d > b, B*16 ≤ 2^d ∧
-      ∀ᶠ i : ℕ in atTop, outerRecord ν i → ∀ o : Site,
+      ∀ᶠ i : ℕ in atTop, P i → outerRecord ν i → ∀ o : Site,
         ∀ᶠ Λ : Finset Site in atTop, Quiet ν i (2^d) (2^(d-b)) o Λ := by
   obtain ⟨a,ha,hlo⟩ := lower hν
   obtain ⟨b,hb,hba⟩ := (((tendsto_pow_atTop_atTop_of_one_lt
@@ -85,8 +85,8 @@ theorem quiet (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
       (Nat.cast_nonneg (α := ℝ) n)]
   have ε : 0 < a^2 / (n:ℝ)^2 := by unfold n; positivity
   refine ⟨hu,?_⟩
-  filter_upwards [hlo,tiny hν hF hW ε] with v hlo' hg hr o
-  filter_upwards [faces hν o v hh,hg o] with Ω hf ht'
+  filter_upwards [hlo,tiny_on hν hq 0 ε] with v hlo' hg hv hr o
+  filter_upwards [faces hν o v hh,hg hv o] with Ω hf ht'
   intro q hq
   obtain ⟨hΩ,hp⟩ := hq.frame hB hν hu
   have hD := lifted_points hΩ
@@ -105,6 +105,14 @@ theorem quiet (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
     (by positivity : (0:ℝ) ≤ 4*n)).trans ?_
   rw [← mul_assoc]
   exact (mul_le_mul_of_nonneg_right he h₀.le).trans hl
+
+theorem quiet (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
+    (hW : VanishingFourth ν F) (hB : Shrink ν B) :
+    ∃ b : ℕ, ∀ d > b, B*16 ≤ 2^d ∧
+      ∀ᶠ i : ℕ in atTop, outerRecord ν i → ∀ o : Site,
+        ∀ᶠ Λ : Finset Site in atTop, Quiet ν i (2^d) (2^(d-b)) o Λ := by
+  obtain ⟨b,hb⟩ := quiet_on hν (Long.Profile.Quiet.of_vanishing hν hF hW (fun _ => True)) hB
+  exact ⟨b, fun d hd => ⟨(hb d hd).1, (hb d hd).2.mono fun _ h => h trivial⟩⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Margin
 end

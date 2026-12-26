@@ -30,14 +30,21 @@ theorem nonneg (h : Joint ν η f v) (q : ι → Label) (hi : Function.Injective
     0 ≤ value ν f v q X :=
   ge_of_tendsto (h.point q hi) (Eventually.of_forall fun _ => kernel_nonneg h.free ..)
 
-theorem upper (h : Joint ν η f v) (hc : Scale.Control ν η C)
+theorem upper_along (h : Joint ν η f v) (hc : Scale.Along ν η C f v)
     (ht : 0 < t) (ht' : t ≤ 1) (q : ι → Label) (hi : Function.Injective X) (hx : Clear X t) :
     let K := C * (((Fintype.card ι:ℝ)+1)/t)^(gain η)
     value ν f v q X ≤ scale q (Real.sqrt K) K := by
+  obtain ⟨P,hP,hc⟩ := hc
   refine le_of_tendsto (h.point q hi) ?_
-  filter_upwards [h.grows.eventually (hc.separated (ι := ι) ht ht'),h.selected,
+  filter_upwards [h.grows.eventually (hc.separated (ι := ι) ht ht'),hP,
     (lift_index h.grows X).gap hx] with a ha hs hg
   exact ha hs _ hg q
+
+theorem upper (h : Joint ν η f v) (hc : Scale.Control ν η C)
+    (ht : 0 < t) (ht' : t ≤ 1) (q : ι → Label) (hi : Function.Injective X) (hx : Clear X t) :
+    let K := C * (((Fintype.card ι:ℝ)+1)/t)^(gain η)
+    value ν f v q X ≤ scale q (Real.sqrt K) K :=
+  upper_along h (hc.along h.selected) ht ht' q hi hx
 
 omit [f.NeBot] in
 theorem projected (hx : Lift f v x X) (h : ∀ i k, i ≠ k → t < |X i j - X k j|) :
@@ -53,7 +60,7 @@ theorem projected (hx : Lift f v x X) (h : ∀ i k, i ≠ k → t < |X i j - X k
     exact ((lt_div_iff₀ (by positivity)).mp ha).le
   exact he.mono fun _ ha => ⟨j,ha⟩
 
-theorem ordered (h : Joint ν η f v) (hc : Scale.Control ν η C)
+theorem ordered_along (h : Joint ν η f v) (hc : Scale.Along ν η C f v)
     (ht : 0 < t) (ht' : t ≤ 1) (q : ι → Label)
     (hx : ∀ i k, i ≠ k → t < |X i j - X k j|) :
     let K := C * (2*height (Fintype.card ι)/t)^(gain η)
@@ -64,10 +71,18 @@ theorem ordered (h : Joint ν η f v) (hc : Scale.Control ν η C)
     have hh := hx i k hn
     rw [he,sub_self,abs_zero] at hh
     exact ht.not_ge hh.le
+  obtain ⟨P,hP,hc⟩ := hc
   refine le_of_tendsto (h.point q hi) ?_
-  filter_upwards [h.grows.eventually (hc.ordered (ι := ι) ht ht'),h.selected,
+  filter_upwards [h.grows.eventually (hc.ordered (ι := ι) ht ht'),hP,
     projected (lift_index h.grows X) hx] with a ha hs hg
   exact ha hs _ hg q
+
+theorem ordered (h : Joint ν η f v) (hc : Scale.Control ν η C)
+    (ht : 0 < t) (ht' : t ≤ 1) (q : ι → Label)
+    (hx : ∀ i k, i ≠ k → t < |X i j - X k j|) :
+    let K := C * (2*height (Fintype.card ι)/t)^(gain η)
+    value ν f v q X ≤ scale q (Real.sqrt K) K :=
+  ordered_along h (hc.along h.selected) ht ht' q hx
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Harmonic.Limit
 end

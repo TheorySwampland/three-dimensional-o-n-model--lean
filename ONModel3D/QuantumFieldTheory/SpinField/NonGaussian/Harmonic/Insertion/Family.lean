@@ -61,7 +61,7 @@ theorem self_cut {R : ℝ} (j : Tag) (ht : 0 < t) (hR : 0 ≤ R) :
   rw [D.cut_eq j ht]
   exact insertionSpectralCutoff_isSelfAdjoint _ hR
 
-theorem error {C q r : ℝ} (hc : Scale.Control ν η C) (hC : 0 < C)
+theorem error_along {C q r : ℝ} (hc : Scale.Along ν η C f v) (hC : 0 < C)
     (hη : 0 < η) (hη' : η < 1/8) (ht : 0 < t) (hr : 0 < r) (hr' : r ≤ 1) (hrt : r ≤ t)
     (a : Fin k → Tag) (j : Tag) (hx : Spaced i r x) (hq : 16384 * log (exp 1 + k) ≤ q) :
     ‖D.cut j t (price C η r * q^2) (vector h i a x) -
@@ -70,10 +70,18 @@ theorem error {C q r : ℝ} (hc : Scale.Control ν η C) (hC : 0 < C)
   let w : Start 4 i := ⟨k,a,x,hx.positive hr⟩
   have he := tail (D.self j t ht) (chain h j t w)
     (D.acts j t ht w) k (zero_lt_one.trans_le (price_one hC hη' hr hr')) hq
-    (growth h hc hC hη hη' ht hr hr' hrt j w hx)
+    (growth_along h hc hC hη hη' ht hr hr' hrt j w hx)
   rw [chain_zero,chain_one] at he
   rw [D.cut_eq j ht]
   exact he
+
+theorem error {C q r : ℝ} (hc : Scale.Control ν η C) (hC : 0 < C)
+    (hη : 0 < η) (hη' : η < 1/8) (ht : 0 < t) (hr : 0 < r) (hr' : r ≤ 1) (hrt : r ≤ t)
+    (a : Fin k → Tag) (j : Tag) (hx : Spaced i r x) (hq : 16384 * log (exp 1 + k) ≤ q) :
+    ‖D.cut j t (price C η r * q^2) (vector h i a x) -
+      vector h i (Fin.cons j a) (prepend i t x)‖ ≤
+      price C η r ^ (k+1) * exp (-(log 2/2) * exp (q/16)) :=
+  error_along D (hc.along h.selected) hC hη hη' ht hr hr' hrt a j hx hq
 
 end Family
 

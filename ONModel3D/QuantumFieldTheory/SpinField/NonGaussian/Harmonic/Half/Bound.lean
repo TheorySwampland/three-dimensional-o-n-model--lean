@@ -67,7 +67,7 @@ theorem bounded [f.NeBot] (h : Limit.Joint ν η f v) (w u : Side P) :
   let B := C * (((Fintype.card (Fin (w.n+u.n)):ℝ)+1)/t)^(Long.Profile.gain η)
   refine ⟨scale (Fin.append w.label u.label) (Real.sqrt B) B,fun a => ?_⟩
   rw [entry,Complex.norm_real,Real.norm_eq_abs]
-  exact Cartesian.upper h hc ht ht'.le _ _ (distinct w (shift u a)) (hu a)
+  exact Cartesian.upper_along h hc ht ht'.le _ _ (distinct w (shift u a)) (hu a)
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Harmonic.Half
 end

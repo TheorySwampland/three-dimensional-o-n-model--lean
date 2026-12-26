@@ -42,21 +42,21 @@ def Estimate (ν : ProbabilityMeasure (SpinConfiguration 2)) (ρ γ C : ℝ)
     Chain.outer g q a S (harm g S S (duration ν ρ i)) ≤
       C*(2:ℝ)^(-γ*d) * (bulk ν i * Chain.row g q a S)
 
-theorem price_after (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
-    (hW : VanishingFourth ν F) (hρ : 0 ≤ ρ) (hu : ρ < 3) (hg : γ < 1) :
+theorem price_after_on {P : ℕ → Prop} (hν : IsFreeBoundaryState betaChi ν)
+    (hq : Long.Profile.Quiet ν P) (hρ : 0 ≤ ρ) (hu : ρ < 3) (hg : γ < 1) :
     ∃ (C : ℝ) (b : ℕ), 0 < C ∧ ∀ d > b,
-      ∀ᶠ i : ℕ in atTop, outerRecord ν i → ∀ o : Site,
+      ∀ᶠ i : ℕ in atTop, P i → outerRecord ν i → ∀ o : Site,
         ∀ᶠ Λ : Finset Site in atTop, Estimate ν ρ γ C d i o Λ := by
   obtain ⟨B,hB⟩ := Prediction.shrink hν
-  obtain ⟨b,hb⟩ := quiet hν hF hW hB
+  obtain ⟨b,hb⟩ := quiet_on hν hq hB
   obtain ⟨k,hk⟩ := order hg
   obtain ⟨C,hC,hm⟩ := Chain.window_moment hν hρ hu 5 (k+1)
   have hc := ceiling_pos
   refine ⟨(100+2*C)*ceiling*(2:ℝ)^b,b,by positivity,fun d hd => ?_⟩
   obtain ⟨hδ,h⟩ := hb d hd
   obtain ⟨ht,hn⟩ := hk d b
-  filter_upwards [h] with v hv hr y
-  filter_upwards [hv hr y,eventually_ge_atTop ({0} : Finset Site)] with Ω hΩ hz
+  filter_upwards [h] with v hv hP hr y
+  filter_upwards [hv hP hr y,eventually_ge_atTop ({0} : Finset Site)] with Ω hΩ hz
   dsimp only [Estimate]
   intro q hq a
   have h₀ : (0 : Site) ∈ Ω := hz (Finset.mem_singleton_self _)
@@ -69,6 +69,15 @@ theorem price_after (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν
   apply adjust hd hC.le _ hy
   rw [← mul_assoc]
   exact mul_le_mul_of_nonneg_right (mag_upper hν he le_rfl) (Chain.row_nonneg ..)
+
+theorem price_after (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
+    (hW : VanishingFourth ν F) (hρ : 0 ≤ ρ) (hu : ρ < 3) (hg : γ < 1) :
+    ∃ (C : ℝ) (b : ℕ), 0 < C ∧ ∀ d > b,
+      ∀ᶠ i : ℕ in atTop, outerRecord ν i → ∀ o : Site,
+        ∀ᶠ Λ : Finset Site in atTop, Estimate ν ρ γ C d i o Λ := by
+  obtain ⟨C,b,hC,hb⟩ := price_after_on hν
+    (Long.Profile.Quiet.of_vanishing hν hF hW (fun _ => True)) hρ hu hg
+  exact ⟨C,b,hC,fun d hd => (hb d hd).mono fun _ h => h trivial⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Margin
 end

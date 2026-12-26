@@ -13,8 +13,8 @@ open Projection (shortage)
 open Prediction (observedSites mem_observedSites)
 open Relative (points)
 open Relative.Probe (frame lifted_points)
-open Long.Margin (bulk bulk_pos tiny)
-open Long.Profile (Selected)
+open Long.Margin (bulk bulk_pos tiny_on)
+open Long.Profile (Selected Quiet)
 open Critical (slidingConstant slidingConstant_pos)
 open scoped Topology
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {η M : ℝ} {n L j : ℕ} {a : Point 2 → ℝ}
@@ -53,22 +53,22 @@ theorem bulk_le (hν : IsFreeBoundaryState betaChi ν) (hη : 0 ≤ η) (j : ℕ
       ring
 
 /-- The weighted fourth order deficit of a leg is arbitrarily small. -/
-theorem leg_shortage (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
-    (hW : VanishingFourth ν F) (hη : 0 ≤ η) (ha : Bump a M L) {ε : ℝ} (he : 0 < ε) :
-    ∀ᶠ n in atTop, Selected ν η n → ∀ᶠ Λ in atTop,
+theorem leg_shortage_on {P : ℕ → Prop} (hν : IsFreeBoundaryState betaChi ν)
+    (hq : Quiet ν P) (hp : ∀ i, P i → Selected ν η i) (hη : 0 ≤ η) (ha : Bump a M L) {ε : ℝ} (he : 0 < ε) :
+    ∀ᶠ n in atTop, P n → ∀ᶠ Λ in atTop,
       shortage (freeGraph betaChi_pos.le Λ) (inside Λ (leg ν n a)) 1 ≤ ε := by
   obtain ⟨j,hj⟩ : ∃ j : ℕ, L ≤ 2^j := ⟨L,Nat.lt_two_pow_self.le⟩
   obtain ⟨C,hC,hc⟩ := bulk_le hν hη j
   have hM := ha.scale_nonneg
   let δ := ε/(M^4*C^2+1)
   have hd : 0 < δ := by positivity
-  filter_upwards [(tendsto_add_atTop_nat j).eventually (tiny hν hF hW hd),eventually_ge_atTop 3] with n hn h3 hs
-  filter_upwards [hn 0,eventually_ge_atTop (frame 0 (n+j))] with Λ hΛ hf
+  filter_upwards [tiny_on hν hq j hd,eventually_ge_atTop 3] with n hn h3 hs
+  filter_upwards [hn hs 0,eventually_ge_atTop (frame 0 (n+j))] with Λ hΛ hf
   have hb := hΛ (observedSites Λ (frame 0 (n+j))) (lifted_points hf)
   have hu := legUnit_pos hν n
   have h₁ := shortage_window (freeGraph betaChi_pos.le Λ) (w := inside Λ (leg ν n a)) (c := M/legUnit ν n)
     (u := flat (observedSites Λ (frame 0 (n+j)))) (fun x => leg_nonneg hν ha x.val) (below_flat ha hj hu)
-  have h₂ := pow_le_pow_left₀ (bulk_pos hν _).le (hc n h3 hs) 2
+  have h₂ := pow_le_pow_left₀ (bulk_pos hν _).le (hc n h3 (hp n hs)) 2
   calc _ ≤ (M/legUnit ν n)^4*(δ*(C*legUnit ν n^2)^2) := h₁.trans
         (mul_le_mul_of_nonneg_left (hb.trans (mul_le_mul_of_nonneg_left h₂ hd.le)) (by positivity))
     _ = M^4*C^2*δ := by field_simp
@@ -76,6 +76,12 @@ theorem leg_shortage (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized �
       unfold δ
       rw [mul_div_assoc',div_le_iff₀ (by positivity)]
       linarith only [he]
+
+theorem leg_shortage (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
+    (hW : VanishingFourth ν F) (hη : 0 ≤ η) (ha : Bump a M L) {ε : ℝ} (he : 0 < ε) :
+    ∀ᶠ n in atTop, Selected ν η n → ∀ᶠ Λ in atTop,
+      shortage (freeGraph betaChi_pos.le Λ) (inside Λ (leg ν n a)) 1 ≤ ε :=
+  leg_shortage_on hν (Quiet.of_vanishing hν hF hW (Selected ν η)) (fun _ hs => hs) hη ha he
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Chain.Lattice
 end

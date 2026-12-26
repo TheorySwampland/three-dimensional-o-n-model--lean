@@ -25,7 +25,7 @@ open Real (log exp)
 variable {C r : ℝ}
 variable [f.NeBot] (h : Limit.Joint ν η f v)
 
-theorem gap (hc : Scale.Control ν η C) (hC : 0 < C) (hη : 0 < η) (hη' : η < 1/8)
+theorem gap_along (hc : Scale.Along ν η C f v) (hC : 0 < C) (hη : 0 < η) (hη' : η < 1/8)
     (hr : 0 < r) (hr' : r ≤ 1) (a : Fin k → Tag) (hx : Spaced i r x) :
     ‖vector h i a x‖ ≤ (price C η r * log (exp 1 + k)^2)^k := by
   let B := price C η r * log (exp 1 + k)^2
@@ -37,7 +37,7 @@ theorem gap (hc : Scale.Control ν η C) (hC : 0 < C) (hη : 0 < η) (hη' : η 
   have hg : ∀ j b, j ≠ b →
       r/2 < |mirrorPair i x x j i - mirrorPair i x x b i| :=
     fun _ _ hn => (half_lt_self hr).trans_le (hx.reflected _ _ hn)
-  have hu := Cartesian.ordered h hc (half_pos hr) ((half_le_self hr.le).trans hr')
+  have hu := Cartesian.ordered_along h hc (half_pos hr) ((half_le_self hr.le).trans hr')
     (charge ∘ Fin.append a a) (color ∘ Fin.append a a) hg
   simp only [Fintype.card_fin] at hu
   apply (sq_le_sq₀ (norm_nonneg _) (pow_nonneg (zero_le_one.trans hB) k)).mp
@@ -47,20 +47,32 @@ theorem gap (hc : Scale.Control ν η C) (hC : 0 < C) (hη : 0 < η) (hη' : η 
   have := Scale.height_pos (k+k)
   exact scale_le hB (by positivity) (cost_le hC hη hr k) _
 
-theorem growth (hc : Scale.Control ν η C) (hC : 0 < C) (hη : 0 < η) (hη' : η < 1/8)
+theorem gap (hc : Scale.Control ν η C) (hC : 0 < C) (hη : 0 < η) (hη' : η < 1/8)
+    (hr : 0 < r) (hr' : r ≤ 1) (a : Fin k → Tag) (hx : Spaced i r x) :
+    ‖vector h i a x‖ ≤ (price C η r * log (exp 1 + k)^2)^k :=
+  gap_along h (hc.along h.selected) hC hη hη' hr hr' a hx
+
+theorem growth_along (hc : Scale.Along ν η C f v) (hC : 0 < C) (hη : 0 < η) (hη' : η < 1/8)
     (ht : 0 < t) (hr : 0 < r) (hr' : r ≤ 1) (hrt : r ≤ t) (a : Tag)
     (w : Start 4 i) (hx : Spaced i r w.positions) (n : ℕ) :
     ‖chain h a t w n‖ ≤
       (price C η r * log (exp 1 + (n:ℝ) + w.length)^2)^(n+w.length) := by
   simpa only [chain,Nat.cast_add,add_assoc] using
-    gap h hc hC hη hη' hr hr' (chainLabels a n w.labels) (spaced_chain hx ht hrt n)
+    gap_along h hc hC hη hη' hr hr' (chainLabels a n w.labels) (spaced_chain hx ht hrt n)
+
+theorem growth (hc : Scale.Control ν η C) (hC : 0 < C) (hη : 0 < η) (hη' : η < 1/8)
+    (ht : 0 < t) (hr : 0 < r) (hr' : r ≤ 1) (hrt : r ≤ t) (a : Tag)
+    (w : Start 4 i) (hx : Spaced i r w.positions) (n : ℕ) :
+    ‖chain h a t w n‖ ≤
+      (price C η r * log (exp 1 + (n:ℝ) + w.length)^2)^(n+w.length) :=
+  growth_along h (hc.along h.selected) hC hη hη' ht hr hr' hrt a w hx n
 
 theorem analytic (hη : 0 < η) (hη' : η < 1/8) (ht : 0 < t) (a : Tag) (w : Start 4 i)
     (m : ℕ) (z : ℂ) : Summable (fun n : ℕ =>
       ‖(z ^ n / (n.factorial : ℂ)) • chain h a t w (n + m)‖) := by
   obtain ⟨C,hC,hc⟩ := h.regular
   obtain ⟨r,hr,hr',hrt,hx⟩ := spaced_small w.positive ht
-  exact entire (price_one hC hη' hr hr') (growth h hc hC hη hη' ht hr hr' hrt a w hx) m z
+  exact entire (price_one hC hη' hr hr') (growth_along h hc hC hη hη' ht hr hr' hrt a w hx) m z
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Harmonic.Insertion
 end

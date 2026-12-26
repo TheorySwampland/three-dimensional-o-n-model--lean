@@ -1,6 +1,7 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Chain.Lattice.Supply
+public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Profile.Scope
 
 /-! Two ordinary legs that end at one double site. When the double site is separated from both legs the reading is at most a constant times its natural unit, even when the legs approach each other. The exchange with an auxiliary distant leg separates them. -/
 
@@ -12,7 +13,7 @@ open MeasureTheory Filter Set QFTInfra.Foundation Threshold
 open StatisticalMechanics.PhaseDiagram.XY
 open Harmonic (Label value)
 open Harmonic.Limit (Joint)
-open Harmonic.Scale (Control Gap)
+open Harmonic.Scale (Gap)
 open Dipole (corr corr_dipole)
 open Qualification (amplitude amplitude_pos)
 open Critical (mem_box_norm)
@@ -115,19 +116,20 @@ theorem distant (L n : ℕ) : ∃ u ∈ box ((L+1)*2^n), ∀ z ∈ box (L*2^n), 
     push_cast at h ⊢
     linarith only [h,h']
 
-theorem vertex_bound (h : Joint ν η f v) (hF : IsNormalized ν F) (hW : VanishingFourth ν F)
-    (hη : 0 < η) (hη' : η < 1/8) (ht : 0 < t) (L : ℕ) :
+theorem vertex_bound_on {P : ℕ → Prop} (h : Joint ν η f v) (hw : Long.Profile.Scope ν η P)
+    (hv : ∀ᶠ i in f, P (v i)) (_hη : 0 < η) (hη' : η < 1/8)
+    (ht : 0 < t) (L : ℕ) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ i in f, ∀ a ∈ box (L*2^(v i)), ∀ b ∈ box (L*2^(v i)), ∀ x ∈ box (L*2^(v i)),
       t*(2:ℝ)^(v i) ≤ dist a x → t*(2:ℝ)^(v i) ≤ dist b x →
         vertex ν a b x ≤ K*(axial ν (2^(v i))*amplitude ν (2^(v i))) := by
   have hν := h.free
-  obtain ⟨C,hC,hc⟩ := Harmonic.Scale.control hν hF hW hη hη'
+  obtain ⟨C,hC,hc⟩ := hw.control hν hη'
   have ht' : 0 < min t 1 := lt_min ht one_pos
-  obtain ⟨K₂,hK₂,h₂⟩ := separated_le hν hc hC ht' (min_le_right _ _) (Fin 2)
-  obtain ⟨K₃,hK₃,h₃⟩ := separated_le hν hc hC ht' (min_le_right _ _) (Fin 3)
+  obtain ⟨K₂,hK₂,h₂⟩ := separated_le_on hν hc hC ht' (min_le_right _ _) (Fin 2)
+  obtain ⟨K₃,hK₃,h₃⟩ := separated_le_on hν hc hC ht' (min_le_right _ _) (Fin 3)
   obtain ⟨c,hc0,hlow⟩ := Harmonic.Pair.fixed_lower h .magnetic (2*L+1)
   refine ⟨2*K₂*K₃/c,by positivity,?_⟩
-  filter_upwards [h.grows.eventually h₂,h.grows.eventually h₃,hlow,h.selected] with i e₂ e₃ el hs a ha b hb x hx hax hbx
+  filter_upwards [h.grows.eventually h₂,h.grows.eventually h₃,hlow,hv] with i e₂ e₃ el hs a ha b hb x hx hax hbx
   have hp : (0:ℝ) < 2^(v i) := by positivity
   have hm : min t 1*(2:ℝ)^(v i) ≤ t*2^(v i) := mul_le_mul_of_nonneg_right (min_le_left _ _) hp.le
   have hm' : min t 1*(2:ℝ)^(v i) ≤ 2^(v i) := mul_le_of_le_one_left hp.le (min_le_right _ _)
@@ -158,6 +160,14 @@ theorem vertex_bound (h : Joint ν η f v) (hF : IsNormalized ν F) (hW : Vanish
   rw [div_mul_eq_mul_div,le_div_iff₀ hc0]
   refine le_of_mul_le_mul_right ?_ hA
   linarith only [hz]
+
+theorem vertex_bound (h : Joint ν η f v) (hF : IsNormalized ν F) (hW : VanishingFourth ν F)
+    (hη : 0 < η) (hη' : η < 1/8) (ht : 0 < t) (L : ℕ) :
+    ∃ K : ℝ, 0 < K ∧ ∀ᶠ i in f, ∀ a ∈ box (L*2^(v i)), ∀ b ∈ box (L*2^(v i)), ∀ x ∈ box (L*2^(v i)),
+      t*(2:ℝ)^(v i) ≤ dist a x → t*(2:ℝ)^(v i) ≤ dist b x →
+        vertex ν a b x ≤ K*(axial ν (2^(v i))*amplitude ν (2^(v i))) :=
+  vertex_bound_on h (Long.Profile.Scope.of_vanishing h.free hF hW hη hη') h.selected
+    hη hη' ht L
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Chain.Lattice
 end

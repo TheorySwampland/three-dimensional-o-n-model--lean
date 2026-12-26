@@ -120,10 +120,10 @@ theorem close_cells (W : World ν η U v) (hπ : Spread r π) (hψ : Spread r ψ
     {ε : ℝ} (hε : 0 < ε) : ∃ j₀ : ℕ, ∀ j ≥ j₀, ∀ᶠ i in U, ∀ᶠ Λ in atTop,
       ∑ p ∈ nears L j, tailSum Λ ν (v i) π b (cut j ψ p.1) (cut j ψ p.2) b ≤ ε := by
   have hν := W.joint.free
-  obtain ⟨F,hF,hW⟩ := W.normal
+  obtain ⟨P₀,hscope,hindex⟩ := W.scope
   obtain ⟨M,L₁,hB⟩ := hb.bump
   obtain ⟨M',L₂,hB'⟩ := hψ.bump
-  obtain ⟨m,hm,hgrain⟩ := grain_sum hν hF hW W.pos W.small (hB.enlarge le_rfl (le_max_right L L₁)) hB'.scale_nonneg 1
+  obtain ⟨m,hm,hgrain⟩ := grain_sum_on hν hscope W.pos W.small (hB.enlarge le_rfl (le_max_right L L₁)) hB'.scale_nonneg 1
   obtain ⟨C₁,k₁,h₁⟩ := time_bound W hb.bump hπ.bump 2
   obtain ⟨C₂,k₂,h₂⟩ := time_bound W hb.bump hψ.bump 2
   obtain ⟨C₃,k₃,h₃⟩ := time_bound W hb.bump hπ.bump 6
@@ -134,7 +134,7 @@ theorem close_cells (W : World ν η U v) (hπ : Spread r π) (hψ : Spread r ψ
   have hκ : 0 < κ := by positivity
   obtain ⟨j₀,hj⟩ := hgrain (ε*(4*κ*θ^m)/(343*3)) (by positivity)
   refine ⟨j₀,fun j hj₀ => ?_⟩
-  filter_upwards [(W.joint.grows.eventually (hj j hj₀)).and W.joint.selected,h₁,h₂,h₃,h₄] with i ⟨g,hs⟩ h₁ h₂ h₃ h₄
+  filter_upwards [(W.joint.grows.eventually (hj j hj₀)).and hindex,h₁,h₂,h₃,h₄] with i ⟨g,hs⟩ h₁ h₂ h₃ h₄
   filter_upwards [g hs,h₁,h₂,h₃,h₄] with Λ g h₁ h₂ h₃ h₄
   have hsub : box (L*2^j) ⊆ box (max L L₁*2^j) := fun z hz => Critical.mem_box_norm.mpr
     ((Critical.mem_box_norm.mp hz).trans (by exact_mod_cast Nat.mul_le_mul_right _ (le_max_left L L₁)))

@@ -42,11 +42,16 @@ def Ready (ν : ProbabilityMeasure (SpinConfiguration 2)) (C η t : ℝ) (q : ι
     (∀ i, (d:ℝ)+t*(2:ℝ)^v ≤ n.ht (x i)) →
       diagonal ν (2^v) n d q x ≤ price C η t q
 
-theorem ready (hc : Scale.Control ν η C) (ht : 0 < t) (ht' : t ≤ 1)
+theorem ready_on {Q : ℕ → Prop} (hc : Scale.Restricted ν η C Q) (ht : 0 < t) (ht' : t ≤ 1)
     (q : ι → Label) :
-    ∀ᶠ v : ℕ in atTop, Long.Profile.Selected ν η v → Ready ν C η t q v := by
+    ∀ᶠ v : ℕ in atTop, Q v → Ready ν C η t q v := by
   filter_upwards [hc.separated (ι := ι ⊕ ι) ht ht'] with v hv hs n d x hx hh
   exact hv hs _ (diagonal_gap hx hh) _
+
+theorem ready (hc : Scale.Control ν η C) (ht : 0 < t) (ht' : t ≤ 1)
+    (q : ι → Label) :
+    ∀ᶠ v : ℕ in atTop, Long.Profile.Selected ν η v → Ready ν C η t q v :=
+  ready_on (Q := Long.Profile.Selected ν η) hc ht ht' q
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Harmonic.Word
 end

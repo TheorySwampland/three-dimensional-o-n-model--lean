@@ -13,7 +13,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Cha
 open MeasureTheory Filter Set QFTInfra.Foundation Threshold
 open StatisticalMechanics.PhaseDiagram.XY
 open Harmonic (Label kernel norm norm_pos)
-open Harmonic.Scale (Control Gap)
+open Harmonic.Scale (Control Restricted Gap)
 open Long.Profile (Selected gain)
 open Sector (residual)
 open scoped Topology
@@ -60,10 +60,11 @@ theorem word_le (hν : IsFreeBoundaryState betaChi ν) (q : ι → Label) (x : �
   exact Finset.prod_congr rfl fun i _ => by
     rw [map_pow,map_pow,Arm.relabel_evaluation,atom_counts]
 
-/-- One constant bounds all words with a given number of separated labels. -/
-theorem separated_le (hν : IsFreeBoundaryState betaChi ν) (hc : Control ν η C) (hC : 0 < C)
+/-- Uniform word bound at the radii covered by the scale estimate. -/
+theorem separated_le_on {P : ℕ → Prop} (hν : IsFreeBoundaryState betaChi ν)
+    (hc : Restricted ν η C P) (hC : 0 < C)
     (ht : 0 < t) (ht' : t ≤ 1) (ι : Type) [Fintype ι] :
-    ∃ K : ℝ, 1 ≤ K ∧ ∀ᶠ n in atTop, Selected ν η n → ∀ x : ι → Site, Gap x (t*(2:ℝ)^n) →
+    ∃ K : ℝ, 1 ≤ K ∧ ∀ᶠ n in atTop, P n → ∀ x : ι → Site, Gap x (t*(2:ℝ)^n) →
       ∀ q : ι → Label, Harmonic.value ν q x ≤ K * norm ν (2^n) q := by
   let D := C * (((Fintype.card ι:ℝ)+1)/t)^(gain η)
   have hD : 0 < D := by positivity
@@ -84,6 +85,13 @@ theorem separated_le (hν : IsFreeBoundaryState betaChi ν) (hc : Control ν η 
   · exact h₁
   · exact le_max_right _ _
   · exact le_max_right _ _
+
+/-- One constant bounds all words with a given number of separated labels. -/
+theorem separated_le (hν : IsFreeBoundaryState betaChi ν) (hc : Control ν η C) (hC : 0 < C)
+    (ht : 0 < t) (ht' : t ≤ 1) (ι : Type) [Fintype ι] :
+    ∃ K : ℝ, 1 ≤ K ∧ ∀ᶠ n in atTop, Selected ν η n → ∀ x : ι → Site, Gap x (t*(2:ℝ)^n) →
+      ∀ q : ι → Label, Harmonic.value ν q x ≤ K * norm ν (2^n) q :=
+  separated_le_on (P := Selected ν η) hν hc hC ht ht' ι
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Chain.Lattice
 end

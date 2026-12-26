@@ -48,15 +48,22 @@ theorem scale_side (q : ι → Label) (b : ι → Bool) (u w : ℝ) :
   refine Finset.prod_congr rfl fun i _ => ?_
   simp [direct,side,apply_ite (Label.unit u w),Label.unit_flip]
 
-theorem upper (h : Limit.Joint ν η f v) (hc : Scale.Control ν η C)
+theorem upper_along (h : Limit.Joint ν η f v) (hc : Scale.Along ν η C f v)
     (ht : 0 < t) (ht' : t ≤ 1) (q : ι → Label) (l : ι → Fin 2) (hi : Function.Injective X)
     (hx : Clear X t) :
     let K := C * (((Fintype.card ι:ℝ)+1)/t)^(Long.Profile.gain η)
     |limit ν f v q l X| ≤ scale q (Real.sqrt K) K := by
-  exact estimate h q l hi fun b => (Limit.upper h hc ht ht' _ hi hx).trans_eq
+  exact estimate h q l hi fun b => (Limit.upper_along h hc ht ht' _ hi hx).trans_eq
     (scale_side q b _ _)
 
-theorem ordered (h : Limit.Joint ν η f v) (hc : Scale.Control ν η C)
+theorem upper (h : Limit.Joint ν η f v) (hc : Scale.Control ν η C)
+    (ht : 0 < t) (ht' : t ≤ 1) (q : ι → Label) (l : ι → Fin 2) (hi : Function.Injective X)
+    (hx : Clear X t) :
+    let K := C * (((Fintype.card ι:ℝ)+1)/t)^(Long.Profile.gain η)
+    |limit ν f v q l X| ≤ scale q (Real.sqrt K) K :=
+  upper_along h (hc.along h.selected) ht ht' q l hi hx
+
+theorem ordered_along (h : Limit.Joint ν η f v) (hc : Scale.Along ν η C f v)
     (ht : 0 < t) (ht' : t ≤ 1) (q : ι → Label) (l : ι → Fin 2) {j : Fin 3}
     (hx : ∀ i k, i ≠ k → t < |X i j - X k j|) :
     let K := C * (2*Scale.height (Fintype.card ι)/t)^(Long.Profile.gain η)
@@ -65,8 +72,15 @@ theorem ordered (h : Limit.Joint ν η f v) (hc : Scale.Control ν η C)
     intro i k he
     by_contra hn
     exact ht.not_ge (by simpa [he] using (hx i k hn).le)
-  exact estimate h q l hi fun b => (Limit.ordered h hc ht ht' _ hx).trans_eq
+  exact estimate h q l hi fun b => (Limit.ordered_along h hc ht ht' _ hx).trans_eq
     (scale_side q b _ _)
+
+theorem ordered (h : Limit.Joint ν η f v) (hc : Scale.Control ν η C)
+    (ht : 0 < t) (ht' : t ≤ 1) (q : ι → Label) (l : ι → Fin 2) {j : Fin 3}
+    (hx : ∀ i k, i ≠ k → t < |X i j - X k j|) :
+    let K := C * (2*Scale.height (Fintype.card ι)/t)^(Long.Profile.gain η)
+    |limit ν f v q l X| ≤ scale q (Real.sqrt K) K :=
+  ordered_along h (hc.along h.selected) ht ht' q l hx
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Harmonic.Cartesian
 end

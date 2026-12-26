@@ -26,7 +26,7 @@ structure Sequence (ν : ProbabilityMeasure (SpinConfiguration 2)) (η : ℝ)
   free : IsFreeBoundaryState betaChi ν
   grows : Tendsto v f atTop
   selected : ∀ᶠ a in f, Selected ν η (v a)
-  regular : ∃ C : ℝ, 0 < C ∧ Scale.Control ν η C
+  regular : ∃ C : ℝ, 0 < C ∧ Scale.Along ν η C f v
 
 def move (p : Projection) (P : ι → Prop) [DecidablePred P] (d : α → ℤ) (x : α → ι → Site) :=
   fun a => Word.splitSites p.n P (d a) (x a)
@@ -71,11 +71,11 @@ theorem Sequence.cost (h : Sequence ν η f v) (q : ι → Label) (hi : Function
       ∀ᶠ a in f, ∀ m : ℕ,
         |read ν v q x a - kernel ν (2^(v a)) q (Word.splitSites p.n P (-(m:ℤ)) (x a))| ≤
         K * ((m:ℝ)/2^(v a)) := by
-  obtain ⟨C,_,hC⟩ := h.regular
+  obtain ⟨C,_,Q,hQ,hC⟩ := h.regular
   obtain ⟨t,ht,ht',hg,hcut⟩ := choose hi hc
   refine ⟨max 1 (Word.shiftCost C η t q P),zero_lt_one.trans_le (le_max_left ..),?_⟩
   intro x hx
-  filter_upwards [h.selected,h.grows.eventually (Word.shifts h.free hC ht ht' q P),
+  filter_upwards [hQ,h.grows.eventually (Word.shifts_on h.free hC ht ht' q P),
     hx.gap hg,hx.cut hcut] with a hs he h₁ h₂ m
   exact (he hs p.n _ _ h₁ h₂ m).trans
     (mul_le_mul_of_nonneg_right (le_max_right ..) (by positivity))

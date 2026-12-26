@@ -57,13 +57,14 @@ theorem separate {y w : Site} (h : t ≤ dist (point n y) (point n w)) : t*(2:�
   rwa [point_dist,le_div_iff₀ (by positivity)] at h
 
 /-- Two arbitrary legs at a double site away from their windows. -/
-theorem cross_bound (h : Joint ν η f v) (hF : IsNormalized ν F) (hW : VanishingFourth ν F)
-    (hη : 0 < η) (hη' : η < 1/8) (ht : 0 < t) (hp : ∀ k, Bump (![a,b] k) M L) (hM : 0 ≤ M) :
+theorem cross_bound_on {P : ℕ → Prop} (h : Joint ν η f v) (hw : Long.Profile.Scope ν η P)
+    (hv : ∀ᶠ i in f, P (v i)) (hη : 0 < η) (hη' : η < 1/8)
+    (ht : 0 < t) (hp : ∀ k, Bump (![a,b] k) M L) (hM : 0 ≤ M) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ i in f, ∀ (Λ : Finset Site) (z : Unit → ↥Λ), (z ()).val ∈ box (L*2^(v i)) →
       (∀ k Y, ![a,b] k Y ≠ 0 → t ≤ dist Y (point (v i) (z ()).val)) →
         reading Λ ν (v i) ![a,b] crossLabel z ≤ K*amplitude ν (2^(v i)) := by
   have hν := h.free
-  obtain ⟨c,K,hc,hK,hu⟩ := unitary h hF hW hη hη' ht L
+  obtain ⟨c,K,hc,hK,hu⟩ := unitary_on h hw hv hη hη' ht L
   refine ⟨M^2*∫ _ in Metric.closedBall (0 : Fin 2 → Point 2) ((L:ℝ)+1), K,
     mul_nonneg (by positivity) (integral_nonneg fun _ => hK.le),?_⟩
   filter_upwards [hu] with i hU Λ z hz hs
@@ -80,15 +81,24 @@ theorem cross_bound (h : Joint ν η f v) (hF : IsNormalized ν F) (hW : Vanishi
   rw [hn,mul_comm]
   exact mul_le_mul_of_nonneg_right hm (amplitude_pos hν _).le
 
+theorem cross_bound (h : Joint ν η f v) (hF : IsNormalized ν F) (hW : VanishingFourth ν F)
+    (hη : 0 < η) (hη' : η < 1/8) (ht : 0 < t) (hp : ∀ k, Bump (![a,b] k) M L) (hM : 0 ≤ M) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ i in f, ∀ (Λ : Finset Site) (z : Unit → ↥Λ), (z ()).val ∈ box (L*2^(v i)) →
+      (∀ k Y, ![a,b] k Y ≠ 0 → t ≤ dist Y (point (v i) (z ()).val)) →
+        reading Λ ν (v i) ![a,b] crossLabel z ≤ K*amplitude ν (2^(v i)) :=
+  cross_bound_on h (Long.Profile.Scope.of_vanishing h.free hF hW hη hη') h.selected
+    hη hη' ht hp hM
+
 /-- Two smeared marks and two legs at a double site. Marks may overlap, legs may overlap. -/
-theorem triple_reading (h : Joint ν η f v) (hF : IsNormalized ν F) (hW : VanishingFourth ν F)
-    (hη : 0 < η) (hη' : η < 1/8) (ht : 0 < t) (hp : ∀ k, Bump (![ψ,ψ',a,b] k) M L) (hM : 0 ≤ M)
+theorem triple_reading_on {P : ℕ → Prop} (h : Joint ν η f v) (hw : Long.Profile.Scope ν η P)
+    (hv : ∀ᶠ i in f, P (v i)) (hη : 0 < η) (hη' : η < 1/8)
+    (ht : 0 < t) (hp : ∀ k, Bump (![ψ,ψ',a,b] k) M L) (hM : 0 ≤ M)
     (hs : ∀ j k : Fin 2, ∀ Y Z, ![ψ,ψ'] j Y ≠ 0 → ![a,b] k Z ≠ 0 → t ≤ dist Y Z) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ i in f, ∀ (Λ : Finset Site) (z : Unit → ↥Λ), (z ()).val ∈ box (L*2^(v i)) →
       (∀ j Y, ![ψ,ψ'] j Y ≠ 0 → t ≤ dist Y (point (v i) (z ()).val)) →
         reading Λ ν (v i) ![ψ,ψ',a,b] tripleLabel z ≤ K*amplitude ν (2^(v i)) := by
   have hν := h.free
-  obtain ⟨c,K,hc,hK,hu⟩ := unitary h hF hW hη hη' ht L
+  obtain ⟨c,K,hc,hK,hu⟩ := unitary_on h hw hv hη hη' ht L
   let D := 4*K^3*(2*K+1)/c^2
   have hD : 0 ≤ D := by positivity
   refine ⟨M^4*∫ _ in Metric.closedBall (0 : Fin 4 → Point 2) ((L:ℝ)+1), D,
@@ -113,15 +123,25 @@ theorem triple_reading (h : Joint ν η f v) (hF : IsNormalized ν F) (hW : Vani
   rw [hn,mul_comm]
   exact mul_le_mul_of_nonneg_right hm (amplitude_pos hν _).le
 
+theorem triple_reading (h : Joint ν η f v) (hF : IsNormalized ν F) (hW : VanishingFourth ν F)
+    (hη : 0 < η) (hη' : η < 1/8) (ht : 0 < t) (hp : ∀ k, Bump (![ψ,ψ',a,b] k) M L) (hM : 0 ≤ M)
+    (hs : ∀ j k : Fin 2, ∀ Y Z, ![ψ,ψ'] j Y ≠ 0 → ![a,b] k Z ≠ 0 → t ≤ dist Y Z) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ i in f, ∀ (Λ : Finset Site) (z : Unit → ↥Λ), (z ()).val ∈ box (L*2^(v i)) →
+      (∀ j Y, ![ψ,ψ'] j Y ≠ 0 → t ≤ dist Y (point (v i) (z ()).val)) →
+        reading Λ ν (v i) ![ψ,ψ',a,b] tripleLabel z ≤ K*amplitude ν (2^(v i)) :=
+  triple_reading_on h (Long.Profile.Scope.of_vanishing h.free hF hW hη hη') h.selected
+    hη hη' ht hp hM hs
+
 /-- One smeared mark and one leg of each sign at a double site. The legs may overlap. -/
-theorem mixed_reading (h : Joint ν η f v) (hF : IsNormalized ν F) (hW : VanishingFourth ν F)
-    (hη : 0 < η) (hη' : η < 1/8) (ht : 0 < t) (hp : ∀ k, Bump (![ψ,a,b] k) M L) (hM : 0 ≤ M)
+theorem mixed_reading_on {P : ℕ → Prop} (h : Joint ν η f v) (hw : Long.Profile.Scope ν η P)
+    (hv : ∀ᶠ i in f, P (v i)) (hη : 0 < η) (hη' : η < 1/8)
+    (ht : 0 < t) (hp : ∀ k, Bump (![ψ,a,b] k) M L) (hM : 0 ≤ M)
     (hb : ∀ Y Z, b Y ≠ 0 → ψ Z ≠ 0 → t ≤ dist Y Z) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ i in f, ∀ (Λ : Finset Site) (z : Unit → ↥Λ), (z ()).val ∈ box (L*2^(v i)) →
       (∀ Y, ψ Y ≠ 0 ∨ a Y ≠ 0 → t ≤ dist Y (point (v i) (z ()).val)) →
         reading Λ ν (v i) ![ψ,a,b] mixedLabel z ≤ K*amplitude ν (2^(v i)) := by
   have hν := h.free
-  obtain ⟨c,K,hc,hK,hu⟩ := unitary h hF hW hη hη' ht L
+  obtain ⟨c,K,hc,hK,hu⟩ := unitary_on h hw hv hη hη' ht L
   obtain ⟨C,hC,hpair⟩ := pair_bound hν hη.le
   let D := (K^2+K^3)/c
   have hD : 0 < D := by positivity
@@ -156,6 +176,15 @@ theorem mixed_reading (h : Joint ν η f v) (hF : IsNormalized ν F) (hW : Vanis
     rfl
   rw [hn,mul_comm]
   exact mul_le_mul_of_nonneg_right hm (amplitude_pos hν _).le
+
+theorem mixed_reading (h : Joint ν η f v) (hF : IsNormalized ν F) (hW : VanishingFourth ν F)
+    (hη : 0 < η) (hη' : η < 1/8) (ht : 0 < t) (hp : ∀ k, Bump (![ψ,a,b] k) M L) (hM : 0 ≤ M)
+    (hb : ∀ Y Z, b Y ≠ 0 → ψ Z ≠ 0 → t ≤ dist Y Z) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ i in f, ∀ (Λ : Finset Site) (z : Unit → ↥Λ), (z ()).val ∈ box (L*2^(v i)) →
+      (∀ Y, ψ Y ≠ 0 ∨ a Y ≠ 0 → t ≤ dist Y (point (v i) (z ()).val)) →
+        reading Λ ν (v i) ![ψ,a,b] mixedLabel z ≤ K*amplitude ν (2^(v i)) :=
+  mixed_reading_on h (Long.Profile.Scope.of_vanishing h.free hF hW hη hη') h.selected
+    hη hη' ht hp hM hb
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Chain.Lattice
 end

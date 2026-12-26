@@ -28,14 +28,15 @@ theorem collect {x y w : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hw : 0 ≤ w) (m : 
   rw [ENNReal.ofReal_add hx (mul_nonneg hy hw),ENNReal.ofReal_mul hy,add_mul,mul_assoc]
 
 /-- The bound at every depth of one long interval. -/
-theorem cone_bound (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
-    (hW : VanishingFourth ν F) (h : Survival ν η ρ ξ M r V c A) (hr : r.Ample) (hξ : 0 ≤ ξ) (hV : 0 < V) (hA : 0 < A)
+theorem cone_bound_on {P : ℕ → Prop} (hν : IsFreeBoundaryState betaChi ν)
+    (hq : Long.Profile.Quiet ν P) (h : SurvivalOn ν η ρ ξ M r V c A P)
+    (hr : r.Ample) (hξ : 0 ≤ ξ) (hV : 0 < V) (hA : 0 < A)
     (hη : 0 < η) (hρ : 0 ≤ ρ) (hρ' : ρ < 3) (hτ : 0 < τ) (hτ' : τ < 1)
     (hB : Shrink ν B) (hM : B*16 ≤ M) (hK : (M:ℝ)+2 ≤ K) (hK' : 17 ≤ K)
     (hd : 0 < d) (hmean : ∀ᶠ v in atTop, Height.Local.outerRecord ν v → Mean ν d v)
     (hD : K+2 ≤ D) (hk₀ : 0 < k₀) (hk : 0 < k) (hδ : 0 < δ)
     (hs : δ + 1/(k₀:ℝ)^2 ≤ 1/1000000) (L J : ℕ) :
-    ConeBound ν K D L k₀ η τ δ J k V c (2*A/d) ξ := by
+    Stage.ConeBoundOn ν K D L k₀ η τ δ J k V c (2*A/d) ξ P := by
   obtain ⟨ε,hε,hgood⟩ := h.range hν k
   have hg := growth_dyadicLog (boxSum_pos hν) slidingConstant_pos (fun _ _ => boxSum_scale hν)
   let C := Real.logb 2 slidingConstant
@@ -44,14 +45,14 @@ theorem cone_bound (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν 
   have hBK : (↑(B*16:ℕ):ℝ)+1 ≤ K := by
     have : (↑(B*16:ℕ):ℝ) ≤ M := by exact_mod_cast hM
     linarith
-  obtain ⟨I,R₁,hrec⟩ := Stage.recovery hν hF hW hρ hρ' hB hBK hk₀ hk hη.le hτ hτ'
+  obtain ⟨I,R₁,hrec⟩ := Stage.recovery_on hν hq hρ hρ' hB hBK hk₀ hk hη.le hτ hτ'
     (show 0 < ε*(A/d/t) by positivity) L δ J
   obtain ⟨R₂,hR₂⟩ := eventually_atTop.mp (hgood.and (hmean.and (eventually_ge_atTop k)))
   refine ⟨I,max R₁ R₂,.of_forall fun N _ l hL => ?_⟩
   filter_upwards [hrec N l hL,Local.room L N M,Local.room L N (B*16),
     (eventually_all_finset (Finset.range (N+1))).mpr fun v _ =>
       (eventually_all_finset (box ((L+1)*2^N))).mpr fun o _ => hr v o] with Λ hΛ hroom hroom' hwide a ha
-    i hi hiI hiR hlong
+    i hi hiI hiR hlong hscope
   obtain ⟨hv₁,hv₂⟩ := max_le_iff.mp hiR
   let z := atIndex a L N K δ τ k₀ k J l i hi
   have hz : z.Valid := at_valid hL ((by norm_num : (8:ℝ) ≤ 17).trans hK') hδ hk₀ hk hs hi hlong a L τ
@@ -61,18 +62,18 @@ theorem cone_bound (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν 
   obtain ⟨hgd,hmn,hkv⟩ := hR₂ _ hv₂
   have hfull : z.Full d := full hν hB rfl hroom' (hL.bounded _ (List.getElem_mem hi)) hBK
     (hmn (hsel.weak hη.le))
-  have hloss := (hΛ a i hi hiI hv₁).entrance hz hK'
+  have hloss := (hΛ a i hi hiI hv₁ hscope).entrance hz hK'
   have hstart : ∀ x ∈ z.ends, ¬z.hit x z.start := fun x hx =>
     Local.pole_outside (show (0:ℝ) ≤ K by linarith) hD ha hx (hL.bounded _ (List.getElem_mem hi))
   intro j hj hj'
   have hjk : j ≤ k := hj
   let m := j - delay ξ k
   have hm : m ≤ k := (Nat.sub_le _ _).trans hjk
-  let P := (2:ℝ)^(ξ*m) * rootMass (boxSum ν) z.s.v m
+  let W := (2:ℝ)^(ξ*m) * rootMass (boxSum ν) z.s.v m
   have hroot := rootMass_pos (boxSum_pos hν) z.s.v m
-  have hP : 0 < P := mul_pos (by positivity) hroot
+  have hW : 0 < W := mul_pos (by positivity) hroot
   have hrow := cone_row hz hν hfull hd hK hroom rfl (hL.bounded _ (List.getElem_mem hi)) hstart
-    hV.le (mul_pos hA hP).le hε (show delay ξ k ≤ j by omega) (hgd hsel m hm (by omega))
+    hV.le (mul_pos hA hW).le hε (show delay ξ k ≤ j by omega) (hgd hscope m hm (by omega))
     fun x hx => hwide _ (Finset.mem_range.mpr
       (Nat.lt_succ_of_le (hL.bounded _ (List.getElem_mem hi)))) x.val (by
         rw [StatisticalMechanics.PhaseDiagram.Pressure.box_mem_iff]
@@ -81,13 +82,13 @@ theorem cone_bound (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν 
         exact ⟨he.1,he.2.le⟩)
   rw [← hz.incoming] at hloss
   have hbulk := Margin.bulk_pos hν z.s.v
-  have hsmall : A/d/t ≤ A*P/d := by
+  have hsmall : A/d/t ≤ A*W/d := by
     have h₁ := rootMass_lower (boxSum_pos hν) hg (hm.trans hkv)
     have h₂ : (2:ℝ)^((m:ℝ)+C/2) ≤ t := Real.rpow_le_rpow_of_exponent_le (by norm_num)
       (by have : (m:ℝ) ≤ k := by exact_mod_cast hm
           linarith)
     have h₃ : 1 ≤ t * rootMass (boxSum ν) z.s.v m := h₁.trans (mul_le_mul_of_nonneg_right h₂ hroot.le)
-    have h₄ : rootMass (boxSum ν) z.s.v m ≤ P := le_mul_of_one_le_left hroot.le
+    have h₄ : rootMass (boxSum ν) z.s.v m ≤ W := le_mul_of_one_le_left hroot.le
       (Real.one_le_rpow (by norm_num) (by positivity))
     have h₅ := h₃.trans (mul_le_mul_of_nonneg_left h₄ ht.le)
     rw [div_div,div_le_div_iff₀ (by positivity) hd]
@@ -99,10 +100,29 @@ theorem cone_bound (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν 
   have he : 1/(ε*Margin.bulk ν z.s.v) * (ε*(A/d/t)*Margin.bulk ν z.s.v) = A/d/t := by
     have := hbulk.ne'
     field_simp
-  change A*P/d + 1/(ε*Margin.bulk ν z.s.v) * (ε*(A/d/t)*Margin.bulk ν z.s.v) ≤ 2*A/d*P
+  change A*W/d + 1/(ε*Margin.bulk ν z.s.v) * (ε*(A/d/t)*Margin.bulk ν z.s.v) ≤ 2*A/d*W
   rw [he]
   refine (add_le_add le_rfl hsmall).trans_eq ?_
   ring
+
+/-- For the unrestricted estimate each admissible long segment is selected. -/
+theorem cone_bound (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
+    (hW : VanishingFourth ν F) (h : Survival ν η ρ ξ M r V c A) (hr : r.Ample) (hξ : 0 ≤ ξ) (hV : 0 < V) (hA : 0 < A)
+    (hη : 0 < η) (hρ : 0 ≤ ρ) (hρ' : ρ < 3) (hτ : 0 < τ) (hτ' : τ < 1)
+    (hB : Shrink ν B) (hM : B*16 ≤ M) (hK : (M:ℝ)+2 ≤ K) (hK' : 17 ≤ K)
+    (hd : 0 < d) (hmean : ∀ᶠ v in atTop, Height.Local.outerRecord ν v → Mean ν d v)
+    (hD : K+2 ≤ D) (hk₀ : 0 < k₀) (hk : 0 < k) (hδ : 0 < δ)
+    (hs : δ + 1/(k₀:ℝ)^2 ≤ 1/1000000) (L J : ℕ) :
+    ConeBound ν K D L k₀ η τ δ J k V c (2*A/d) ξ := by
+  obtain ⟨I,R,hb⟩ := cone_bound_on hν (Profile.Quiet.of_vanishing hν hF hW (Selected ν η)) h
+    hr hξ hV hA hη hρ hρ' hτ hτ' hB hM hK hK' hd hmean hD hk₀ hk hδ hs L J
+  refine ⟨I,R,?_⟩
+  filter_upwards [hb] with N hn hrec l hl
+  filter_upwards [hn hrec l hl] with Λ hΛ a ha i hi hiI hiR hlong
+  refine hΛ a ha i hi hiI hiR hlong ?_
+  have hv := hl.valid l[i] (List.getElem_mem hi)
+  rw [Segment.Valid,ite_eq_left hlong] at hv
+  exact hv.2
 
 /-- The two open inputs: the time law of the arrival states and the
 survival of the continuous cone potential. -/

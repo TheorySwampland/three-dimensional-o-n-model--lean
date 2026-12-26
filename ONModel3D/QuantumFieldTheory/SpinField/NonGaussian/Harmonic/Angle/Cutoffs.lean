@@ -67,7 +67,7 @@ theorem Ends.cutoffs (E : Ends h i j D a w)
     exact mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_right (le_max_left ..) (Real.exp_nonneg _)) (by positivity)
   intro θ hθ
-  refine (error E A hc hC hη hη' hij hγ hs ht ht' hg hq hθ).trans ?_
+  refine (error_along E A hc hC hη hη' hij hγ hs ht ht' hg hq hθ).trans ?_
   rw [price_delay C η hd b,size_mul,← mul_assoc,decay,neg_mul]
   exact mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_right (le_max_right ..) (Real.exp_nonneg _)) (Real.exp_nonneg _)

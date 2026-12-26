@@ -26,17 +26,18 @@ structure Unitary (ν : ProbabilityMeasure (SpinConfiguration 2)) (n L : ℕ) (t
   vertex : ∀ a ∈ box (L*2^n), ∀ b ∈ box (L*2^n), ∀ x ∈ box (L*2^n), t*(2:ℝ)^n ≤ dist a x →
     t*(2:ℝ)^n ≤ dist b x → vertex ν a b x ≤ K*(axial ν (2^n)*amplitude ν (2^n))
 
-theorem unitary (h : Joint ν η f v) (hF : IsNormalized ν F) (hW : VanishingFourth ν F)
-    (hη : 0 < η) (hη' : η < 1/8) (ht : 0 < t) (L : ℕ) :
+theorem unitary_on {P : ℕ → Prop} (h : Joint ν η f v) (hw : Long.Profile.Scope ν η P)
+    (hv : ∀ᶠ i in f, P (v i)) (hη : 0 < η) (hη' : η < 1/8)
+    (ht : 0 < t) (L : ℕ) :
     ∃ c K : ℝ, 0 < c ∧ 0 < K ∧ ∀ᶠ i in f, Unitary ν (v i) L t c K := by
   have hν := h.free
   obtain ⟨c₁,hc₁,h₁⟩ := Harmonic.Pair.fixed_lower h .magnetic (2*L)
   obtain ⟨c₂,hc₂,h₂⟩ := Harmonic.Pair.fixed_lower h .double (2*L)
-  obtain ⟨C,hC,hc⟩ := Harmonic.Scale.control hν hF hW hη hη'
-  obtain ⟨K₁,hK₁,h₃⟩ := separated_le hν hc hC (lt_min ht one_pos) (min_le_right t 1) (Fin 2)
-  obtain ⟨K₂,hK₂,h₄⟩ := vertex_bound h hF hW hη hη' ht L
+  obtain ⟨C,hC,hc⟩ := hw.control hν hη'
+  obtain ⟨K₁,hK₁,h₃⟩ := separated_le_on hν hc hC (lt_min ht one_pos) (min_le_right t 1) (Fin 2)
+  obtain ⟨K₂,hK₂,h₄⟩ := vertex_bound_on h hw hv hη hη' ht L
   refine ⟨min c₁ c₂,max K₁ K₂,lt_min hc₁ hc₂,lt_max_of_lt_right hK₂,?_⟩
-  filter_upwards [h₁,h₂,h.grows.eventually h₃,h₄,h.selected] with i e₁ e₂ e₃ e₄ hs
+  filter_upwards [h₁,h₂,h.grows.eventually h₃,h₄,hv] with i e₁ e₂ e₃ e₄ hs
   have hA := Threshold.axial_pos hν (2^(v i))
   have hB := amplitude_pos hν (2^(v i))
   have ha : Harmonic.Pair.reference ν .double (2^(v i)) = amplitude ν (2^(v i))^2 := by
@@ -63,6 +64,12 @@ theorem unitary (h : Joint ν η f v) (hF : IsNormalized ν F) (hW : VanishingFo
   · have := hpair .double hxy
     rwa [ha] at this
   · exact (e₄ a ha b hb x hx h₁ h₂).trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))
+
+theorem unitary (h : Joint ν η f v) (hF : IsNormalized ν F) (hW : VanishingFourth ν F)
+    (hη : 0 < η) (hη' : η < 1/8) (ht : 0 < t) (L : ℕ) :
+    ∃ c K : ℝ, 0 < c ∧ 0 < K ∧ ∀ᶠ i in f, Unitary ν (v i) L t c K :=
+  unitary_on h (Long.Profile.Scope.of_vanishing h.free hF hW hη hη') h.selected
+    hη hη' ht L
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Chain.Lattice
 end

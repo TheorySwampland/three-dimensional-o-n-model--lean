@@ -62,8 +62,9 @@ theorem mixed_kernel (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) (y : Fin 3
   rw [kernel,h₁,h₂]
 
 /-- The word with two marks on one chain converges, also when the two leg windows overlap. -/
-theorem mixed_limit [f.NeBot] (h : Joint ν η f v) (hF : IsNormalized ν F) (hW : VanishingFourth ν F)
-    (hη : 0 < η) (hη' : η < 1/8) (ht : 0 < t) (hc : ∀ k, Continuous (![ψ,a,b] k))
+theorem mixed_limit_on {P : ℕ → Prop} [f.NeBot] (h : Joint ν η f v) (hw : Long.Profile.Scope ν η P)
+    (hv : ∀ᶠ i in f, P (v i)) (hη : 0 < η) (hη' : η < 1/8)
+    (ht : 0 < t) (hc : ∀ k, Continuous (![ψ,a,b] k))
     (hp : ∀ k, Bump (![ψ,a,b] k) M L) (hx : Tendsto (fun i => point (v i) (x i)) f (𝓝 X))
     (hψ : ∀ Y, ψ Y ≠ 0 → t ≤ dist Y X) (ha : ∀ Y, a Y ≠ 0 → t ≤ dist Y X)
     (hb : ∀ Y Z, b Y ≠ 0 → ψ Z ≠ 0 → t ≤ dist Y Z) :
@@ -77,7 +78,7 @@ theorem mixed_limit [f.NeBot] (h : Joint ν η f v) (hF : IsNormalized ν F) (hW
   intro p
   have hν := h.free
   obtain ⟨L',hL⟩ := scene hx ht L
-  obtain ⟨c,K,hc₀,hK,hu⟩ := unitary h hF hW hη hη' (half_pos ht) L'
+  obtain ⟨c,K,hc₀,hK,hu⟩ := unitary_on h hw hv hη hη' (half_pos ht) L'
   obtain ⟨C,hC,hpair⟩ := pair_bound hν hη.le
   let D := (K^2+K^3)/c
   have hD : 0 < D := by positivity
@@ -115,6 +116,21 @@ theorem mixed_limit [f.NeBot] (h : Joint ν η f v) (hF : IsNormalized ν F) (hW
   have h₃ := hΛ z hz
   rw [Real.dist_eq] at hi
   exact (abs_sub_le _ (smear ν (v i) p mixedLabel fun _ => x i) _).trans (by linarith only [h₃,hi])
+
+theorem mixed_limit [f.NeBot] (h : Joint ν η f v) (hF : IsNormalized ν F) (hW : VanishingFourth ν F)
+    (hη : 0 < η) (hη' : η < 1/8) (ht : 0 < t) (hc : ∀ k, Continuous (![ψ,a,b] k))
+    (hp : ∀ k, Bump (![ψ,a,b] k) M L) (hx : Tendsto (fun i => point (v i) (x i)) f (𝓝 X))
+    (hψ : ∀ Y, ψ Y ≠ 0 → t ≤ dist Y X) (ha : ∀ Y, a Y ≠ 0 → t ≤ dist Y X)
+    (hb : ∀ Y Z, b Y ≠ 0 → ψ Z ≠ 0 → t ≤ dist Y Z) :
+    let p := ![ψ,a,b]
+    Integrable (fun Y => weighted ν f v p mixedLabel (Sum.elim Y fun _ => X)) ∧
+    Tendsto (fun i => smear ν (v i) p mixedLabel fun _ => x i) f
+      (𝓝 (∫ Y, weighted ν f v p mixedLabel (Sum.elim Y fun _ => X))) ∧
+    ∀ ε : ℝ, 0 < ε → ∀ᶠ i in f, ∀ᶠ Λ : Finset Site in atTop, ∀ z : Unit → ↥Λ, (∀ j, (z j).val = x i) →
+      |reading Λ ν (v i) p mixedLabel z / Harmonic.norm ν (2^(v i)) (mixedLabel ∘ Sum.inr) -
+        ∫ Y, weighted ν f v p mixedLabel (Sum.elim Y fun _ => X)| ≤ ε :=
+  mixed_limit_on h (Long.Profile.Scope.of_vanishing h.free hF hW hη hη') h.selected
+    hη hη' ht hc hp hx hψ ha hb
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Chain.Lattice
 end

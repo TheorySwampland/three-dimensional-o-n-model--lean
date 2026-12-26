@@ -108,7 +108,7 @@ theorem mirrored_average (hπ : Spread r π) (h₀ : π ≠ 0) (hs : Far δ π f
     0 ≤ ∑ k : Bool × Bool, d k.1*d k.2*∫ X, π X*∫ y, π (fold y)*crossValue ν U v (a k.1) (a k.2) X y := by
   have hν := W.joint.free
   have hv := W.joint.grows
-  obtain ⟨F,hF,hW⟩ := W.normal
+  obtain ⟨P₀,hscope,hindex⟩ := W.scope
   let φ : Point 2 → ℝ := fun q => π (fold q)
   have hφ : Spread r φ := ⟨hπ.continuous.comp continuous_folded,fun q => hπ.nonneg (fold q),fun q hq => by
     rw [← norm_folded]; exact hπ.inside _ hq⟩
@@ -128,7 +128,7 @@ theorem mirrored_average (hπ : Spread r π) (h₀ : π ≠ 0) (hs : Far δ π f
     · exact hs X Y hX hY
     · exact absurd rfl hj
   -- the boxes
-  obtain ⟨Λ₁,h₁⟩ := supply W.joint hF hW W.pos W.small hAc hz hAB hθ hδ hap
+  obtain ⟨Λ₁,h₁⟩ := supply_on W.joint hscope hindex W.pos W.small hAc hz hAB hθ hδ hap
   choose Λ₂ h₂ using fun k : Bool × Bool => (word_limits W hπ h₀ hφ hs (ha k.1) (ha k.2) hr hδ).2
   obtain ⟨Λ₃,h₃⟩ := (circle_limits W hπ h₀ hφ hs (ha true) hr hδ).2
   choose Λ₄ h₄ using fun k : Bool × Bool => pairing_boxes W.joint W.pos.le (ha k.1).continuous (ha k.2).continuous (hB' k.1) (hB' k.2)

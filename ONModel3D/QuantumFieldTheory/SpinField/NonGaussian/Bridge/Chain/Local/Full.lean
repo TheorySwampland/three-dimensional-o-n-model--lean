@@ -57,11 +57,11 @@ theorem full_side (hψ : Around r δ X ψ) (ha : Leg t a) (hδ : 0 < δ) (hr : r
     (hx : Tendsto (fun i => point (v i) (x i)) U (𝓝 X)) :
     Tendsto (fun i => smear ν (v i) ![ψ,a] sideLabels fun _ => x i) U
       (𝓝 (∫ y, ψ y*gaze ν U v (fun _ : Unit => a) armLabels ![X,y])) := by
-  obtain ⟨F,hF,hW⟩ := W.normal
+  obtain ⟨P₀,hscope,hindex⟩ := W.scope
   obtain ⟨M,L,hB⟩ := common_bump (p := ![ψ,a]) fun j => by fin_cases j; exacts [hψ.bump,ha.bump]
   have hd : 0 < min δ (t-r)/2 := half_pos (lt_min hδ (sub_pos.mpr hr))
   have near := Metric.tendsto_nhds.mp hx _ hd
-  have key := separated_limit W.joint hF hW W.pos W.small hd (fun k : Fin 2 => by
+  have key := separated_limit_on W.joint hscope hindex W.pos W.small hd (fun k : Fin 2 => by
     fin_cases k; exacts [hψ.continuous,ha.continuous]) hB sideLabels (z := fun i _ => x i) (Z := fun _ : Unit => X)
       (fun _ => hx) (fun _ _ _ => rfl) (near.mono fun i hi y hy => by
         have hp : (0:ℝ) < 2^(v i) := by positivity
@@ -120,10 +120,10 @@ theorem pair_word (h : Harmonic.Limit.Joint ν η U v) (m : Harmonic.Pair.Mode) 
 theorem full_ring (hψ : Around r δ X ψ) (hδ : 0 < δ) (hx : Tendsto (fun i => point (v i) (x i)) U (𝓝 X)) :
     Tendsto (fun i => smear ν (v i) (fun _ : Unit => ψ) ringLabels fun _ => x i) U
       (𝓝 (∫ y, ψ y*ringValue ν U v (y-X))) := by
-  obtain ⟨F,hF,hW⟩ := W.normal
+  obtain ⟨P₀,hscope,hindex⟩ := W.scope
   obtain ⟨M,L,hB⟩ := hψ.bump
   have near := Metric.tendsto_nhds.mp hx _ (half_pos hδ)
-  have key := separated_limit W.joint hF hW W.pos W.small (half_pos hδ) (fun _ : Unit => hψ.continuous) (fun _ => hB)
+  have key := separated_limit_on W.joint hscope hindex W.pos W.small (half_pos hδ) (fun _ : Unit => hψ.continuous) (fun _ => hB)
     ringLabels (z := fun i _ => x i) (Z := fun _ : Unit => X) (fun _ => hx) (fun _ _ _ => rfl)
       (near.mono fun i hi y hy => by
         have hp : (0:ℝ) < 2^(v i) := by positivity
@@ -159,10 +159,10 @@ theorem full_mixed (hψ : Around r δ X ψ) (ha : Leg t a) (hb : Leg t b) (hδ :
     Tendsto (fun i => smear ν (v i) ![ψ,a,b] mixedLabel fun _ => x i) U
         (𝓝 (∫ y, ψ y*gaze ν U v ![a,b] crossLabels ![X,y])) ∧
       Integrable fun y => ψ y*gaze ν U v ![a,b] crossLabels ![X,y] := by
-  obtain ⟨F,hF,hW⟩ := W.normal
+  obtain ⟨P₀,hscope,hindex⟩ := W.scope
   obtain ⟨M,L,hB⟩ := common_bump (p := ![ψ,a,b]) fun j => by fin_cases j; exacts [hψ.bump,ha.bump,hb.bump]
   have hd : 0 < min δ (t-r) := lt_min hδ (sub_pos.mpr hr)
-  have key := mixed_limit W.joint hF hW W.pos W.small hd (fun k => by
+  have key := mixed_limit_on W.joint hscope hindex W.pos W.small hd (fun k => by
     fin_cases k; exacts [hψ.continuous,ha.continuous,hb.continuous]) hB hx
       (fun Y hY => (min_le_left ..).trans (hψ.away Y hY)) (fun Y hY => (min_le_right ..).trans (leg_far ha hY hX))
         fun Y Z hY hZ => (min_le_right ..).trans (leg_far hb hY (hψ.inside Z hZ))
@@ -183,7 +183,7 @@ theorem full_triple (hψ : Around r δ X ψ) (hb : Leg t b) (hδ : 0 < δ) (hr :
         (𝓝 (∫ y, ψ y*∫ z, ψ z*gaze ν U v ![b,b] bothLabels ![X,y,z])) ∧
       Integrable (fun y => ψ y*∫ z, ψ z*gaze ν U v ![b,b] bothLabels ![X,y,z]) ∧
         ∀ᵐ y, ψ y ≠ 0 → Integrable fun z => ψ z*gaze ν U v ![b,b] bothLabels ![X,y,z] := by
-  obtain ⟨F,hF,hW⟩ := W.normal
+  obtain ⟨P₀,hscope,hindex⟩ := W.scope
   obtain ⟨M,L,hB⟩ := common_bump (p := ![ψ,ψ,b,b]) fun j => by
     fin_cases j; exacts [hψ.bump,hψ.bump,hb.bump,hb.bump]
   have hd : 0 < min δ (t-r) := lt_min hδ (sub_pos.mpr hr)
@@ -192,7 +192,7 @@ theorem full_triple (hψ : Around r δ X ψ) (hb : Leg t b) (hδ : 0 < δ) (hr :
     rw [dist_comm]
     refine (min_le_right ..).trans (leg_far hb (?_ : b Z ≠ 0) (hψ.inside Y hY))
     fin_cases k <;> exact hZ⟩
-  have key := triple_limit W.joint hF hW W.pos W.small hd (fun k => by
+  have key := triple_limit_on W.joint hscope hindex W.pos W.small hd (fun k => by
     fin_cases k; exacts [hψ.continuous,hψ.continuous,hb.continuous,hb.continuous]) hB hx
       fun j Y hY => hs Y (by fin_cases j <;> exact hY)
   let e : Fin 3 ⊕ Fin 2 ≃ Fin 4 ⊕ Unit := ⟨Sum.elim ![.inl 1,.inl 2,.inl 3] ![.inr (),.inl 0],
@@ -242,10 +242,10 @@ theorem head_kernel (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) (y : Fin 3 
 theorem full_head (hψ : Around r δ X ψ) (hb : Leg t b) (hr : r < t) :
     Tendsto (fun i => smear ν (v i) ![ψ,b,b] headLabels Empty.elim) U (𝓝 (∫ y, ψ y*legsValue ν U v b b y)) ∧
       Integrable fun y => ψ y*legsValue ν U v b b y := by
-  obtain ⟨F,hF,hW⟩ := W.normal
+  obtain ⟨P₀,hscope,hindex⟩ := W.scope
   obtain ⟨M,L,hB⟩ := common_bump (p := ![ψ,b,b]) fun j => by fin_cases j; exacts [hψ.bump,hb.bump,hb.bump]
   have hν := W.joint.free
-  obtain ⟨K,hK,hv⟩ := vertex_bound W.joint hF hW W.pos W.small (sub_pos.mpr hr) L
+  obtain ⟨K,hK,hv⟩ := vertex_bound_on W.joint hscope hindex W.pos W.small (sub_pos.mpr hr) L
   have key := bounded_limit W.joint (fun k => by
     fin_cases k; exacts [hψ.continuous,hb.continuous,hb.continuous]) hB headLabels (z := fun _ => Empty.elim)
       (Z := Empty.elim) (fun j => j.elim) (fun j => j.elim) hK.le (hv.mono fun i hi y hy => by

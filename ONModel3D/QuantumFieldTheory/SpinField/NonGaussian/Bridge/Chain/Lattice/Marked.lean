@@ -68,8 +68,9 @@ theorem triple_kernel (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) (y : Fin 
   rw [kernel,h₁,h₂]
 
 /-- The word with three marks on one chain converges, also for overlapping marks and overlapping legs. -/
-theorem triple_limit [f.NeBot] (h : Joint ν η f v) (hF : IsNormalized ν F) (hW : VanishingFourth ν F)
-    (hη : 0 < η) (hη' : η < 1/8) (ht : 0 < t) (hc : ∀ k, Continuous (![ψ,ψ',a,b] k))
+theorem triple_limit_on {P : ℕ → Prop} [f.NeBot] (h : Joint ν η f v) (hw : Long.Profile.Scope ν η P)
+    (hv : ∀ᶠ i in f, P (v i)) (hη : 0 < η) (hη' : η < 1/8)
+    (ht : 0 < t) (hc : ∀ k, Continuous (![ψ,ψ',a,b] k))
     (hp : ∀ k, Bump (![ψ,ψ',a,b] k) M L) (hx : Tendsto (fun i => point (v i) (x i)) f (𝓝 X))
     (hs : ∀ j : Fin 2, ∀ Y, ![ψ,ψ'] j Y ≠ 0 → t ≤ dist Y X ∧
       ∀ k : Fin 2, ∀ Z, ![a,b] k Z ≠ 0 → t ≤ dist Y Z) :
@@ -83,7 +84,7 @@ theorem triple_limit [f.NeBot] (h : Joint ν η f v) (hF : IsNormalized ν F) (h
   intro p
   have hν := h.free
   obtain ⟨L',hL⟩ := scene hx ht L
-  obtain ⟨c,K,hc₀,hK,hu⟩ := unitary h hF hW hη hη' (half_pos ht) L'
+  obtain ⟨c,K,hc₀,hK,hu⟩ := unitary_on h hw hv hη hη' (half_pos ht) L'
   refine bounded_limit h hc hp tripleLabel (z := fun i _ => x i) (Z := fun _ => X) (fun _ => hx)
     (fun _ _ _ => rfl) (K := 4*K^3*(2*K+1)/c^2) (by positivity) ?_
   filter_upwards [hL,hu] with i ⟨hx₀,hin,hfar⟩ hU y hy
@@ -104,6 +105,21 @@ theorem triple_limit [f.NeBot] (h : Joint ν η f v) (hF : IsNormalized ν F) (h
   · exact ⟨hfar _ (hs 0 _ (hy 0)).1,hfar _ (hs 1 _ (hy 1)).1⟩
   · exact ⟨hd 0 0 (hy 0) (hy 2),hd 1 0 (hy 1) (hy 2)⟩
   · exact ⟨hd 0 1 (hy 0) (hy 3),hd 1 1 (hy 1) (hy 3)⟩
+
+theorem triple_limit [f.NeBot] (h : Joint ν η f v) (hF : IsNormalized ν F) (hW : VanishingFourth ν F)
+    (hη : 0 < η) (hη' : η < 1/8) (ht : 0 < t) (hc : ∀ k, Continuous (![ψ,ψ',a,b] k))
+    (hp : ∀ k, Bump (![ψ,ψ',a,b] k) M L) (hx : Tendsto (fun i => point (v i) (x i)) f (𝓝 X))
+    (hs : ∀ j : Fin 2, ∀ Y, ![ψ,ψ'] j Y ≠ 0 → t ≤ dist Y X ∧
+      ∀ k : Fin 2, ∀ Z, ![a,b] k Z ≠ 0 → t ≤ dist Y Z) :
+    let p := ![ψ,ψ',a,b]
+    Integrable (fun Y => weighted ν f v p tripleLabel (Sum.elim Y fun _ => X)) ∧
+    Tendsto (fun i => smear ν (v i) p tripleLabel fun _ => x i) f
+      (𝓝 (∫ Y, weighted ν f v p tripleLabel (Sum.elim Y fun _ => X))) ∧
+    ∀ ε : ℝ, 0 < ε → ∀ᶠ i in f, ∀ᶠ Λ : Finset Site in atTop, ∀ z : Unit → ↥Λ, (∀ j, (z j).val = x i) →
+      |reading Λ ν (v i) p tripleLabel z / Harmonic.norm ν (2^(v i)) (tripleLabel ∘ Sum.inr) -
+        ∫ Y, weighted ν f v p tripleLabel (Sum.elim Y fun _ => X)| ≤ ε :=
+  triple_limit_on h (Long.Profile.Scope.of_vanishing h.free hF hW hη hη') h.selected
+    hη hη' ht hc hp hx hs
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Chain.Lattice
 end

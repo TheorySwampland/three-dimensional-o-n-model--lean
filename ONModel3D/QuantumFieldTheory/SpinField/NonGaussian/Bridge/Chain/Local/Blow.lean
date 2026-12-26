@@ -51,10 +51,14 @@ theorem magnetic_blow [f.NeBot] (h : Limit.Joint ν η f v) (hη : 0 < η) (hη'
   have h₇ := mul_le_mul_of_nonneg_right (le_abs_self K) hy₀.le
   linarith only [h₄,h₇,hy₀]
 
+theorem World.of_scope (h : Limit.Joint ν η U v) {P : ℕ → Prop} (hs : Long.Profile.Scope ν η P)
+    (hp : ∀ᶠ i in (U : Filter ι), P (v i)) (hη : 0 < η) (hη' : η < 1/8) : World ν η U v :=
+  ⟨h,⟨P,hs,hp⟩,hη,hη',magnetic_blow h hη hη'⟩
+
 /-- Every joint limit under a vanishing fourth cumulant is a scaling limit of the critical state. -/
 theorem World.of_joint (h : Limit.Joint ν η U v) (hF : IsNormalized ν F) (hW : VanishingFourth ν F) (hη : 0 < η)
     (hη' : η < 1/8) : World ν η U v :=
-  ⟨h,⟨F,hF,hW⟩,hη,hη',magnetic_blow h hη hη'⟩
+  World.of_scope h (Long.Profile.Scope.of_vanishing h.free hF hW hη hη') h.selected hη hη'
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Chain.Local
 end

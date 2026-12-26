@@ -123,8 +123,7 @@ theorem Central.nested {hν : IsFreeBoundaryState betaChi ν} (hS : ∀ i, (S i)
 
 /-- The inputs which are still to be supplied for all joint limits and arrival states with boxes
 which are wide enough at every scale. -/
-def Supplied (hν : IsFreeBoundaryState betaChi ν) (η : ℝ) (M : ℕ) (p : ℝ) : Prop :=
-  ∃ r : State.Demand, r.Ample ∧ ∀ v : ℕ → ℕ, Harmonic.Limit.Joint ν η atTop v →
+def SuppliedAt (hν : IsFreeBoundaryState betaChi ν) (M : ℕ) (p : ℝ) (r : State.Demand) (v : ℕ → ℕ) : Prop :=
   ∀ 𝒰 : Ultrafilter ℕ, (𝒰 : Filter ℕ) ≤ atTop →
   ∀ (S : ℕ → Arrival) (hS : ∀ i, (S i).Ready M (v i)), (∀ i, (S i).Wide r (v i)) →
     (∀ ε : ℝ, 0 < ε → ∀ᶠ i in (𝒰 : Filter ℕ), (S i).Small ν p (v i) ε) →
@@ -133,19 +132,27 @@ def Supplied (hν : IsFreeBoundaryState betaChi ν) (η : ℝ) (M : ℕ) (p : �
       ∃ C₀ ρ : ℝ, 8 < ρ ∧ ρ < 16 ∧
         Central hν v S (fun i => (hS i).intact.nonneg) 𝒰 (clean (green ν v)) C₀ α ρ
 
+def Supplied (hν : IsFreeBoundaryState betaChi ν) (η : ℝ) (M : ℕ) (p : ℝ) : Prop :=
+  ∃ r : State.Demand, r.Ample ∧ ∀ v : ℕ → ℕ, Harmonic.Limit.Joint ν η atTop v →
+    SuppliedAt hν M p r v
+
+def SuppliedOn (hν : IsFreeBoundaryState betaChi ν) (η : ℝ) (M : ℕ) (p : ℝ) (P : ℕ → Prop) : Prop :=
+  ∃ r : State.Demand, r.Ample ∧ ∀ v : ℕ → ℕ, Harmonic.Limit.Joint ν η atTop v →
+    (∀ᶠ i in atTop, P (v i)) → SuppliedAt hν M p r v
+
 /-- The readings at arrival states follow one potential once the inputs are supplied. -/
-theorem followed (hν : IsFreeBoundaryState betaChi ν) (hη : 0 < η) (hη' : η < 1/8) (hp : 0 ≤ p)
+theorem followed_on {P : ℕ → Prop} (hν : IsFreeBoundaryState betaChi ν) (hη : 0 < η) (hη' : η < 1/8) (hp : 0 ≤ p)
     (hp' : p < 3) (hM : 16 ≤ M) {B : ℕ} (hB : Bridge.Prediction.Shrink ν B) (hBM : B*16 ≤ M)
-    {C : ℝ} (hC : 0 ≤ C) (hw : ∀ᶠ i : ℕ in atTop, Long.Profile.Selected ν η i →
-      width ν p i ≤ C * Qualification.amplitude ν (2^i)) (h : Supplied hν η M p) :
-    Close.Followed ν η M p := by
+    {C : ℝ} (hC : 0 ≤ C) (hw : ∀ᶠ i : ℕ in atTop, P i →
+      width ν p i ≤ C * Qualification.amplitude ν (2^i)) (h : SuppliedOn hν η M p P) :
+    Close.FollowedOn ν η M p P := by
   obtain ⟨r,hr,h⟩ := h
-  refine ⟨r,hr,fun v hj 𝒰 hu S hS hwd he => ?_⟩
-  obtain ⟨α,hα,hwh,hfree,C₀,ρ,hρ,hρ',hc⟩ := h v hj 𝒰 hu S hS hwd he
+  refine ⟨r,hr,fun v hj hv 𝒰 hu S hS hwd he => ?_⟩
+  obtain ⟨α,hα,hwh,hfree,C₀,ρ,hρ,hρ',hc⟩ := h v hj hv 𝒰 hu S hS hwd he
   have hG := regular hj hη hη'
   have hwi : ∀ᶠ i in (𝒰 : Filter ℕ), width ν p (v i) ≤
       C * Qualification.amplitude ν (2^(v i)) := by
-    filter_upwards [hu (hj.grows.eventually hw),hu hj.selected] with i h₁ h₂ using h₁ h₂
+    filter_upwards [hu (hj.grows.eventually hw),hu hv] with i h₁ h₂ using h₁ h₂
   have hpr (i : ℕ) : Pristine ν (S i).q ((S i).panel (v i)) := ((hS i).intact.frame hB hν hBM).2
   obtain ⟨hloc,hsrc⟩ := hc.nested hS hj hη.le hu hp hp' hM hρ' hpr hC hwi
   obtain ⟨h₀,hh₀⟩ := ended (𝒰 := 𝒰) hν hS
@@ -153,6 +160,17 @@ theorem followed (hν : IsFreeBoundaryState betaChi ν) (hη : 0 < η) (hη' : �
     hloc hsrc
   refine ⟨α,hα,bridged_congr (clean_potential _ α) (bridged hG hα.le hwh),h₀,k,hh₀,hk,hfree,?_⟩
   exact inner_formula hν (fun i => (hS i).intact.nonneg) hG hα hρ hloc
+
+theorem followed (hν : IsFreeBoundaryState betaChi ν) (hη : 0 < η) (hη' : η < 1/8) (hp : 0 ≤ p)
+    (hp' : p < 3) (hM : 16 ≤ M) {B : ℕ} (hB : Bridge.Prediction.Shrink ν B) (hBM : B*16 ≤ M)
+    {C : ℝ} (hC : 0 ≤ C) (hw : ∀ᶠ i : ℕ in atTop, Long.Profile.Selected ν η i →
+      width ν p i ≤ C * Qualification.amplitude ν (2^i)) (h : Supplied hν η M p) :
+    Close.Followed ν η M p :=
+  by
+    obtain ⟨r,hr,h⟩ := h
+    obtain ⟨d,hd,hD⟩ := followed_on hν hη hη' hp hp' hM hB hBM hC hw
+      ⟨r,hr,fun v hj _ => h v hj⟩
+    exact ⟨d,hd,fun v hj => hD v hj hj.selected⟩
 
 /-- For a vanishing fourth cumulant the clock units are comparable, with one depth for all wave
 parameters. -/

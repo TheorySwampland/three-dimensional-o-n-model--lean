@@ -32,14 +32,15 @@ theorem Bump.lattice (h : Bump A M L) {x : Site} (hx : A (point n x) ≠ 0) : x 
   exact mem_box_norm.mpr (hs.trans_eq (by push_cast; rfl))
 
 /-- The first time moment of a mark is linear in its mean. -/
-theorem small_first (h : Joint ν η f v) (hF : IsNormalized ν F) (hW : VanishingFourth ν F)
-    (hη : 0 < η) (hη' : η < 1/8) (hA : Bump A M L) (hΨ : Bump Ψ M' L) (ht : 0 < t)
+theorem small_first_on {P : ℕ → Prop} (h : Joint ν η f v) (hw : Long.Profile.Scope ν η P)
+    (hv : ∀ᶠ i in f, P (v i)) (hη : 0 < η) (hη' : η < 1/8)
+    (hA : Bump A M L) (hΨ : Bump Ψ M' L) (ht : 0 < t)
     (hs : ∀ X Y, A X ≠ 0 → Ψ Y ≠ 0 → t ≤ dist X Y) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ i in f, ∀ Λ : Finset Site, ∀ ψ : Point 2 → ℝ, 0 ≤ ψ → ψ ≤ Ψ →
       powerTime (freeGraph betaChi_pos.le Λ) (inside Λ (leg ν (v i) A)) (inside Λ (mark ν (v i) ψ)) 1 1 ≤
         C * filling Λ (v i) ψ := by
   have hν := h.free
-  obtain ⟨K,hK,hb⟩ := vertex_bound h hF hW hη hη' ht L
+  obtain ⟨K,hK,hb⟩ := vertex_bound_on h hw hv hη hη' ht L
   have hM := hA.scale_nonneg
   refine ⟨K*(M*(2*(L:ℝ)+1)^3)^2,by positivity,?_⟩
   filter_upwards [hb] with i hi Λ ψ hψ hle
@@ -99,18 +100,28 @@ theorem small_first (h : Joint ν η f v) (hF : IsNormalized ν F) (hW : Vanishi
         rw [filling,← Finset.sum_mul,← Finset.sum_div,div_mul_eq_mul_div,mul_div_assoc,hunit]
         ring
 
-/-- Every positive time moment is small together with the mean of the mark. -/
-theorem small_time (h : Joint ν η f v) (hF : IsNormalized ν F) (hW : VanishingFourth ν F)
+theorem small_first (h : Joint ν η f v) (hF : IsNormalized ν F) (hW : VanishingFourth ν F)
     (hη : 0 < η) (hη' : η < 1/8) (hA : Bump A M L) (hΨ : Bump Ψ M' L) (ht : 0 < t)
+    (hs : ∀ X Y, A X ≠ 0 → Ψ Y ≠ 0 → t ≤ dist X Y) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ i in f, ∀ Λ : Finset Site, ∀ ψ : Point 2 → ℝ, 0 ≤ ψ → ψ ≤ Ψ →
+      powerTime (freeGraph betaChi_pos.le Λ) (inside Λ (leg ν (v i) A)) (inside Λ (mark ν (v i) ψ)) 1 1 ≤
+        C * filling Λ (v i) ψ :=
+  small_first_on h (Long.Profile.Scope.of_vanishing h.free hF hW hη hη') h.selected
+    hη hη' hA hΨ ht hs
+
+/-- Every positive time moment is small together with the mean of the mark. -/
+theorem small_time_on {P : ℕ → Prop} (h : Joint ν η f v) (hw : Long.Profile.Scope ν η P)
+    (hv : ∀ᶠ i in f, P (v i)) (hη : 0 < η) (hη' : η < 1/8)
+    (hA : Bump A M L) (hΨ : Bump Ψ M' L) (ht : 0 < t)
     (hs : ∀ X Y, A X ≠ 0 → Ψ Y ≠ 0 → t ≤ dist X Y) (m : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ i in f, ∀ᶠ Λ in atTop, ∀ ψ : Point 2 → ℝ, 0 ≤ ψ → ψ ≤ Ψ →
       powerTime (freeGraph betaChi_pos.le Λ) (inside Λ (leg ν (v i) A)) (inside Λ (mark ν (v i) ψ)) 1 (m+1) ≤
         C * Real.sqrt (filling Λ (v i) ψ) := by
   have hν := h.free
-  obtain ⟨C₁,hC₁,h₁⟩ := small_first h hF hW hη hη' hA hΨ ht hs
-  obtain ⟨C₂,hC₂,h₂⟩ := mark_time hν hF hW hη hη' hA hΨ (2*m+1)
+  obtain ⟨C₁,hC₁,h₁⟩ := small_first_on h hw hv hη hη' hA hΨ ht hs
+  obtain ⟨C₂,hC₂,h₂⟩ := mark_time_on hν hw hη hη' hA hΨ (2*m+1)
   refine ⟨2*(C₁+C₂),by positivity,?_⟩
-  filter_upwards [h₁,h.grows.eventually h₂,h.selected] with i e₁ e₂ hsel
+  filter_upwards [h₁,h.grows.eventually h₂,hv] with i e₁ e₂ hsel
   filter_upwards [e₂ hsel] with Λ e₃ ψ hψ hle
   have hw : 0 ≤ inside Λ (leg ν (v i) A) := fun x => leg_nonneg hν hA x.val
   have hU := markUnit_pos hν (v i)
@@ -128,6 +139,15 @@ theorem small_time (h : Joint ν η f v) (hF : IsNormalized ν F) (hW : Vanishin
   have h₈ : 0 ≤ C₁*(c*filling Λ (v i) ψ) := by positivity
   have h₉ : 0 ≤ C₂*c⁻¹ := by positivity
   linarith only [h₃,h₄,h₅,h₆,h₇,h₈,h₉]
+
+theorem small_time (h : Joint ν η f v) (hF : IsNormalized ν F) (hW : VanishingFourth ν F)
+    (hη : 0 < η) (hη' : η < 1/8) (hA : Bump A M L) (hΨ : Bump Ψ M' L) (ht : 0 < t)
+    (hs : ∀ X Y, A X ≠ 0 → Ψ Y ≠ 0 → t ≤ dist X Y) (m : ℕ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ i in f, ∀ᶠ Λ in atTop, ∀ ψ : Point 2 → ℝ, 0 ≤ ψ → ψ ≤ Ψ →
+      powerTime (freeGraph betaChi_pos.le Λ) (inside Λ (leg ν (v i) A)) (inside Λ (mark ν (v i) ψ)) 1 (m+1) ≤
+        C * Real.sqrt (filling Λ (v i) ψ) :=
+  small_time_on h (Long.Profile.Scope.of_vanishing h.free hF hW hη hη') h.selected
+    hη hη' hA hΨ ht hs m
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Chain.Lattice
 end

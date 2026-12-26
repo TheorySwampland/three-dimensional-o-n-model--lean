@@ -134,8 +134,8 @@ theorem vertex_envelope (L : ℕ) (hL : 1 ≤ L) : ∃ ρ C : ℝ, 0 ≤ ρ ∧ 
     ∀ u ∈ box (L*2^(v i)), ∀ w ∈ box (L*2^(v i)), vertex ν u w 0 ≤ C*(axial ν (2^(v i))*amplitude ν (2^(v i)))*
       (nearness (v i) u^ρ*nearness (v i) w^2+nearness (v i) w^ρ*nearness (v i) u^2) := by
   have hν := W.joint.free
-  obtain ⟨F,hF,hW⟩ := W.normal
-  obtain ⟨ρ,C₁,h₁,h₂,hC₁,hb⟩ := Long.Profile.bounds hν hF hW W.pos W.small
+  obtain ⟨P₀,hscope,hindex⟩ := W.scope
+  obtain ⟨ρ,C₁,h₁,h₂,hC₁,hb⟩ := hscope.bounds
   have hρ : 0 ≤ ρ := by linarith only [h₁,W.small]
   obtain ⟨Z,hZ,hc⟩ := NearLeg.control hν hρ h₂
   obtain ⟨C₂,hC₂,hd⟩ := density_bound hν W.pos.le L
@@ -148,12 +148,12 @@ theorem vertex_envelope (L : ℕ) (hL : 1 ≤ L) : ∃ ρ C : ℝ, 0 ≤ ρ ∧ 
   have hK' : 0 < K' := by positivity
   refine ⟨ρ,K+K',hρ,h₂,by positivity,?_⟩
   filter_upwards [W.joint.grows.eventually (hb 0),W.joint.grows.eventually hd,W.joint.grows.eventually hp,
-    W.joint.selected] with i e₁ e₂ e₃ hs
+    W.joint.selected,hindex] with i e₁ e₂ e₃ hs hi₀
   set n := v i
   have hA := Threshold.axial_pos hν (2^n)
   have hB := amplitude_pos hν (2^n)
   have hw : width ν ρ n ≤ C₁*amplitude ν (2^n) := by
-    simpa only [Nat.sub_zero,Nat.cast_zero,mul_zero,Real.rpow_zero,mul_one] using (e₁ hs 0 le_rfl).charged
+    simpa only [Nat.sub_zero,Nat.cast_zero,mul_zero,Real.rpow_zero,mul_one] using (e₁ hi₀ 0 le_rfl).charged
   have hpn : (0:ℝ) < 2^n := by positivity
   have hLR : (1:ℝ) ≤ L := by exact_mod_cast hL
   -- the shorter leg carries the width

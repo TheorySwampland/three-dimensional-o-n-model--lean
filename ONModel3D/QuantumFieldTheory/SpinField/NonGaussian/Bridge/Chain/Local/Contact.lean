@@ -15,7 +15,7 @@ open Relative.Probe (frame lifted_points frame_mem)
 open Harmonic.Spatial (point point_apply)
 open Marks (dose powerTime ensemble)
 open Critical (mem_box_norm)
-open Long.Profile (Selected)
+open Long.Profile (Selected Scope)
 open scoped Topology ENNReal
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {η M M' : ℝ} {L : ℕ} {a : Point 2 → ℝ}
   {F : Critical.Spacing → SpinConfiguration 2 → SpinField.Field 2}
@@ -71,14 +71,14 @@ theorem time_cell (hw : 0 ≤ w) (hwD : ∀ i ∉ D, w i = 0) (hV : 0 ≤ V) (hd
 end Graph
 
 /-- The moments of one order on all cells of a small macroscopic size have a small sum. -/
-theorem grain_sum (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
-    (hW : VanishingFourth ν F) (hη : 0 < η) (hη' : η < 1/8) (ha : Bump a M L) (hM' : 0 ≤ M') (R : ℕ) :
-    ∃ m : ℕ, 2 ≤ m ∧ ∀ ε : ℝ, 0 < ε → ∃ j₀ : ℕ, ∀ j ≥ j₀, ∀ᶠ n in atTop, Selected ν η n → ∀ᶠ Λ in atTop,
+theorem grain_sum_on {P : ℕ → Prop} (hν : IsFreeBoundaryState betaChi ν)
+    (hw : Scope ν η P) (hη : 0 < η) (hη' : η < 1/8) (ha : Bump a M L) (hM' : 0 ≤ M') (R : ℕ) :
+    ∃ m : ℕ, 2 ≤ m ∧ ∀ ε : ℝ, 0 < ε → ∃ j₀ : ℕ, ∀ j ≥ j₀, ∀ᶠ n in atTop, P n → ∀ᶠ Λ in atTop,
       ∀ ψ : Site → Point 2 → ℝ, (∀ z, 0 ≤ ψ z) → (∀ z X, ψ z X ≤ M') →
         (∀ z X, ψ z X ≠ 0 → ∀ k, |(2:ℝ)^j*X k-z k| ≤ R) →
         ∑ z ∈ box (L*2^j), powerTime (freeGraph betaChi_pos.le Λ) (inside Λ (leg ν n a))
           (inside Λ (mark ν n (ψ z))) 1 m ≤ ε := by
-  obtain ⟨ρ,C₁,hρ,hρ',hC₁,h₁⟩ := duration_le hν hF hW hη hη'
+  obtain ⟨ρ,C₁,hρ,hρ',hC₁,h₁⟩ := duration_le_on hν hw hη hη'
   obtain ⟨m,C,hm,hg,hC,hgrain⟩ := grain hν hρ hρ'
   obtain ⟨s,hs⟩ : ∃ s : ℕ, 2*R < 2^s := ⟨2*R,Nat.lt_two_pow_self⟩
   let L₂ := L+R+2^s
@@ -101,6 +101,7 @@ theorem grain_sum (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F
   have hk := hk₀ k (by omega)
   rw [mul_zero,Real.dist_eq,sub_zero] at hk
   filter_upwards [h₁,harm,eventually_ge_atTop (s+k)] with n hn hn' hnk hsel
+  have hselected := hw.selected n hsel
   obtain ⟨l,rfl⟩ : ∃ l, n = l+k := ⟨n-k,by omega⟩
   filter_upwards [pristine_one hν 0 (l+k+J)] with Λ ⟨h0,hf,hp⟩ ψ hψ hψ' hsup
   let G := freeGraph betaChi_pos.le Λ
@@ -219,7 +220,7 @@ theorem grain_sum (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F
       change _ = M*(2*(L:ℝ)+1)^3/_
       field_simp
     have hrow (x : ↥Λ) (hx : x ∈ D') : ∑ a, w a*response G 1 a x ≤ K*Real.sqrt (axial ν (2^(l+k))) := by
-      refine le_trans ?_ (hn' hsel x.val (inbox ((mem_observedSites _ _ _).mp hx)))
+      refine le_trans ?_ (hn' hselected x.val (inbox ((mem_observedSites _ _ _).mp hx)))
       have hsum : Summable fun y => leg ν (l+k) a y*twoPoint ν (y-x.val) :=
         summable_of_ne_finset_zero (s := box (L*2^(l+k))) fun y hy => by rw [leg_zero ha.support hy,zero_mul]
       refine le_trans ?_ (hsum.sum_le_tsum Λ fun y _ => mul_nonneg (leg_nonneg hν ha y) (twoPoint_nonneg hν _))
@@ -280,6 +281,15 @@ theorem grain_sum (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F
       rw [← e]
       ring
     _ ≤ ε := (le_abs_self _).trans hk.le
+
+theorem grain_sum (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
+    (hW : VanishingFourth ν F) (hη : 0 < η) (hη' : η < 1/8) (ha : Bump a M L) (hM' : 0 ≤ M') (R : ℕ) :
+    ∃ m : ℕ, 2 ≤ m ∧ ∀ ε : ℝ, 0 < ε → ∃ j₀ : ℕ, ∀ j ≥ j₀, ∀ᶠ n in atTop, Selected ν η n → ∀ᶠ Λ in atTop,
+      ∀ ψ : Site → Point 2 → ℝ, (∀ z, 0 ≤ ψ z) → (∀ z X, ψ z X ≤ M') →
+        (∀ z X, ψ z X ≠ 0 → ∀ k, |(2:ℝ)^j*X k-z k| ≤ R) →
+        ∑ z ∈ box (L*2^j), powerTime (freeGraph betaChi_pos.le Λ) (inside Λ (leg ν n a))
+          (inside Λ (mark ν n (ψ z))) 1 m ≤ ε :=
+  grain_sum_on hν (Scope.of_vanishing hν hF hW hη hη') hη hη' ha hM' R
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Chain.Local
 end

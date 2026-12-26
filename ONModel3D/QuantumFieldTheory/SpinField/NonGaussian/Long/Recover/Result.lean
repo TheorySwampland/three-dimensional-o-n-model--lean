@@ -26,21 +26,23 @@ open Bridge.Prediction (observedSites mem_observedSites mem_region)
 variable {y : ↥Λ} {T : Finset ↥Λ} {f : (↥Λ → ℝ) → ℝ≥0∞}
     {w : Stage Λ} {γ C K δ η τ : ℝ} {i d r N L k₀ k J : ℕ} {l : List Segment}
 
-theorem recovery {F : Critical.Spacing → SpinConfiguration 2 → Field 2}
-    (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
-    (hW : VanishingFourth ν F) (hρ : 0 ≤ ρ) (hu : ρ < 3)
+/-- The deficit hypothesis is used at the current radius only. The
+earlier screen supplying the reserve need not belong to the family. -/
+theorem recovery_on {P : ℕ → Prop}
+    (hν : IsFreeBoundaryState betaChi ν) (hq : Profile.Quiet ν P)
+    (hρ : 0 ≤ ρ) (hu : ρ < 3)
     (hB : Prediction.Shrink ν B) (hK : (↑(B*16:ℕ):ℝ)+1 ≤ K)
     (h₀ : 0 < k₀) (hk : 0 < k) (hη : 0 ≤ η) (ht : 0 < τ) (ht' : τ < 1)
     (he : 0 < ε) (L : ℕ) (δ : ℝ) (J : ℕ) :
     ∃ I R : ℕ, ∀ N : ℕ, ∀ l : List Segment,
       Admissible (dyadicLog (boxSum ν)) η k₀ k J N l →
       ∀ᶠ Ω : Finset Site in atTop, ∀ a : ↥Ω, ∀ i : ℕ, ∀ hi : i < l.length,
-        I ≤ i → R ≤ l[i].v →
+        I ≤ i → R ≤ l[i].v → P l[i].v →
           (atIndex a L N K δ τ k₀ k J l i hi).Recovered ν ρ ε := by
   let γ := 1-τ/4
   have hr : 0 ≤ 1-τ/2 := by linarith only [ht']
   have hg : 1-τ/2 < γ := by unfold γ; linarith only [ht]
-  obtain ⟨C,b,hC,hp⟩ := available hν hF hW hρ hu
+  obtain ⟨C,b,hC,hp⟩ := available_on hν hq hρ hu
     (by unfold γ; linarith only [ht] : γ < 1)
   obtain ⟨c,hc,hm⟩ := Local.mean hν
   obtain ⟨I,hI⟩ := eventually_atTop.mp ((eventually_ge_atTop 2).and
@@ -54,8 +56,8 @@ theorem recovery {F : Critical.Spacing → SpinConfiguration 2 → Field 2}
     have hh : (16:ℝ) ≤ ↑(B*16:ℕ) := by exact_mod_cast (show 16 ≤ B*16 by have := hB.1; omega)
     linarith only [hh,hK]
   refine ⟨I,R,fun n s hL => ?_⟩
-  filter_upwards [Local.room L n (B*16), priced hL hη (fun v hv => (hR v hv).1)
-    L K δ τ] with Ω hΩ hP a i hi hi' hv
+  filter_upwards [Local.room L n (B*16), priced_on hL hη (fun v hv => (hR v hv).1)
+    L K δ τ] with Ω hΩ hP a i hi hi' hv hs
   obtain ⟨d,hd,hgap,hM⟩ := reserve hL h₀ hk hr hi hi' a L K δ
   have hj : i-I < s.length := by omega
   have hw := earlier hL (show 8 ≤ K by linarith only [h17]) h₀ hk hr hi hj
@@ -67,9 +69,23 @@ theorem recovery {F : Critical.Spacing → SpinConfiguration 2 → Field 2}
         ((Nat.le_mul_of_pos_left _ (by positivity : 0 < (2:ℕ)^d)).trans hgap)
   have hmean : Mean ν c s[i-I].v := (hR _ hv').2
     ((hL.valid _ (List.getElem_mem hj)).record hη)
-  exact hw.recover hν (hP a i hi hv d hd) h17
+  exact hw.recover hν (hP a i hi hv hs d hd) h17
     (full hν hB rfl hΩ (hL.bounded _ (List.getElem_mem hj)) hK hmean)
     (hh d hd).1 hgap hc hC hM (hh d hd).2.2.le
+
+theorem recovery {F : Critical.Spacing → SpinConfiguration 2 → Field 2}
+    (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
+    (hW : VanishingFourth ν F) (hρ : 0 ≤ ρ) (hu : ρ < 3)
+    (hB : Prediction.Shrink ν B) (hK : (↑(B*16:ℕ):ℝ)+1 ≤ K)
+    (h₀ : 0 < k₀) (hk : 0 < k) (hη : 0 ≤ η) (ht : 0 < τ) (ht' : τ < 1)
+    (he : 0 < ε) (L : ℕ) (δ : ℝ) (J : ℕ) :
+    ∃ I R : ℕ, ∀ N : ℕ, ∀ l : List Segment,
+      Admissible (dyadicLog (boxSum ν)) η k₀ k J N l →
+      ∀ᶠ Ω : Finset Site in atTop, ∀ a : ↥Ω, ∀ i : ℕ, ∀ hi : i < l.length,
+        I ≤ i → R ≤ l[i].v →
+          (atIndex a L N K δ τ k₀ k J l i hi).Recovered ν ρ ε := by
+  simpa only [true_implies] using recovery_on hν
+    (Profile.Quiet.of_vanishing hν hF hW (fun _ => True)) hρ hu hB hK h₀ hk hη ht ht' he L δ J
 
 end Stage
 

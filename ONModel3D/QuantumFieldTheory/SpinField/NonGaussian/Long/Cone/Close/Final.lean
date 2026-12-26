@@ -25,8 +25,7 @@ variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
 
 /-- The readings at arrival states with vanishing relative damage and wide boxes follow one
 potential. -/
-def Followed (ν : ProbabilityMeasure (SpinConfiguration 2)) (η : ℝ) (M : ℕ) (ρ : ℝ) : Prop :=
-  ∃ r : State.Demand, r.Ample ∧ ∀ v : ℕ → ℕ, Limit.Joint ν η atTop v →
+def FollowedAt (ν : ProbabilityMeasure (SpinConfiguration 2)) (M : ℕ) (ρ : ℝ) (r : State.Demand) (v : ℕ → ℕ) : Prop :=
   ∀ 𝒰 : Ultrafilter ℕ, (𝒰 : Filter ℕ) ≤ atTop →
   ∀ S : ℕ → Arrival, (∀ i, (S i).Ready M (v i)) → (∀ i, (S i).Wide r (v i)) →
     (∀ ε : ℝ, 0 < ε → ∀ᶠ i in (𝒰 : Filter ℕ), (S i).Small ν ρ (v i) ε) →
@@ -34,6 +33,14 @@ def Followed (ν : ProbabilityMeasure (SpinConfiguration 2)) (η : ℝ) (M : ℕ
       ∃ h k : Measure Space, Ended ν v 𝒰 S h ∧ Carried ν v 𝒰 S (potential α (green ν v)) k ∧
         Full.Free ν v 𝒰 (potential α (green ν v)) α ∧
         Full.Inner ν v 𝒰 S (potential α (green ν v)) α
+
+def Followed (ν : ProbabilityMeasure (SpinConfiguration 2)) (η : ℝ) (M : ℕ) (ρ : ℝ) : Prop :=
+  ∃ r : State.Demand, r.Ample ∧ ∀ v : ℕ → ℕ, Limit.Joint ν η atTop v →
+    FollowedAt ν M ρ r v
+
+def FollowedOn (ν : ProbabilityMeasure (SpinConfiguration 2)) (η : ℝ) (M : ℕ) (ρ : ℝ) (P : ℕ → Prop) : Prop :=
+  ∃ r : State.Demand, r.Ample ∧ ∀ v : ℕ → ℕ, Limit.Joint ν η atTop v →
+    (∀ᶠ i in atTop, P (v i)) → FollowedAt ν M ρ r v
 
 theorem cone_of_followed (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F)
     (hW : VanishingFourth ν F)

@@ -1,5 +1,6 @@
 module
 
+public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Profile.Scope
 public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Chain.Local.Gaze
 public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Chain.Local.Leg
 
@@ -25,7 +26,7 @@ variable {ι : Type} {U : Ultrafilter ι} {v : ι → ℕ} {ν : ProbabilityMeas
 /-- The critical state with one common scaling limit. -/
 structure World (ν : ProbabilityMeasure (SpinConfiguration 2)) (η : ℝ) (U : Ultrafilter ι) (v : ι → ℕ) : Prop where
   joint : Joint ν η U v
-  normal : ∃ F : Critical.Spacing → SpinConfiguration 2 → SpinField.Field 2, IsNormalized ν F ∧ VanishingFourth ν F
+  scope : ∃ P, Long.Profile.Scope ν η P ∧ ∀ᶠ i in (U : Filter ι), P (v i)
   pos : 0 < η
   small : η < 1/8
   blow : ∀ K : ℝ, ∃ δ : ℝ, 0 < δ ∧ ∀ y : Point 2, y ≠ 0 → ‖y‖ ≤ δ →
@@ -116,11 +117,11 @@ variable (W : World ν η U v)
 include W
 
 theorem good_leg (hb : Leg t b) : Good ν U v (fun _ : Unit => b) armLabel (spots Unit t) := by
-  obtain ⟨F,hF,hW⟩ := W.normal
+  obtain ⟨P₀,hscope,hindex⟩ := W.scope
   obtain ⟨M,L,hB⟩ := hb.bump
   refine Good.intro W.joint.grows (fun Z hZ => hZ.2) fun Z hZ z hz => ?_
   obtain ⟨δ,hδ,hh⟩ := clearance hZ hz
-  refine (fun key => ⟨key.1,key.2.1⟩) (separated_limit W.joint hF hW W.pos W.small hδ (fun _ : Unit => hb.continuous) (fun _ => hB) armLabel hz hZ.2
+  refine (fun key => ⟨key.1,key.2.1⟩) (separated_limit_on W.joint hscope hindex W.pos W.small hδ (fun _ : Unit => hb.continuous) (fun _ => hB) armLabel hz hZ.2
     (hh.mono fun i hi x hx j k hjk => by
       rcases j with j | j <;> rcases k with k | k
       · exact absurd rfl hjk
@@ -129,11 +130,11 @@ theorem good_leg (hb : Leg t b) : Good ν U v (fun _ : Unit => b) armLabel (spot
       · exact absurd rfl hjk))
 
 theorem good_arm (hb : Leg t b) : Good ν U v (fun _ : Unit => b) armLabels (spots (Fin 2) t) := by
-  obtain ⟨F,hF,hW⟩ := W.normal
+  obtain ⟨P₀,hscope,hindex⟩ := W.scope
   obtain ⟨M,L,hB⟩ := hb.bump
   refine Good.intro W.joint.grows (fun Z hZ => hZ.2) fun Z hZ z hz => ?_
   obtain ⟨δ,hδ,hh⟩ := clearance hZ hz
-  refine (fun key => ⟨key.1,key.2.1⟩) (separated_limit W.joint hF hW W.pos W.small hδ (fun _ : Unit => hb.continuous) (fun _ => hB) armLabels hz hZ.2
+  refine (fun key => ⟨key.1,key.2.1⟩) (separated_limit_on W.joint hscope hindex W.pos W.small hδ (fun _ : Unit => hb.continuous) (fun _ => hB) armLabels hz hZ.2
     (hh.mono fun i hi x hx j k hjk => by
       rcases j with j | j <;> rcases k with k | k
       · exact absurd rfl hjk
@@ -142,14 +143,14 @@ theorem good_arm (hb : Leg t b) : Good ν U v (fun _ : Unit => b) armLabels (spo
       · exact hi.2.1 j k fun h => hjk (by rw [h])))
 
 theorem good_legs (ha : Leg t a) (hb : Leg t b) : Good ν U v ![a,b] crossLabel (spots Unit t) := by
-  obtain ⟨F,hF,hW⟩ := W.normal
+  obtain ⟨P₀,hscope,hindex⟩ := W.scope
   obtain ⟨M,L,hB⟩ := ha.bump_pair hb
   refine Good.intro W.joint.grows (fun Z hZ => hZ.2) fun Z hZ z hz => ?_
   have hd : 0 < t-‖Z ()‖ := sub_pos.mpr (hZ.1 ())
   have far {c : Point 2 → ℝ} (hc : Leg t c) (Y : Point 2) (hY : c Y ≠ 0) : t-‖Z ()‖ ≤ dist Y (Z ()) := by
     rw [dist_eq_norm]
     linarith only [hc.clear Y hY,norm_sub_norm_le Y (Z ())]
-  exact (fun key => ⟨key.1,key.2.1⟩) (cross_limit W.joint hF hW W.pos W.small hd ha.continuous hb.continuous
+  exact (fun key => ⟨key.1,key.2.1⟩) (cross_limit_on W.joint hscope hindex W.pos W.small hd ha.continuous hb.continuous
     (hB 0) (hB 1) (hz ()) (far ha) (far hb))
 
 omit W in
@@ -188,7 +189,7 @@ theorem bothLabels_kernel (hν : IsFreeBoundaryState betaChi ν) (R : ℕ) (y : 
   rw [kernel,h₁,h₂]
 
 theorem good_cross (ha : Leg t a) (hb : Leg t b) : Good ν U v ![a,b] crossLabels (spots (Fin 2) t) := by
-  obtain ⟨F,hF,hW⟩ := W.normal
+  obtain ⟨P₀,hscope,hindex⟩ := W.scope
   obtain ⟨M,L,hB⟩ := ha.bump_pair hb
   have hν := W.joint.free
   have hc (k : Fin 2) : Continuous (![a,b] k) := by fin_cases k; exacts [ha.continuous,hb.continuous]
@@ -197,7 +198,7 @@ theorem good_cross (ha : Leg t a) (hb : Leg t b) : Good ν U v ![a,b] crossLabel
   obtain ⟨C,hC,hpair⟩ := pair_bound hν W.pos.le
   refine Good.intro W.joint.grows (fun Z hZ => hZ.2) fun Z hZ z hz => ?_
   obtain ⟨δ,hδ,hh⟩ := clearance hZ hz
-  obtain ⟨c,K,hc₀,hK,hu⟩ := unitary W.joint hF hW W.pos W.small hδ L'
+  obtain ⟨c,K,hc₀,hK,hu⟩ := unitary_on W.joint hscope hindex W.pos W.small hδ L'
   let D := (K^2+K^3)/c
   have hD : 0 < D := by positivity
   have hB' : IntegrableOn (fun Y : Fin 2 → Point 2 => D*(1+major (9*C) (Y 0-Y 1))) (Metric.closedBall 0 ((L:ℝ)+1)) :=
@@ -229,7 +230,7 @@ theorem good_cross (ha : Leg t a) (hb : Leg t b) : Good ν U v ![a,b] crossLabel
   linarith only [h₃]
 
 theorem good_both (ha : Leg t a) (hb : Leg t b) : Good ν U v ![a,b] bothLabels (spots (Fin 3) t) := by
-  obtain ⟨F,hF,hW⟩ := W.normal
+  obtain ⟨P₀,hscope,hindex⟩ := W.scope
   obtain ⟨M,L,hB⟩ := ha.bump_pair hb
   have hν := W.joint.free
   have hc (k : Fin 2) : Continuous (![a,b] k) := by fin_cases k; exacts [ha.continuous,hb.continuous]
@@ -237,7 +238,7 @@ theorem good_both (ha : Leg t a) (hb : Leg t b) : Good ν U v ![a,b] bothLabels 
   let L' := max L T
   refine Good.intro W.joint.grows (fun Z hZ => hZ.2) fun Z hZ z hz => ?_
   obtain ⟨δ,hδ,hh⟩ := clearance hZ hz
-  obtain ⟨c,K,hc₀,hK,hu⟩ := unitary W.joint hF hW W.pos W.small hδ L'
+  obtain ⟨c,K,hc₀,hK,hu⟩ := unitary_on W.joint hscope hindex W.pos W.small hδ L'
   refine (fun key => ⟨key.1,key.2.1⟩) (bounded_limit W.joint hc hB bothLabels hz hZ.2
     (K := 4*K^3*(2*K+1)/c^2) (by positivity) ?_)
   filter_upwards [hh,hu] with i ⟨h₁,h₂,h₃⟩ hU y hy

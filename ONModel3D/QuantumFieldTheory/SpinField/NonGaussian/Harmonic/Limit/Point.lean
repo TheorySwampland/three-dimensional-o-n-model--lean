@@ -37,12 +37,12 @@ structure Joint (ν : ProbabilityMeasure (SpinConfiguration 2)) (η : ℝ)
 theorem bounded (h : Sequence ν η f v) (q : ι → Label) (hi : Function.Injective X)
     (hx : Lift f v x X) :
     ∃ M : ℝ, ∀ᶠ a in f, Spatial.read ν v q x a ∈ Set.Icc 0 M := by
-  obtain ⟨C,hC,hc⟩ := h.regular
+  obtain ⟨C,hC,P,hP,hc⟩ := h.regular
   obtain ⟨t,ht,ht',hg⟩ := ((show ∀ᶠ t in 𝓝[>] (0:ℝ), 0 < t from self_mem_nhdsWithin).and
     (((eventually_lt_nhds zero_lt_one).and (clear_small hi)).filter_mono nhdsWithin_le_nhds)).exists
   let A := C * (((Fintype.card ι:ℝ)+1)/t)^(Long.Profile.gain η)
   refine ⟨scale q (Real.sqrt A) A,?_⟩
-  filter_upwards [h.selected,h.grows.eventually (hc.separated (ι := ι) ht ht'.le),hx.gap hg]
+  filter_upwards [hP,h.grows.eventually (hc.separated (ι := ι) ht ht'.le),hx.gap hg]
     with a hs hu he
   exact ⟨kernel_nonneg h.free ..,hu hs _ he q⟩
 
@@ -58,7 +58,8 @@ theorem compact {U : Ultrafilter α} (h : Sequence ν η U v) :
   exact tendsto_nhds_limUnder (show ∃ u, Tendsto F U (𝓝 u) from ⟨u,hu⟩)
 
 theorem along (hs : Sequence ν η f v) (hh : Tendsto h g f) : Sequence ν η g (v ∘ h) :=
-  ⟨hs.free,hs.grows.comp hh,hh.eventually hs.selected,hs.regular⟩
+  ⟨hs.free,hs.grows.comp hh,hh.eventually hs.selected,
+    hs.regular.imp fun _ hc => ⟨hc.1,hc.2.comp hh⟩⟩
 
 theorem Joint.moving (hu : Joint ν η f v) (hh : Tendsto h g f) (q : ι → Label)
     (hi : Function.Injective X) {z : β → ι → Site} (hz : Lift g (v ∘ h) z X) :

@@ -202,11 +202,11 @@ theorem ring_bounded (hj : Limit.Joint ν η atTop v) (h𝒰 : (𝒰:Filter ℕ)
     (hsep : ∀ x y, φ x ≠ 0 → ψ y ≠ 0 → δ ≤ ‖x-y‖) : ∃ C : ℝ, ∀ᶠ i in (𝒰:Filter ℕ),
       ringOf (media hj.free v (fun i => full (T i)) (fun i => full_nonneg (T i)) i) φ ψ ≤ ENNReal.ofReal C := by
   have hν := hj.free
-  obtain ⟨F,hF,hW⟩ := W.normal
-  obtain ⟨C,hC,hc⟩ := Harmonic.Scale.control hν hF hW W.pos W.small
+  obtain ⟨P₀,hscope,hindex⟩ := W.scope
+  obtain ⟨C,hC,hc⟩ := hscope.control hν W.small
   let t := min (δ/2) 1
   have ht : 0 < t := lt_min (half_pos hδ) one_pos
-  obtain ⟨K,hK,hk⟩ := Bridge.Chain.Lattice.separated_le hν hc hC ht (min_le_right _ _) (Fin 2)
+  obtain ⟨K,hK,hk⟩ := Bridge.Chain.Lattice.separated_le_on hν hc hC ht (min_le_right _ _) (Fin 2)
   have r₁ := riemann_box hj h𝒰 hT hφ
   have r₂ := riemann_box hj h𝒰 hT hψ
   let A := |∫ x, φ x|+1
@@ -214,7 +214,7 @@ theorem ring_bounded (hj : Limit.Joint ν η atTop v) (h𝒰 : (𝒰:Filter ℕ)
   have hA : 0 < A := by positivity
   have hB : 0 < B := by positivity
   refine ⟨K*(A*B),?_⟩
-  filter_upwards [h𝒰 (hj.grows.eventually hk),h𝒰 hj.selected,r₁.eventually (gt_mem_nhds (lt_of_le_of_lt (le_abs_self _) (lt_add_one _))),
+  filter_upwards [h𝒰 (hj.grows.eventually hk),hindex,r₁.eventually (gt_mem_nhds (lt_of_le_of_lt (le_abs_self _) (lt_add_one _))),
     r₂.eventually (gt_mem_nhds (lt_of_le_of_lt (le_abs_self _) (lt_add_one _)))] with i i₁ i₂ i₃ i₄
   have hv : (0:ℝ) < (2:ℝ)^(v i) := by positivity
   have hV : (0:ℝ) < ((2:ℝ)^(v i))^3 := by positivity

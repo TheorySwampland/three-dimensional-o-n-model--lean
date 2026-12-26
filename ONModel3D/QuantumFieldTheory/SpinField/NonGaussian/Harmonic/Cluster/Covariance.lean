@@ -28,12 +28,12 @@ def Priced (ν : ProbabilityMeasure (SpinConfiguration 2)) (R : ℕ)
 theorem priced (h : Limit.Joint ν η f v) (ht : 0 < t) (ht' : t ≤ 1)
     (q : Fin k → Label) (b : Fin k → Fin 2) :
     ∃ B : ℝ, 0 < B ∧ ∀ᶠ a in f, Priced ν (2^(v a)) q b (t*(2:ℝ)^v a) B := by
-  obtain ⟨C,hC,hc⟩ := h.regular
+  obtain ⟨C,hC,S,hS,hc⟩ := h.regular
   let D := C * (((Fintype.card (Fin (k+k)):ℝ)+1)/t)^Long.Profile.gain η
   have hp : 0 < D := by unfold D; positivity
   refine ⟨scale (Fin.append q q) (Real.sqrt D) D,
     Finset.prod_pos fun _ _ => Label.unit_pos _ (by positivity) hp,?_⟩
-  filter_upwards [h.grows.eventually (hc.separated (ι := Fin (k+k)) ht ht'),h.selected]
+  filter_upwards [h.grows.eventually (hc.separated (ι := Fin (k+k)) ht ht'),hS]
     with a ha hs r hr
   exact cap h.free hr (ha hs) q b
 

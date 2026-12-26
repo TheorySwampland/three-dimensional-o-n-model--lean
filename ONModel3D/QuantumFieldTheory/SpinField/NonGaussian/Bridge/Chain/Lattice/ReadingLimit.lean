@@ -11,7 +11,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Cha
 open MeasureTheory Filter Set QFTInfra.Foundation Threshold
 open StatisticalMechanics.PhaseDiagram.XY
 open Harmonic (Label value kernel norm_pos)
-open Harmonic.Scale (Control Gap)
+open Harmonic.Scale (Control Restricted Gap)
 open Harmonic.Spatial (point point_dist)
 open Long.Profile (Selected)
 open scoped Topology
@@ -76,13 +76,14 @@ theorem reading_limit (hν : IsFreeBoundaryState betaChi ν) (hp : ∀ k, Bump (
   rw [hr]
   exact h₁.le
 
-/-- A smeared word is bounded when every admissible configuration is separated. -/
-theorem smear_bound (hν : IsFreeBoundaryState betaChi ν) (hc : Control ν η C) (hC : 0 < C)
+/-- The separated word bound survives smearing on the same family of radii. -/
+theorem smear_bound_on {P : ℕ → Prop} (hν : IsFreeBoundaryState betaChi ν)
+    (hc : Restricted ν η C P) (hC : 0 < C)
     (ht : 0 < t) (ht' : t ≤ 1) (hp : ∀ k, Bump (p k) M L) (hM : 0 ≤ M) (q : κ ⊕ l → Label) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ n in atTop, Selected ν η n → ∀ z : l → Site,
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ n in atTop, P n → ∀ z : l → Site,
       (∀ x : κ → Site, (∀ k, p k (point n (x k)) ≠ 0) → Gap (Sum.elim x z) (t*(2:ℝ)^n)) →
         smear ν n p q z ≤ K := by
-  obtain ⟨K,hK,h⟩ := separated_le hν hc hC ht ht' (κ ⊕ l)
+  obtain ⟨K,hK,h⟩ := separated_le_on hν hc hC ht ht' (κ ⊕ l)
   refine ⟨(M^Fintype.card κ*K)*((2*(L:ℝ)+1)^3)^Fintype.card κ,by positivity,?_⟩
   filter_upwards [h] with n hn hs z hz
   have hN := norm_pos hν (2^n) q
@@ -108,6 +109,14 @@ theorem smear_bound (hν : IsFreeBoundaryState betaChi ν) (hc : Control ν η C
     (by positivity)).trans_eq ?_
   rw [inv_pow]
   field_simp
+
+/-- A smeared word is bounded when every admissible configuration is separated. -/
+theorem smear_bound (hν : IsFreeBoundaryState betaChi ν) (hc : Control ν η C) (hC : 0 < C)
+    (ht : 0 < t) (ht' : t ≤ 1) (hp : ∀ k, Bump (p k) M L) (hM : 0 ≤ M) (q : κ ⊕ l → Label) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ n in atTop, Selected ν η n → ∀ z : l → Site,
+      (∀ x : κ → Site, (∀ k, p k (point n (x k)) ≠ 0) → Gap (Sum.elim x z) (t*(2:ℝ)^n)) →
+        smear ν n p q z ≤ K :=
+  smear_bound_on (P := Selected ν η) hν hc hC ht ht' hp hM q
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Chain.Lattice
 end

@@ -88,12 +88,12 @@ include W
 theorem time_bound {c : Point 2 → ℝ} (hc : ∃ (M : ℝ) (L : ℕ), Bump c M L) (hφ : ∃ (M : ℝ) (L : ℕ), Bump φ M L) (m : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ i in U, ∀ᶠ Λ in atTop,
       powerTime (freeGraph betaChi_pos.le Λ) (inside Λ (leg ν (v i) c)) (inside Λ (mark ν (v i) φ)) 1 m ≤ C := by
-  obtain ⟨F,hF,hW⟩ := W.normal
+  obtain ⟨P₀,hscope,hindex⟩ := W.scope
   obtain ⟨M,L,hB⟩ := hc
   obtain ⟨M',L',hB'⟩ := hφ
-  obtain ⟨C,hC,h⟩ := mark_time W.joint.free hF hW W.pos W.small (hB.enlarge le_rfl (le_max_left L L'))
+  obtain ⟨C,hC,h⟩ := mark_time_on W.joint.free hscope W.pos W.small (hB.enlarge le_rfl (le_max_left L L'))
     (hB'.enlarge le_rfl (le_max_right L L')) m
-  exact ⟨C,hC,((W.joint.grows.eventually h).and W.joint.selected).mono fun i hi => hi.1 hi.2⟩
+  exact ⟨C,hC,((W.joint.grows.eventually h).and hindex).mono fun i hi => hi.1 hi.2⟩
 
 /-- The mass of a crossed mark is finite for overlapping windows. -/
 theorem cross_finite (hπ : Spread r π) (hφ : Spread r φ) (hb : Leg t b) (hr : r < t) :

@@ -53,7 +53,8 @@ theorem extract {v : ℕ → ℕ} (h : Sequence ν η atTop v) :
   let U := Ultrafilter.of (atTop : Filter ℕ)
   have hU : (U:Filter ℕ) ≤ atTop := Ultrafilter.of_le _
   have u : Joint ν η U v := compact
-    ⟨h.free,h.grows.mono_left hU,h.selected.filter_mono hU,h.regular⟩
+    ⟨h.free,h.grows.mono_left hU,h.selected.filter_mono hU,
+      h.regular.imp fun _ hc => ⟨hc.1,hc.2.comp (tendsto_id.mono_left hU)⟩⟩
   obtain ⟨k,hk,ht⟩ := u.subseq hU
   refine ⟨k,hk,along h hk.tendsto_atTop,?_⟩
   intro I _ q X hx

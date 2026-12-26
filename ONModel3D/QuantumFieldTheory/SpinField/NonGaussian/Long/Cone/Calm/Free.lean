@@ -24,7 +24,7 @@ open _root_.QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Con
 open scoped ENNReal Topology
 
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {F : Critical.Spacing → SpinConfiguration 2 → Field 2}
-  {η : ℝ}
+  {η : ℝ} {P : ℕ → Prop}
 
 /-- Every large box around the origin has a vertex outside a given region with a positive row to the panel. -/
 theorem eventually_active (M v : ℕ) : ∀ᶠ Λ : Finset Site in atTop, ∃ a : ↥Λ, (crate Λ a).Ready M v := by
@@ -44,20 +44,21 @@ theorem eventually_active (M v : ℕ) : ∀ᶠ Λ : Finset Site in atTop, ∃ a 
   exact Finset.single_le_sum (f := fun b => response (crate Λ ⟨x,hxΛ⟩).graph (crate Λ ⟨x,hxΛ⟩).q (crate Λ ⟨x,hxΛ⟩).a b)
     (fun b _ => response_nonneg ..) hp
 
-/-- The marked time between local windows is calm in every large free box. -/
-theorem still_free (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F) (hW : VanishingFourth ν F)
-    (hη : 0 < η) : ∃ r : Demand, r.Ample ∧ ∀ v : ℕ → ℕ, Limit.Joint ν η atTop v →
-      ∀ 𝒰 : Ultrafilter ℕ, (𝒰 : Filter ℕ) ≤ atTop → Still hν v 𝒰 r := by
+private theorem still_free_of_record (hν : IsFreeBoundaryState betaChi ν)
+    (hr : Recorded ν P) (hq : Long.Profile.Quiet ν P) :
+    ∃ r : Demand, r.Ample ∧ ∀ v : ℕ → ℕ, Limit.Joint ν η atTop v →
+      (∀ᶠ i in atTop, P (v i)) → ∀ 𝒰 : Ultrafilter ℕ, (𝒰 : Filter ℕ) ≤ atTop →
+        Still hν v 𝒰 r := by
   classical
   obtain ⟨B,hB⟩ := Bridge.Prediction.shrink hν
   let M := max 16 (B*16)
   have hM : 16 ≤ M := le_max_left _ _
   have hBM : B*16 ≤ M := le_max_right _ _
-  obtain ⟨p,A,hp,hp',hA,hrec⟩ := exists_record (η := η) hν hF hW hη.le
-  obtain ⟨s,hs,hsmall⟩ := exists_demand hν hF hW
+  obtain ⟨p,A,hp,hp',hA,hrec⟩ := hr
+  obtain ⟨s,hs,hsmall⟩ := exists_demand_on hν hq
   let E (k : ℕ) : Demand := fun v _ Λ => (∃ a : ↥Λ, (crate Λ a).Ready M (v+k)) ∧ s (v+k) 0 Λ
   obtain ⟨r,hr,hall⟩ := Demand.collect E
-  refine ⟨r,hr,fun v hj 𝒰 hu Λ o hΛ ρ κ f hκ hf => ?_⟩
+  refine ⟨r,hr,fun v hj hv 𝒰 hu Λ o hΛ ρ κ f hκ hf => ?_⟩
   obtain ⟨k,hk⟩ := pow_unbounded_of_one_lt (ρ/16) (one_lt_two (α := ℝ))
   have hρ : ρ/2^k < 16 := by
     rw [div_lt_iff₀ (by norm_num)] at hk
@@ -80,12 +81,27 @@ theorem still_free (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν 
   refine calm_shift (S := S) hν k (fun i => full_nonneg _) a hκ ?_
   refine calm_full (p := p) (A := A') (S := fun i => seat (S i) (a i)) hν hp hp' hM hρ hA' (fun i => full_nonneg _) (fun _ => rfl) hgrow ?_ ?_
     (shrink_window hκ k) (shrink_window hf k)
-  · filter_upwards [hE,hu (hj.grows.eventually hrec),hu hj.selected,hu hlow] with i h₁ h₂ h₃ h₄
+  · filter_upwards [hE,hu (hj.grows.eventually hrec),hu hv,hu hlow] with i h₁ h₂ h₃ h₄
     obtain ⟨g₁,g₂⟩ := h₂ h₃
     exact ⟨h₁.1,(h₁.1.intact.frame hB hν hBM).2,record_shift hν hp hc hc' g₁ h₄.1 h₄.2,by omega⟩
   · intro ε hε
-    filter_upwards [hE,hgrow.eventually (hsmall ε hε)] with i h₁ h₂ D hD
-    exact h₂ (seat (S i) (a i)) h₁.2 D hD
+    filter_upwards [hE,hu (hj.grows.eventually (hsmall k ε hε)),hu hv] with i h₁ h₂ h₃ D hD
+    exact h₂ h₃ (seat (S i) (a i)) h₁.2 D hD
+
+/-- The marked time is calm along any joint sequence of the specified scales. -/
+theorem still_free_on (hν : IsFreeBoundaryState betaChi ν) (hw : Long.Profile.Scope ν η P)
+    (hη : 0 < η) : ∃ r : Demand, r.Ample ∧ ∀ v : ℕ → ℕ, Limit.Joint ν η atTop v →
+      (∀ᶠ i in atTop, P (v i)) → ∀ 𝒰 : Ultrafilter ℕ, (𝒰 : Filter ℕ) ≤ atTop →
+        Still hν v 𝒰 r :=
+  still_free_of_record hν (exists_record_on hν hw hη.le) hw.quiet
+
+/-- The marked time between local windows is calm in every large free box. -/
+theorem still_free (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized ν F) (hW : VanishingFourth ν F)
+    (hη : 0 < η) : ∃ r : Demand, r.Ample ∧ ∀ v : ℕ → ℕ, Limit.Joint ν η atTop v →
+      ∀ 𝒰 : Ultrafilter ℕ, (𝒰 : Filter ℕ) ≤ atTop → Still hν v 𝒰 r := by
+  obtain ⟨r,hr,hs⟩ := still_free_of_record (η := η) (P := Long.Profile.Selected ν η) hν
+    (exists_record hν hF hW hη.le) (Long.Profile.Quiet.of_vanishing hν hF hW _)
+  exact ⟨r,hr,fun v hj => hs v hj hj.selected⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Long.Cone.Calm
 end
