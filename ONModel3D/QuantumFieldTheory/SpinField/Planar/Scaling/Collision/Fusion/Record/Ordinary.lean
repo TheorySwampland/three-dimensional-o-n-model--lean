@@ -18,10 +18,10 @@ open Harmonic.Magnetic (mesh vanishing)
 open ConstructiveQFT.Model.Ising3D.ScalingLimit (latticePoint)
 open scoped Topology
 
-variable {ν : State} {z : UnitFn}
+variable {ν : State} {z : UnitFn} {Δ : ℝ}
 
 /-- The axial pair at distance one in physical space. -/
-theorem axial_limit (hg : GridLimit ν z (powerKernel (3 / 4))) :
+theorem axial_limit_at (hg : GridLimit ν z (powerKernel Δ)) :
     Tendsto (fun n : ℕ => (z (mesh n)).val ^ 2 * axial ν (2 ^ n)) atTop (𝓝 1) := by
   let x : Point 2 := Pi.single 0 1
   let u (n : ℕ) : Site := Pi.single 0 ((2 ^ n : ℕ) : ℤ)
@@ -43,22 +43,22 @@ theorem axial_limit (hg : GridLimit ν z (powerKernel (3 / 4))) :
   have h := hg x 0 hx mesh (vanishing tendsto_id) u (fun _ => 0)
     (tendsto_const_nhds.congr fun n => (hu n).symm)
     (tendsto_const_nhds.congr fun n => (hz n).symm)
-  have he : powerKernel (3 / 4) x 0 = 1 := by
+  have he : powerKernel Δ x 0 = 1 := by
     norm_num [powerKernel, Critical.Interaction.radius, x, Fin.sum_univ_three, Pi.single_apply]
   simpa only [he, sub_zero, axial, u] using h
 
-private noncomputable def unitLog (z : UnitFn) (n : ℕ) : ℝ :=
+@[expose] noncomputable def unitLog (z : UnitFn) (n : ℕ) : ℝ :=
   Real.logb 2 ((z (mesh n)).val ^ 2)
 
-private theorem unit_increment (h : Regular ν z (3 / 4)) :
-    Tendsto (fun n => unitLog z (n + 1) - unitLog z n) atTop (𝓝 (3 / 2)) := by
+theorem unit_increment_at (h : Regular ν z Δ) :
+    Tendsto (fun n => unitLog z (n + 1) - unitLog z n) atTop (𝓝 (2 * Δ)) := by
   have hm : Tendsto mesh atTop atBot := Ratio.tendsto_atBot_of_vanishing (vanishing tendsto_id)
   have he (n : ℕ) : Dilation.mesh ⟨1 / 2, by norm_num⟩ (mesh n) = mesh (n + 1) := by
     apply Subtype.ext
     change 1 / 2 * ((2 : ℝ) ^ n)⁻¹ = ((2 : ℝ) ^ (n + 1))⁻¹
     rw [one_div, pow_succ, mul_inv_rev]
   have hu : Tendsto (fun n => (z (mesh (n + 1))).val / (z (mesh n)).val)
-      atTop (𝓝 ((1 / 2 : ℝ) ^ (-(3 / 4 : ℝ)))) :=
+      atTop (𝓝 ((1 / 2 : ℝ) ^ (-Δ))) :=
     ((h.ratio ⟨1 / 2, by norm_num⟩).comp hm).congr fun n =>
       congrArg (fun a => (z a).val / (z (mesh n)).val) (he n)
   have ht := (hu.pow 2).logb (b := 2) (by positivity)
@@ -72,14 +72,14 @@ private theorem unit_increment (h : Regular ν z (3 / 4)) :
 
 /-- The axial bound and the comparison in the opposite direction
 place the unit-adjusted density in a fixed interval of positive numbers. -/
-theorem density_bounds (h : Regular ν z (3 / 4)) (hg : GridLimit ν z (powerKernel (3 / 4))) :
+theorem density_bounds_at (h : Regular ν z Δ) (hg : GridLimit ν z (powerKernel Δ)) :
     ∃ L U : ℝ, 0 < L ∧ 0 < U ∧ ∀ᶠ n : ℕ in atTop,
       L ≤ (z (mesh n)).val ^ 2 * A ν (2 ^ n) ∧ (z (mesh n)).val ^ 2 * A ν (2 ^ n) ≤ U := by
   obtain ⟨U, hU, hu⟩ := h.bound
   have hm : Tendsto mesh atTop atBot := Ratio.tendsto_atBot_of_vanishing (vanishing tendsto_id)
   have hc := Critical.pointDecayConstant_pos
   refine ⟨(1 / 2) / Critical.pointDecayConstant, U, by positivity, hU, ?_⟩
-  filter_upwards [hm.eventually hu, (axial_limit hg).eventually_const_lt
+  filter_upwards [hm.eventually hu, (axial_limit_at hg).eventually_const_lt
     (by norm_num : (1 : ℝ) / 2 < 1)] with n hn hax
   rw [Harmonic.Magnetic.radius] at hn
   refine ⟨(div_le_iff₀' hc).mpr ?_, hn⟩
@@ -88,10 +88,10 @@ theorem density_bounds (h : Regular ν z (3 / 4)) (hg : GridLimit ν z (powerKer
   rw [mul_left_comm]
   exact hax.le.trans (mul_le_mul_of_nonneg_left hb (sq_nonneg _))
 
-private theorem log_comparison (h : Regular ν z (3 / 4)) (hg : GridLimit ν z (powerKernel (3 / 4))) :
+theorem log_comparison_at (h : Regular ν z Δ) (hg : GridLimit ν z (powerKernel Δ)) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ,
       |unitLog z n + (dyadicLog (boxSum ν) n - 3 * n)| ≤ C := by
-  obtain ⟨L, U, hL, _, hb⟩ := density_bounds h hg
+  obtain ⟨L, U, hL, _, hb⟩ := density_bounds_at h hg
   obtain ⟨m, hm⟩ := eventually_atTop.mp hb
   let f (n : ℕ) := |unitLog z n + (dyadicLog (boxSum ν) n - 3 * n)|
   obtain ⟨k, _, hk⟩ := (Finset.Iic m).exists_max_image f ⟨m, Finset.mem_Iic.mpr le_rfl⟩
@@ -112,11 +112,11 @@ private theorem log_comparison (h : Regular ν z (3 / 4)) (hg : GridLimit ν z (
   apply le_trans _ (le_max_right _ _)
   exact abs_le.mpr ⟨(neg_le.mpr (le_max_left _ _)).trans hl, hr.trans (le_max_right _ _)⟩
 
-private theorem unit_bounds (h : Regular ν z (3 / 4)) {ε : ℝ} (hε : 0 < ε) :
+private theorem unit_bounds_at (h : Regular ν z Δ) {ε : ℝ} (hε : 0 < ε) :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ i j : ℕ, i ≤ j →
-      |unitLog z j - unitLog z i - 3 / 2 * ((j : ℝ) - i)| ≤ D + ε * ((j : ℝ) - i) := by
-  obtain ⟨m, hm⟩ := eventually_atTop.mp (Metric.tendsto_nhds.mp (unit_increment h) ε hε)
-  let f (n : ℕ) := |unitLog z n - 3 / 2 * n|
+      |unitLog z j - unitLog z i - 2 * Δ * ((j : ℝ) - i)| ≤ D + ε * ((j : ℝ) - i) := by
+  obtain ⟨m, hm⟩ := eventually_atTop.mp (Metric.tendsto_nhds.mp (unit_increment_at h) ε hε)
+  let f (n : ℕ) := |unitLog z n - 2 * Δ * n|
   obtain ⟨k, _, hk⟩ := (Finset.Iic m).exists_max_image f ⟨m, Finset.mem_Iic.mpr le_rfl⟩
   have hfk : 0 ≤ f k := abs_nonneg _
   refine ⟨2 * f k, by positivity, fun i j hij => ?_⟩
@@ -138,14 +138,14 @@ private theorem unit_bounds (h : Regular ν z (3 / 4)) {ε : ℝ} (hε : 0 < ε)
         by linarith only [(abs_le.mp ih).2, (abs_lt.mp hh).2]⟩
 
 /-- On every pair of dyadic scales the ordinary mass varies with exponent
-three halves, allowing an arbitrarily small loss and a uniform constant. -/
-theorem ordinary_bounds (h : Regular ν z (3 / 4)) (hg : GridLimit ν z (powerKernel (3 / 4)))
+`3 - 2 * Δ`, allowing an arbitrarily small loss and a uniform constant. -/
+theorem ordinary_bounds_at (h : Regular ν z Δ) (hg : GridLimit ν z (powerKernel Δ))
     {ε : ℝ} (hε : 0 < ε) :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ i j : ℕ, i ≤ j →
-      |dyadicLog (boxSum ν) j - dyadicLog (boxSum ν) i - 3 / 2 * ((j : ℝ) - i)| ≤
+      |dyadicLog (boxSum ν) j - dyadicLog (boxSum ν) i - (3 - 2 * Δ) * ((j : ℝ) - i)| ≤
         D + ε * ((j : ℝ) - i) := by
-  obtain ⟨C, hC, hc⟩ := log_comparison h hg
-  obtain ⟨D, hD, hd⟩ := unit_bounds h hε
+  obtain ⟨C, hC, hc⟩ := log_comparison_at h hg
+  obtain ⟨D, hD, hd⟩ := unit_bounds_at h hε
   refine ⟨D + 2 * C, by positivity, fun i j hij => ?_⟩
   have hi := abs_le.mp (hc i)
   have hj := abs_le.mp (hc j)
@@ -153,10 +153,10 @@ theorem ordinary_bounds (h : Regular ν z (3 / 4)) (hg : GridLimit ν z (powerKe
   exact abs_le.mpr ⟨by linarith only [hi.2, hj.1, hu.2], by linarith only [hi.1, hj.2, hu.1]⟩
 
 /-- The ordinary dyadic mass has the critical logarithmic exponent. -/
-theorem ordinary_slope (h : Regular ν z (3 / 4)) (hg : GridLimit ν z (powerKernel (3 / 4))) :
-    Tendsto (fun n : ℕ => dyadicLog (boxSum ν) n / (n : ℝ)) atTop (𝓝 (3 / 2)) := by
+theorem ordinary_slope_at (h : Regular ν z Δ) (hg : GridLimit ν z (powerKernel Δ)) :
+    Tendsto (fun n : ℕ => dyadicLog (boxSum ν) n / (n : ℝ)) atTop (𝓝 (3 - 2 * Δ)) := by
   refine Metric.tendsto_nhds.mpr fun ε hε => ?_
-  obtain ⟨D, _, hd⟩ := ordinary_bounds h hg (half_pos hε)
+  obtain ⟨D, _, hd⟩ := ordinary_bounds_at h hg (half_pos hε)
   have ht := tendsto_const_div_atTop_nhds_zero_nat (D + |dyadicLog (boxSum ν) 0|)
   filter_upwards [ht.eventually_lt_const (half_pos hε), eventually_gt_atTop 0] with n hn hn'
   have hp : 0 < (n : ℝ) := Nat.cast_pos.mpr hn'
@@ -166,5 +166,39 @@ theorem ordinary_slope (h : Regular ν z (3 / 4)) (hg : GridLimit ν z (powerKer
   rw [div_lt_iff₀ hp] at hn
   exact ⟨by linarith only [hn, (abs_le.mp he).1, neg_le_abs (dyadicLog (boxSum ν) 0)],
     by linarith only [hn, (abs_le.mp he).2, le_abs_self (dyadicLog (boxSum ν) 0)]⟩
+
+theorem axial_limit (hg : GridLimit ν z (powerKernel (3 / 4))) :
+    Tendsto (fun n : ℕ => (z (mesh n)).val ^ 2 * axial ν (2 ^ n)) atTop (𝓝 1) :=
+  axial_limit_at hg
+
+private theorem unit_increment (h : Regular ν z (3 / 4)) :
+    Tendsto (fun n => unitLog z (n + 1) - unitLog z n) atTop (𝓝 (3 / 2)) := by
+  simpa only [show 2 * (3 / 4 : ℝ) = 3 / 2 by norm_num] using unit_increment_at h
+
+theorem density_bounds (h : Regular ν z (3 / 4)) (hg : GridLimit ν z (powerKernel (3 / 4))) :
+    ∃ L U : ℝ, 0 < L ∧ 0 < U ∧ ∀ᶠ n : ℕ in atTop,
+      L ≤ (z (mesh n)).val ^ 2 * A ν (2 ^ n) ∧ (z (mesh n)).val ^ 2 * A ν (2 ^ n) ≤ U :=
+  density_bounds_at h hg
+
+private theorem log_comparison (h : Regular ν z (3 / 4)) (hg : GridLimit ν z (powerKernel (3 / 4))) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ,
+      |unitLog z n + (dyadicLog (boxSum ν) n - 3 * n)| ≤ C :=
+  log_comparison_at h hg
+
+private theorem unit_bounds (h : Regular ν z (3 / 4)) {ε : ℝ} (hε : 0 < ε) :
+    ∃ D : ℝ, 0 ≤ D ∧ ∀ i j : ℕ, i ≤ j →
+      |unitLog z j - unitLog z i - 3 / 2 * ((j : ℝ) - i)| ≤ D + ε * ((j : ℝ) - i) := by
+  simpa only [show 2 * (3 / 4 : ℝ) = 3 / 2 by norm_num] using unit_bounds_at h hε
+
+theorem ordinary_bounds (h : Regular ν z (3 / 4)) (hg : GridLimit ν z (powerKernel (3 / 4)))
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ D : ℝ, 0 ≤ D ∧ ∀ i j : ℕ, i ≤ j →
+      |dyadicLog (boxSum ν) j - dyadicLog (boxSum ν) i - 3 / 2 * ((j : ℝ) - i)| ≤
+        D + ε * ((j : ℝ) - i) := by
+  simpa only [show 3 - 2 * (3 / 4 : ℝ) = 3 / 2 by norm_num] using ordinary_bounds_at h hg hε
+
+theorem ordinary_slope (h : Regular ν z (3 / 4)) (hg : GridLimit ν z (powerKernel (3 / 4))) :
+    Tendsto (fun n : ℕ => dyadicLog (boxSum ν) n / (n : ℝ)) atTop (𝓝 (3 / 2)) := by
+  simpa only [show 3 - 2 * (3 / 4 : ℝ) = 3 / 2 by norm_num] using ordinary_slope_at h hg
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Fusion

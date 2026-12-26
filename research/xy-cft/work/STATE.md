@@ -1,6 +1,6 @@
 # XY 全格距判据
 
-前三批五项已通过题面端原生验收。第四批 [二荷振幅和平方泡图](#第四批交付) 两项已完成本仓原生核验。下一项按原序接第五批二荷指数。
+前四批七项已通过题面端原生验收。当前处理[第五批二荷指数](#第五批二荷指数)。
 
 ## 固定版本
 
@@ -352,3 +352,15 @@
 [Output.decay_at](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Output/Decay.lean) 在同一双窗上作两符号试验。固定内向容量和整组远腿的比较常数，再取剂量与远端半径。近对由盒界和四分尺度的收缩估计控制，分离三点在截断后计价。逼近误差只须小于剂量平方。[SelectedAt.zero_two](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Output.lean) 将平均趋零与统一正下界合并，排除二及以上的最高荷。[Growth.power](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Growth/Power.lean) 因此与反设所选同一复返样本上的二荷正性矛盾。
 
 原生 Lean 严格构建通过。逐条按冻结题面完整类型作独立调用，原生声明核验确认两条均无未注册证明洞，只依赖 `propext`、`Classical.choice`、`Quot.sound`。含私有导入的 5682 项工程闭包齐全，其中 112 项为本批 Growth 模块，无 `Challenge`。前三批五个旧声明也已分别按各自的原型与三公理复核。未运行 Comparator。
+
+题面端已按原型验收两项，记录见 `17030d8`。第一条在当前题面仓的指纹为 `a48be61ed0cf3593`，差异来自 `phase`、`axis` 共享的 `NeZero` 辅助证明。题面端用内核确认了定义相等，两份指纹均保留。
+
+## 第五批二荷指数
+
+题面冻结在 [f7f5209a](https://github.com/ACACIA0047/constructive-qft-comparator/blob/f7f5209a29900641709cecced7c4045ea35e466d/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Challenge.lean) 的 `Planar.IntegerCharge.Exponent.charge_two_exponent`，指纹 `f8dcf6d2b0ab1a4b`。依[二荷指数与独立宽度](../input/README.md#二荷指数与独立宽度)取 `3b907965` 及实际引用。[Definition](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Definition.lean) 仅衔接前三份已有定义。[Magnetic](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Magnetic.lean) 一次选定复二点系数为一的全弱极限，沿用第二批的严格维数范围。
+
+* [Floor.Result](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Floor/Result.lean) 已证，对每个 $\varepsilon>0$ 有无穷多个 $j$ 使轴向二荷振幅至少为 $2^{-(3/2+\varepsilon)j}$。这里按 t213 提示，将[双臂比较 (2)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/3b907965a663798ffa054ed0b84536da2744d4a2/research/ising-to-o-n/work/embedding/association/endless.md) 用于两个有限体积桥。保留互不相交的词，真空配分比使后读桥的逐词权重不减。两桥相交的损失至多是两份一访读数乘积的和。若否定上述结论，归一化后每份读数均由两个端点平移的同一平方可和函数控制。先取固定大横移使损失小于配对的一半，再把桥长送至无穷。横向的 Ginibre 比较和两端同时远离的访问上界使归一化四点趋零，矛盾。
+* [Log.Result](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Log/Result.lean) 已将任意整数尺度比的一致幂次和所有方向的二荷指数归约到固定二进间距的对数增量估计。固定间距的阈值可以随间距变化。按固定块长拼接后允许小半径有界。正性由第四批给出，上界保留取等。
+* [Continuum](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Continuum.lean) 已将首零点亏损归约到四窗界。用第一对窗组成重复测试，在两宽独立趋零时配对趋于一。交错级数的前四项将首零点相对亏损夹在四点读数的 $1/48$ 倍与两倍之间。
+
+上述三项及归一化选择均已严格原生构建并核对三公理。第五批余下固定间距增量和连续场四窗界，正在处理同号裂腿的两端比较。
