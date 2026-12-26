@@ -223,3 +223,13 @@
 * [Signal.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Signal.lean) 在同一迭代极限上证明空读数抵消，从而双探针读数趋零。若最高荷至少为二，这与两个互离窗上的一致正下界矛盾。故最高荷等于一。[Strict.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Strict.lean) 用融合和纪录排除 $\Delta=3/4$，再得原格局部平方收敛和任意收缩窗结论。保留首批两条原证明，未引入反演或额外母尺度条件。
 
 冻结题面完整类型的原生 `example`、实际声明、公理依赖与导入闭包检查均通过。指纹 `5b29b867e7b4d088`，来源 `ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Result`，无未注册证明洞。含私有导入的工程闭包为 4773 项，不含 `Challenge`，公理仅 `propext`、`Classical.choice`、`Quot.sound`。未运行 Comparator。下一项为 `e93dd8278ab4c193a3861261213a2a5a84f57612` 的 `FirstZero.full_limit_iff_local_convergence`。
+
+## 局部首零点判据
+
+严格端点原型已由题面端验收并登记于 `faf42723`。第三批按 [e93dd827](https://github.com/ACACIA0047/constructive-qft-comparator/blob/e93dd8278ab4c193a3861261213a2a5a84f57612/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Challenge.lean) 固定，原名 `full_limit_iff_local_convergence`、`conformal_limit_iff_inversion_test`。只映射定义和共用的换单位分类，第二条保留每个实分量单位二点、球内同一主窗、差的正部和独立趋零的两个格距。
+
+* [Limit.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Limit.lean) 已证第一条正向 `local_of_full`，适用于任意非零实探针。原格任意正格距及任意聚点的带号矩表保留半平面正性，有限乘积趋于指数积分。闭球上用阶乘界控制极限，零点只在虚轴上。首参数收敛覆盖极限整函数无根与重根两种情形。`local_iff_common` 把原格条件等价地写为全部聚点在许可增量上首参数相同。
+* [Positive.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Positive.lean) 在任意主窗两槽加同一枚小窗。已知非高斯子列给出严格二阶系数亏损，无根的整函数只能是平方幅度的一次指数，故有严格正的共同首参数。主窗全零也适用。
+* [Variation.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Variation.lean) 在开域内保留正余量并精确换格距。仅由局部首根收敛，已证探针单位的全格距幂比和 $1/2<\Delta\le3/4$，未假设任一聚点的高阶矩满足伸缩律。上述结论原生增量构建及三公理检查通过。逆向还需热核探针定二点、共同首参数恢复完整场律。第二条待接球内反演。
+
+后续依 [9f95f180](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/9f95f180/research/xy-cft/ENTRY.md) 保持原序。二荷盒和优先证 `48ed67f3` 的 $\exp(c\sqrt{\log T})$ 强式。原补充题之后接 `e321c906` 的 `Inversion.conformal_limit_iff_response`、`conformal_subsequence_of_reversal`、`conformal_limit_iff_reversal`。两层正耦合、连续二进前缀和全倍增表各自独立，整表相对熵只用作充分条件。
