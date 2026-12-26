@@ -71,6 +71,13 @@
 
 取 $N\ge2$ 及一切 $\beta>0$。先固定源强取全部偶周期边长的极限。两道接缝只除一次 $L^2$，两半的 $X+\mathrm iY$、$X-\mathrm iY$ 都乘同一个复参数。表面压强、两组按面积计数的零点极限和体刚度在同一份结论中选取。分别识别磁化率发散集合与有序集合，不预设两阈值重合或有序集连通。
 
+## 外场转角与压强曲率
+
+接在表面压强题之后。版本 `cf480638`，[两条题面](https://github.com/ACACIA0047/constructive-qft-comparator/blob/cf480638464ffd93f5c22498c4d31e50dcbefb73/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/Rotation/Challenge.lean)与[输入](input/README.md#field-rotation)，主要落点 `ONModel3D/StatisticalMechanics/Susceptibility/Rotation/`。不改变在途任务。
+
+1. `finite_angle_bounds` 对所有 $N\ge2$ 的有限铁磁图取任意实角表，允许一处多个场项以及任意垂直于所选平面的实背景场。实角、虚角的四个界都要使用原图对齐后的同一横向核。
+2. `pressure_curvature` 对每个 $\beta,h>0$，沿 $i$ 施场、在 $i,j$ 平面引入化学势。先送时间长度到无穷，再送偶横宽到无穷。全部 $\mu$ 共用同一正场自由极限和同一压强函数。曲率在固定正场处读取，不取撤场极限。
+
 ## 证明复用
 
 先对照[覆盖范围](work/COVERAGE.md)、[已有论证](input/README.md#research-arguments)和本次目标的完整量词。已有候选证明时，优先把它写成 Lean，按需核对当前步骤的前提。可直接调整局部证明。只有新路线明显能立即闭合且优势很大时，才改走新路线。若确实缺少实质数学论证，写清所缺的命题和引用位置，交给研究端，同时继续能独立推进的部分。
