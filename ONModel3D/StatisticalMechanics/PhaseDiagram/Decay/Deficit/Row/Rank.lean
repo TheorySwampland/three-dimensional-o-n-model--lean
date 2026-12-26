@@ -120,11 +120,12 @@ theorem prob_exists_le {Ω ι : Type} [Fintype Ω] (T : Schatten.Tree Ω) (s : F
 def height (C₁ ζ d : ℝ) (i₀ a : ℕ) : ℝ :=
   C₁ * d * (((2:ℝ)^a)^(-(1/2):ℝ) * ((2:ℝ)^(max a i₀))^(-(ζ/2000)))
 
-theorem rank_tail {ζ C₀ : ℝ} (hζ : 0 < ζ) (hζ' : ζ ≤ 1/1000) (hC : 1 ≤ C₀) : ∃ C₁ : ℝ, 1 ≤ C₁ ∧
+/-- The dyadic rank estimate with the cost of the tested increments. -/
+theorem rank_tail_of_charge {ζ C₀ : ℝ} (hζ : 0 < ζ) (hζ' : ζ ≤ 1/1000) (hC : 1 ≤ C₀) : ∃ C₁ : ℝ, 1 ≤ C₁ ∧
     ∀ {Ω : Type} [Fintype Ω] {T : Schatten.Tree Ω} {K : ℕ} {R C : Type} [Fintype R] [Fintype C]
-      [DecidableEq R] [DecidableEq C] {c₀ d : ℝ} {i₀ : ℕ} (S : System T K R C ζ C₀ c₀ i₀),
-      0 < c₀ → 0 < d → ∀ σ : Ω → ℕ, (∀ j < K, T.Known j (fun ω => σ ω ≤ j)) → ∀ a : ℕ,
-        prob T (fun ω => σ ω < K ∧ S.cost ω ≤ d ∧ 2^a ≤ #{c | height C₁ ζ d i₀ a <
+      [DecidableEq R] [DecidableEq C] {c₀ d : ℝ} {i₀ : ℕ} (S : System T K R C ζ C₀ c₀ i₀) {x : Ω → ℝ},
+      S.Charge x → 0 < c₀ → 0 < d → ∀ σ : Ω → ℕ, (∀ j < K, T.Known j (fun ω => σ ω ≤ j)) → ∀ a : ℕ,
+        prob T (fun ω => σ ω < K ∧ S.costWith x ω ≤ d ∧ 2^a ≤ #{c | height C₁ ζ d i₀ a <
           (gram_hermitian (fun j => S.later σ j ω) K).eigenvalues c}) ≤
             C₁ * ((2:ℝ)^(max a i₀))^(-1:ℝ) * prob T (fun ω => σ ω < K) := by
   classical
@@ -133,7 +134,7 @@ theorem rank_tail {ζ C₀ : ℝ} (hζ : 0 < ζ) (hζ' : ζ ≤ 1/1000) (hC : 1 
   let C₁ := max (100000 * C₀ * Cw) (2 * Cw * Ce)
   have hC₁ : 100000 * C₀ * Cw ≤ C₁ := le_max_left _ _
   have hC₁' : 2 * Cw * Ce ≤ C₁ := le_max_right _ _
-  refine ⟨C₁, by nlinarith, fun {Ω} _ {T K R C} _ _ _ _ {c₀ d i₀} S hc hd σ hσ a => ?_⟩
+  refine ⟨C₁, by nlinarith, fun {Ω} _ {T K R C} _ _ _ _ {c₀ d i₀} S {x} hx hc hd σ hσ a => ?_⟩
   obtain ⟨κ,μ,k1,k2,k3,k4,k5,k6⟩ := exists_exponent a i₀
   set m : ℝ := 2^(max a i₀)
   have hm : 1 ≤ m := one_le_pow₀ one_le_two
@@ -149,12 +150,12 @@ theorem rank_tail {ζ C₀ : ℝ} (hζ : 0 < ζ) (hζ' : ζ ≤ 1/1000) (hC : 1 
     fun s j ω => coef (fun j => S.later σ j ω) (fun j => S.A j ω) S.finish
       (mark (fun j => f j ω) K (fun j => S.D j ω) d m κ) (columnLevel ζ d m κ) (rowLevel c₀ m κ)
         K Dp (2^(Dp+1)) s j
-  have hpath (ω : Ω) (h : S.cost ω ≤ d) := S.path (κ := κ) hc hd hm2 σ h hq (hf' ω) (hF ω)
+  have hpath (ω : Ω) (h : S.costWith x ω ≤ d) := S.path_of_charge (κ := κ) hx hc hd hm2 σ h hq (hf' ω) (hF ω)
   have hlev : 0 < 32000 * level ζ C₀ m κ W d := by
     have := Real.rpow_pos_of_pos h0 (κ/2 - ζ/10)
     rw [level]; positivity
   -- one layer
-  have h1 (s : ℕ) : prob T (fun ω => σ ω < K ∧ S.cost ω ≤ d ∧
+  have h1 (s : ℕ) : prob T (fun ω => σ ω < K ∧ S.costWith x ω ≤ d ∧
       m^(ζ/20) * (32000 * level ζ C₀ m κ W d) < energy (n s) K ω) ≤
       2 * Real.exp (-(m^(ζ/20)/400)) * prob T (fun ω => σ ω < K) := by
     refine tail S.is_noise (n := n s) (fun j hj ω ω' h => ?_) hlev (fun ω h j hj => ?_)
@@ -171,15 +172,15 @@ theorem rank_tail {ζ C₀ : ℝ} (hζ : 0 < ζ) (hζ' : ζ ≤ 1/1000) (hC : 1 
     · ext p
       have h2 : S.later σ j ω = 0 := S.later_zero (.inl (by omega))
       simp only [n, coef, h2, zero_mulVec, mulVec_zero, Pi.zero_apply, ite_self]
-    · exact layer_bound hS hd hc (hpath ω h) s hu
+    · exact layer_bound_of_jump hS hd hc (hpath ω h) s hu
   -- all layers
-  have h2 : prob T (fun ω => σ ω < K ∧ S.cost ω ≤ d ∧ 2^a ≤ #{c | height C₁ ζ d i₀ a <
+  have h2 : prob T (fun ω => σ ω < K ∧ S.costWith x ω ≤ d ∧ 2^a ≤ #{c | height C₁ ζ d i₀ a <
       (gram_hermitian (fun j => S.later σ j ω) K).eigenvalues c}) ≤
-      prob T (fun ω => ∃ s ∈ range (Dp+1), σ ω < K ∧ S.cost ω ≤ d ∧
+      prob T (fun ω => ∃ s ∈ range (Dp+1), σ ω < K ∧ S.costWith x ω ≤ d ∧
         m^(ζ/20) * (32000 * level ζ C₀ m κ W d) < energy (n s) K ω) := by
     refine prob_mono T fun ω h => ?_
     by_contra! h3
-    have h4 := eigen_count hS hd hc (hpath ω h.2.1) (k := 2^a) (by push_cast; exact k5.symm)
+    have h4 := eigen_count_of_jump hS hd hc (hpath ω h.2.1) (k := 2^a) (by push_cast; exact k5.symm)
       (fun s hs => h3 s (mem_range.mpr (Nat.lt_succ_of_le hs)) h.1 h.2.1)
       (gram_hermitian (fun j => S.later σ j ω) K)
     refine absurd (h.2.2.trans (card_le_card fun c hc' => ?_)) (not_le.mpr h4)
@@ -215,6 +216,16 @@ theorem rank_tail {ζ C₀ : ℝ} (hζ : 0 < ζ) (hζ' : ζ ≤ 1/1000) (hC : 1 
   calc _ ≤ (Cw * m) * (2 * (Ce * m^(-2:ℝ)) * prob T (fun ω => σ ω < K)) := by gcongr
     _ = (2 * Cw * Ce) * (m * m^(-2:ℝ)) * prob T (fun ω => σ ω < K) := by ring
     _ ≤ _ := by rw [h6]; gcongr
+
+theorem rank_tail {ζ C₀ : ℝ} (hζ : 0 < ζ) (hζ' : ζ ≤ 1/1000) (hC : 1 ≤ C₀) : ∃ C₁ : ℝ, 1 ≤ C₁ ∧
+    ∀ {Ω : Type} [Fintype Ω] {T : Schatten.Tree Ω} {K : ℕ} {R C : Type} [Fintype R] [Fintype C]
+      [DecidableEq R] [DecidableEq C] {c₀ d : ℝ} {i₀ : ℕ} (S : System T K R C ζ C₀ c₀ i₀),
+      0 < c₀ → 0 < d → ∀ σ : Ω → ℕ, (∀ j < K, T.Known j (fun ω => σ ω ≤ j)) → ∀ a : ℕ,
+        prob T (fun ω => σ ω < K ∧ S.cost ω ≤ d ∧ 2^a ≤ #{c | height C₁ ζ d i₀ a <
+          (gram_hermitian (fun j => S.later σ j ω) K).eigenvalues c}) ≤
+            C₁ * ((2:ℝ)^(max a i₀))^(-1:ℝ) * prob T (fun ω => σ ω < K) := by
+  obtain ⟨C₁,hC₁,h⟩ := rank_tail_of_charge hζ hζ' hC
+  exact ⟨C₁,hC₁,fun {Ω} _ {T K R C} _ _ _ _ {c₀ d i₀} S => h S S.charge⟩
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Row
 end

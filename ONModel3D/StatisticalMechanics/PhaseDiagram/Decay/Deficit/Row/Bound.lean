@@ -1,6 +1,7 @@
 module
 
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Row.Path
+public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Row.Jump
 
 /-! The bound of the martingale of one layer along one path, slow/far.md (12), from
 the bounds of the two finite variations. -/
@@ -43,10 +44,12 @@ theorem sum_triple (f : J × Λ × R → ℝ) : ∑ p, f p = ∑ l, ∑ μ, ∑ 
   rw [Fintype.sum_prod_type]
   exact sum_congr rfl fun l _ => Fintype.sum_prod_type _
 
-theorem tail_le (h : Rows σ K N M F D A ε e L E S) (hβ : 0 < β) (hX : Op X b) (hb : 0 ≤ b)
+/-- The last time of a segment is shared by all columns. It suffices to bound the energy of
+the chosen columns at each step, even if the event that the step is last is unknown at its start. -/
+theorem tail_le_of_mul (hA : ∀ j, (A j)ᵀ = A j) (hε : ∀ j < K, ε j ^ 2 ≤ 9/4) (hβ : 0 < β)
     (hlab : Fibered lab) {u : ℕ} (hu : u ≤ K) [DecidableEq Λ] {n : ℕ}
-    (hn : #((range K).image lab) ≤ n) (hS : 0 ≤ S) :
-    ∑ p, tail' A β lab X lo hi ε N u p ^ 2 ≤ 9/4 * (n * (b * S)) := by
+    (hn : #((range K).image lab) ≤ n) {t : ℝ} (ht : 0 ≤ t) (hmul : ∀ j < K, total (N j * X) ≤ t) :
+    ∑ p, tail' A β lab X lo hi ε N u p ^ 2 ≤ 9/4 * (n * t) := by
   classical
   let g : ℕ → J → ℝ := fun j l => ∑ ρ, (N j *ᵥ X.col l) ρ ^ 2
   have hg (j l) : 0 ≤ g j l := sum_nonneg fun _ _ => sq_nonneg _
@@ -69,7 +72,7 @@ theorem tail_le (h : Rows σ K N M F D A ε e L E S) (hβ : 0 < β) (hX : Op X b
       rw [← sum_mul]
       refine le_trans ?_ (single_le_sum (fun i _ => h0 i) (mem_range.mpr (hj.trans_le hu)))
       rw [ite_eq_left h2.2, mul_comm]
-      exact mul_le_mul (h.noise j (by omega)) (gate_le h.symm hβ j _)
+      exact mul_le_mul (hε j (by omega)) (gate_le hA hβ j _)
         (sum_nonneg fun _ _ => sq_nonneg _) (by norm_num)
     · refine le_trans (le_of_eq (sum_eq_zero fun ρ _ => ?_)) (sum_nonneg fun j _ => h0 j)
       rw [tail', sum_eq_zero, zero_pow two_ne_zero]
@@ -92,11 +95,10 @@ theorem tail_le (h : Rows σ K N M F D A ε e L E S) (hβ : 0 < β) (hX : Op X b
       · simp
     · exact sum_eq_zero fun l _ => sum_eq_zero fun μ _ => ite_eq_right fun h' => h3 h'.2
   rw [h2]
-  have h3 (j : ℕ) (hj : j < K) : ∑ l, g j l ≤ b * S := by
-    have h4 := total_mul_right (hX.transpose hb) (N j)
-    refine le_trans (le_of_eq ?_) (h4.trans (mul_le_mul_of_nonneg_left (h.small j hj) hb))
+  have h3 (j : ℕ) (hj : j < K) : ∑ l, g j l ≤ t := by
+    refine le_trans (le_of_eq ?_) (hmul j hj)
     rw [← total_transpose]; rfl
-  refine (sum_le_card_nsmul _ _ (9/4 * (b * S)) fun j hj => ?_).trans ?_
+  refine (sum_le_card_nsmul _ _ (9/4 * t) fun j hj => ?_).trans ?_
   · exact mul_le_mul_of_nonneg_left (h3 j (mem_range.mp (mem_filter.mp hj).1)) (by norm_num)
   · have h4 : #{j ∈ range K | Stop lab j} ≤ n := by
       refine (card_le_card_of_injOn lab (fun j hj => mem_coe.mpr (mem_image_of_mem lab
@@ -104,16 +106,33 @@ theorem tail_le (h : Rows σ K N M F D A ε e L E S) (hβ : 0 < β) (hX : Op X b
       exact hlab.stop_inj (mem_filter.mp hi).2 (mem_filter.mp hj).2 hij
     rw [nsmul_eq_mul]
     have h5 : (#{j ∈ range K | Stop lab j} : ℝ) ≤ n := by exact_mod_cast h4
-    have h6 := mul_le_mul_of_nonneg_right h5 (show 0 ≤ 9/4 * (b * S) by positivity)
+    have h6 := mul_le_mul_of_nonneg_right h5 (show 0 ≤ 9/4 * t by positivity)
     linarith
 
-theorem path_bound (h : Rows σ K N M F D A ε e L E S) (hf : Family σ K e X lo hi b r)
+/-- The terminal steps with the cost of the tested increments, onset/jump.md (2). -/
+theorem tail_le_of_jump (hA : ∀ j, (A j)ᵀ = A j) (hε : ∀ j < K, ε j ^ 2 ≤ 9/4)
     (hβ : 0 < β) (hlab : Fibered lab) {u : ℕ} (hu : u ≤ K) [DecidableEq Λ] {n : ℕ}
-    (hn : #((range K).image lab) ≤ n) (hS : 0 ≤ S) {tF tD : ℝ}
+    (hn : #((range K).image lab) ≤ n) (hS : 0 ≤ S) (h : ∀ j < K, Jump (N j) S)
+    (hr : 1 ≤ r) (hb : 1 ≤ b) (ht : total X ≤ r) (ho : Op X b) :
+    ∑ p, tail' A β lab X lo hi ε N u p ^ 2 ≤ 9/4 * (n * (b^2 * r^(99/200:ℝ) * S)) :=
+  tail_le_of_mul hA hε hβ hlab hu hn (by positivity) fun j hj => h j hj X r b hr hb ht ho
+
+theorem tail_le (h : Rows σ K N M F D A ε e L E S) (hβ : 0 < β) (hX : Op X b) (hb : 0 ≤ b)
+    (hlab : Fibered lab) {u : ℕ} (hu : u ≤ K) [DecidableEq Λ] {n : ℕ}
+    (hn : #((range K).image lab) ≤ n) (hS : 0 ≤ S) :
+    ∑ p, tail' A β lab X lo hi ε N u p ^ 2 ≤ 9/4 * (n * (b * S)) := by
+  refine tail_le_of_mul h.symm h.noise hβ hlab hu hn (mul_nonneg hb hS) fun j hj => ?_
+  exact (total_mul_right (hX.transpose hb) (N j)).trans (mul_le_mul_of_nonneg_left (h.small j hj) hb)
+
+/-- Summation by parts with any upper bound on the square sum of the terminal steps. -/
+theorem path_bound_of_tail (h : Rows σ K N M F D A ε e L E S) (hf : Family σ K e X lo hi b r)
+    (hβ : 0 < β) (hlab : Fibered lab) {u : ℕ} (hu : u ≤ K) [DecidableEq Λ] {n : ℕ}
+    (hn : #((range K).image lab) ≤ n) {t tF tD : ℝ}
+    (ht : ∑ p, tail' A β lab X lo hi ε N u p ^ 2 ≤ t)
     (hF : ∑ p, part A β lab X lo hi u F p ^ 2 ≤ tF)
     (hD : ∑ p, part A β lab X lo hi u D p ^ 2 ≤ tD) :
     ∑ p, run A β lab X lo hi ε N u p ^ 2 ≤ 6 * (2 * (n * (β * ∑ l, X.col l ⬝ᵥ L *ᵥ X.col l)) +
-      b * (√(#(losses A β K) : ℝ) * √(total E)) + tF + tD + 9/4 * (n * (b * S))) := by
+      b * (√(#(losses A β K) : ℝ) * √(total E)) + tF + tD + t) := by
   classical
   let P : J × Λ → ℕ → Prop := fun p j =>
     ((lo p.1 ≤ j ∧ j < hi p.1) ∧ lab j = p.2 ∧ ¬ Stop lab j) ∧ j < u
@@ -202,7 +221,6 @@ theorem path_bound (h : Rows σ K N M F D A ε e L E S) (hf : Family σ K e X lo
     refine le_trans (le_of_eq ?_) (change_le h hβ hf.op hf.nonneg P
       (fun l j μ μ' h1 h2 => h1.1.2.1.symm.trans h2.1.2.1) fun p j hj => hj.2.trans_le hu)
     rw [sum_triple, Fintype.sum_prod_type]
-  have h5 := tail_le (lo := lo) (hi := hi) h hβ hf.op hf.nonneg hlab hu hn hS
   have h6 : ∑ p, run A β lab X lo hi ε N u p ^ 2 ≤ ∑ p, 6 * (ends c p ^ 2 + ends a p ^ 2 +
       mid p ^ 2 + part A β lab X lo hi u F p ^ 2 + part A β lab X lo hi u D p ^ 2 +
         tail' A β lab X lo hi ε N u p ^ 2) := sum_le_sum fun p _ => by
@@ -211,6 +229,16 @@ theorem path_bound (h : Rows σ K N M F D A ε e L E S) (hf : Family σ K e X lo
   refine h6.trans ?_
   simp only [← mul_sum, sum_add_distrib]
   linarith
+
+theorem path_bound (h : Rows σ K N M F D A ε e L E S) (hf : Family σ K e X lo hi b r)
+    (hβ : 0 < β) (hlab : Fibered lab) {u : ℕ} (hu : u ≤ K) [DecidableEq Λ] {n : ℕ}
+    (hn : #((range K).image lab) ≤ n) (hS : 0 ≤ S) {tF tD : ℝ}
+    (hF : ∑ p, part A β lab X lo hi u F p ^ 2 ≤ tF)
+    (hD : ∑ p, part A β lab X lo hi u D p ^ 2 ≤ tD) :
+    ∑ p, run A β lab X lo hi ε N u p ^ 2 ≤ 6 * (2 * (n * (β * ∑ l, X.col l ⬝ᵥ L *ᵥ X.col l)) +
+      b * (√(#(losses A β K) : ℝ) * √(total E)) + tF + tD + 9/4 * (n * (b * S))) := by
+  exact path_bound_of_tail h hf hβ hlab hu hn
+    (tail_le h hβ hf.op hf.nonneg hlab hu hn hS) hF hD
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Row
 end

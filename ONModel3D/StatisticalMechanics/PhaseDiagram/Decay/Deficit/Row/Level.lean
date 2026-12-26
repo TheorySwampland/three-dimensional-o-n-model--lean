@@ -35,9 +35,39 @@ structure Path (ζ C₀ m κ μ d c₀ : ℝ) (σ K q : ℕ) (N M F D : ℕ → 
   splits : ∃ c : Fin q → ℝ, (∀ b, Splits K F (fun j => j < K ∧ f j = b ∧ ¬ Stop f j) (c b)) ∧
     ∑ b, c b ^ 2 ≤ m^(-2*ζ) * d
 
+/-- A path with cost `S` for the tested increments. The auxiliary bound `U` in `Rows` can
+be arbitrarily large and does not enter the scale constraints. -/
+structure JumpPath (ζ C₀ m κ μ d c₀ : ℝ) (σ K q : ℕ) (N M F D : ℕ → Matrix R C ℝ)
+    (A : ℕ → Matrix R R ℝ) (ε : ℕ → ℝ) (e : C → ℕ) (f : ℕ → Fin q) (U S : ℝ) (B E : Matrix R R ℝ)
+    (Q : Matrix C C ℝ) : Prop where
+  rows : Rows σ K N M F D A ε e Q E U
+  jump_le : ∀ j < K, Jump (N j) S
+  outside : ∀ j, j < σ ∨ K ≤ j → N j = 0
+  upper : ∀ j ≤ K, ∀ y, y ⬝ᵥ A j *ᵥ y ≤ y ⬝ᵥ B *ᵥ y
+  upper_norm : Schatten.norm (7/2) B ≤ c₀
+  column_norm : Schatten.norm 4 Q ≤ d * m^(-2*μ) / c₀
+  rough_norm : total E ≤ d^2
+  gram_norm : total (gram N K) ≤ d^2
+  row_norm : total (∑ j ∈ range K, N j * (N j)ᵀ) ≤ d^2
+  step_nonneg : 0 ≤ S
+  step_le : S ≤ d * m^(-2*μ)
+  factors : Factors K D (fun j => j < K) √d
+  card : (q:ℝ) ≤ C₀ * m^(1/10000:ℝ)
+  fibered : Fibered f
+  splits : ∃ c : Fin q → ℝ, (∀ b, Splits K F (fun j => j < K ∧ f j = b ∧ ¬ Stop f j) (c b)) ∧
+    ∑ b, c b ^ 2 ≤ m^(-2*ζ) * d
+
 variable {ζ C₀ m κ μ d c₀ W : ℝ} {σ K q Dp L : ℕ} {N M F D : ℕ → Matrix R C ℝ}
-  {A : ℕ → Matrix R R ℝ} {ε : ℕ → ℝ} {e : C → ℕ} {f : ℕ → Fin q} {S : ℝ} {B E : Matrix R R ℝ}
+  {A : ℕ → Matrix R R ℝ} {ε : ℕ → ℝ} {e : C → ℕ} {f : ℕ → Fin q} {U S : ℝ} {B E : Matrix R R ℝ}
   {Q : Matrix C C ℝ}
+
+theorem Path.tested (h : Path ζ C₀ m κ μ d c₀ σ K q N M F D A ε e f S B E Q) :
+    JumpPath ζ C₀ m κ μ d c₀ σ K q N M F D A ε e f S S B E Q :=
+  { h with jump_le := fun j hj => jump_of_total (h.rows.small j hj) }
+
+theorem JumpPath.original (h : JumpPath ζ C₀ m κ μ d c₀ σ K q N M F D A ε e f S S B E Q) :
+    Path ζ C₀ m κ μ d c₀ σ K q N M F D A ε e f S B E Q :=
+  { h with }
 
 theorem mark_fibered (hf : Fibered f) : Fibered (mark f K D d m κ) := by
   refine hf.prod ?_
@@ -46,8 +76,8 @@ theorem mark_fibered (hf : Fibered f) : Fibered (mark f K D d m κ) := by
   · simp only [ite_eq_right h]; exact fun _ _ _ _ _ _ => rfl
 
 /-- The martingale of each layer is small. -/
-theorem layer_bound (hS : Scale ζ C₀ m κ μ Dp L W) (hd : 0 < d) (hc : 0 < c₀)
-    (h : Path ζ C₀ m κ μ d c₀ σ K q N M F D A ε e f S B E Q) (s : ℕ) {u : ℕ} (hu : u ≤ K) :
+theorem layer_bound_of_jump (hS : Scale ζ C₀ m κ μ Dp L W) (hd : 0 < d) (hc : 0 < c₀)
+    (h : JumpPath ζ C₀ m κ μ d c₀ σ K q N M F D A ε e f U S B E Q) (s : ℕ) {u : ℕ} (hu : u ≤ K) :
     ∑ p, (∑ j ∈ range u, coef N A e (mark f K D d m κ) (columnLevel ζ d m κ) (rowLevel c₀ m κ)
       K Dp (2^(Dp+1)) s j p * ε j)^2 ≤ 32000 * level ζ C₀ m κ W d := by
   classical
@@ -121,22 +151,30 @@ theorem layer_bound (hS : Scale ζ C₀ m κ μ Dp L W) (hd : 0 < d) (hc : 0 < c
     · have h2 := factors_le (lab := mark f K D d m κ) hlay hu h.factors
       rw [Fintype.card_fin] at h2
       exact h2.trans (hS.factors_unit hd (not_lt.mp hκ) h.card)
-  have key := path_bound h.rows hfam hβ (mark_fibered (K := K) (D := D) (d := d) (m := m) (κ := κ)
-    h.fibered) hu le_rfl h.step_nonneg tF' tD
+  have hlabel := mark_fibered (K := K) (D := D) (d := d) (m := m) (κ := κ) h.fibered
+  have htail := tail_le_of_jump (lo := lo) (hi := hi) h.rows.symm h.rows.noise hβ hlabel hu
+    le_rfl h.step_nonneg h.jump_le hr1 (by nlinarith) hfam.total_le hfam.op
+  have key := path_bound_of_tail h.rows hfam hβ hlabel hu le_rfl htail tF' tD
   refine key.trans ?_
   have hQ := hS.form_le hd hc h.column_norm hfam.op hfam.total_le
   have t1 := hS.ends_le hd hc (sum_nonneg fun l _ => h.rows.pos (X.col l)) hmark hQ
   have t2 := hS.change_unit (κ := κ) hd hrows.1 (fun hκ => by rw [hrows.2 hκ]; simp) h.rough_norm
-  have t3 := hS.steps_le hd h.step_nonneg hmark h.step_le
+  have t3 := hS.jump_steps_le hd h.step_nonneg hmark h.step_le
   have t4 : 0 ≤ level ζ C₀ m κ W d := by
     have := hS.one_le
     have := Real.rpow_nonneg h0.le (κ/2 - ζ/10)
     rw [level]; positivity
   linarith
 
+theorem layer_bound (hS : Scale ζ C₀ m κ μ Dp L W) (hd : 0 < d) (hc : 0 < c₀)
+    (h : Path ζ C₀ m κ μ d c₀ σ K q N M F D A ε e f S B E Q) (s : ℕ) {u : ℕ} (hu : u ≤ K) :
+    ∑ p, (∑ j ∈ range u, coef N A e (mark f K D d m κ) (columnLevel ζ d m κ) (rowLevel c₀ m κ)
+      K Dp (2^(Dp+1)) s j p * ε j)^2 ≤ 32000 * level ζ C₀ m κ W d :=
+  layer_bound_of_jump hS hd hc h.tested s hu
+
 /-- The number of the large eigenvalues, from the energies of the layers. -/
-theorem eigen_count (hS : Scale ζ C₀ m κ μ Dp L W) (hd : 0 < d) (hc : 0 < c₀)
-    (h : Path ζ C₀ m κ μ d c₀ σ K q N M F D A ε e f S B E Q) {k : ℕ} (hk : (k:ℝ) = m^κ)
+theorem eigen_count_of_jump (hS : Scale ζ C₀ m κ μ Dp L W) (hd : 0 < d) (hc : 0 < c₀)
+    (h : JumpPath ζ C₀ m κ μ d c₀ σ K q N M F D A ε e f U S B E Q) {k : ℕ} (hk : (k:ℝ) = m^κ)
     (hE : ∀ s ≤ Dp, ∑ j ∈ range K, ∑ p, coef N A e (mark f K D d m κ) (columnLevel ζ d m κ)
       (rowLevel c₀ m κ) K Dp (2^(Dp+1)) s j p ^ 2 ≤ m^(ζ/20) * (32000 * level ζ C₀ m κ W d))
     (hG : (gram N K).IsHermitian) :
@@ -266,6 +304,14 @@ theorem eigen_count (hS : Scale ζ C₀ m κ μ Dp L W) (hd : 0 < d) (hc : 0 < c
   have h13 : (L:ℝ)^2 * lam * m^κ = (L:ℝ)^2 * (d * x) := by rw [mul_assoc, h9]
   rw [h9, h13] at h6
   linarith
+
+theorem eigen_count (hS : Scale ζ C₀ m κ μ Dp L W) (hd : 0 < d) (hc : 0 < c₀)
+    (h : Path ζ C₀ m κ μ d c₀ σ K q N M F D A ε e f S B E Q) {k : ℕ} (hk : (k:ℝ) = m^κ)
+    (hE : ∀ s ≤ Dp, ∑ j ∈ range K, ∑ p, coef N A e (mark f K D d m κ) (columnLevel ζ d m κ)
+      (rowLevel c₀ m κ) K Dp (2^(Dp+1)) s j p ^ 2 ≤ m^(ζ/20) * (32000 * level ζ C₀ m κ W d))
+    (hG : (gram N K).IsHermitian) :
+    #{c | 100000 * C₀ * W^10 * d * m^(-κ/2 - ζ/1000) < hG.eigenvalues c} < k :=
+  eigen_count_of_jump hS hd hc h.tested hk hE hG
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Row
 end

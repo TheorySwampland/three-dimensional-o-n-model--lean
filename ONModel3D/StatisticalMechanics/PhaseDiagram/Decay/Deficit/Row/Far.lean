@@ -34,17 +34,21 @@ theorem size_known {k : ℕ} (hk : k < K) : T.Known k (S.size (k+1)) := fun ω �
       simp only [h₂]
   rw [size,size,h₁]
 
-theorem size_le_cost (hc : 0 < c₀) (ω : Ω) : S.size K ω ≤ S.cost ω := by
+theorem size_le_costWith {x : Ω → ℝ} (hx : S.Charge x)
+    (hc : 0 < c₀) (ω : Ω) : S.size K ω ≤ S.costWith x ω := by
   have h₁ : 0 ≤ (2^i₀)^2 * c₀ * Schatten.norm 4 (S.column ω) :=
     mul_nonneg (by positivity) (Schatten.norm_nonneg _ _)
-  have h₂ : 0 ≤ (2^i₀)^2 * S.jump ω := mul_nonneg (by positivity) (S.jump_nonneg ω)
+  have h₂ : 0 ≤ (2^i₀)^2 * x ω := mul_nonneg (by positivity) (hx.nonneg ω)
   have h₃ := Real.sqrt_nonneg (total (S.rowSquare ω))
   have h₄ := Real.sqrt_nonneg (total (S.rough ω))
   have h₅ := sq_nonneg (S.deduct ω)
   have h₆ := sq_nonneg (S.drift ω)
-  rw [cost]
+  rw [costWith]
   change S.size K ω ≤ S.size K ω + _ + _ + _ + _ + _ + _
   linarith
+
+theorem size_le_cost (hc : 0 < c₀) (ω : Ω) : S.size K ω ≤ S.cost ω :=
+  S.size_le_costWith S.charge hc ω
 
 open scoped Classical in
 /-- The first step at which the square function reaches a level. -/
@@ -113,28 +117,30 @@ theorem prob_or_le (T : Schatten.Tree Ω) (P Q : Ω → Prop) :
   rw [prob_eq,prob_eq,prob_eq,filter_or,← sum_union_inter]
   exact le_add_of_nonneg_right (sum_nonneg fun ω _ => (T.pos ω).le)
 
-theorem far_level {ζ C₀ : ℝ} (hζ : 0 < ζ) (hζ' : ζ ≤ 1/1000) (hC : 1 ≤ C₀) : ∃ B > 0,
+/-- The level estimate under a pathwise bound on the tested increments. -/
+theorem far_level_of_charge {ζ C₀ : ℝ} (hζ : 0 < ζ) (hζ' : ζ ≤ 1/1000) (hC : 1 ≤ C₀) : ∃ B > 0,
     ∀ {Ω : Type} [Fintype Ω] {T : Schatten.Tree Ω} {K : ℕ} {R C : Type} [Fintype R] [Fintype C]
-      [DecidableEq R] [DecidableEq C] {c₀ : ℝ} {i₀ : ℕ} (S : System T K R C ζ C₀ c₀ i₀), 0 < c₀ →
+      [DecidableEq R] [DecidableEq C] {c₀ : ℝ} {i₀ : ℕ} (S : System T K R C ζ C₀ c₀ i₀) {x : Ω → ℝ},
+      S.Charge x → 0 < c₀ →
       ∀ t > 0, prob T (fun ω => 2*t < S.size K ω) ≤
-        prob T (fun ω => t < B * ((2:ℝ)^i₀)^(-(ζ/4000)) * S.cost ω) +
+        prob T (fun ω => t < B * ((2:ℝ)^i₀)^(-(ζ/4000)) * S.costWith x ω) +
           B * ((1:ℝ)/2)^((i₀:ℝ)/2) * prob T (fun ω => t ≤ S.size K ω) := by
   classical
-  obtain ⟨C₁,hC₁,h₁⟩ := rank_tail hζ hζ' hC
+  obtain ⟨C₁,hC₁,h₁⟩ := rank_tail_of_charge hζ hζ' hC
   obtain ⟨B₀,hB₀,h₂⟩ := height_sum hζ
-  refine ⟨B₀ * C₁ + 4 * C₁,by positivity,fun {Ω} _ {T K R C} _ _ _ _ {c₀ i₀} S hc t ht => ?_⟩
+  refine ⟨B₀ * C₁ + 4 * C₁,by positivity,fun {Ω} _ {T K R C} _ _ _ _ {c₀ i₀} S {x} hx hc t ht => ?_⟩
   let l : ℝ := B₀ * C₁ * ((2:ℝ)^i₀)^(-(ζ/4000))
   have hl : 0 < l := by positivity
   let d : ℝ := t / l
   have hd : 0 < d := by positivity
-  let P (a : ℕ) (ω : Ω) : Prop := S.hit t ω < K ∧ S.cost ω ≤ d ∧ 2^a ≤ #{c | height C₁ ζ d i₀ a <
+  let P (a : ℕ) (ω : Ω) : Prop := S.hit t ω < K ∧ S.costWith x ω ≤ d ∧ 2^a ≤ #{c | height C₁ ζ d i₀ a <
     (gram_hermitian (fun j => S.later (S.hit t) j ω) K).eigenvalues c}
   have h₃ : prob T (fun ω => 2*t < S.size K ω) ≤
-      prob T (fun ω => t < l * S.cost ω ∨ ∃ a ∈ range (Fintype.card C + 1), P a ω) := by
+      prob T (fun ω => t < l * S.costWith x ω ∨ ∃ a ∈ range (Fintype.card C + 1), P a ω) := by
     refine prob_mono T fun ω hω => ?_
     by_contra! h₄
     obtain ⟨h₅,h₆⟩ := h₄
-    have h₇ : S.cost ω ≤ d := (le_div_iff₀ hl).mpr (by linarith)
+    have h₇ : S.costWith x ω ≤ d := (le_div_iff₀ hl).mpr (by linarith)
     obtain ⟨h₈,h₉⟩ := S.later_ge ht hω
     have hp : (gram (fun j => S.later (S.hit t) j ω) K).PosSemidef :=
       posSemidef_sum _ fun j _ => Schatten.posSemidef_transpose_mul _
@@ -151,34 +157,44 @@ theorem far_level {ζ C₀ : ℝ} (hζ : 0 < ζ) (hζ' : ζ ≤ 1/1000) (hC : 1 
     have k₃ : B₀ * C₁ * ((2:ℝ)^i₀)^(-(ζ/4000)) * d = t := mul_div_cancel₀ t hl.ne'
     rw [k₃] at k₁
     linarith
-  have h₄ : prob T (fun ω => t < l * S.cost ω ∨ ∃ a ∈ range (Fintype.card C + 1), P a ω) ≤
-      prob T (fun ω => t < l * S.cost ω) + ∑ a ∈ range (Fintype.card C + 1), prob T (P a) := by
+  have h₄ : prob T (fun ω => t < l * S.costWith x ω ∨ ∃ a ∈ range (Fintype.card C + 1), P a ω) ≤
+      prob T (fun ω => t < l * S.costWith x ω) + ∑ a ∈ range (Fintype.card C + 1), prob T (P a) := by
     exact (prob_or_le T _ _).trans (add_le_add le_rfl (prob_exists_le T _ _))
   have h₅ : prob T (fun ω => S.hit t ω < K) ≤ prob T (fun ω => t ≤ S.size K ω) :=
     prob_mono T fun ω hω => ((S.hit_le hω ω).mp le_rfl).trans (S.size_mono ω hω)
   have hp0 := prob_nonneg T fun ω => S.hit t ω < K
   have h₆ : ∑ a ∈ range (Fintype.card C + 1), prob T (P a) ≤
       4 * C₁ * ((1:ℝ)/2)^((i₀:ℝ)/2) * prob T (fun ω => t ≤ S.size K ω) := by
-    refine (sum_le_sum fun a _ => h₁ S hc hd (S.hit t) (S.hit_known t) a).trans ?_
+    refine (sum_le_sum fun a _ => h₁ S hx hc hd (S.hit t) (S.hit_known t) a).trans ?_
     rw [← sum_mul,← mul_sum]
     have h₇ := rank_sum_le i₀ (Fintype.card C + 1)
     refine (mul_le_mul (mul_le_mul_of_nonneg_left h₇ (by linarith)) h₅ hp0 (by positivity)).trans_eq ?_
     ring
   refine (h₃.trans h₄).trans (add_le_add (prob_mono T fun ω hω => hω.trans_le ?_) (h₆.trans ?_))
-  · have h₇ : 0 ≤ S.cost ω := (S.size_nonneg K ω).trans (S.size_le_cost hc ω)
+  · have h₇ : 0 ≤ S.costWith x ω := (S.size_nonneg K ω).trans (S.size_le_costWith hx hc ω)
     refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right ?_ (by positivity)) h₇
     linarith
   · refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right ?_ (by positivity)) (prob_nonneg T _)
     have : 0 < B₀ * C₁ := by positivity
     linarith
 
-/-- The far rows in all moments. -/
-theorem far_rows {ζ C₀ : ℝ} (hζ : 0 < ζ) (hζ' : ζ ≤ 1/1000) (hC : 1 ≤ C₀) {p : ℝ} (hp : 0 < p) :
-    ∃ B > 0, ∀ {Ω : Type} [Fintype Ω] {T : Schatten.Tree Ω} {K : ℕ} {R C : Type} [Fintype R] [Fintype C]
+theorem far_level {ζ C₀ : ℝ} (hζ : 0 < ζ) (hζ' : ζ ≤ 1/1000) (hC : 1 ≤ C₀) : ∃ B > 0,
+    ∀ {Ω : Type} [Fintype Ω] {T : Schatten.Tree Ω} {K : ℕ} {R C : Type} [Fintype R] [Fintype C]
       [DecidableEq R] [DecidableEq C] {c₀ : ℝ} {i₀ : ℕ} (S : System T K R C ζ C₀ c₀ i₀), 0 < c₀ →
+      ∀ t > 0, prob T (fun ω => 2*t < S.size K ω) ≤
+        prob T (fun ω => t < B * ((2:ℝ)^i₀)^(-(ζ/4000)) * S.cost ω) +
+          B * ((1:ℝ)/2)^((i₀:ℝ)/2) * prob T (fun ω => t ≤ S.size K ω) := by
+  obtain ⟨B,hB,h⟩ := far_level_of_charge hζ hζ' hC
+  exact ⟨B,hB,fun {Ω} _ {T K R C} _ _ _ _ {c₀ i₀} S => h S S.charge⟩
+
+/-- The far rows in all moments with the cost of onset/jump.md (1). -/
+theorem far_rows_of_charge {ζ C₀ : ℝ} (hζ : 0 < ζ) (hζ' : ζ ≤ 1/1000) (hC : 1 ≤ C₀) {p : ℝ} (hp : 0 < p) :
+    ∃ B > 0, ∀ {Ω : Type} [Fintype Ω] {T : Schatten.Tree Ω} {K : ℕ} {R C : Type} [Fintype R] [Fintype C]
+      [DecidableEq R] [DecidableEq C] {c₀ : ℝ} {i₀ : ℕ} (S : System T K R C ζ C₀ c₀ i₀) {x : Ω → ℝ},
+      S.Charge x → 0 < c₀ →
       T.mean (fun ω => √(total (S.square ω)) ^ p) ≤
-        B * ((((2:ℝ)^i₀)^(-(ζ/4000)))^p * T.mean fun ω => S.cost ω ^ p) := by
-  obtain ⟨B,hB,h⟩ := far_level hζ hζ' hC
+        B * ((((2:ℝ)^i₀)^(-(ζ/4000)))^p * T.mean fun ω => S.costWith x ω ^ p) := by
+  obtain ⟨B,hB,h⟩ := far_level_of_charge hζ hζ' hC
   let r : ℝ := (1/2)^((1:ℝ)/2)
   have hr : 0 < r := by positivity
   have hr1 : r < 1 := Real.rpow_lt_one (by norm_num) (by norm_num) (by norm_num)
@@ -190,23 +206,23 @@ theorem far_rows {ζ C₀ : ℝ} (hζ : 0 < ζ) (hζ' : ζ ≤ 1/1000) (hC : 1 �
   obtain ⟨i₁,hi₁⟩ := exists_pow_lt_of_lt_one (show 0 < (2^p)⁻¹/2/B by positivity) hr1
   let w (i : ℕ) : ℝ := ((2:ℝ)^i)^(-(ζ/4000))
   have hw (i : ℕ) : 0 < w i := by positivity
-  refine ⟨2 * 2^p * B^p + ((w i₁)^p)⁻¹,by positivity,fun {Ω} _ {T K R C} _ _ _ _ {c₀ i₀} S hc => ?_⟩
+  refine ⟨2 * 2^p * B^p + ((w i₁)^p)⁻¹,by positivity,fun {Ω} _ {T K R C} _ _ _ _ {c₀ i₀} S {x} hx hc => ?_⟩
   have hs (ω : Ω) := S.size_nonneg K ω
-  have hsc (ω : Ω) := S.size_le_cost hc ω
-  have hm : 0 ≤ T.mean fun ω => S.cost ω ^ p :=
+  have hsc (ω : Ω) := S.size_le_costWith hx hc ω
+  have hm : 0 ≤ T.mean fun ω => S.costWith x ω ^ p :=
     Schatten.Tree.mean_nonneg fun ω => Real.rpow_nonneg ((hs ω).trans (hsc ω)) p
   change T.mean (fun ω => S.size K ω ^ p) ≤ _ * ((w i₀)^p * _)
   have hwp : 0 < (w i₀)^p := Real.rpow_pos_of_pos (hw i₀) p
   rcases le_or_gt i₁ i₀ with hi | hi
-  · have h₁ := mean_of_level hp T hs (B := fun ω => B * w i₀ * S.cost ω)
+  · have h₁ := mean_of_level hp T hs (B := fun ω => B * w i₀ * S.costWith x ω)
       (fun ω => mul_nonneg (mul_nonneg hB.le (hw i₀).le) ((hs ω).trans (hsc ω))) fun t ht => by
-        refine (h S hc t ht).trans (add_le_add le_rfl (mul_le_mul_of_nonneg_right ?_ (prob_nonneg T _)))
+        refine (h S hx hc t ht).trans (add_le_add le_rfl (mul_le_mul_of_nonneg_right ?_ (prob_nonneg T _)))
         rw [hr2]
         have h₂ := (pow_le_pow_of_le_one hr.le hr1.le hi).trans hi₁.le
         rw [le_div_iff₀ hB] at h₂
         linarith
-    have h₂ : T.mean (fun ω => (B * w i₀ * S.cost ω) ^ p) =
-        B^p * (w i₀)^p * T.mean fun ω => S.cost ω ^ p := by
+    have h₂ : T.mean (fun ω => (B * w i₀ * S.costWith x ω) ^ p) =
+        B^p * (w i₀)^p * T.mean fun ω => S.costWith x ω ^ p := by
       rw [← T.mean_mul]
       congr 1
       funext ω
@@ -214,12 +230,12 @@ theorem far_rows {ζ C₀ : ℝ} (hζ : 0 < ζ) (hζ' : ζ ≤ 1/1000) (hC : 1 �
         Real.mul_rpow hB.le (hw i₀).le]
     rw [h₂] at h₁
     refine h₁.trans ?_
-    have h₃ : 0 ≤ ((w i₁)^p)⁻¹ * ((w i₀)^p * T.mean fun ω => S.cost ω ^ p) := by
+    have h₃ : 0 ≤ ((w i₁)^p)⁻¹ * ((w i₀)^p * T.mean fun ω => S.costWith x ω ^ p) := by
       have := Real.rpow_pos_of_pos (hw i₁) p
       positivity
     rw [add_mul]
     linarith
-  · have h₁ : T.mean (fun ω => S.size K ω ^ p) ≤ T.mean fun ω => S.cost ω ^ p :=
+  · have h₁ : T.mean (fun ω => S.size K ω ^ p) ≤ T.mean fun ω => S.costWith x ω ^ p :=
       Schatten.Tree.mean_mono fun ω => Real.rpow_le_rpow (hs ω) (hsc ω) hp.le
     have h₂ : (w i₁)^p ≤ (w i₀)^p := by
       refine Real.rpow_le_rpow (hw i₁).le ?_ hp.le
@@ -229,9 +245,18 @@ theorem far_rows {ζ C₀ : ℝ} (hζ : 0 < ζ) (hζ' : ζ ≤ 1/1000) (hC : 1 �
       rw [← div_eq_inv_mul,one_le_div (Real.rpow_pos_of_pos (hw i₁) p)]
       exact h₂
     have h₄ := le_mul_of_one_le_left hm h₃
-    have h₅ : 0 ≤ 2 * 2^p * B^p * ((w i₀)^p * T.mean fun ω => S.cost ω ^ p) := by positivity
+    have h₅ : 0 ≤ 2 * 2^p * B^p * ((w i₀)^p * T.mean fun ω => S.costWith x ω ^ p) := by positivity
     rw [add_mul]
     linarith
+
+/-- The far rows in all moments. -/
+theorem far_rows {ζ C₀ : ℝ} (hζ : 0 < ζ) (hζ' : ζ ≤ 1/1000) (hC : 1 ≤ C₀) {p : ℝ} (hp : 0 < p) :
+    ∃ B > 0, ∀ {Ω : Type} [Fintype Ω] {T : Schatten.Tree Ω} {K : ℕ} {R C : Type} [Fintype R] [Fintype C]
+      [DecidableEq R] [DecidableEq C] {c₀ : ℝ} {i₀ : ℕ} (S : System T K R C ζ C₀ c₀ i₀), 0 < c₀ →
+      T.mean (fun ω => √(total (S.square ω)) ^ p) ≤
+        B * ((((2:ℝ)^i₀)^(-(ζ/4000)))^p * T.mean fun ω => S.cost ω ^ p) := by
+  obtain ⟨B,hB,h⟩ := far_rows_of_charge hζ hζ' hC hp
+  exact ⟨B,hB,fun {Ω} _ {T K R C} _ _ _ _ {c₀ i₀} S => h S S.charge⟩
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Row
 end

@@ -87,19 +87,33 @@ def system : Row.System T K n n ζ (3*C₀) c₀ i₀ where
       simpa [Row.total] using S.jump_nonneg ω
   segments := S.mark_segments
 
+/-- The charge needs to bound only the tested increments on the stretch. -/
+theorem charge {x : Ω → ℝ} (hx : ∀ ω, 0 ≤ x ω) (h : ∀ j < K, ∀ ω, S.on j ω →
+    Row.Jump (raise S.e S.row S.col S.p j (S.H j ω)) (x ω)) : S.system.Charge x := by
+  refine ⟨hx,fun j hj ω => ?_⟩
+  change Row.Jump (S.noise j ω) (x ω)
+  by_cases hj' : S.on j ω
+  · rw [noise,held_on hj']
+    exact h j hj ω hj'
+  · rw [noise,held_off hj']
+    exact Row.Jump.zero (hx ω)
+
 /-- The cost of the rows: both square functions of the noise, the rough bound, the columns, the
-losses, the drift and the largest step. -/
-def price (ω : Ω) : ℝ := norm 4 (stack K fun k => S.noise k ω) ^ 2 +
+losses, the drift and the cost of the tested increments. -/
+def priceWith (x : Ω → ℝ) (ω : Ω) : ℝ := norm 4 (stack K fun k => S.noise k ω) ^ 2 +
   norm 4 (stack K fun k => (S.noise k ω)ᵀ) ^ 2 + S.rough ω ^ 2 +
     (2^i₀)^2 * c₀ * norm 4 (S.column ω) + norm (7/2) (S.lost S.row ω) * norm 4 (S.lost S.col ω) +
-      S.drift ω ^ 2 + (2^i₀)^2 * S.jump ω
+      S.drift ω ^ 2 + (2^i₀)^2 * x ω
+
+/-- The cost for the full Hilbert–Schmidt bound on each step. -/
+def price (ω : Ω) : ℝ := S.priceWith S.jump ω
 
 theorem norm_stack (N : ℕ → Matrix n n ℝ) :
     √(Row.total (∑ k ∈ range K, (N k)ᵀ * N k)) = norm 4 (stack K N) ^ 2 := by
   rw [Row.root_total,← stack_mul,norm_transpose_mul_self (by norm_num)]
   norm_num
 
-theorem cost_le (ω : Ω) : S.system.cost ω ≤ S.price ω := by
+theorem costWith_le (x : Ω → ℝ) (ω : Ω) : S.system.costWith x ω ≤ S.priceWith x ω := by
   have h₁ : √(Row.total (S.system.square ω)) = norm 4 (stack K fun k => S.noise k ω) ^ 2 :=
     norm_stack fun k => S.noise k ω
   have h₂ : √(Row.total (S.system.rowSquare ω)) = norm 4 (stack K fun k => (S.noise k ω)ᵀ) ^ 2 := by
@@ -112,25 +126,38 @@ theorem cost_le (ω : Ω) : S.system.cost ω ≤ S.price ω := by
   have h₄ : S.system.deduct ω ^ 2 = norm (7/2) (S.lost S.row ω) * norm 4 (S.lost S.col ω) := by
     change (√_ * √_) ^ 2 = _
     rw [mul_pow,Real.sq_sqrt (norm_nonneg _ _),Real.sq_sqrt (norm_nonneg _ _)]
-  rw [Row.System.cost,h₁,h₂,h₄,price]
+  rw [Row.System.costWith,h₁,h₂,h₄,priceWith]
   exact add_le_add (add_le_add (add_le_add (add_le_add (add_le_add le_rfl h₃) le_rfl) le_rfl) le_rfl)
     le_rfl
 
+theorem cost_le (ω : Ω) : S.system.cost ω ≤ S.price ω := by
+  exact S.costWith_le S.jump ω
+
 /-- The noise of the rows is smaller than its cost by a power. -/
-theorem rows_le {ζ C₀ : ℝ} (hζ : 0 < ζ) (hζ' : ζ ≤ 1/1000) (hC : 1 ≤ C₀) {p : ℝ} (hp : 0 < p) :
+theorem rows_le_of_charge {ζ C₀ : ℝ} (hζ : 0 < ζ) (hζ' : ζ ≤ 1/1000) (hC : 1 ≤ C₀) {p : ℝ} (hp : 0 < p) :
     ∃ B > 0, ∀ {Ω : Type} [Fintype Ω] {T : Tree Ω} {K : ℕ} {n X : Type} [Fintype n] [DecidableEq n]
-      {c₀ : ℝ} {i₀ : ℕ} (S : Span T K n X ζ C₀ c₀ i₀), 0 < c₀ →
+      {c₀ : ℝ} {i₀ : ℕ} (S : Span T K n X ζ C₀ c₀ i₀) {x : Ω → ℝ},
+      S.system.Charge x → 0 < c₀ →
       T.mean (fun ω => (norm 4 (stack K fun k => S.noise k ω) ^ 2) ^ p) ≤
-        B * ((((2:ℝ)^i₀)^(-(ζ/4000)))^p * T.mean fun ω => S.price ω ^ p) := by
-  obtain ⟨B,hB,h⟩ := Row.far_rows hζ hζ' (C₀ := 3*C₀) (by linarith) hp
-  refine ⟨B,hB,fun {Ω} _ {T K n X} _ _ {c₀ i₀} S hc => ?_⟩
-  have h₁ := h S.system hc
+        B * ((((2:ℝ)^i₀)^(-(ζ/4000)))^p * T.mean fun ω => S.priceWith x ω ^ p) := by
+  obtain ⟨B,hB,h⟩ := Row.far_rows_of_charge hζ hζ' (C₀ := 3*C₀) (by linarith) hp
+  refine ⟨B,hB,fun {Ω} _ {T K n X} _ _ {c₀ i₀} S {x} hx hc => ?_⟩
+  have h₁ := h S.system hx hc
   have h₂ (ω : Ω) : √(Row.total (S.system.square ω)) = norm 4 (stack K fun k => S.noise k ω) ^ 2 :=
     norm_stack fun k => S.noise k ω
   simp only [h₂] at h₁
   refine h₁.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_ (by positivity)) hB.le)
   exact Tree.mean_mono fun ω => Real.rpow_le_rpow
-    ((S.system.size_nonneg K ω).trans (S.system.size_le_cost hc ω)) (S.cost_le ω) hp.le
+    ((S.system.size_nonneg K ω).trans (S.system.size_le_costWith hx hc ω)) (S.costWith_le x ω) hp.le
+
+/-- The noise estimate with the full Hilbert–Schmidt bound. -/
+theorem rows_le {ζ C₀ : ℝ} (hζ : 0 < ζ) (hζ' : ζ ≤ 1/1000) (hC : 1 ≤ C₀) {p : ℝ} (hp : 0 < p) :
+    ∃ B > 0, ∀ {Ω : Type} [Fintype Ω] {T : Tree Ω} {K : ℕ} {n X : Type} [Fintype n] [DecidableEq n]
+      {c₀ : ℝ} {i₀ : ℕ} (S : Span T K n X ζ C₀ c₀ i₀), 0 < c₀ →
+      T.mean (fun ω => (norm 4 (stack K fun k => S.noise k ω) ^ 2) ^ p) ≤
+        B * ((((2:ℝ)^i₀)^(-(ζ/4000)))^p * T.mean fun ω => S.price ω ^ p) := by
+  obtain ⟨B,hB,h⟩ := rows_le_of_charge hζ hζ' hC hp
+  exact ⟨B,hB,fun {Ω} _ {T K n X} _ _ {c₀ i₀} S => h S S.system.charge⟩
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Schatten.Span
 end

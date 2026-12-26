@@ -189,6 +189,41 @@ theorem steps_le (hd : 0 < d) {n S : ℝ} (hS0 : 0 ≤ S)
       (h7.trans (le_of_eq ?_)) (by rw [hμ]; linarith)
     rw [Real.rpow_add h0 (1/10000 + 105/100)]; ring
 
+/-- The terminal steps paid for on the tested columns, onset/jump.md (2). The second
+overlap factor fits in the existing eighth power of the width. -/
+theorem jump_steps_le (hd : 0 < d) {n S : ℝ} (hS0 : 0 ≤ S)
+    (hn : n ≤ if κ < 1/20 then 2 * C₀ * m^(1/10000 + 105/100:ℝ) else C₀ * m^(1/10000:ℝ))
+    (hS : S ≤ d * m^(-2*μ)) :
+    9/4 * (n * (((2*(L:ℝ)+1)^2)^2 * (m^(κ + 2*(ζ/1000)))^(99/200:ℝ) * S)) ≤
+      72 * level ζ C₀ m κ W d := by
+  have h0 := h.m_pos
+  have hC := h.one_le
+  have hW := h.one_le_width
+  let a : ℝ := if κ < 1/20 then 1/10000 + 105/100 else 1/10000
+  let z : ℝ := (κ + 2*(ζ/1000)) * (99/200)
+  have hn' : n ≤ 2 * C₀ * m^a := by
+    refine hn.trans ?_
+    unfold a
+    split_ifs
+    · exact le_rfl
+    · exact mul_le_mul_of_nonneg_right (by linarith) (Real.rpow_nonneg h0.le _)
+  have hL : ((2*(L:ℝ)+1)^2)^2 ≤ 16 * W^8 := by
+    calc _ ≤ (4 * W^2)^2 := pow_le_pow_left₀ (sq_nonneg _) h.overlap_le 2
+      _ = 16 * W^4 := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hW (by norm_num)) (by norm_num)
+  have hpow : m^a * (m^z * m^(-2*μ)) ≤ m^(κ/2 - ζ/10) := by
+    rw [← Real.rpow_add h0, ← Real.rpow_add h0]
+    refine rpow_exp_le h.base ?_
+    unfold a z
+    split_ifs with hκ
+    · have hμ : μ = 1 := h.top.resolve_left (by linarith)
+      linarith [h.small, h.rank_nonneg]
+    · linarith [h.small, h.base_nonneg]
+  rw [← Real.rpow_mul h0.le, level]
+  calc _ ≤ 9/4 * ((2 * C₀ * m^a) * (16 * W^8 * m^z * (d * m^(-2*μ)))) := by gcongr
+    _ = 72 * (C₀ * W^8 * (d * (m^a * (m^z * m^(-2*μ))))) := by ring
+    _ ≤ _ := by gcongr
+
 /-- The local variation. -/
 theorem splits_unit (hd : 0 < d) {c : ℝ} (hc : c ≤ m^(-2*ζ) * d) :
     4 * (16*W^4)^2 * √(m^(κ + 2*(ζ/1000))) * c ≤ 1024 * level ζ C₀ m κ W d := by

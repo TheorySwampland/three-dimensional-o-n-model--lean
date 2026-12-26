@@ -103,10 +103,21 @@ def square (ω : Ω) : Matrix C C ℝ := gram (fun j => S.N j ω) K
 /-- The square function on the side of the rows. -/
 def rowSquare (ω : Ω) : Matrix R R ℝ := ∑ j ∈ range K, S.N j ω * (S.N j ω)ᵀ
 
-/-- The right side of slow/far.md (4), with the additional term of the largest step. -/
-def cost (ω : Ω) : ℝ := √(total (S.square ω)) + √(total (S.rowSquare ω)) +
+/-- A single pathwise cost for the tested increments. No measurability condition is needed. -/
+structure Charge (S : System T K R C ζ C₀ c₀ i₀) (x : Ω → ℝ) : Prop where
+  nonneg : ∀ ω, 0 ≤ x ω
+  bound : ∀ j < K, ∀ ω, Jump (S.N j ω) (x ω)
+
+theorem charge : S.Charge S.jump :=
+  ⟨S.jump_nonneg, fun j hj ω => jump_of_total (S.jump_le j hj ω)⟩
+
+/-- The right side of slow/far.md (4) with the tested cost of onset/jump.md (1). -/
+def costWith (x : Ω → ℝ) (ω : Ω) : ℝ := √(total (S.square ω)) + √(total (S.rowSquare ω)) +
   √(total (S.rough ω)) + (2^i₀)^2 * c₀ * Schatten.norm 4 (S.column ω) + S.deduct ω ^ 2 +
-    S.drift ω ^ 2 + (2^i₀)^2 * S.jump ω
+    S.drift ω ^ 2 + (2^i₀)^2 * x ω
+
+/-- The right side of slow/far.md (4), with the additional term of the largest step. -/
+def cost (ω : Ω) : ℝ := S.costWith S.jump ω
 
 open scoped Classical in
 /-- The noise coefficients from the time `σ` on. -/
@@ -156,10 +167,12 @@ theorem later_rowSquare (σ : Ω → ℕ) (ω : Ω) :
   refine (total_sum_mono (filter_subset _ _) fun j => (S.N j ω)ᵀ).trans (le_of_eq ?_)
   simp only [transpose_transpose]; rfl
 
-theorem cost_bounds (hc : 0 < c₀) {ω : Ω} (hd : 0 < d) (h : S.cost ω ≤ d) :
+variable {x : Ω → ℝ}
+
+theorem cost_bounds_of_charge (hx : S.Charge x) (hc : 0 < c₀) {ω : Ω} (hd : 0 < d) (h : S.costWith x ω ≤ d) :
     total (S.square ω) ≤ d^2 ∧ total (S.rowSquare ω) ≤ d^2 ∧ total (S.rough ω) ≤ d^2 ∧
       Schatten.norm 4 (S.column ω) ≤ d * ((2^i₀)^2)⁻¹ / c₀ ∧ S.deduct ω ≤ √d ∧
-        S.drift ω ^ 2 ≤ d ∧ S.jump ω ≤ d * ((2^i₀)^2)⁻¹ := by
+        S.drift ω ^ 2 ≤ d ∧ x ω ≤ d * ((2^i₀)^2)⁻¹ := by
   have h1 := Real.sqrt_nonneg (total (S.square ω))
   have h2 := Real.sqrt_nonneg (total (S.rowSquare ω))
   have h3 := Real.sqrt_nonneg (total (S.rough ω))
@@ -168,8 +181,8 @@ theorem cost_bounds (hc : 0 < c₀) {ω : Ω} (hd : 0 < d) (h : S.cost ω ≤ d)
     mul_nonneg (by positivity) (Schatten.norm_nonneg _ _)
   have h5 := sq_nonneg (S.deduct ω)
   have h6 := sq_nonneg (S.drift ω)
-  have h7 : 0 ≤ (2^i₀)^2 * S.jump ω := mul_nonneg hp.le (S.jump_nonneg ω)
-  rw [cost] at h
+  have h7 : 0 ≤ (2^i₀)^2 * x ω := mul_nonneg hp.le (hx.nonneg ω)
+  rw [costWith] at h
   refine ⟨?_, ?_, ?_, ?_, ?_, by linarith, ?_⟩
   · exact (Real.sqrt_le_left hd.le).mp (by linarith)
   · exact (Real.sqrt_le_left hd.le).mp (by linarith)
@@ -180,17 +193,23 @@ theorem cost_bounds (hc : 0 < c₀) {ω : Ω} (hd : 0 < d) (h : S.cost ω ≤ d)
   · rw [← div_eq_mul_inv, le_div_iff₀ hp]
     linarith
 
+theorem cost_bounds (hc : 0 < c₀) {ω : Ω} (hd : 0 < d) (h : S.cost ω ≤ d) :
+    total (S.square ω) ≤ d^2 ∧ total (S.rowSquare ω) ≤ d^2 ∧ total (S.rough ω) ≤ d^2 ∧
+      Schatten.norm 4 (S.column ω) ≤ d * ((2^i₀)^2)⁻¹ / c₀ ∧ S.deduct ω ≤ √d ∧
+        S.drift ω ^ 2 ≤ d ∧ S.jump ω ≤ d * ((2^i₀)^2)⁻¹ :=
+  S.cost_bounds_of_charge S.charge hc hd h
+
 /-- One path below the height `d`. -/
-theorem path (hc : 0 < c₀) (hd : 0 < d) {m κ μ : ℝ} (hm : m^(-2*μ) = ((2^i₀)^2)⁻¹)
-    (σ : Ω → ℕ) {ω : Ω} (h : S.cost ω ≤ d) {q : ℕ} {f : ℕ → Ω → Fin q}
+theorem path_of_charge (hx : S.Charge x) (hc : 0 < c₀) (hd : 0 < d) {m κ μ : ℝ} (hm : m^(-2*μ) = ((2^i₀)^2)⁻¹)
+    (σ : Ω → ℕ) {ω : Ω} (h : S.costWith x ω ≤ d) {q : ℕ} {f : ℕ → Ω → Fin q}
     (hq : (q:ℝ) ≤ C₀ * m^(1/10000:ℝ)) (hf : Fibered fun j => f j ω)
     (hF : S.drift ω ^ 2 ≤ d → ∃ c : Fin q → ℝ, (∀ b, Splits K (fun j => S.F j ω)
       (fun j => j < K ∧ f j ω = b ∧ ¬ Stop (fun j => f j ω) j) (c b)) ∧
         ∑ b, c b ^ 2 ≤ m^(-2*ζ) * d) :
-    Path ζ C₀ m κ μ d c₀ (σ ω) K q (fun j => S.later σ j ω) (fun j => S.M j ω) (fun j => S.F j ω)
+    JumpPath ζ C₀ m κ μ d c₀ (σ ω) K q (fun j => S.later σ j ω) (fun j => S.M j ω) (fun j => S.F j ω)
       (fun j => S.D j ω) (fun j => S.A j ω) (fun j => S.noise j ω) S.finish (fun j => f j ω)
-      (S.jump ω) (S.upper ω) (S.rough ω) (S.column ω) := by
-  obtain ⟨h1,h2,h3,h4,h5,h6,h7⟩ := S.cost_bounds hc hd h
+      (S.jump ω) (x ω) (S.upper ω) (S.rough ω) (S.column ω) := by
+  obtain ⟨h1,h2,h3,h4,h5,h6,h7⟩ := S.cost_bounds_of_charge hx hc hd h
   exact {
     rows := {
       step := fun j hj hj' => by
@@ -209,6 +228,10 @@ theorem path (hc : 0 < c₀) (hd : 0 < d) {m κ μ : ℝ} (hm : m^(-2*μ) = ((2^
         · simp only [h8]; exact S.jump_le j hj ω
         · simp only [h8]
           simpa [total] using S.jump_nonneg ω }
+    jump_le := fun j hj => by
+      obtain ⟨h8,-⟩ | h8 := S.later_cases σ j ω
+      · rw [h8]; exact hx.bound j hj ω
+      · rw [h8]; exact Jump.zero (hx.nonneg ω)
     outside := fun j hj => S.later_zero hj
     upper := fun j hj y => S.upper_le j hj ω y
     upper_norm := S.upper_norm ω
@@ -216,7 +239,7 @@ theorem path (hc : 0 < c₀) (hd : 0 < d) {m κ μ : ℝ} (hm : m^(-2*μ) = ((2^
     rough_norm := h3
     gram_norm := (S.later_square σ ω).trans h1
     row_norm := (S.later_rowSquare σ ω).trans h2
-    step_nonneg := S.jump_nonneg ω
+    step_nonneg := hx.nonneg ω
     step_le := by rw [hm]; exact h7
     factors := by
       obtain ⟨T',i,time,U,V,k1,k2,k3⟩ := S.factors ω
@@ -224,6 +247,17 @@ theorem path (hc : 0 < c₀) (hd : 0 < d) {m κ μ : ℝ} (hm : m^(-2*μ) = ((2^
     card := hq
     fibered := hf
     splits := hF h6 }
+
+theorem path (hc : 0 < c₀) (hd : 0 < d) {m κ μ : ℝ} (hm : m^(-2*μ) = ((2^i₀)^2)⁻¹)
+    (σ : Ω → ℕ) {ω : Ω} (h : S.cost ω ≤ d) {q : ℕ} {f : ℕ → Ω → Fin q}
+    (hq : (q:ℝ) ≤ C₀ * m^(1/10000:ℝ)) (hf : Fibered fun j => f j ω)
+    (hF : S.drift ω ^ 2 ≤ d → ∃ c : Fin q → ℝ, (∀ b, Splits K (fun j => S.F j ω)
+      (fun j => j < K ∧ f j ω = b ∧ ¬ Stop (fun j => f j ω) j) (c b)) ∧
+        ∑ b, c b ^ 2 ≤ m^(-2*ζ) * d) :
+    Path ζ C₀ m κ μ d c₀ (σ ω) K q (fun j => S.later σ j ω) (fun j => S.M j ω) (fun j => S.F j ω)
+      (fun j => S.D j ω) (fun j => S.A j ω) (fun j => S.noise j ω) S.finish (fun j => f j ω)
+      (S.jump ω) (S.upper ω) (S.rough ω) (S.column ω) :=
+  (S.path_of_charge S.charge hc hd hm σ h hq hf hF).original
 
 end System
 
