@@ -1,13 +1,13 @@
 module
 
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Far.Mixed.Axial
-public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Stop.Response
+public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Result
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Planar.Result
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Result.Strict
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Selector.Output.Result
 
-/-! Axial decay at the periodic susceptibility threshold, and the reduction
-of the strict power bound to the change of the two columns. -/
+/-! Axial decay at the periodic susceptibility threshold and strict power bounds
+for the two-point function and the box susceptibility of two to four components. -/
 
 @[expose] public section
 noncomputable section
@@ -104,6 +104,29 @@ theorem axial_at_star (hN : 2 ≤ N.val) (k : Fin 3) :
     subst N
     exact Planar.star_axial_decay k
   exact axial_of_boundary h (Threshold.state_at_star hN) k
+
+/-- A common power improvement for the three axes and the box sum in any boundary state
+with three or four components. -/
+theorem power_of_boundary {β : ℝ} {ν : MeasureTheory.ProbabilityMeasure (SpinConfiguration N)}
+    (hN : 3 ≤ N.val) (hN4 : N.val ≤ 4) (h : Threshold.BoundaryState β ν) :
+    ∃ ε > (0:ℝ), ∃ C > (0:ℝ), ∀ R : ℕ, 0 < R →
+      (∀ a : Fin 3, spinTwoPoint ν (Pi.single a (R:ℤ)) ≤ C * (R:ℝ)^(-1-ε)) ∧
+      susceptibility ν R ≤ C * (R:ℝ)^(2-ε) := by
+  obtain ⟨i,j,hij⟩ := pair (N := N) (by omega)
+  obtain ⟨ε,hε,C,hC,hb⟩ := strict_of_deficit (by omega) hN4 h hij
+    (Deficit.has_deficit ⟨h,hN,hN4,hij⟩)
+  exact ⟨ε,hε,C,hC,fun R hR => (hb R hR).symm⟩
+
+/-- Strict power decay at the susceptibility threshold. The constants are chosen
+before the positive integer radius and the spatial axis. -/
+theorem power_at_star (hN : 2 ≤ N.val) (hN4 : N.val ≤ 4) :
+    ∃ ε > (0:ℝ), ∃ C > (0:ℝ), ∀ R : ℕ, 0 < R →
+      (∀ a : Fin 3, spinTwoPoint (isotropicState N (Threshold.betaStar N)) (Pi.single a (R:ℤ)) ≤
+        C * (R:ℝ)^(-1-ε)) ∧
+      susceptibility (isotropicState N (Threshold.betaStar N)) R ≤ C * (R:ℝ)^(2-ε) := by
+  refine strict_at_star_of_change hN hN4 fun h => ?_
+  obtain ⟨i,j,hij⟩ := pair hN
+  exact ⟨i,j,hij,Deficit.column_change ⟨Threshold.state_at_star hN,h,hN4,hij⟩⟩
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Result
 end
