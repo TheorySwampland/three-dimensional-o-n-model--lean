@@ -154,3 +154,17 @@
 
 * [Odd/Project.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Odd/Project.lean) 完成[奇词多环](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/85128b98c0129445d27bc7ac69549bc22b41f781/research/ising-to-o-n/work/xy-cft/stress/odd.md)在两正一负内团上的有界外腿版本。外侧为指定层数以内的全折叠词，可用概率窗，保留每一枚远端负腿的幂律单位。若空壳时单腿在一个小邻域的读数接近 $L$，内团读数由 $L$ 乘共同系数逼近。误差对所有满足几何及单腿条件的外词一致。共同系数保留原格四点，至此未先设远腿极限。
 * 递推从外至内安放负剂量壳。每次保留旧壳全部指数，用中性组与多余负腿估计转为单腿。两种折叠正性同时控制最后的三腿项。固定总剂量后细分步长，使累计误差任意小。[Blend](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Odd/Blend/) 连接空壳的两复本分配与同一张点裂表，单腿近似在坐标平面隔开的固定外词上成立。联合检查仅三项标准公理，无题面声明导入。尚需比较各外词、建立严格亏损、完成带两枚同号腿的转移。
+
+## 单腿亏损与远端读数
+
+[Gap.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Gap.lean) 用四点的严格亏损和一枚负剂量壳，得到归一化单腿系数的统一界 $0\le a\le A<2$。远腿满足单位条件，近腿满足 $0<\|v\|\le1/16$。此处不使用局部平方可积性。
+
+[Pole](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Pole/) 把奇词投影用于固定远腿、分离的三腿外词和趋远的纯荷。若已有有限最高荷 $d\ge2$，[highest](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Pole/Highest.lean) 证明朝内半空间的单腿极限为 $2(1-1/d)$。先取远端极限，再收缩近腿。联合核验仅三项标准公理，未导入题面声明。有限最高荷的存在以及排除 $d\ge2$ 仍待证明。
+
+## 后续角流与荷谱
+
+[8a64a0e6](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/8a64a0e6/research/xy-cft/ENTRY.md) 在原两项补充题后依次接下列题面。第九批共用定义移至 `Planar/Definition/Four.lean`，原声明指纹不变。
+
+* `47f887a9898f64212292826c9b78b7dcb6005e8d` 的 `Current.current_lower_density`，指纹 `6d87fb8defe1cadb`。二进前缀下密度严格超过 $3/4$，升级至全距离时才用半盒比条件。
+* `24a2334e51f1ff5c7ce378fb973b0f8b60029ced` 的 `IntegerCharge.Radial.charge_ground_law`，指纹 `da4a8f4e71b5f2b8`。区分无剪切前提的投影秩上界、$B>0$ 时的基态跃迁与再加全极限时的荷二孤立。
+* 同一 `47f887a9` 的 `Current.spectral_edge_of_bounded_twist` 与 `Current.current_bounds_of_bounded_twist`，指纹分别为 `44cd0c28b2219bdc`、`4adc033eab704298`。两项均以标准柱界为前提。
