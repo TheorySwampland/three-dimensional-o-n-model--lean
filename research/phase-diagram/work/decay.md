@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | XY 全温段 | $0<\beta\le\beta_c(2)$，所有格点 | 已证，`Planar.free_power_decay` |
 | 红外尺度消失 | $N=2$ | 已证，`Planar.star_axial_decay` |
-| 红外尺度消失 | $N\ge3$ | 总装已证，`Backward.Double.axial_decay_of_second`。反设下还差两样：选择器的三条输出 `Far.Selected`，和两条远腿的下界 `Far.Mixed.Second`，见[依赖页](decay-vanish.md) |
+| 红外尺度消失 | $N\ge3$ | `Backward.Double.axial_decay_of_selected`。两条远腿的下界已接入，只待反设下的选择器输出 `Far.Selected`，见[依赖页](decay-vanish.md) |
 | 严格幂次与盒和 | $N=2$ | 已证，`Planar.star_power` |
 | 严格幂次与盒和 | $N=3,4$ | 条件归约已证，`Result.strict_at_star`；前提 `Deficit.HasDeficit` 已归结为 `Deficit.ColumnChange`（`has_deficit_of_change`），有候选证明、待译，见[四阶亏损](deficit.md) |
 
@@ -20,13 +20,14 @@
 
 * `Result.strict_at_star_of_change` 对 $2\le N\le 4$ 同时给出轴向和盒和上界。$N=3,4$ 还需 `ColumnChange`。常数在选择半径和空间坐标轴之前取定。
 * `Result.axial_at_star_of_change` 在这个范围由同一输入得到第一项，不用选择器。
-* `Result.axial_at_star_of_far` 对所有 $N\ge 2$ 给出第一项。$N\ge 3$ 时在反设 `Combine.Quadratic` 下需要 `Far.Selected`，并允许证明 `Far.Mixed.Second` 时使用这份选择器输出。$N=2$ 直接引用 `Planar`。
+* `Result.axial_at_star_of_selected` 对所有 $N\ge 2$ 给出第一项。$N\ge 3$ 时在反设 `Combine.Quadratic` 下只需 `Far.Selected`。`Far.Mixed.second` 已由同一输出证明，对每个 $C$ 都成立。$N=2$ 直接引用 `Planar`。
 
 ### 在途证明
 
 * 选择器的二次型下界见 `Chain.reserve`，轴向下界和一般上界见 `Chain.pinch`。正性只用于无迹标记，`Selector.Fat.colour_ne_zero` 验证实际用词。单圈高次矩改用 `405f1a36` 的[柱矩 (8)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/405f1a362f493dcb05c03aadbcff82ee1097ef49/research/ising-to-o-n/work/non-gaussianity/nullcone/weight.md#单圈的柱矩)，待译。
 * 四阶亏损沿用 `Layers.apart` 和 `Layers.side_small`，分别对应二进深度和格胞边长的上界。格胞、行核与消矩见 `Deficit/Mirror` 及 `Deficit/Fine/Offset`。薄层应用按 `slow/fine.md` (1) 与 `slow/stratum.md` (2) 取 $d_i\le W(R/W)^{-\epsilon}$。原 `FineLow` 缺少此限制，不能直接从这两式引用，未将它作为已证结论。
-* 递进的两条低阶回复已分出静态相位和余项，见 `Deficit/Ladder/Pinch`。还要接存活步的漂移和共同停止。
+* `Selector.Hit.hit` 及 `Selector.Hit.tube` 已证，系数为 $N/2$。`Selector.Fat.growth` 从逐序估计推出柱矩增长，`Selector.Law.Circles.mass_le` 合并正性与倒数权试验。尚需逐序阶乘估计和实际圈律，并从二次型取等读出选择器的三项。
+* `Deficit.Fine.record_bound` 给出逐槽有号差分的合并界。镜像矩已归结为固定层的连通分量估计 `Mirror.ComponentEstimate`。递进的两条低阶回复已分出静态相位和余项，存活步方程见 `Deficit/Ladder/Pair/Result`，还要接费用界和共同停止。
 
 ## XY 的论证
 

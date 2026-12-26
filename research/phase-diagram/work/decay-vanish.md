@@ -1,6 +1,6 @@
 # 三分量以上的轴向二点在红外单位下消失
 
-依赖调查，尚无 Lean 证明。目标是第 1 项的 $N\ge3$：对每根轴 $i$，沿所有正整数 $R\to\infty$ 有 $R\,G_{\pi_N}(Re_i)\to0$。
+目标是第 1 项的 $N\ge3$，即对每根轴 $i$，沿所有正整数 $R\to\infty$ 有 $R\,G_{\pi_N}(Re_i)\to0$。`Backward.Double.axial_decay_of_selected` 已将这条结论归结为反设下的选择器输出。最新状态见[总表](decay.md)。各节行数和初始拆分保留作依赖记录。
 
 数学依据是题源 `4730c9d` 的 `research/ising-to-o-n/work/`。下文页名都相对这个目录，`NG/` 表示 `non-gaussianity/`。主页是 `NG/summable/vanish.md`。多数来源页只核对了陈述、引用和前提，没有逐行复核证明。行数由已形式化的同类页折算，没有试写，只能当量级用。标“改写”的步骤不在原页中，动手前须先复核。
 
@@ -413,7 +413,9 @@ B′ 由输出 R 和 `Combine.Inward` 得到（`Combine.onward_of_constant`，�
 
 **`Quadratic → Comparable` 不是可以单独证明的一步。** `NG/summable/charge.md` (1) 对每个边界态给 $Rb_R\to0$，而 (H) 下 $Rg_R$ 有正下界，所以反设下必有 $u_j\to0$，`Combine.Comparable` 不成立；证明它就等于直接证明 (H) 不成立（与 `Combine.not_comparable` 合起来）。其余已考虑的估计只控制 $u$ 的相对变化（平方可和）或给 $u$ 的上界，都给不出正下界。
 
-**`Backward.Pairs` 的归约（已证）。** 由 Rayleigh 的斜率单调，对每个外窗有 $M_w(y^2y'^2)\le M_w(y^2)M_w(y'^2)$（`Backward.Double.pair_le`）。所以只需在光滑源 $p_m$ 加权下平均成立 $\bigl(\sum p_m(y)M_w(y^2)\bigr)^2-\sum p_m(y)p_m(y')M_w(y^2y'^2)\le\varepsilon u_m^2$（`Backward.Double.Average`），坏对的个数由此和 $M_w(y^2)\ge\theta u_m$ 控制（`pairs_of_average`、`inward_of_average`）。平均下界本身按 `NG/replica/reserve.md`「从头三项到全部远腿」的实根论证，只需三项系数；缺的一步是 `NG/arrival/mixed.md` 的二远腿下界 $\liminf\langle D^2\bar z_U^2\bar z_W^2\rangle/(4u_m^2)\ge6$，$D=\sum p_m(y)z_y^2$。四远腿的 $L^4$ 条件矩界不需要，也没有证明。
+**`Backward.Pairs` 的归约（已证）。** 由 Rayleigh 的斜率单调，对每个外窗有 $M_w(y^2y'^2)\le M_w(y^2)M_w(y'^2)$（`Backward.Double.pair_le`）。所以只需在光滑源 $p_m$ 加权下平均成立 $\bigl(\sum p_m(y)M_w(y^2)\bigr)^2-\sum p_m(y)p_m(y')M_w(y^2y'^2)\le\varepsilon u_m^2$（`Backward.Double.Average`），坏对的个数由此和 $M_w(y^2)\ge\theta u_m$ 控制（`pairs_of_average`、`inward_of_average`）。平均下界按 `NG/replica/reserve.md`「从头三项到全部远腿」的实根论证，只需三项系数。
+
+**二远腿（已证）。** `Far.Mixed.second` 在同一份 `Far.Selected` 下给出 `NG/arrival/mixed.md` 的下界 $\liminf\langle D^2\bar z_U^2\bar z_W^2\rangle/(4u_m^2)\ge6$，$D=\sum p_m(y)z_y^2$。两次奇切口控制有界三角试验，截断参数先于平滑宽度选定。光滑侧由四个实根的互补乘积给出因子六。`tested_close` 用强预测和无迹替换比较两侧的有界读数，`second_of_tested` 完成合并。这里不需要四远腿的 $L^4$ 条件矩界。
 
 ### 接口的来源
 

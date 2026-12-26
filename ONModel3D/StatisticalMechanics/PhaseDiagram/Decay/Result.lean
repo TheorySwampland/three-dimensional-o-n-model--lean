@@ -1,6 +1,6 @@
 module
 
-public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Backward.Double.Direct
+public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Far.Mixed.Axial
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Stop.Response
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Planar.Result
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Result.Strict
@@ -71,6 +71,18 @@ theorem axial_at_star_of_far (hN : 2 ≤ N.val)
   obtain ⟨i,j,hij,hs,h₂⟩ := far h
   exact Backward.Double.axial_decay_of_second h (Threshold.state_at_star hN) hij hs
     (fun hq => h₂ hq (hs hq)) k
+
+/-- The two-far-leg estimate follows from the same selector, for every shell
+constant. It leaves only the selector outputs in the nonplanar case. -/
+theorem axial_at_star_of_selected (hN : 2 ≤ N.val)
+    (select : 3 ≤ N.val → ∃ i j : Fin N, i ≠ j ∧
+      (Combine.Quadratic (isotropicState N (Threshold.betaStar N)) →
+        Far.Selected i j (isotropicState N (Threshold.betaStar N)))) (k : Fin 3) :
+    Tendsto (fun R : ℕ => (R:ℝ) * spinTwoPoint (isotropicState N (Threshold.betaStar N))
+      (Pi.single k (R:ℤ))) atTop (𝓝 0) := by
+  refine axial_at_star_of_far hN (fun h => ?_) k
+  obtain ⟨i,j,hij,hs⟩ := select h
+  exact ⟨i,j,hij,hs,fun hq => Far.Mixed.eventually_second h (Threshold.state_at_star hN) hij hq⟩
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Result
 end
