@@ -90,3 +90,14 @@
 ## 强融合版本
 
 [708a87b7](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/708a87b7/research/xy-cft/ENTRY.md) 追加第六批 `e1120feec9837953f75eba710233bc4132486449` 的 `Planar.IntegerCharge.Exponent.Fusion.charge_two_fusion`，指纹 `4e9001c508993db1`。按[强融合输入](../input/README.md#强融合)沿用第五批同一单位、场律和指数。连续场内各对位移独立，保留中心导数与同侧反射范数。前五批次序不变。
+
+## 有限图余项与分离核
+
+* [Replica/Screen.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Replica/Screen.lean) 的 `Chain.Schedule.normalized` 已给出单环归一化后随该环剂量平方衰减的余项。原图两种权重的行和分别控制两种电荷，单环内的短边只用加权行和。外部探针允许同一位置出现分属两层的异号腿。合并场与星图共享一个对称二点上界。[Shell/Row.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Replica/Shell/Row.lean) 用有序乘积把每一壳的分区行和转成严格压缩。
+* [Replica/Probe/Pair.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Replica/Probe/Pair.lean) 的 `Frame.pair_le` 及 `Frame.triple_le` 分别给出正图二标及分离三标上界。二标中两个方向的双重直配逐项抵消，只留下至多一次原图短边，允许两标同点。[Replica/Reflect.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Replica/Reflect.lean) 将格点镜像正性传给两套独立配置上的联合连续局部观测，允许已带剂量的反射向量。
+* [Spot/List.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Spot/List.lean) 与 [Spot/Collision.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Spot/Collision.lean) 对普通磁腿给出同一分离点核。沿倒数二进格距允许各格点任意移动至分离中心，极限等于独立收缩概率窗的读数。由空间位移的镜面上界得到连续性，再传递欧氏运动、齐次性、配对上界、消边和双团碰撞系数。未对格点二次谐波作收敛假定。以上与单环归一化联合检查通过，仅标准三公理，无题面声明导入。
+* 待完成的关键步骤仍为多环转移、有限最高荷及两端互补比较在同一场上的应用。尤其同点异层重叠在格点读出，未使用临界二点的平方可积性。
+
+## 响应与谐波版本
+
+[d1ec84bd](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/d1ec84bd/research/xy-cft/ENTRY.md) 保留前六批。第七批 `b295a9d989b539a407bf8c17b547d042d06eba3b` 的 `Planar.Response.strict_response_bounds`，指纹 `ec787de3bf850315`，只用第四批格点输入。第八批 `8ab1f0baae188695a3df5ea945b2b1e014802b05` 的 `Fusion.Harmonic.second_harmonic_limit`，指纹 `aabb785e142e6b80`，沿用第六批同一见证。三半端点下分离位置与涂抹分别用轴向单位和盒单位。
