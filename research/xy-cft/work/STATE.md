@@ -418,3 +418,7 @@
 ## 固定概率窗的正核
 
 [Window.kernel](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Window/Kernel.lean) 给出两个固定外端之间全部中介标签共用的正半定核。每个固定光滑窗先按两枚独立测试在原格上取样，保留所有对角项，再令格距趋零。[Energy](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Window/Energy.lean) 以同一个磁场四阶矩控制同壳费用，无需二荷核在端点可积。[Cross](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Window/Cross.lean) 只取有序三因子在两个窗口支集上的值域。该组已严格构建，核对三公理和导入。下一步是有序弱极限的交换、四点族的局部一致性和每个开片上的正读数。
+
+## 中介弱极限
+
+[Weak.extract](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Weak/Extract.lean) 将有界正半定核实现为实 Hilbert 空间中的内积。每个标签沿自己的超滤取弱极限，所得 Gram 核仍然对称正半定，每一项都是原内积的有序二重极限。[Weak.moving](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Weak/Moving.lean) 已把单端四点族沿任一超滤的极限推广到两边的形状同时移动，得到该极限对形状连续。[Weak.full](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Weak/Last.lean) 将无子列的极限归约到这些读数的唯一性。本组已通过严格构建、三公理及导入核验。下一步用两种取极限的顺序导出秩一关系，另从正窗证明稠密性。
