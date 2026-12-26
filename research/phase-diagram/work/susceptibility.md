@@ -19,4 +19,10 @@
 
 ## 增压与对偶能量
 
-第二条及第四条共用压强与对偶能量。按 `eec247ec` 的 `neutrality/tile.md` 先做增压估计，再推出第二条的两组部分和界。固定宽度先取时间极限，原有 `FixedCenter.Large.prismGain` 的归一化比题面多 $2/\mu^2$。
+第二条及第四条共用压强与对偶能量。参考自有稿 `continuity/density-energy.md` 与 `eec247ec` 的 `neutrality/tile.md`。
+
+* `Prism` 直接对题面的复配分核对实部正、虚部零及时间极限，包括 $\mu=0$。固定宽度先取时间极限，保留 $n+3,L+3$ 的下标。从转移算子范数的对数读每点压强，未引入原有 `FixedCenter.Large.prismGain` 所带的 $2/\mu^2$。`Section` 用周期截面的公共倍数拼接，得任意正宽 $M$ 上与横截面极限的误差至多 $4\beta/M$。`Sector` 的单点任意荷给出任意斜率的仿射下界，`Shape` 合并凸性、零点附近二次上界及凸共轭。
+* `Seed` 用零场不可和与 `Exit.cut`，对 $R=2^r$ 选一块携带电荷的奇边长小盒。在每边长为 $4R$ 的区域内只需一对端点，期望的下界是 $c R^{-4}$。`Chess` 以三组键中点反射铺满二幂环面，端点随小盒一起反射。`Leg` 将梯度换到场腿并保留一对异号项，`Disjoint` 对不相交区域做条件角配分乘积。棋盘比较在真实自旋的零场律上进行。
+* `Cycle` 以二步迹误差把正场立方盒与上述截面极限联系起来。`Pressure.tile` 得到 $(4R)^3 g(\mu)\ge |\mu|R-C(1+\log R)$，常数在正紧区间与发散集的交上一致。`Dual.uniform` 从同一不等式直接选择两种二进宽度，给出两项对数估计和公比 $2^{-1/8}$ 的几何级数上界。
+
+**第二条已证**。提交 `c4442292`，导入 [Summability](../../../ONModel3D/StatisticalMechanics/Susceptibility/Summability.lean)，使用 `pressure_energy_summability`。按 `d7900fd1` 原类型另作实例核验。该批 76 个模块、369 个公开声明经原生增量及公理检查，只有三项标准公理。第四条的共用估计为 `Pressure.estimates`，按题面顺序在正场刚度之后接最终声明。
