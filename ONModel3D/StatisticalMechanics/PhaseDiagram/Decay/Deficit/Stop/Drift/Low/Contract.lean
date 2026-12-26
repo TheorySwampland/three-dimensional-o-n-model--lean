@@ -1,5 +1,6 @@
 module
 
+public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Stop.Drift.Low.Live
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Stop.Drift.Jump.Price
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Stop.Drift.Second
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Stop.Flow.Base
@@ -38,7 +39,7 @@ structure LowSplit (S : Low.Stop T) (Q : ↥(slab s w R) → Ω → ℝ)
   known : ∀ j : Fin K, Report.Known j.val fun ξ => g ξ j
   gain : ∀ ξ j, g ξ j ^ 2 ≤ l/m
   nonneg : 0 ≤ l
-  small : l ≤ 1
+  small : l ≤ 4
   ordered : Cut.Ordered step (Lift.height Λ)
   label : ∀ x u, site (step (x,u)) = x
   monotone : ∀ x y u, Lift.height Λ x ≤ Lift.height Λ y → start x u ≤ start y u
@@ -50,11 +51,11 @@ structure LowSplit (S : Low.Stop T) (Q : ↥(slab s w R) → Ω → ℝ)
   rest : ∀ I : Mark R, One S.chance.tree p δ B a I (fun ξ =>
     let F := (S.path tame ξ).rebase pair triple
     √l * Low.gapRest F (g ξ) (fun j => (step.symm j).1) start (Lift.test (I.label s w)) +
-      Low.errOne F m (δ₁ ξ) l N (Lift.test (I.label s w)))
+      Low.errOne F m (Low.maskOne site m (δ₁ ξ)) l N (Lift.test (I.label s w)))
   moving : ∀ I : Mark R, One S.chance.tree p δ B a I (fun ξ =>
     let F := (S.path tame ξ).rebase pair triple
     √l * Low.gapThree F start (Lift.test (I.label s w)) +
-      Low.errTwo F m (δ₂ ξ) l N (Lift.test (I.label s w)))
+      Low.errTwo F m (Low.maskTwo site m (δ₂ ξ)) l N (Lift.test (I.label s w)))
 
 /-- The third reply has a direct Hilbert–Schmidt estimate. -/
 structure LowBounds (S : Low.Stop T) (Q : ↥(slab s w R) → Ω → ℝ)

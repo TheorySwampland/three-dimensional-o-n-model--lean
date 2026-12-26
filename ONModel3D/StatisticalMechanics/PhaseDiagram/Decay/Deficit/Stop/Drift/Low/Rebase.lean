@@ -94,21 +94,24 @@ theorem weight_le (ξ j) : P.weight ξ j^2 ≤ P.l/m := by
 theorem firstMoving_le (I : Option (Set ↥(slab s w R))) (ξ) :
     norm 2 (P.firstMoving I ξ) ≤
       √P.l * Low.gapRest (P.flow ξ) (P.g ξ) (fun j => (P.step.symm j).1) P.start (test I) +
-        Low.errOne (P.flow ξ) m (P.δ₁ ξ) P.l P.N (test I) := by
+        Low.errOne (P.flow ξ) m (Low.maskOne site m (P.δ₁ ξ)) P.l P.N (test I) := by
   rw [firstMoving_eq]
-  refine Low.restOne_le (θ := fun _ => 1) (P.family.observed ξ) (P.weight_le ξ) (by norm_num)
+  refine Low.restOne_masked (θ := fun _ => 1) (P.family.observed ξ) (P.weight_le ξ) (by norm_num)
     (deadline site m) (fraction site m) (unary _ ∘ sites) (Lift.sum_chart site m (unary _))
-    (fun x u z hz => ?_) (test I)
+    (fun x u z hz => ?_) (Low.maskOne site m (P.δ₁ ξ))
+    (fun _ _ h => ite_eq_left (Low.open_deadline h 0)) (test I)
   exact Lift.start_le P.label P.ordered P.monotone hz 0
 
 theorem secondMoving_le (I : Option (Set ↥(slab s w R))) (ξ) :
     norm 2 (P.secondMoving I ξ) ≤
       √P.l * Low.gapThree (P.flow ξ) P.start (test I) +
-        Low.errTwo (P.flow ξ) m (P.δ₂ ξ) P.l P.N (test I) := by
+        Low.errTwo (P.flow ξ) m (Low.maskTwo site m (P.δ₂ ξ)) P.l P.N (test I) := by
   rw [secondMoving_eq]
-  refine Low.restTwo_le (θ := fun _ => 1) (P.family.observed ξ) (P.family.symmetric ξ)
+  refine Low.restTwo_masked (θ := fun _ => 1) (P.family.observed ξ) (P.family.symmetric ξ)
     (P.weight_le ξ) (by norm_num) (deadline site m) (fraction site m)
-    (binary _ ∘ sites) (Lift.sum_chart site m (binary _)) (fun x u z hz => ?_) (test I)
+    (binary _ ∘ sites) (Lift.sum_chart site m (binary _)) (fun x u z hz => ?_)
+    (Low.maskTwo site m (P.δ₂ ξ))
+    (fun _ _ h => ite_eq_left ⟨Low.open_deadline h 0,Low.open_deadline h 1⟩) (test I)
   exact ⟨Lift.start_le P.label P.ordered P.monotone hz 0,
     Lift.start_le P.label P.ordered P.monotone hz 1⟩
 

@@ -62,10 +62,10 @@ structure Package (ℓ d : ℕ) (I : Mark R) (ι : Type) [Fintype ι] (c : ℝ) 
 structure Charges (z : ℝ) : Prop where
   rest : ∀ I : Mark R, One S.chance.tree p δ B z I (fun ξ =>
     √P.l * Low.gapRest (P.flow ξ) (P.g ξ) (fun j => (P.step.symm j).1) P.start
-      (test (I.label s w)) + Low.errOne (P.flow ξ) m (P.δ₁ ξ) P.l P.N (test (I.label s w)))
+      (test (I.label s w)) + Low.errOne (P.flow ξ) m (Low.maskOne site m (P.δ₁ ξ)) P.l P.N (test (I.label s w)))
   moving : ∀ I : Mark R, One S.chance.tree p δ B z I (fun ξ =>
     √P.l * Low.gapThree (P.flow ξ) P.start (test (I.label s w)) +
-      Low.errTwo (P.flow ξ) m (P.δ₂ ξ) P.l P.N (test (I.label s w)))
+      Low.errTwo (P.flow ξ) m (Low.maskTwo site m (P.δ₂ ξ)) P.l P.N (test (I.label s w)))
   third : ∀ I : Mark R, One S.chance.tree p δ B z I (fun ξ =>
     norm 2 (sheet site m (I.label s w) (S.reported Q 3 ξ)))
 
