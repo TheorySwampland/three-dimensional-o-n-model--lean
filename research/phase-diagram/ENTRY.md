@@ -101,6 +101,16 @@
 1. [`ProjectedMoment.moment_comparison_iff`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/fb55ce0a98a6d5dd5cb190909eeb77250294f1ad/QFTModel/ONModel3D/StatisticalMechanics/ProjectedMoment/Challenge.lean)，落点 `ProjectedMoment/`。单轴和活动平面共用一条等价式，允许逐点不同维数及未改动的任意有界对称先验。这里比较全部单项矩，不要求整表随机序。
 2. [`Susceptibility.WeakBond`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/fb55ce0a98a6d5dd5cb190909eeb77250294f1ad/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/WeakBond/Challenge.lean)，落点 `Susceptibility/WeakBond/`。`induced_decay_and_threshold` 使用各分量的等强表。`weak_bond_decay` 则要求强度逐边独立选择，常数先于维数。后者可先交 $N\ge3$ 的直接部分。XY 的外部数值输入若无可用 Lean 证明，保留单列缺口，不能以该输入为公理验收全称。
 
+## 固定自旋、符号簇与有序配对路径
+
+排在投影单项矩与弱键衰减之后，既有工作不变。五条题面固定在 `604df54d`，逐条按[输入](input/README.md#pinning-sign-clusters-and-pairing-paths)验收。主要目录相对 `ONModel3D/StatisticalMechanics/`。符号簇和配对路径各有两条题面，分别复用相应定义。
+
+1. [`ExternalField.Pinning.magnetization_comparison`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/604df54d675a4027623e7781dda7c709e92128c7/QFTModel/ONModel3D/StatisticalMechanics/ExternalField/Pinning/Challenge.lean)。任意有限图、$N\ge2$。同时固定一批自旋，代价与点数无关，保留相对比较的两个方向。
+2. [`Susceptibility.Sprinkling.Connection.separation_bound`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/604df54d675a4027623e7781dda7c709e92128c7/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/Sprinkling/Connection/Challenge.lean)。自由有限格图与偶周期立方盒，$2\le N\le4$ 用原两组固定点，$N\ge5$ 保留不交扩大取最小值。两组共用同一份实际开边及其时钟。
+3. [`Susceptibility.Sprinkling.volume_lower_tail`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/604df54d675a4027623e7781dda7c709e92128c7/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/Sprinkling/Challenge.lean)。只在 XY 自由态，$\beta_\chi\le\beta\le\beta_c$，不预设两个端点相等。旧路只要求点在已达集内。对旧可达集的每个可测事件验条件界，路径可走出计数盒。
+4. [`Susceptibility.RootedPath.transform_comparison`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/604df54d675a4027623e7781dda7c709e92128c7/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/RootedPath/Challenge.lean)。有序 $N\ge3$，有界总代价下比较按停留时间取根的两种局部变换。不要求各自全列局部收敛。
+5. [`Susceptibility.RootedPath.Profile.joint_profile`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/604df54d675a4027623e7781dda7c709e92128c7/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/RootedPath/Profile/Challenge.lean)。同一有序相给定时长和步数的两个系数。普通取样、按时间取根、前缀平均共用同一组路径权。预选点权和边权后，前缀时刻可由路径决定。
+
 ## 证明复用
 
 先对照[覆盖范围](work/COVERAGE.md)、[已有论证](input/README.md#research-arguments)和本次目标的完整量词。已有候选证明时，优先把它写成 Lean，按需核对当前步骤的前提。可直接调整局部证明。只有新路线明显能立即闭合且优势很大时，才改走新路线。若确实缺少实质数学论证，写清所缺的命题和引用位置，交给研究端，同时继续能独立推进的部分。
