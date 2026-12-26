@@ -250,3 +250,13 @@
 * [Side.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Side.lean) 已在样本上从双端同号平方消失推出单侧消失。用两枚辅助窗和垂直反射面接合两半空间，由亏损半正定性处理跨两侧的负腿，再用势核的一致小量估计去掉薄层。无需测试之间分离。
 
 上列原生检查通过，核心定理仅标准三公理。仍须在选定的双向返回样本上证明双端平方消失，接上单槽对数导数识别局部全部磁矩，并用共同尺度比取回整个场律。未把复返律当作伸缩协变律，未交付第三批题面。
+
+## 双向返回样本上的降阶
+
+[Orbit.selected](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Choose.lean) 已把读数返回推广到同一份样本上每个阶数、每对不同的实际位置，并在相对邻域内一致控制分离构形。固定宽度先沿所选二进尾取格距极限，随后才令宽度趋零。单位距离读数为零时，由反射中点不等式迭代传给全部距离。正的读数仅作刚体换元。
+
+* [Gap.strict](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Gap/Strict.lean) 在单位轴端附近选一个严格亏损的位移。沿向内返回，在壳内一块固定相对大小的子立方保持严格亏损。其余位置只需非严格边界。两块分开估计后得到 $0\le a<2$。
+* [Layers.highest](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Layers.lean) 沿另一个向外返回构造远端列。若有最高荷 $d\ge2$，则 $a=2(1-1/d)$。原点的前三项降阶无需预设最高荷。
+* [Lift.move](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Lift.lean) 对同一族有限壳给出两端转移。分裂误差中使用镜面决定的实际距离，同一距离三项相消。已核对上述接口与隔面消失，公理仅标准三项。还须接 Euler 比较得到有限最高荷、排除 $d\ge2$，再接局部场律识别。
+
+[5aacb14d](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/5aacb14d/research/xy-cft/ENTRY.md) 增列的固定格步应力排在原格反演检验后。题面 `d866bd00` 的 `Planar.Stress.Fixed.fixed_lattice_stress` 指纹 `0dc5a20061034050`，`Planar.Definition.BondCurrent` 和 `Twist` 各映射一次。

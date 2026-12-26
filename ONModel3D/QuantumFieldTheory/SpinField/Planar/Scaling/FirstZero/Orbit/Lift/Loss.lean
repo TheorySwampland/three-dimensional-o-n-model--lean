@@ -1,0 +1,45 @@
+module
+
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.Lift.Pick
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Vertical.Loss
+import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.Select
+import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.Layers.Unit
+import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.Layers.Cost
+import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.Layers.Transfer.Average
+import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Lower.Diagonal
+
+/-! The reciprocal price normalizes every mark in the shell before
+the radius shrinks. The reflected loss is a fixed entry of the
+resulting uniformly bounded table. -/
+
+public section
+namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.Lift
+
+open Collision Filter
+open Lower (edge zone zone_ne)
+open Vertical (weighted weighted_edge loss)
+open scoped Topology
+
+variable {ν : State} {S : LatticeFamily} {z : UnitFn} {μ : FieldLaw 2} {Δ : ℝ}
+
+theorem weighted_unit (q : Cycle) (h : Sample ν S z μ Δ q.main) :
+    Tendsto (fun p => edge ν z p.1.2 (weighted Δ p)) (sample q Δ) (𝓝 1) := by
+  refine tendsto_iff_forall_eventually_mem.mpr fun s hs =>
+    sample_iff.mpr (eventually_curry_iff.mpr ?_)
+  filter_upwards [q.radial_pos] with r hr
+  refine eventual_uniform q.main (S := fun a => (zone Δ r).sites a.2)
+    (H := fun a i => edge ν z a (weighted Δ ((r,a),i)) ∈ s) fun i hi => ?_
+  obtain ⟨x,hx,ht⟩ := Layers.zone_compact q.main hr hi
+  filter_upwards [(Layers.edge_atom h ht (zone_ne hr hx)).eventually hs] with a ha
+  rw [weighted_edge ν z Δ ((r,a),i a)]
+  exact ha
+
+theorem loss_bound {q : Cycle} (h : Selected ν S z μ Δ q) {c : ℝ} (hc : 0 < c) (i : ℕ) :
+    ∃ M : ℝ, ∀ᶠ p in sample q Δ, |loss ν z c p.1.2 i (weighted Δ p)| ≤ M := by
+  have he := (weighted_thin q h.lower h.upper).edges h.toSample hc (weighted_unit q h.toSample)
+  obtain ⟨M,hM⟩ := he.entry_bound i 1 i 1
+  refine ⟨M,hM.mono fun p hp => ?_⟩
+  rw [Lower.direct, Descent.entry_front h.free] at hp
+  exact hp
+
+end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.Lift
