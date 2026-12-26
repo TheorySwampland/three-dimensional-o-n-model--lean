@@ -400,3 +400,7 @@
 [Quad.upper](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Quad/Upper.lean) 已从原格按两个独立的固定宽度选取二进间隔。四个异号距离在 $[r/2,4r]$ 时，得到 $C r^{-2D_2}|x-y|^α |u-v|^α$ 一致上界。这里只在分离点读取真四点。
 
 [Quad.single](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Quad/Single.lean) 允许两枚远腿的距离比任意大。固定第一条近腿为锚，除以它到两枚远腿的二点乘积，[三角不等式](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Quad/Triangle.lean) 的系数保持为一。沿径向逐次倍增，正指数 $α$ 使代价按公比 $2^{-α}$ 求和。严格构建和三公理核验已通过。下一步为 `pole/gram.md` 的中介内积及三因子比较。
+
+## 中介内积
+
+[Gram.Entry](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Gram/Entry.lean) 由共同边重数的定向恒等式给出有限图、自由态和原格归一化后的正半定矩阵。两份四点、八点读数共用十二次幂的单位。[Gram.Compare](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Gram/Compare.lean) 用额外一条二点交换保留近团的两枚腿，再对另一团用六点交换；反向应用第二批的中性分组比较。在 `Price` 与 `Costs` 逐项估计下得八点与两个四点乘积之差的绝对值至多 $8K(b/a)LR$。同壳时仅需[原格上界](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Gram/Diagonal.lean)，不要求两枚中介彼此分离。本组通过严格构建、三公理与导入核查。尚需填入各尺度的费用，平均两枚中介，提取有序三因子。
