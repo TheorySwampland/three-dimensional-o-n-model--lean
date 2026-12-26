@@ -15,12 +15,11 @@ variable {ι : Type} [DecidableEq ι] [Fintype ι] {D : Finset ι} {d : ι → �
   {z o : ι → Site} {K L B : ℝ} {n : ℕ} {X : Finset (ι → Site)} {F : (ι → Site) → (ι → Site) → ℝ}
 
 /-- Sum the position price over all values of the discrete choices. -/
-theorem box_sum (h : Budget K n) (hr : 1 ≤ Fintype.card ι) (hr' : Fintype.card ι ≤ n)
+theorem box_on (h : Budget K n) (hr : 1 ≤ Fintype.card ι) (hr' : Fintype.card ι ≤ n)
     (hL : 1 ≤ L) (hd : ∀ i ∈ D, 1 ≤ d i ∧ 1 ≤ L/d i)
     (hz : ∀ i ∈ D, ∀ c, Even (z i c) ∧ |z i c| ≤ (d i:ℤ))
     (hx : ∀ x ∈ X, ∀ i c, |(x i c:ℝ) - o i c| ≤ K*L)
-    (hp : ∀ x ∈ X, Pointwise ((n:ℝ)^20) L B (F x))
-    (ha : ∀ x ∈ X, ∀ V ⊆ D, Across ((n:ℝ)^20) L (shifted x z V)) :
+    (hp : ∀ x ∈ X, OnChoices ((n:ℝ)^20) L B D d x z (F x)) :
     ∑ x ∈ X, (mixed D (F x) x z)^2 ≤ (n:ℝ)^(214*Fintype.card ι) *
       B^2 * L^(3*Fintype.card ι) * rate D L d (1/16000000) := by
   classical
@@ -30,8 +29,8 @@ theorem box_sum (h : Budget K n) (hr : 1 ≤ Fintype.card ι) (hr' : Fintype.car
   have hs (w : Finset ι × Finset ι) (_ : w ∈ I) : ∑ x ∈ X with P w x, (mixed D (F x) x z)^2 ≤
       (2^Fintype.card ι * B)^2 * ((n:ℝ)^(209*Fintype.card ι) * L^(3*Fintype.card ι)) *
       rate (active ((n:ℝ)^20) L D d) L d (1/16000000) :=
-    portion_sum h hr hr' hL hd hz (fun x h => hx x (mem_filter.mp h).1)
-      (fun x h => hp x (mem_filter.mp h).1) (fun x h => ha x (mem_filter.mp h).1)
+    portion_on h hr hr' hL hd hz (fun x h => hx x (mem_filter.mp h).1)
+      (fun x h => hp x (mem_filter.mp h).1)
       (T := w.1) (U := w.2) (fun _ h => (mem_filter.mp h).2)
   refine (cover (f := fun y => (mixed D (F y) y z)^2) (fun _ _ => sq_nonneg _)
     (fun _ _ => exists_portion _ _ _ _ _ _ _) hs).trans ?_
@@ -53,6 +52,16 @@ theorem box_sum (h : Budget K n) (hr : 1 ≤ Fintype.card ι) (hr' : Fintype.car
     (by positivity)).trans_eq ?_
   rw [mul_comm 214 (Fintype.card ι),mul_comm 209 (Fintype.card ι),pow_mul,pow_mul]
   ring
+
+theorem box_sum (h : Budget K n) (hr : 1 ≤ Fintype.card ι) (hr' : Fintype.card ι ≤ n)
+    (hL : 1 ≤ L) (hd : ∀ i ∈ D, 1 ≤ d i ∧ 1 ≤ L/d i)
+    (hz : ∀ i ∈ D, ∀ c, Even (z i c) ∧ |z i c| ≤ (d i:ℤ))
+    (hx : ∀ x ∈ X, ∀ i c, |(x i c:ℝ) - o i c| ≤ K*L)
+    (hp : ∀ x ∈ X, Pointwise ((n:ℝ)^20) L B (F x))
+    (ha : ∀ x ∈ X, ∀ V ⊆ D, Across ((n:ℝ)^20) L (shifted x z V)) :
+    ∑ x ∈ X, (mixed D (F x) x z)^2 ≤ (n:ℝ)^(214*Fintype.card ι) *
+      B^2 * L^(3*Fintype.card ι) * rate D L d (1/16000000) :=
+  box_on h hr hr' hL hd hz hx (fun x h => (hp x h).onChoices (ha x h))
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Fine
 end

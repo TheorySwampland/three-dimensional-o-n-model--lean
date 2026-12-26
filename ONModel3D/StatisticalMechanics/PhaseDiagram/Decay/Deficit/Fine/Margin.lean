@@ -53,15 +53,16 @@ theorem prod_saving (T : Finset ι) (L : ℝ) (b : ι → ℕ) :
     ∏ k, saving T L b k = ∏ k ∈ T, (L / b k) ^ (-(1/4) : ℝ) := Fintype.prod_ite_mem _ _
 
 /-- There is a simultaneous choice of all release layers. -/
-theorem exists_plan {M : ℕ} (hM : 1 < (M:ℝ)) (hL : 1 ≤ L)
-    (hJ : L ≤ (M:ℝ)^13 * (M:ℝ)^J) (hε : ε ≤ 1/2)
-    (hd : ∀ k ∈ T, 1 ≤ b k ∧ (M:ℝ)^40 ≤ L / b k)
+theorem plan_from {M : ℕ} (hM : 1 < (M:ℝ)) (hL : 1 ≤ L)
+    {m r : ℕ} (hm : 0 < m) (hr : m < r) (hp : 100*m ≤ 49*r)
+    (hJ : L ≤ (M:ℝ)^m * (M:ℝ)^J) (hε : ε ≤ 1/2)
+    (hd : ∀ k ∈ T, 1 ≤ b k ∧ (M:ℝ)^r ≤ L / b k)
     (hv : ∀ k ∈ T, ∀ u, Even (z k u) ∧ |z k u| ≤ (b k:ℤ))
     (hc : ∀ k ∈ T, Clear x z (margin M L (b k)) k) :
     ∃ τ : ι → ℕ, pending τ 0 = T ∧ Plan x z τ b (saving T L b) M L ε J := by
   have hh (k : ι) : ∃ l : ℕ, (k ∈ T → Layer M L (b k) J l) ∧ (k ∉ T → l = 0) := by
     by_cases hk : k ∈ T
-    · obtain ⟨l,hl⟩ := exists_layer hM hL hJ (hd k hk).1 (hd k hk).2
+    · obtain ⟨l,hl⟩ := layer_from hM hL hm hr hp hJ (hd k hk).1 (hd k hk).2
       exact ⟨l,fun _ => hl,fun h => absurd hk h⟩
     · exact ⟨0,fun h => absurd h hk,fun _ => rfl⟩
   choose τ hτ h₀ using hh
@@ -89,6 +90,14 @@ theorem exists_plan {M : ℕ} (hM : 1 < (M:ℝ)) (hL : 1 ≤ L)
     exact (hτ k h).earlier hM hL (hd k h).1 ht'.le
   · have h := ht k (mem_pending.mp hk).pos
     exact (hc k h).mono ((hτ k h).gap_le hM hL (h1 k h) (mem_pending.mp hk) hε)
+
+theorem exists_plan {M : ℕ} (hM : 1 < (M:ℝ)) (hL : 1 ≤ L)
+    (hJ : L ≤ (M:ℝ)^13 * (M:ℝ)^J) (hε : ε ≤ 1/2)
+    (hd : ∀ k ∈ T, 1 ≤ b k ∧ (M:ℝ)^40 ≤ L / b k)
+    (hv : ∀ k ∈ T, ∀ u, Even (z k u) ∧ |z k u| ≤ (b k:ℤ))
+    (hc : ∀ k ∈ T, Clear x z (margin M L (b k)) k) :
+    ∃ τ : ι → ℕ, pending τ 0 = T ∧ Plan x z τ b (saving T L b) M L ε J :=
+  plan_from (m := 13) (r := 40) hM hL (by decide) (by decide) (by decide) hJ hε hd hv hc
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Fine
 end
