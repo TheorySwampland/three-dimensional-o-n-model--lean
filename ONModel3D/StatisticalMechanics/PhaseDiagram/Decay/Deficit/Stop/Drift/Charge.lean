@@ -38,7 +38,7 @@ theorem shiftSize_known {v : Fin K → Record K → Ω → ℝ}
   simp only [shiftSize, upTo, S.known _ ξ ξ' h, mean_known T h, h1]
 
 /-- The mixed part of the actual pair step as a single term on the endpoint space. -/
-theorem mixed_term {A : ℝ} (hA : 1 ≤ A) (J : ℕ) {V : Type} [Fintype V] [DecidableEq V]
+theorem mixed_term_whole {A : ℝ} (hA : 1 ≤ A) (J : ℕ) {V : Type} [Fintype V] [DecidableEq V]
     (B : ℝ) (L R : ℕ) (H : V → ℕ) {u : ℝ} (hu : 0 < u) {W : ℝ} (hW : 0 ≤ W) :
     ∃ C, 0 ≤ C ∧ ∀ {Ω : Type} [MeasurableSpace Ω] {μ : Measure Ω} {K : ℕ} {T : Walk μ K}
       (S : Stop T) {Q : V → Ω → ℝ} {v : Fin K → Record K → Ω → ℝ} {g : ℝ},
@@ -50,6 +50,7 @@ theorem mixed_term {A : ℝ} (hA : 1 ≤ A) (J : ℕ) {V : Type} [Fintype V] [De
         {G : ℕ → ℕ} (fixed : ∀ M, ℕ → Fin (G M)) {θ c₀ γ : ℝ},
         0 ≤ θ → θ ≤ 1 → 1 ≤ c₀ → γ ≤ 1/2 →
         ∃ D : Cut.Term S.chance.tree K (Cell J K V) (Cell J K V) fixed θ c₀ γ,
+          (∀ ξ, D.size ξ (range K) ≤ D.full ξ) ∧
           (∀ k : Fin K, ∀ ξ, k.val < S.time ξ →
             D.drift k ξ = raise Report.final (labelWeight site m B L R H u I)
               (labelWeight site m B L R H u I') Report.table k
@@ -81,7 +82,7 @@ theorem mixed_term {A : ℝ} (hA : 1 ≤ A) (J : ℕ) {V : Type} [Fintype V] [De
       exact h2.trans ((mul_le_mul_of_nonneg_left h3 hD).trans_eq (by simp only [C, k]; ring))
     · simp only [Z, hj, dite_true, h1, ite_false, Schatten.norm_zero (show (1:ℝ) < 4 by norm_num)]
       exact hx j ξ
-  refine ⟨Cut.variationTerm fixed hθ hθ1 hc hγ Z hx hk hz, fun k ξ hl => ?_, fun ξ => ?_⟩
+  refine ⟨Cut.variationTerm fixed hθ hθ1 hc hγ Z hx hk hz, fun _ => le_rfl, fun k ξ hl => ?_, fun ξ => ?_⟩
   · change Z k ξ = _
     simp only [Z, k.isLt, dite_true, Fin.eta, hl, ite_true]
   · change ∑ j ∈ range K, x j ξ ≤ _
@@ -93,6 +94,30 @@ theorem mixed_term {A : ℝ} (hA : 1 ≤ A) (J : ℕ) {V : Type} [Fintype V] [De
       exact (mul_le_mul_of_nonneg_left h2 (by positivity : 0 ≤ C*g)).trans_eq (by ring)
     refine (sum_le_sum fun k _ => h1 k).trans_eq ?_
     rw [← mul_sum, sum_add_distrib, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
+
+/-- The mixed part of the actual pair step as a single term on the endpoint space. -/
+theorem mixed_term {A : ℝ} (hA : 1 ≤ A) (J : ℕ) {V : Type} [Fintype V] [DecidableEq V]
+    (B : ℝ) (L R : ℕ) (H : V → ℕ) {u : ℝ} (hu : 0 < u) {W : ℝ} (hW : 0 ≤ W) :
+    ∃ C, 0 ≤ C ∧ ∀ {Ω : Type} [MeasurableSpace Ω] {μ : Measure Ω} {K : ℕ} {T : Walk μ K}
+      (S : Stop T) {Q : V → Ω → ℝ} {v : Fin K → Record K → Ω → ℝ} {g : ℝ},
+      (∀ k ξ, Walk.Tame μ (v k ξ)) → (∀ k ξ ω, T.signal k ξ ω = T.raw k ξ ω + v k ξ ω) →
+      (∀ k ξ ω, |T.raw k ξ ω| ≤ g) → 0 ≤ g → g ≤ 1 →
+      (∀ x, Walk.Tame μ (Q x)) → (∀ x ω, |Q x ω| ≤ A) →
+      (∀ k : Fin K, ∀ ξ, k.val < S.time ξ → T.wide k.val ξ (fun _ => 1) ≤ W) →
+      ∀ (site : Fin K → V) (m : ℕ) (I I' : Option (Set V))
+        {G : ℕ → ℕ} (fixed : ∀ M, ℕ → Fin (G M)) {θ c₀ γ : ℝ},
+        0 ≤ θ → θ ≤ 1 → 1 ≤ c₀ → γ ≤ 1/2 →
+        ∃ D : Cut.Term S.chance.tree K (Cell J K V) (Cell J K V) fixed θ c₀ γ,
+          (∀ k : Fin K, ∀ ξ, k.val < S.time ξ →
+            D.drift k ξ = raise Report.final (labelWeight site m B L R H u I)
+              (labelWeight site m B L R H u I') Report.table k
+                (fun a b => T.mixedTable Q k ξ a b (v k ξ))) ∧
+          ∀ ξ, D.full ξ ≤ C * g * (K*g^2 + ∑ k, S.shiftSize v k ξ ^ 2) := by
+  obtain ⟨C,hC,h⟩ := mixed_term_whole hA J B L R H hu hW
+  refine ⟨C,hC,fun {Ω} _ {μ K T} S {Q v g} hv hs hg hg0 hg1 hQ hQA hw
+    site m I I' {G} fixed {θ c₀ γ} hθ hθ1 hc hγ => ?_⟩
+  obtain ⟨D,_,h₁,h₂⟩ := h S hv hs hg hg0 hg1 hQ hQA hw site m I I' fixed hθ hθ1 hc hγ
+  exact ⟨D,h₁,h₂⟩
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Ladder.Low.Stop
 end

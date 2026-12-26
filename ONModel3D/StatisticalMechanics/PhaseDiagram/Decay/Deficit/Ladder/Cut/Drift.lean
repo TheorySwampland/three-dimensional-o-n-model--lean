@@ -97,6 +97,44 @@ variable {b b' : ℕ}
 
 /-- The contraction of a low table with a noise matrix is a term. The low table is square summable
 or has small fourth sums over the fixed division. -/
+theorem drift_term_whole {A : ℝ} (hA : 1 ≤ A) (b : ℕ) [NeZero b] : ∃ D, 0 < D ∧
+    ∀ {Ω V O C : Type} [Fintype Ω] [Fintype V] [DecidableEq V] [Fintype O] [DecidableEq O] [Fintype C]
+      [DecidableEq C] {T : Schatten.Tree Ω} {K : ℕ} {Λ : Scale V} {n r₀ m : ℕ} {G : ℕ → ℕ}
+      {fixed : ∀ M, ℕ → Fin (G M)} {θ E γ : ℝ}, Λ.A = A → Ranks Λ b n r₀ m → 0 ≤ θ → θ ≤ 1 →
+      ((b:ℝ)+3)/2 ≤ θ * E → γ ≤ 1/3 → ∀ (P : ∀ k, Pick b k → Prop) [∀ k, DecidablePred (P k)]
+        (time : O → ℕ) {X : Ω → Matrix O (Fin b → V) ℝ} {H : Ω → Matrix (O × Old V n) C ℝ}
+        {α η : Ω → ℝ}, Adapted T K time X → Adapted T K (fun p : O × Old V n => time p.1) H →
+        (∀ ω, norm 4 (X ω) ≤ α ω) → (∀ ω, norm 4 (H ω) ≤ η ω) →
+        (∀ ω, Level fun o y c => H ω (o,y) c) →
+        (∀ ω, NewGain Λ r₀ m 4 (X ω) (α ω) E ∨ FlowGain Λ r₀ m (H ω) (η ω) (2*E)) →
+        ((∀ ω, norm 2 (X ω) ≤ α ω) ∨ ∀ ω M, 0 < M → ∑ t, norm 4 (within time
+          (part K (fixed M) t) (X ω)) ^ 4 ≤ (α ω * (M:ℝ)^(-(γ/2))) ^ 4) →
+        ∃ S : Term T K (Full V b n) C fixed θ (D * ((Λ.v^b)⁻¹ * √((r₀:ℝ)^b))) γ,
+          (∀ ω, S.size ω (range K) ≤ S.full ω) ∧
+          (∀ j ω, S.drift j ω = Matrix.of fun z i => insertion Λ P (driftStep time (X ω) (H ω) j) z i) ∧
+            ∀ ω, S.full ω = α ω * η ω := by
+  obtain ⟨D,hD,h⟩ := drift_segment hA b
+  refine ⟨D,hD,fun {Ω V O C} _ _ _ _ _ _ _ {T K Λ n r₀ m G fixed θ E γ} hΛ hr hθ hθ1 hE hγ P _ time
+    {X H α η} hX hH hα hη hs hg hx => ?_⟩
+  have h1 (ω : Ω) (J : Finset ℕ) (hJ : ∀ j ∈ J, j < K) := by
+    have h2 := h hΛ hr P time (hα ω) (hη ω) (hs ω) hθ hθ1 hE (hg ω) J hJ
+    rw [← mul_assoc D] at h2
+    exact h2
+  have hα0 (ω : Ω) := (norm_nonneg 4 (X ω)).trans (hα ω)
+  have h2 (ω : Ω) : norm 4 (within time (range K) (X ω)) *
+      norm 4 (within (fun p : O × Old V n => time p.1) (range K) (H ω)) ≤ α ω * η ω :=
+    mul_le_mul ((norm_within_le _ _ _).trans (hα ω)) ((norm_within_le _ _ _).trans (hη ω))
+      (norm_nonneg _ _) (hα0 ω)
+  rcases hx with hx | hx
+  · exact ⟨adaptedTerm hX hH hγ (fun j ω => Matrix.of fun z i =>
+      insertion Λ P (driftStep time (X ω) (H ω) j) z i) (fun ω => α ω * η ω)
+        (fun ω => mul_le_mul (hx ω) (hη ω) (norm_nonneg 4 _) (hα0 ω)) h1,h2,fun _ _ => rfl,fun _ => rfl⟩
+  · exact ⟨fixedTerm hα0 hx (fun j ω => Matrix.of fun z i =>
+      insertion Λ P (driftStep time (X ω) (H ω) j) z i) (fun ω => α ω * η ω)
+        (fun ω => mul_le_mul_of_nonneg_left (hη ω) (hα0 ω)) h1,h2,fun _ _ => rfl,fun _ => rfl⟩
+
+/-- The contraction of a low table with a noise matrix is a term. The low table is square summable
+or has small fourth sums over the fixed division. -/
 theorem drift_term {A : ℝ} (hA : 1 ≤ A) (b : ℕ) [NeZero b] : ∃ D, 0 < D ∧
     ∀ {Ω V O C : Type} [Fintype Ω] [Fintype V] [DecidableEq V] [Fintype O] [DecidableEq O] [Fintype C]
       [DecidableEq C] {T : Schatten.Tree Ω} {K : ℕ} {Λ : Scale V} {n r₀ m : ℕ} {G : ℕ → ℕ}
@@ -112,21 +150,11 @@ theorem drift_term {A : ℝ} (hA : 1 ≤ A) (b : ℕ) [NeZero b] : ∃ D, 0 < D 
         ∃ S : Term T K (Full V b n) C fixed θ (D * ((Λ.v^b)⁻¹ * √((r₀:ℝ)^b))) γ,
           (∀ j ω, S.drift j ω = Matrix.of fun z i => insertion Λ P (driftStep time (X ω) (H ω) j) z i) ∧
             ∀ ω, S.full ω = α ω * η ω := by
-  obtain ⟨D,hD,h⟩ := drift_segment hA b
+  obtain ⟨D,hD,h⟩ := drift_term_whole hA b
   refine ⟨D,hD,fun {Ω V O C} _ _ _ _ _ _ _ {T K Λ n r₀ m G fixed θ E γ} hΛ hr hθ hθ1 hE hγ P _ time
     {X H α η} hX hH hα hη hs hg hx => ?_⟩
-  have h1 (ω : Ω) (J : Finset ℕ) (hJ : ∀ j ∈ J, j < K) := by
-    have h2 := h hΛ hr P time (hα ω) (hη ω) (hs ω) hθ hθ1 hE (hg ω) J hJ
-    rw [← mul_assoc D] at h2
-    exact h2
-  have hα0 (ω : Ω) := (norm_nonneg 4 (X ω)).trans (hα ω)
-  rcases hx with hx | hx
-  · exact ⟨adaptedTerm hX hH hγ (fun j ω => Matrix.of fun z i =>
-      insertion Λ P (driftStep time (X ω) (H ω) j) z i) (fun ω => α ω * η ω)
-        (fun ω => mul_le_mul (hx ω) (hη ω) (norm_nonneg 4 _) (hα0 ω)) h1,fun _ _ => rfl,fun _ => rfl⟩
-  · exact ⟨fixedTerm hα0 hx (fun j ω => Matrix.of fun z i =>
-      insertion Λ P (driftStep time (X ω) (H ω) j) z i) (fun ω => α ω * η ω)
-        (fun ω => mul_le_mul_of_nonneg_left (hη ω) (hα0 ω)) h1,fun _ _ => rfl,fun _ => rfl⟩
+  obtain ⟨S,_,h₁,h₂⟩ := h hΛ hr hθ hθ1 hE hγ P time hX hH hα hη hs hg hx
+  exact ⟨S,h₁,h₂⟩
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Ladder.Cut
 end
