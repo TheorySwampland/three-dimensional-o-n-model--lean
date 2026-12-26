@@ -149,3 +149,8 @@
 ## 保留外侧指数的分组
 
 [Gate](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Replica/Gate.lean) 从原图的整组翻转出发，标记内侧负腿与外腿或竖边的连接。连接落在竖边时在另一层留下一条腿。先求和再取自由极限，允许剩余剂量变号。[Ring/Passage.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Ring/Passage.lean) 的 `Plan.neutral` 保留中性组的实际原格读数，`Plan.excess` 处理内侧负荷较多的分配。每次跨组都把一条腿的内侧单位换成外侧单位，其余远腿不丢失距离因子。联合核验仅标准三公理，无题面声明导入。接下来用这些估计在两种复本分配之间传递单腿。
+
+## 奇词投影
+
+* [Odd/Project.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Odd/Project.lean) 完成[奇词多环](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/85128b98c0129445d27bc7ac69549bc22b41f781/research/ising-to-o-n/work/xy-cft/stress/odd.md)在两正一负内团上的有界外腿版本。外侧为指定层数以内的全折叠词，可用概率窗，保留每一枚远端负腿的幂律单位。若空壳时单腿在一个小邻域的读数接近 $L$，内团读数由 $L$ 乘共同系数逼近。误差对所有满足几何及单腿条件的外词一致。共同系数保留原格四点，至此未先设远腿极限。
+* 递推从外至内安放负剂量壳。每次保留旧壳全部指数，用中性组与多余负腿估计转为单腿。两种折叠正性同时控制最后的三腿项。固定总剂量后细分步长，使累计误差任意小。[Blend](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Odd/Blend/) 连接空壳的两复本分配与同一张点裂表，单腿近似在坐标平面隔开的固定外词上成立。联合检查仅三项标准公理，无题面声明导入。尚需比较各外词、建立严格亏损、完成带两枚同号腿的转移。
