@@ -155,6 +155,11 @@ theorem fine_zero (j ≥ 2) : ‖H_D K j‖_op ≤ (C*j)^(C*j) * ∏ i ∈ D, (d
 3. 在直径档内，九个投影都隔开的槽按各自尺度收回，见 `kernel_point`。其余小槽取一个未隔开的投影和伙伴，固定两端的位移选项。`cut_rate` 取一个有向割，割上独立约束获得至少四分之一的对数增益。`price_trade` 从位置秩积分中留出 $1/20000$ 的指数余量。`box_sum` 合计每槽的平方增益为 $(d_i/L)^{1/16000000}$。
 4. `Data.block` 固定一侧的首槽格盒，以平方和计一块。`Data.absolute` 借相邻格盒的有界重数对另一侧一致求和，留下可求和的 $2^{-k/2}$，其中 $L=R/2^k$。
 
+真面条件估计用下面两个接口。两项都已在 Lean 中由 `Setting` 证明。应用所需的两槽低阶界在镜像矩的连通分量内单独处理。
+
+* [全盒](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Decay/Deficit/Fine/Past/Result.lean)先对每个行输出选取达到矩范数的真面检验 $Z$。与 Appell 表的配对等于多一个固定槽的累积量，见 `Fine.mean_table`。分离时，先把其余槽的乘积连同待估平滑误差投到过去。投影的平方由整面 Markov 性写成原读数与反射读数的乘积。反射一侧允许再作整体平移，故可用 `Mirror.Merge.separate`。平滑阶增至原来的 $q$ 倍，抵消将 $Z$ 截到 $s^{-(q-1)}$ 的费用，其中 $s$ 为原增益的平方根。`Fine.Past.fine_point` 取 $c=1/32000000$，允许没有高频槽。再用 `Terminal.FinePoint.coarse` 可把矩移到平方和之外。
+* [单槽薄层](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Decay/Deficit/Fine/Thin/Result.lean)保留 $8d\le w$ 和 $d\le w(R/w)^{-\epsilon}$。把读数投到中间面，单槽合并的费用恒为一，得到 $q,2q$ 阶上界 $B=C(R/w)^2/\sqrt{R^3}$。对支撑半径 $s$ 的消矩行，记 $a=(s/w)^t$。以 $B/a$ 截读数、以 $a^{-2(q-1)}$ 截检验，两项尾误差合计至多 $2aB$ 乘行的一次范数。分离消矩在阶数 $2qt$ 给出同阶上界。将第 $l$ 阶消矩行减去其两倍伸缩的 $2^{-l}$ 倍，余项消到第 $l+1$ 阶。对 $l>t$，下一尺度系数至多 $2^{t-l}\le1/2$，可逐阶降到 $t+1$。`Fine.Thin.fine_layer` 可取 $t=1+\lceil2/\epsilon\rceil$，行的最低阶与矩阶 $q$ 无关，结论保留 $d/w$ 的一次幂。
+
 ## 七、镜像矩（Mirror）
 
 完整论证见 [deficit-mirror.md](deficit-mirror.md)。原页的负幂依赖平移校正 $J$：没有它，高斯模型中三枚以上的分量是 $O(1)$。
