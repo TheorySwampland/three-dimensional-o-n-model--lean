@@ -56,3 +56,11 @@
 
 * `Stop` 先将两套镜面参数的失效分为浅层与深层。浅层保留镜像差。深层按首次到访前的双荷递推估计重复到访，用标记点半径固定为一、其余半径继续衰减的比较函数控制总次数。再用横向反射和逐层求和。与临界轴值下界合并，得 `finite_stopping`。
 * `Growth.secondAmplitude_eq`，把第二谐波振幅接到 `Qualification.amplitude`。`prefixGrowth_of_power` 只取同一临界自由态和二荷幂降。以 $\delta$ 和一的较小者为幂降指数，选 $l=\lceil R^{1-\delta/4}\rceil$，小半径另用平凡下界处理。`bubbleGrowth` 使用 $H_R^2\le27\,\mathcal B_R$，泡图在给定的 $R$ 求和。尚缺无条件 `PowerBound`，未反向使用依赖增长纪录的 `drift/cone.md`。
+
+## 两端点裂的同一系数
+
+[Collision/Split.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Split.lean) 的 `Input.collisionLaw` 给出 [drift/collision.md (1)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/85128b98c0129445d27bc7ac69549bc22b41f781/research/ising-to-o-n/work/xy-cft/drift/collision.md#L7-L32) 的任意光滑概率窗版本。所有 $k$ 和所有不同中心同时使用同一列系数 $b_k$，极限为 $b_kG(x,y)^k$。另有 $b_0=b_1=1$、$0\le b_{k+1}\le(k+1)b_k$，故证明 $b_2=0$ 即可完成本批。
+
+* 整团平移直接使用格点的平面反射和沿良好路径的差分估计。同组允许重合，镜像范数只付异号配对。固定一个格点位移后沿其全部整数细分取场极限。
+* 平滑时对重复窗用既有 `Decay.Graph.State.arm_le` 逐端比较。将固定窗对格胞的质量作有限平移平均，平均中至少一个平移的对应矩不超过上盖窗的矩。由平移模和两侧独立比较得到唯一极限，最后逐组极化。这样只需重复矩的比较，不用同时构造全部根前缀。
+* [Collision/Defect.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Defect.lean) 传递了带号测试的半正定亏损和两次 Cauchy 上界。上述声明同 `Input.strict_of_double` 联合核查通过，公理仅标准三项，未导入题面声明。
