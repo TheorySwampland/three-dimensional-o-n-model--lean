@@ -404,3 +404,9 @@
 ## 中介内积
 
 [Gram.Entry](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Gram/Entry.lean) 由共同边重数的定向恒等式给出有限图、自由态和原格归一化后的正半定矩阵。两份四点、八点读数共用十二次幂的单位。[Gram.Compare](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Gram/Compare.lean) 用额外一条二点交换保留近团的两枚腿，再对另一团用六点交换；反向应用第二批的中性分组比较。在 `Price` 与 `Costs` 逐项估计下得八点与两个四点乘积之差的绝对值至多 $8K(b/a)LR$。同壳时仅需[原格上界](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Gram/Diagonal.lean)，不要求两枚中介彼此分离。本组通过严格构建、三公理与导入核查。尚需填入各尺度的费用，平均两枚中介，提取有序三因子。
+
+## 同壳与分壳
+
+[Estimate.book](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Estimate/Book.lean) 允许任意两团宽度与宽度比，只要求异号距离有共同正下界。[Costs](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Estimate/Costs.lean) 将这个上界与单窄团估计代入三层尺度，保留外团自己的宽度。对于同壳的两枚中介，[moving_tie](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Estimate/Tie.lean) 用固定第三点取原格极限，随后移动第三点，得到同号重复时的四点零极限。这个步骤只要求极限中的异号各点不同。[diagonal](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Estimate/Uniform.lean) 因而能在同壳紧集上统一控制八点项。[off_diagonal](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Estimate/Separated.lean) 处理全部位置分离的交叉项。已通过共锁严格构建、三公理及导入核查。
+
+接下来在固定小窗上平均中介并归一化。单端首项拟用 `pole/asymptotic.md` 的秩一比较，有限组先送外端再按逆序送中间各组。固定零尺度的中介可与两个弱均值组成三阶正半定矩阵，代替构造不变投影。
