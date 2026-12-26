@@ -74,7 +74,7 @@ theorem density_le (G : Graph N V E) (I : Finset E) (hK : 1 ≤ K) (x y : Base N
 omit [Fintype V] in
 theorem budget_le (hd : Degree G) (I : Finset E) (hK : 1 ≤ K) :
     2 * G.β * (touched G I).card + (centers (touched G I)).card * price G.β K +
-      2 * |Real.log (mass G.β 1)| * I.card + 8 * I.card ≤
+      2 * |Real.log (mass G.β (1/2))| * I.card + 8 * I.card ≤
     cost G.β * (1 + K) * I.card := by
   have hβ := G.pos
   have ht : ((touched G I).card : ℝ) ≤ 12 * I.card := by exact_mod_cast card_touched hd I
@@ -84,7 +84,7 @@ theorem budget_le (hd : Degree G) (I : Finset E) (hK : 1 ≤ K) :
   push_cast
   have h1 := mul_le_mul_of_nonneg_left ht (show 0 ≤ 2 * G.β by positivity)
   have h2 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ht zero_le_two) hb
-  have h3 : 0 ≤ K * I.card * (24 * G.β + 2 * |Real.log (mass G.β 1)| + 8) := by positivity
+  have h3 : 0 ≤ K * I.card * (24 * G.β + 2 * |Real.log (mass G.β (1/2))| + 8) := by positivity
   unfold cost
   unfold price at h2 ⊢
   linarith only [h1,h2,h3]

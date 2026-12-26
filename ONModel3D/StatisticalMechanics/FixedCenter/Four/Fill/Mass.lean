@@ -42,39 +42,93 @@ theorem normalizer_le (hβ : 0 < β) (hK : 1 ≤ K) :
   simpa only [Real.exp_neg, Real.exp_log h] using
     Real.exp_le_exp.mpr (neg_le_abs (Real.log (mass β 1)))
 
-omit [DecidableEq E] in
-theorem measurable_weight (β K : ℝ) (I : Finset E) :
-    Measurable (weight β K I) := by
-  exact Finset.measurable_prod _ fun j _ =>
-    Measurable.ite (measurableSet_le (measurable_pi_apply j).norm measurable_const)
-      measurable_const measurable_const
+instance row_probability (β : ℝ) : IsProbabilityMeasure (row β) := by
+  unfold row
+  infer_instance
 
-omit [DecidableEq E] in
-theorem weight_nonneg (β K : ℝ) (I : Finset E) (C : Center E → ℂ) :
-    0 ≤ weight β K I C := by
-  refine prod_nonneg fun i _ => ?_
+theorem ballMass_lower (β : ℝ) (hK : 0 ≤ K) :
+    mass β (K / 2) ^ 2 ≤ ballMass β K := by
+  let B := {z : ℂ | ‖z‖ ≤ K / 2}
+  let S := Set.univ.pi (fun _ : Bool => B)
+  have hs : S ⊆ {z | 0 ≤ K ∧ ‖z true‖ ^ 2 + ‖z false‖ ^ 2 ≤ K ^ 2} := by
+    intro z hz
+    have h (l : Bool) : ‖z l‖ ≤ K / 2 := hz l (Set.mem_univ _)
+    refine ⟨hK,?_⟩
+    nlinarith only [pow_le_pow_left₀ (norm_nonneg _) (h true) 2,
+      pow_le_pow_left₀ (norm_nonneg _) (h false) 2, sq_nonneg K]
+  refine le_trans (le_of_eq ?_) (measureReal_mono (μ := row β) hs)
+  rw [mass, Measure.real, Measure.real, row, Measure.pi_pi, prod_const, card_univ,
+    Fintype.card_bool, ENNReal.toReal_pow]
+
+theorem ballMass_pos (hβ : 0 < β) (hK : 0 < K) : 0 < ballMass β K :=
+  (sq_pos_of_pos (mass_pos hβ (half_pos hK))).trans_le (ballMass_lower β hK.le)
+
+theorem measurable_ball (K : ℝ) :
+    MeasurableSet {z : Bool → ℂ | 0 ≤ K ∧ ‖z true‖ ^ 2 + ‖z false‖ ^ 2 ≤ K ^ 2} := by
+  rw [Set.ofPred_and]
+  refine MeasurableSet.inter (measurableSet_le measurable_const measurable_const) ?_
+  exact measurableSet_le (by fun_prop) measurable_const
+
+theorem measurable_cap (β K : ℝ) : Measurable (cap β K) :=
+  Measurable.ite (measurable_ball K) measurable_const measurable_const
+
+theorem cap_nonneg (β K : ℝ) (z : Bool → ℂ) : 0 ≤ cap β K z := by
+  unfold cap
   split_ifs
   exacts [inv_nonneg.mpr measureReal_nonneg, le_rfl]
 
+theorem cap_le (hβ : 0 < β) (hK : 1 ≤ K) (z : Bool → ℂ) :
+    cap β K z ≤ Real.exp (2 * |Real.log (mass β (1/2))|) := by
+  unfold cap
+  split_ifs
+  · have hp := mass_pos hβ (by norm_num : (0:ℝ) < 1/2)
+    have hm := mass_mono β (show 1/2 ≤ K/2 by linarith)
+    have hb := (pow_le_pow_left₀ hp.le hm 2).trans (ballMass_lower β (zero_le_one.trans hK))
+    refine (inv_anti₀ (sq_pos_of_pos hp) hb).trans ?_
+    rw [← inv_pow, two_mul, Real.exp_add, ← sq]
+    refine pow_le_pow_left₀ (inv_pos.mpr hp).le ?_ _
+    simpa only [Real.exp_neg, Real.exp_log hp] using
+      Real.exp_le_exp.mpr (neg_le_abs (Real.log (mass β (1/2))))
+  exact (Real.exp_pos _).le
+
+omit [DecidableEq E] in
+theorem measurable_weight (β K : ℝ) (I : Finset E) :
+    Measurable (weight β K I) :=
+  Finset.measurable_prod _ fun e _ =>
+    (measurable_cap β K).comp (measurable_pi_iff.mpr fun l => measurable_pi_apply (e,l))
+
+omit [DecidableEq E] in
+theorem weight_nonneg (β K : ℝ) (I : Finset E) (C : Center E → ℂ) :
+    0 ≤ weight β K I C :=
+  prod_nonneg fun _ _ => cap_nonneg _ _ _
+
 omit [DecidableEq E] in
 theorem weight_le (hβ : 0 < β) (hK : 1 ≤ K) (I : Finset E) (C : Center E → ℂ) :
-    weight β K I C ≤ Real.exp (2 * |Real.log (mass β 1)| * I.card) := by
-  have hw (j : Center E) (_ : j ∈ centers I) :
-      (if ‖C j‖ ≤ K then (mass β K)⁻¹ else 0) ≤ Real.exp |Real.log (mass β 1)| := by
-    split_ifs
-    exacts [normalizer_le hβ hK, (Real.exp_pos _).le]
-  refine (prod_le_prod₀ (fun j _ => ?_) hw).trans_eq ?_
-  · split_ifs
-    exacts [inv_nonneg.mpr measureReal_nonneg, le_rfl]
-  rw [prod_const, card_centers, ← Real.exp_natCast_mul]
-  push_cast
-  ring_nf
+    weight β K I C ≤ Real.exp (2 * |Real.log (mass β (1/2))| * I.card) := by
+  refine (prod_le_prod₀ (fun e _ => cap_nonneg β K (fun l => C (e,l)))
+    (fun _ _ => cap_le hβ hK _)).trans_eq ?_
+  rw [prod_const, ← Real.exp_natCast_mul, mul_comm]
+
+omit [DecidableEq E] in
+theorem weight_mem {C : Center E → ℂ} (h : weight β K I C ≠ 0) {e : E}
+    (he : e ∈ I) : 0 ≤ K ∧ InBall K C e := by
+  by_contra hn
+  exact h (prod_eq_zero he (show cap β K (fun l => C (e,l)) = 0 from ite_eq_right hn))
+
+omit [DecidableEq E] in
+theorem weight_ball {C : Center E → ℂ} (h : weight β K I C ≠ 0) {e : E}
+    (he : e ∈ I) : InBall K C e := (weight_mem h he).2
 
 omit [DecidableEq E] in
 theorem weight_support {C : Center E → ℂ} (h : weight β K I C ≠ 0) {j : Center E}
     (hj : j.1 ∈ I) : ‖C j‖ ≤ K := by
-  by_contra hn
-  exact h (prod_eq_zero ((mem_centers j).mpr hj) (ite_eq_right hn))
+  obtain ⟨h0,hB⟩ := weight_mem h hj
+  rw [← sq_le_sq₀ (norm_nonneg _) h0]
+  obtain ⟨e,l⟩ := j
+  change ‖C (e,true)‖ ^ 2 + ‖C (e,false)‖ ^ 2 ≤ K ^ 2 at hB
+  cases l
+  · exact (le_add_of_nonneg_left (sq_nonneg _)).trans hB
+  exact (le_add_of_nonneg_right (sq_nonneg _)).trans hB
 
 end QFTModel.ONModel3D.StatisticalMechanics.FixedCenter.Four.Fill
 end

@@ -5,8 +5,9 @@ public import ONModel3D.StatisticalMechanics.FixedCenter.Four.Clip.Product
 import Mathlib.Tactic
 
 /-! Independent replacement on marked edges in centerstep/stream.md,
-(6). The fresh centers use centered Gaussians, truncated on each
-marked coordinate. The leaf weight acts on entire mesh columns. -/
+(6). Both layers of a fresh center are truncated in a single ball,
+which is invariant under rotation between the layers. The leaf
+weight acts on entire mesh columns. -/
 
 @[expose] public section
 noncomputable section
@@ -36,8 +37,20 @@ def Keep (K : ℝ) (I : Finset E) (x : Base N V E) : Prop :=
 
 def mass (β K : ℝ) := (Normal.gauss β 0).real {z | ‖z‖ ≤ K}
 
+/-- Both complex coordinates of one center lie in a common ball. -/
+def InBall (K : ℝ) (C : Center E → ℂ) (e : E) : Prop :=
+  ‖C (e,true)‖ ^ 2 + ‖C (e,false)‖ ^ 2 ≤ K ^ 2
+
+def row (β : ℝ) : Measure (Bool → ℂ) := Measure.pi fun _ => Normal.gauss β 0
+
+def ballMass (β K : ℝ) :=
+  (row β).real {z | 0 ≤ K ∧ ‖z true‖ ^ 2 + ‖z false‖ ^ 2 ≤ K ^ 2}
+
+def cap (β K : ℝ) (z : Bool → ℂ) : ℝ :=
+  if 0 ≤ K ∧ ‖z true‖ ^ 2 + ‖z false‖ ^ 2 ≤ K ^ 2 then (ballMass β K)⁻¹ else 0
+
 def weight (β K : ℝ) (I : Finset E) (C : Center E → ℂ) : ℝ :=
-  ∏ j ∈ centers I, if ‖C j‖ ≤ K then (mass β K)⁻¹ else 0
+  ∏ e ∈ I, cap β K (fun l => C (e,l))
 
 def replaceWorld (G : Graph N V E) (I : Finset E) (x y : World N V E m) : World N V E m :=
   (replace G I x.1 y.1, fun j => (indices I).piecewise (y.2 j) (x.2 j))
@@ -47,7 +60,7 @@ def worldWeight (G : Graph N V E) (Δ K R : ℝ) (I : Finset E) (x : World N V E
 
 /-- Per-edge price, including the cost of the eight real noise columns. -/
 def cost (β : ℝ) : ℝ :=
-  12 * (2 * β + 2 * (4 + 16 * β)) + 2 * |Real.log (mass β 1)| + 8
+  12 * (2 * β + 2 * (4 + 16 * β)) + 2 * |Real.log (mass β (1/2))| + 8
 
 theorem cost_pos (hβ : 0 < β) : 0 < cost β := by unfold cost; positivity
 
