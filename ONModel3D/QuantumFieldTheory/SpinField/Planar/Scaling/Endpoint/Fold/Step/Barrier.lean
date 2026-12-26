@@ -34,7 +34,7 @@ private theorem pair_lower (a : I) {x : I → ℝ} {M : ℝ} (hm : 0 ≤ M)
   unfold pair
   linarith only [he i j,he j i]
 
-private theorem terms_lower (p : XY.Charge I) (l : List I) (a : I)
+theorem terms_lower (p : XY.Charge I) (l : List I) (a : I)
     {F : XY.Charge I → List I → ℝ} {M : ℝ} (hM : 0 ≤ M)
     (hs : 0 ≤ F p (l.erase a))
     (hm : ∀ (q : XY.Charge I) (j : I), -M ≤ F q (j::l)) :
@@ -74,7 +74,7 @@ theorem weight_one {r : I → ℝ} (h₀ : 0 ≤ r) : 1 ≤ weight g r :=
   Real.one_le_exp (mul_nonneg (mul_nonneg zero_le_two (rate_nonneg g))
     (Finset.sum_nonneg fun i _ => h₀ i))
 
-private theorem deriv_weight (r : I → ℝ) (a : I) (t C : ℝ) :
+theorem deriv_weight (r : I → ℝ) (a : I) (t C : ℝ) :
     HasDerivAt (fun s => C / 2 * weight g (Function.update r a s))
       (rate g * (C * weight g (Function.update r a t))) t := by
   simp only [weight,Prediction.Path.total_update]

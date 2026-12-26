@@ -45,7 +45,7 @@ theorem dx_terms (u : I → Circle) (x y : I → ℝ) : dx g c P p l a u x y =
 
 variable [Fintype I]
 
-private theorem integral_terms (F : XY.Charge I → List I → Sample I → ℝ)
+theorem integral_terms (F : XY.Charge I → List I → Sample I → ℝ)
     (hi : ∀ q m, Integrable (F q m) (law I)) :
     (∫ z, terms g p l a (fun q m => F q m z) ∂law I) =
       terms g p l a (fun q m => ∫ z, F q m z ∂law I) := by

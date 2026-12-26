@@ -16,19 +16,19 @@ open MeasureTheory StatisticalMechanics.PhaseDiagram XY NonGaussian.Bridge
 
 variable {I E : Type} [Fintype E] (g : Graph I E)
 
-private def quarter : Circle :=
+def quarter : Circle :=
   ⟨Complex.I, by change Complex.I ∈ Metric.sphere (0 : ℂ) 1; simp⟩
 
-private def turn (I : Type) : Sample I := (1, fun _ => quarter)
+def turn (I : Type) : Sample I := (1, fun _ => quarter)
 
-private theorem turn_fst (z : Sample I) : (turn I * z).1 = z.1 := one_mul _
+theorem turn_fst (z : Sample I) : (turn I * z).1 = z.1 := one_mul _
 
-private theorem turn_second (r : I → ℝ) (z : Sample I) (i : I) :
+theorem turn_second (r : I → ℝ) (z : Sample I) (i : I) :
     second r (turn I * z) i = first r z i := by
   change r i * (Complex.I * (z.2 i : ℂ)).im = r i * (z.2 i : ℂ).re
   simp [Complex.mul_im]
 
-private theorem turn_density (r : I → ℝ) (p : XY.Charge I) (z : Sample I) :
+theorem turn_density (r : I → ℝ) (p : XY.Charge I) (z : Sample I) :
     density g r p (turn I * z) = density g r p z := by
   have he (e) : g.charge e (turn I * z).2 = g.charge e z.2 :=
     mul_div_mul_left_eq_div (z.2 (g.left e)) (z.2 (g.right e)) quarter

@@ -13,7 +13,7 @@ open MeasureTheory StatisticalMechanics.PhaseDiagram XY NonGaussian.Bridge
 
 variable {I E : Type}
 
-private theorem square_charge (p : XY.Charge I)
+theorem square_charge (p : XY.Charge I)
     (hp : ∀ z : I → Circle, z ^ 2 = 1 → p z = 1) :
     ∃ q : XY.Charge I, p = q ^ 2 := by
   have hs : Function.Surjective (fun z : I → Circle => z ^ 2) := by
@@ -46,13 +46,13 @@ private theorem square_charge (p : XY.Charge I)
   rw [ContinuousMonoidHom.pow_apply, ← map_pow]
   exact (hf z).symm
 
-private theorem sign_of_square {z : Circle} (h : z ^ 2 = 1) : z = 1 ∨ z = -1 := by
+theorem sign_of_square {z : Circle} (h : z ^ 2 = 1) : z = 1 ∨ z = -1 := by
   have hc : (z : ℂ) ^ 2 = 1 := by rw [← Circle.coe_pow, h, Circle.coe_one]
   rcases sq_eq_one_iff.mp hc with he | he
   · exact .inl (Circle.ext (he.trans Circle.coe_one.symm))
   · exact .inr (Circle.ext (by rw [Circle.coe_neg, Circle.coe_one, he]))
 
-private theorem cost_sign [Fintype E] (g : Graph I E) (c : ℝ) (P : Pay I)
+theorem cost_sign [Fintype E] (g : Graph I E) (c : ℝ) (P : Pay I)
     (r : I → ℝ) (z : Sample I) {s : I → Circle} (hs : s ^ 2 = 1) :
     cost g c P (s * z.1) (first r ((s, s) * z)) (second r ((s, s) * z)) =
       cost g c P z.1 (first r z) (second r z) := by
