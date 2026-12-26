@@ -327,3 +327,11 @@
 * [Gap.strict_at](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Gap/Strict.lean) 在单位距离附近选取四阶有严格亏损的点。对同一小返回先以一荷与二荷读数共同控制其邻域，再固定相对宽度、价格常数、壳容量和小剂量。远腿的估计保留 $f(1)$。在短窗中保留固定正比例的亏损，从而斜率严格小于二。
 * [Layers.highest_at](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Layers.lean) 对假定存在的最高荷 $d\ge2$ 得到平均降阶系数 $i(d+1-i)/d$。一般情形先得到零、一、二荷的三个系数。内外窗取有序极限，有限半径族中的对角项由反射表控制。仅在网格足够细、站点处于短窗区域后使用权重非负性，不对 $g(0)$ 作约定。
 * [Lift.move_at](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Lift.lean) 将同一组平均降阶式传给任一端的有界外部泛函。相关新旧证明均经原生检查与三公理核验。尚待有限次数、双端转移及小剂量消去最高荷。
+
+## 复返样本的有限次数
+
+[SelectedAt.finite_degree](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Folded.lean) 已给出无纯幂假设的有限次数。若二荷幂降失败，前面同一个样本的二荷读数为正，故其最高荷至少为二。
+
+* [Flow.capacity_at](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Flow/Budget.lean) 沿内向返回先固定壳层常数与容量，再细分正负剂量。新环只需从该返回中选取。外部泛函的反射界和单步误差沿同一网格尾部使用。
+* [Paired.joint_at](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Paired.lean) 保留正负两种转移共用的有限抽样。先用原点的转移给出折叠比较，两个外部点簇分别收缩至原点和单位点。严格斜率上界保证比较参数小于一。两端的联合转移也已原生构建。
+* 有限次数及转移的新旧原型均只依赖三条标准公理。还需在假定的最高荷上证明固定双窗读数的严格正下界和小剂量消失，由此排除二及以上的最高荷。

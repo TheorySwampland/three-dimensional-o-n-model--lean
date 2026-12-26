@@ -33,19 +33,28 @@ theorem inner_nonneg (hν : IsFreeBoundaryState betaChi ν) (z : UnitFn) (n : �
   simpa only [held, Bool.not_not] using hU
 
 variable {K : Type} [Fintype K] [LinearOrder K] {z : UnitFn}
-  {Δ C M T η δ : ℝ} {r : K → ℝ} {D : K → Ring.Zone} {t : K → ℝ} {w : Ring.Wall}
+  {Γ : Ring.Gauge} {Δ C M T η δ : ℝ} {r : K → ℝ} {D : K → Ring.Zone} {t : K → ℝ} {w : Ring.Wall}
 
 /-- One mesh threshold works for every finite signed combination in
 the inner half-space. Only the exterior data enter the cost. -/
+theorem cauchy_at (hp : Ring.PairedAt Γ C M T η r D t) (h : Ring.Control ν z Γ)
+    (hc : Ring.CapacityAt ν z Γ C M)
+    (hw : w.shelters r D) (hδ : 0 < δ) :
+    ∀ᶠ n : ℕ in Γ.net, ∀ {P N : Legs}, w.Clear n r D δ P N → ∀ s : Finset K,
+      ∀ {V : Vector}, held (Ring.side w.axis (w.height n) (!w.above)) V →
+        (test ν z n (Ring.fields D z n t) s P N V) ^ 2 ≤
+          inner ν z n w.axis (w.height n) V V * Ring.exteriorCostAt T Γ δ (P.length + N.length) := by
+  filter_upwards [hp.cauchy h hc hw hδ] with n hn P N hP s V hV
+  rw [inner_eq]
+  exact hn hP s V.support V Prod.fst Prod.snd hV
+
 theorem cauchy (hp : Ring.Paired Δ C M T η r D t) (h : Regular ν z Δ)
     (hg : GridLimit ν z (powerKernel Δ)) (hc : Ring.Capacity ν z Δ C M)
     (hw : w.shelters r D) (hδ : 0 < δ) :
     ∀ᶠ n : ℕ in atTop, ∀ {P N : Legs}, w.Clear n r D δ P N → ∀ s : Finset K,
       ∀ {V : Vector}, held (Ring.side w.axis (w.height n) (!w.above)) V →
         (test ν z n (Ring.fields D z n t) s P N V) ^ 2 ≤
-          inner ν z n w.axis (w.height n) V V * Ring.exteriorCost T Δ δ (P.length + N.length) := by
-  filter_upwards [hp.cauchy h hg hc hw hδ] with n hn P N hP s V hV
-  rw [inner_eq]
-  exact hn hP s V.support V Prod.fst Prod.snd hV
+          inner ν z n w.axis (w.height n) V V * Ring.exteriorCost T Δ δ (P.length + N.length) :=
+  cauchy_at hp.general (h.control hg) hc.general hw hδ
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Cloud

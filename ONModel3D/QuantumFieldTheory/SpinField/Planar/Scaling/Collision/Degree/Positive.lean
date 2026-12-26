@@ -79,7 +79,8 @@ private theorem avg_sum_nonneg (P N : List Site) {x : Dose} (hx : 0 ≤ x)
   rw [Odd.avg_const_mul]
   exact mul_nonneg (hx p) (hf p)
 
-theorem positive (h : Regular ν z Δ) (S : Stack) (a : Stage) (P N : List (Point 2)) :
+theorem positive_at (hν : IsFreeBoundaryState betaChi ν) (z : UnitFn) (S : Stack) (a : Stage)
+    (P N : List (Point 2)) :
     0 ≤ folded ν z S a P N (1,1) := by
   have hpos (X : List (Point 2)) : Cloud.Pos (points X a) := by
     intro u hu
@@ -91,7 +92,11 @@ theorem positive (h : Regular ν z Δ) (S : Stack) (a : Stage) (P N : List (Poin
     channel_eq ν z S a U V]
   exact avg_sum_nonneg p q hx
     (fun i U V => Cloud.sum (spot 0 a) fun j => four ν z S a.2 i j U V)
-    fun i => avg_sum_nonneg p q hx (four ν z S a.2 i) (fixed_nonneg h.free z S a.2 p q i)
+    fun i => avg_sum_nonneg p q hx (four ν z S a.2 i) (fixed_nonneg hν z S a.2 p q i)
+
+theorem positive (h : Regular ν z Δ) (S : Stack) (a : Stage) (P N : List (Point 2)) :
+    0 ≤ folded ν z S a P N (1,1) :=
+  positive_at h.free z S a P N
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Degree
 end

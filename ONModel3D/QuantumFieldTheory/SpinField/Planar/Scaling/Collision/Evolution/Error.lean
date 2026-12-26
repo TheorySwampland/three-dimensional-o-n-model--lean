@@ -1,6 +1,7 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Evolution.Channel
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Evolution.General
 import Mathlib.Tactic.FieldSimp
 
 /-! Both endpoint transfers have column sums bounded by 1 + 2|t|.
@@ -14,11 +15,15 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collisi
 open Filter
 open scoped Topology
 
-theorem cost_nonneg {ν : State} {z : UnitFn} {Δ : ℝ}
-    (Q : Budget ν z Δ) (A : Band) (d : ℕ) : 0 ≤ cost Q A d := by
+theorem cost_nonneg_at {ν : State} {z : UnitFn} {Γ : Ring.Gauge}
+    (Q : BudgetAt ν z Γ) (A : Band) (d : ℕ) : 0 ≤ costAt Q A d := by
   have hp := Replica.Layer.penalty_nonneg d Q.total
-  unfold cost
+  unfold costAt
   positivity
+
+theorem cost_nonneg {ν : State} {z : UnitFn} {Δ : ℝ}
+    (Q : Budget ν z Δ) (A : Band) (d : ℕ) : 0 ≤ cost Q A d :=
+  cost_nonneg_at Q.general A d
 
 theorem size_nonneg (v : ℝ × ℝ) : 0 ≤ size v := add_nonneg (abs_nonneg _) (abs_nonneg _)
 

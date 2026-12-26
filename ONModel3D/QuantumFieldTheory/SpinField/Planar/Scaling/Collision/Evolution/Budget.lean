@@ -1,6 +1,6 @@
 module
 
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Evolution.Definition
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Evolution.General
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Odd.Choice
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Ring.Capacity
 
@@ -15,15 +15,22 @@ open Filter
 
 variable {ν : State} {z : UnitFn} {Δ : ℝ}
 
-theorem budget (h : Regular ν z Δ) (hg : GridLimit ν z (powerKernel Δ))
-    {C M : ℝ} (hC : 256 ≤ C) (hc : Ring.Capacity ν z Δ C M) {T : ℝ} (ht : 0 ≤ T) :
-    ∃ Q : Budget ν z Δ, Q.C = C ∧ Q.M = M ∧ Q.T = T := by
+theorem budget_at {Γ : Ring.Gauge} (h : Ring.Control ν z Γ)
+    {C M : ℝ} (hC : 256 ≤ C) (hc : Ring.CapacityAt ν z Γ C M) {T : ℝ} (ht : 0 ≤ T) :
+    ∃ Q : BudgetAt ν z Γ, Q.C = C ∧ Q.M = M ∧ Q.T = T := by
   obtain ⟨η,hη,h₂⟩ := Odd.leak_exists (2*T) (by positivity)
   have hT : T ≤ 2*T := by rw [two_mul]; exact le_add_of_nonneg_right ht
   have h₁ : η * T * Real.exp (8*T) ≤ 1/4 := by
     refine le_trans ?_ h₂
     gcongr
-  exact ⟨⟨C,M,T,η,h,hg,hc,hC,ht,hη,h₁,h₂⟩,rfl,rfl,rfl⟩
+  exact ⟨⟨C,M,T,η,h,hc,hC,ht,hη,h₁,h₂⟩,rfl,rfl,rfl⟩
+
+theorem budget (h : Regular ν z Δ) (hg : GridLimit ν z (powerKernel Δ))
+    {C M : ℝ} (hC : 256 ≤ C) (hc : Ring.Capacity ν z Δ C M) {T : ℝ} (ht : 0 ≤ T) :
+    ∃ Q : Budget ν z Δ, Q.C = C ∧ Q.M = M ∧ Q.T = T := by
+  obtain ⟨Q,hC',hM,hT⟩ := budget_at (h.control hg) hC hc.general ht
+  exact ⟨⟨Q.C,Q.M,Q.T,Q.η,h,hg,Q.capacity.original,Q.large,Q.total,Q.leak,Q.small,Q.tiny⟩,
+    hC',hM,hT⟩
 
 theorem budget_for (h : Regular ν z Δ) (hg : GridLimit ν z (powerKernel Δ)) (T : ℝ) :
     ∃ Q : Budget ν z Δ, Q.M * |T| ≤ Q.T := by

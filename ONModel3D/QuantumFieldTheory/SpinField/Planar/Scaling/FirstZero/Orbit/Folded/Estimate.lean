@@ -21,7 +21,8 @@ open Collision.Ring (Stack)
 
 variable {ν : State} {z : UnitFn} {Δ : ℝ}
 
-theorem estimate (U : Tail) (h : Regular ν z Δ) {A : Band} {P N : List (Point 2)}
+theorem estimate_at (U : Tail) (hν : IsFreeBoundaryState NonGaussian.betaChi ν) (z : UnitFn)
+    {A : Band} {P N : List (Point 2)}
     (hf : Fits A P N) (hs : Separated A P N) {D : Ensemble} (hd : Average D)
     {v : ℝ × ℝ} {c ε : ℝ}
     (he : ∀ᶠ a in (stage U : Filter Stage), ∀ {p n : Legs},
@@ -38,7 +39,16 @@ theorem estimate (U : Tail) (h : Regular ν z Δ) {A : Band} {P N : List (Point 
   rw [folded_average] at hb
   change |Cloud.sum D (fun S => folded ν z S a P N (1,1)) - folded ν z Stack.empty a P N v| ≤ ε at hb
   have hpos : 0 ≤ Cloud.sum D (fun S => folded ν z S a P N (1,1)) :=
-    (hd.const 0).symm.trans_le (hd.mono fun S _ => Degree.positive h S a P N)
+    (hd.const 0).symm.trans_le (hd.mono fun S _ => Degree.positive_at hν z S a P N)
   linarith only [hpos, (abs_le.mp hb).2]
+
+theorem estimate (U : Tail) (h : Regular ν z Δ) {A : Band} {P N : List (Point 2)}
+    (hf : Fits A P N) (hs : Separated A P N) {D : Ensemble} (hd : Average D)
+    {v : ℝ × ℝ} {c ε : ℝ}
+    (he : ∀ᶠ a in (stage U : Filter Stage), ∀ {p n : Legs},
+      Fresh A false c a.2 p n → p.length + n.length ≤ P.length + N.length →
+      |Evolution.value D ν z false 0 (1,1) a p n - channel ν z Stack.empty false 0 v a p n| ≤ ε) :
+    ∀ᶠ a in (stage U : Filter Stage), -ε ≤ folded ν z Stack.empty a P N v :=
+  estimate_at U h.free z hf hs hd he
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.Folded
