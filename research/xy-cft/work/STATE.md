@@ -260,3 +260,11 @@
 * [Lift.move](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Lift.lean) 对同一族有限壳给出两端转移。分裂误差中使用镜面决定的实际距离，同一距离三项相消。已核对上述接口与隔面消失，公理仅标准三项。还须接 Euler 比较得到有限最高荷、排除 $d\ge2$，再接局部场律识别。
 
 [5aacb14d](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/5aacb14d/research/xy-cft/ENTRY.md) 增列的固定格步应力排在原格反演检验后。题面 `d866bd00` 的 `Planar.Stress.Fixed.fixed_lattice_stress` 指纹 `0dc5a20061034050`，`Planar.Definition.BondCurrent` 和 `Twist` 各映射一次。
+
+## 复返样本的单侧平方
+
+[Orbit.Selected.finite_degree](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Folded.lean) 由同步带号与绝对剂量的 Euler 比较得到单位距离的有限最高荷。两种投放方式共用同一批抽样半径，有限次数只读其中带号分量。[Orbit.Selected.square_zero](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Output.lean) 把两处标记窗的均匀正下界和小剂量衰减放到同一向外返回，排除最高荷至少二。因而双端同号平方消失，再由反射接合得单侧平方消失。以上结论只需要选定的复返样本。主定理与双端 Euler 转移均已原生构建并核对三公理。
+
+下一步从首参数相同恢复局部各阶矩，先在局部最低重数处用单槽仿射，再对增量取最高次。第一条逆向及球内反演判据尚未完成。
+
+后续按 [c67ad396](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/c67ad396/research/xy-cft/input/README.md) 在固定格步应力后追加 `b2b0a385` 的 `Scaling.Inversion.Absolute` 三项。相图端 [3b0b569d](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/3b0b569d/ONModel3D/StatisticalMechanics/Susceptibility/Moment/Planar.lean) 的 `Susceptibility.Moment.lower` 已给每个 $1<A<3/2$ 的全半径下界，另有 `Bond.split` 和 `Bond.dominate` 可用于后续增长题。严格超过三半次幂仍需单独证明。
