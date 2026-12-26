@@ -78,6 +78,12 @@
 1. `subsequence_lower_bound` 取 $\beta_\chi$ 自由态的共形磁场子列和标准柱界。实现在同一列上可抽取压强，并让每个局部一致压强聚点都给出下界。不加全格距极限、单盒恢复、径向谱紧性或实际净流收敛前提。
 2. `radial_pressure_law` 用全格距共形磁极限、标准柱界及单盒恢复，沿用整数谐波题面的前提。压强系数、谱底、相邻差分和共轭用同一 $c_*>0$。每个荷先取连续极限再增大荷数。
 
+下列三项沿用同一 $\beta_\chi$ 自由态。[补充题面与依据](input/README.md#单流投影和真实带荷律)与本组共用径向表示和压强定义。先后顺序不改变前面批次。主要落点按 `LargeCharge/` 下的子目录分开。
+
+3. [`Projection.radial_growth`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/7daaf23c7cf237e4aa1e33e6902610cf3b30fc3a/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Radial/LargeCharge/Projection/Challenge.lean) 与第一项共用共形磁子列、标准柱界。上界不需单流取等。两个量级是 $k^{3/2}$ 和 $\sqrt{k}$，差分比较相邻荷扇区。
+4. [`Projection.radial_pressure_of_projection`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/7daaf23c7cf237e4aa1e33e6902610cf3b30fc3a/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Radial/LargeCharge/Projection/Challenge.lean) 仅在这条列上另给维二单流实现及一个正高度的反射取等，保留同列的精确主项与共轭。不要添加全格距收敛、单盒恢复或双磁模板唯一性。前两项补充固定在 `7daaf23c`。
+5. [`Flux.current_concentration`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/6f4e2b1c88bb9ce64d3a5fbd447c6e489dcedd70/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Radial/LargeCharge/Flux/Challenge.lean)（`6f4e2b1c`）用第二项的全格距共形、标准柱界和单盒恢复。固定两枚真谐波后，先取格距极限再撤图中截断，最后才取大荷极限。验收球面强分布上的指数集中、均值、混合矩、复矩母函数和闭集偏离上界。
+
 ## 接续
 
 前三批的主要落点为仓根 Lake 工程的 `ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/`，命名空间 `QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling`。先接局部紧性、方差换元和聚点判据。共用定义取题面仓的对应文件，按工程布局映射导入，不导入待证声明。源版本与入口见[输入](input/README.md)。进度、已证范围和缺口留在本单元的 `work/STATE.md`。
