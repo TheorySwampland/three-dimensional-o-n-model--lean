@@ -17,10 +17,11 @@ open scoped Topology
 
 variable {N : ℕ+} {V E : Type} {m : ℕ} {Δ b C K R A : ℝ}
 
-/-- An edge can be retained only at bounded center size and bounded terminal
+/-- An edge can be retained only at the center in a common four-dimensional ball and bounded terminal
 arrow counts on both of its branches. -/
 def Eligible (C K : ℝ) (n : Flow (Side E)) (q : Base N V E) (e : E) : Prop :=
-  (∀ p : Bool, ‖q.2 (e,p)‖ ≤ C) ∧ (∀ l : Bool, (Arrow.total n (e,l) : ℝ) ≤ K)
+  ((∀ p : Bool, ‖q.2 (e,p)‖ ≤ C) ∧ Fill.InBall C q.2 e) ∧
+    (∀ l : Bool, (Arrow.total n (e,l) : ℝ) ≤ K)
 
 open scoped Classical in
 def keep (C K R : ℝ) (n : Flow (Side E)) (ω : World N V E m) (e : E) : ℝ :=
