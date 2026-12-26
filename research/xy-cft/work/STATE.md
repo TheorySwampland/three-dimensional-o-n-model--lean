@@ -376,3 +376,9 @@
 ## 三次近访
 
 [Triple.bound](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Triple/Result.lean) 保留同一远端对的实际费用 $L$。一端重合取 $b_R^2/d_r$，两端分离取 $b_R^2/(d_r d_s)$。[Price](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Triple/Price.lean) 把第二批同一尺度的估计用在局部半径，故只要求该处的普通盒和与二荷纪录。三次访问的距离有界时保留两枚远腿的实际伙伴，其他距离先插入辅助短偶极，再把一枚远腿交换出去。原来两枚远腿重合的定理仍按旧原型通过。[Panel](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Triple/Panel.lean) 的三个采样盒在选择远腿之前确定。已对上述估计严格构建和核对三公理，并回查受影响的旧模块和原声明。接下来在两个团上分别求和，再传递固定间距的极限。
+
+## 独立半径的盒下界
+
+[Box.lower](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Box/Result.lean) 先在一团求和并保留另一团的真实对角读数，再交换两团，累加先前的单团下界。只在两个内半径要求同一组纪录常数，外半径无须二荷纪录。误差先按对角常数选定，半径与宽度比均可变。
+
+[Gap.select](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Gap/Record.lean) 在 $13/8$ 倾斜下从轴向下界得到任意长的某个固定间隔，具有无穷多同距纪录对。[Gap.complete](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Gap/Block.lean) 已将 $7/4$ 倾斜下全半径的纪录界归约到该固定间隔的全列读数。这里直接用三访后保留的远端费用，毋须先推广粗下界。两项和双盒估计均通过严格构建与三公理核验。剩余工作是以同一采样读数给出固定间隔的比较与两个独立宽度的连续场界。
