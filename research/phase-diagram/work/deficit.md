@@ -1,6 +1,10 @@
 # 快纪录的四阶亏损
 
-拆分与接口。磁源、报告和收口已证：`Close/Final.lean` 的 `has_deficit_of_response` 由 `Response` 推出 `HasDeficit`。目标是[严格幂次](decay-strict.md)第九节的 `HasDeficit`，$N=3,4$，态为任意 `Threshold.BoundaryState β ν`。
+**已证。** [Deficit.has_deficit](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Decay/Deficit/Result.lean)（`8be42da8`）给出[严格幂次](decay-strict.md)第九节的全部输入。假设是 `Setting β ν i j`，即 $N=3,4$、`Threshold.BoundaryState β ν` 和 $i\ne j$。取好 $\eta$ 后，每个纪录常数都可选自己的窗和正下界。下文保留最初的依赖调查，阅读估计、候选接口和原稿待核项不代表 Lean 余项。
+
+* `mirror_moment`、`Fine.Past.fine_point`、`Fine.Thin.fine_layer` 经 `Subspace.result` 及 `Terminal.translation` 接到 `Terminal.result`。
+* `Terminal.cap_input` 给出同一试验在各子阶上的静态界。`Terminal.terminal_start` 通过长度为零的报告段给出初始界。
+* `Joint.column` 将筛选和共同门槛的估计代入 `Joint.Finish.column_change`。`column_change` 和 `has_deficit_of_change` 完成两列响应与四阶亏损的接合。
 
 数学依据是题源 `4730c9d` 的 `non-gaussianity/positive/active.md`。下文页名相对 `non-gaussianity/`，`P/` 表示 `positive/`。行数是阅读估计，没有试写。
 
@@ -312,7 +316,7 @@ $$
 | 19 | 全部门槛合取，15 的假设由 5–11、16–18 验证 | `Balance.Run.close` | 已证，三个门槛族使用同一停止律 |
 | 20a | 列作为向量鞅，噪声分成三部分，列的改变量 | `Vector`、`Single`、`Ascend` `ascend`、`Change` `change_le` | 已证 |
 | 20b | 由两列的改变量推出 `Response` 与 `HasDeficit` | `Answer`、`Response` `has_deficit_of_change` | 已证 |
-| 20c | 两列的改变量 `ColumnChange` | `Stop` | 待做，用 11、19、20a |
+| 20c | 两列的改变量 `ColumnChange` | `Stop` | 已证，`Joint.column` 和 `Deficit.column_change` |
 
 第 16 至 18 步之间没有循环：每一步只用停止以前的确定门槛和共同常数 $B$ 的定义，第 19 步才吸收 $B$。
 

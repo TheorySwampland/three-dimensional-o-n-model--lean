@@ -1,6 +1,8 @@
 # 三、四分量的严格幂次
 
-依赖调查，尚无 Lean 证明。目标是第 2 项的 $N=3,4$：存在 $\epsilon,C>0$，对所有正整数 $R$ 和每根轴有 $G_{\pi_N}(Re_i)\le CR^{-1-\epsilon}$，盒和至多 $CR^{2-\epsilon}$。
+**已证。** 第 2 项在 $N=3,4$ 时，存在 $\epsilon,C>0$，对所有正整数 $R$ 和每根轴同时有 $G_{\pi_N}(Re_i)\le CR^{-1-\epsilon}$，盒和至多 $CR^{2-\epsilon}$。见 [Result.power_at_star](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Decay/Result.lean)（`0ab588f7`），其中二分量引用 `Planar.star_power`。对每个三、四分量的 `Threshold.BoundaryState` 还有 `Result.power_of_boundary`。
+
+[Deficit.column_change](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Decay/Deficit/Result.lean) 在 `Setting` 下给出两列变化，经 `has_deficit_of_change` 得到第九节的 `HasDeficit`。`Result.strict_of_deficit` 在二进尺度合并增长、跳跃和快纪录处的损失，`Result.power_of_loss` 回到全部正整数半径。`HasDeficit` 对足够晚的快纪录给出条件不等式，结论不要求快纪录无限多次出现。下文的行数、原先的分工与存疑项保留作依赖调查记录。
 
 数学依据是题源 `4730c9d` 的 `research/ising-to-o-n/work/`。下文的页名都相对这个目录，`NG/` 表示 `non-gaussianity/`。主页是 `NG/summable/strict.md`。行数按本仓已有模块折算，没有试写，只能当量级用。
 
