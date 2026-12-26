@@ -51,18 +51,18 @@ private theorem tail_mark (S : Stack) (r : ℝ) (D : Zone) (t : ℝ)
   unfold marked
   exact Finset.sum_congr rfl fun _ _ => tail_read S r D t ν z n _ _
 
-variable {S : Stack} {r t : ℝ} {D : Zone} {z : UnitFn} {Δ C M T η : ℝ} {R : Finset ℝ}
+variable {S : Stack} {r t : ℝ} {D : Zone} {z : UnitFn} {Γ : Gauge} {Δ C M T η : ℝ} {R : Finset ℝ}
 
 /-- The insertion error is quadratic in the dose of the new layer. -/
-theorem Valid.step (hp : (S.push r D t).Valid Δ C M T η) (h : Regular ν z Δ)
-    (hg : GridLimit ν z (powerKernel Δ)) (hc : Capacity ν z Δ C M)
+theorem ValidAt.step (hp : (S.push r D t).ValidAt Γ C M T η) (h : Control ν z Γ)
+    (hc : CapacityAt ν z Γ C M)
     (hR : ∀ u ∈ R, 0 < u) :
-    ∀ᶠ n : ℕ in atTop, ∀ {b : Site → ℝ} {P N : Legs} {d : ℕ},
+    ∀ᶠ n : ℕ in Γ.net, ∀ {b : Site → ℝ} {P N : Legs} {d : ℕ},
       Range R b → Front n (S.push r D t).radius (S.push r D t).zone b P N →
       P.length ≤ d → N.length ≤ d →
       |(S.push r D t).read ν z n P N -
         (S.read ν z n P N + t * D.sum n (S.mark ν z n P N))| ≤
-        Layer.penalty d T * (M * |t|)^2 * mass Δ b P N := by
+        Layer.penalty d T * (M * |t|)^2 * massAt Γ b P N := by
   let j : Fin (S.push r D t).length := (0 : Fin (S.length + 1))
   let s : Finset (Fin (S.push r D t).length) := Finset.univ.map (Fin.succEmb S.length)
   have h0 : j ∉ s := by
@@ -72,9 +72,20 @@ theorem Valid.step (hp : (S.push r D t).Valid Δ C M T η) (h : Regular ν z Δ)
     change insert 0 (Finset.univ.map (Fin.succEmb S.length)) = Finset.univ
     rw [Fin.univ_succ,Finset.cons_eq_insert]
     rfl
-  filter_upwards [Plan.step hp h hg hc hR] with n hn b P N d hb hf hP hN
+  filter_upwards [PlanAt.step hp h hc hR] with n hn b P N d hb hf hP hN
   have ht := hn hb hf hP hN h0
   rw [he,tail_read S r D t ν z n P N,tail_mark S r D t ν z n P N] at ht
   exact ht
+
+theorem Valid.step (hp : (S.push r D t).Valid Δ C M T η) (h : Regular ν z Δ)
+    (hg : GridLimit ν z (powerKernel Δ)) (hc : Capacity ν z Δ C M)
+    (hR : ∀ u ∈ R, 0 < u) :
+    ∀ᶠ n : ℕ in atTop, ∀ {b : Site → ℝ} {P N : Legs} {d : ℕ},
+      Range R b → Front n (S.push r D t).radius (S.push r D t).zone b P N →
+      P.length ≤ d → N.length ≤ d →
+      |(S.push r D t).read ν z n P N -
+        (S.read ν z n P N + t * D.sum n (S.mark ν z n P N))| ≤
+        Layer.penalty d T * (M * |t|)^2 * mass Δ b P N :=
+  hp.general.step (h.control hg) hc.general hR
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Ring.Stack

@@ -1,6 +1,7 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Ring.Ordered
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Ring.Gauge.Plan
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Ring.Zone
 
 /-! Charge-dependent separation of the exterior legs from an ordered
@@ -44,6 +45,26 @@ structure Screen (n : ℕ) (r : K → ℝ) (D : K → Zone) (b : Site → ℝ) (
   back : ∀ i ∈ A, ∀ j, ∀ x ∈ (D j).region, b i / 4 ≤ dist (point n i) x
   source : ∀ x ∈ P, ∀ i ∈ A, b i / 4 ≤ dist (point n x.2) (point n i)
   target : ∀ y ∈ N, ∀ i ∈ A, b y.2 / 4 ≤ dist (point n i) (point n y.2)
+
+def massAt (Γ : Gauge) (b : Site → ℝ) (P N : Legs) : ℝ :=
+  32 ^ (P.length + N.length) * (N.map fun l => Γ.rate (b l.2)).prod
+
+def budgetAt (z : UnitFn) (Γ : Gauge) (n : ℕ) (b : Site → ℝ) (i : Site) :=
+  rightUnitAt z Γ n (b i)
+
+structure ScreenAt (n : ℕ) (r : K → ℝ) (D : K → Zone) (b : Site → ℝ) (P N : Legs)
+    (A : Set Site) (L : ℝ) (Γ : Gauge) : Prop extends Front n r D b P N where
+  one : 1 ≤ L
+  bound : ∀ i ∈ A, Γ.rate (b i) ≤ L
+  out : ∀ i ∈ A, ∀ j, ∀ x ∈ (D j).region, r j / 4 ≤ dist (point n i) x
+  back : ∀ i ∈ A, ∀ j, ∀ x ∈ (D j).region, b i / 4 ≤ dist (point n i) x
+  source : ∀ x ∈ P, ∀ i ∈ A, b i / 4 ≤ dist (point n x.2) (point n i)
+  target : ∀ y ∈ N, ∀ i ∈ A, b y.2 / 4 ≤ dist (point n i) (point n y.2)
+
+theorem Screen.general {n : ℕ} {r : K → ℝ} {D : K → Zone} {b : Site → ℝ}
+    {P N : Legs} {A : Set Site} {L Δ : ℝ} (h : Screen n r D b P N A L Δ) :
+    ScreenAt n r D b P N A L (homogeneous Δ) :=
+  ⟨h.toFront,h.one,h.bound,h.out,h.back,h.source,h.target⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Ring
 end

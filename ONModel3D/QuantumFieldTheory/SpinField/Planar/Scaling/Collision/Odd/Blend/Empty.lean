@@ -32,27 +32,43 @@ theorem raw_atom (ν : State) (z : UnitFn) (n : ℕ) (A B C D : List Site) (P N 
   exact exterior_congr fun p q hp hq => by rw [blend, ← hp.length_eq, ← hq.length_eq]
 
 variable {ν : State} (hν : IsFreeBoundaryState betaChi ν) (z : UnitFn) (n : ℕ)
-  (Δ B : ℝ) (P N : List Dose)
+  (Γ : Ring.Gauge) (Δ B : ℝ) (P N : List Dose)
 
 include hν
+
+theorem folded_empty_at (X Y : Legs) :
+    exterior P N (fun p q => foldedAt Stack.empty ν z n Γ B p q X Y) =
+      raw ν z n ((tags true X).map atom) ((tags true Y).map atom)
+        ((tags false X).map atom) ((tags false Y).map atom) P N / normalAt Γ B N.length := by
+  rw [raw_atom, ← exterior_div]
+  refine exterior_congr fun p q _ hq => ?_
+  simp only [foldedAt, avg, Stack.read_empty hν, tags_append, blend, hq.length_eq]
+
+theorem averageSingle_empty_at (p : Site) :
+    averageSingleAt Stack.empty ν z n Γ B P N p =
+      raw ν z n [atom p] [] [] [] P N / normalAt Γ B N.length :=
+  folded_empty_at hν z n Γ B P N [(true,p)] []
+
+theorem averageTriple_empty_at (u : ℝ) (p q v : Site) :
+    averageTripleAt Stack.empty ν z n Γ B P N u p q v =
+      raw ν z n [atom p, atom q] [atom v] [] [] P N / normalAt Γ B N.length / Γ.rate u := by
+  simp only [averageTripleAt, tripleAt, exterior_div, folded_empty_at hν]
+  rfl
 
 theorem folded_empty (X Y : Legs) :
     exterior P N (fun p q => folded Stack.empty ν z n Δ B p q X Y) =
       raw ν z n ((tags true X).map atom) ((tags true Y).map atom)
-        ((tags false X).map atom) ((tags false Y).map atom) P N / normal Δ B N.length := by
-  rw [raw_atom, ← exterior_div]
-  refine exterior_congr fun p q _ hq => ?_
-  simp only [folded, avg, Stack.read_empty hν, tags_append, blend, hq.length_eq]
+        ((tags false X).map atom) ((tags false Y).map atom) P N / normal Δ B N.length :=
+  folded_empty_at hν z n (Ring.homogeneous Δ) B P N X Y
 
 theorem averageSingle_empty (p : Site) :
     averageSingle Stack.empty ν z n Δ B P N p =
       raw ν z n [atom p] [] [] [] P N / normal Δ B N.length :=
-  folded_empty hν z n Δ B P N [(true,p)] []
+  averageSingle_empty_at hν z n (Ring.homogeneous Δ) B P N p
 
 theorem averageTriple_empty (u : ℝ) (p q v : Site) :
     averageTriple Stack.empty ν z n Δ B P N u p q v =
-      raw ν z n [atom p, atom q] [atom v] [] [] P N / normal Δ B N.length / factor Δ u := by
-  simp only [averageTriple, triple, exterior_div, folded_empty hν]
-  rfl
+      raw ν z n [atom p, atom q] [atom v] [] [] P N / normal Δ B N.length / factor Δ u :=
+  averageTriple_empty_at hν z n (Ring.homogeneous Δ) B P N u p q v
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Odd

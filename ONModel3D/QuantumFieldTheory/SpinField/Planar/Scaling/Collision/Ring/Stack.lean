@@ -4,6 +4,7 @@ public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Ri
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Ring.Mirror
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Ring.Capacity
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Ring.Profile
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Ring.Gauge.Plan
 
 /-! A stack is indexed in increasing order of radius. One can add
 a shell at the inner end while keeping the older readings unchanged. -/
@@ -33,6 +34,26 @@ def Valid (S : Stack) (Δ C M T η : ℝ) :=
 
 def Strong (S : Stack) (Δ C M T η : ℝ) :=
   Paired Δ C M T η S.radius S.zone S.dose
+
+def ValidAt (S : Stack) (Γ : Gauge) (C M T η : ℝ) :=
+  PlanAt Γ C M T η S.radius S.zone S.dose
+
+def StrongAt (S : Stack) (Γ : Gauge) (C M T η : ℝ) :=
+  PairedAt Γ C M T η S.radius S.zone S.dose
+
+variable {S : Stack} {Δ C M T η : ℝ}
+
+theorem Valid.general (h : S.Valid Δ C M T η) : S.ValidAt (homogeneous Δ) C M T η :=
+  Plan.general h
+
+theorem ValidAt.original (h : S.ValidAt (homogeneous Δ) C M T η) : S.Valid Δ C M T η :=
+  PlanAt.original h
+
+theorem Strong.general (h : S.Strong Δ C M T η) : S.StrongAt (homogeneous Δ) C M T η :=
+  Paired.general h
+
+theorem StrongAt.original (h : S.StrongAt (homogeneous Δ) C M T η) : S.Strong Δ C M T η :=
+  PairedAt.original h
 
 def total (S : Stack) (M : ℝ) := ∑ j, cost M S.dose j
 

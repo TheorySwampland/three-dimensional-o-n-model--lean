@@ -27,13 +27,20 @@ private theorem table_three (ν : State) (z : UnitFn) (n : ℕ) (X V : Dose) (P 
   simpa only [Cloud.sum_draw] using Cloud.sum_comm V (Cloud.draw P) (fun v t =>
     sample N (fun s => Cloud.site ν z n (p :: q :: t) (v :: s)))
 
+theorem averageTriple_sum_at (hν : IsFreeBoundaryState betaChi ν) (z : UnitFn) (n : ℕ)
+    (Γ : Ring.Gauge) (R : ℝ) (P N : List Dose) (u : ℝ) (X V : Dose) :
+    (Cloud.sum X fun p => Cloud.sum X fun q => Cloud.sum V fun v =>
+      averageTripleAt Ring.Stack.empty ν z n Γ R P N u p q v) =
+      raw ν z n [X, X] [V] [] [] P N / normalAt Γ R N.length / Γ.rate u := by
+  simp only [averageTriple_empty_at hν, raw, blend, div_eq_mul_inv, Cloud.sum_mul,
+    Cloud.sum_finsetSum, List.cons_append, List.nil_append, table_three]
+
 theorem averageTriple_sum (hν : IsFreeBoundaryState betaChi ν) (z : UnitFn) (n : ℕ)
     (Δ R : ℝ) (P N : List Dose) (u : ℝ) (X V : Dose) :
     (Cloud.sum X fun p => Cloud.sum X fun q => Cloud.sum V fun v =>
       averageTriple Ring.Stack.empty ν z n Δ R P N u p q v) =
-      raw ν z n [X, X] [V] [] [] P N / normal Δ R N.length / Ring.factor Δ u := by
-  simp only [averageTriple_empty hν, raw, blend, div_eq_mul_inv, Cloud.sum_mul,
-    Cloud.sum_finsetSum, List.cons_append, List.nil_append, table_three]
+      raw ν z n [X, X] [V] [] [] P N / normal Δ R N.length / Ring.factor Δ u :=
+  averageTriple_sum_at hν z n (Ring.homogeneous Δ) R P N u X V
 
 theorem tendsto_averageTriple (h : Regular ν z Δ) (hg : GridLimit ν z (powerKernel Δ))
     (R u : ℝ) {a : Point 2} {P N : List (Point 2)}

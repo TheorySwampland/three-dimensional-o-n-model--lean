@@ -12,7 +12,7 @@ public section
 namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Odd
 
 open Replica
-open Collision.Ring (factor factor_pos toll toll_factor toll_nonneg)
+open Collision.Ring (factor toll toll_nonneg)
 
 variable {d m l q : ℕ} {T : ℝ}
 
@@ -84,22 +84,34 @@ theorem toll_le (Δ : ℝ) (hT : 0 ≤ T) (hl : l ≤ d) (hq : m+l+q ≤ d+d) :
     (by omega) ((crossing_le Δ hT hl hq).trans (le_add_of_nonneg_left
       (add_nonneg (Layer.penalty_nonneg d hT) (Layer.ceiling_nonneg d T))))
 
+theorem toll_cost_at {ε u w : ℝ} (Γ : Ring.Gauge) (hT : 0 ≤ T) (hl : l ≤ d) (hq : m+l+q ≤ d+d)
+    (hε : 0 < ε) (hu : 0 < u) (hw : 0 ≤ w) :
+    2 * Ring.tollAt d T Γ ε u m l q * (32^q * w) ≤
+      price d T * Γ.rate ε * Γ.rate u ^ (l-1) * w := by
+  rw [Ring.toll_factor_at]
+  refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (toll_le 0 hT hl hq)
+      (Γ.pos hε).le) (pow_nonneg (Γ.pos hu).le _)) hw)
+  ring
+
+theorem toll_cost_single_at {ε u w : ℝ} (Γ : Ring.Gauge) (hT : 0 ≤ T) (hl : l ≤ d)
+    (hq : m+l+q ≤ d+d) (hε : 0 < ε) (hu : 0 < u) (hw : 0 ≤ w) :
+    Ring.tollAt d T Γ ε u m l q * (32^q * w) ≤
+      price d T * Γ.rate ε * Γ.rate u ^ (l-1) * w :=
+  (mul_le_mul_of_nonneg_right
+    (le_mul_of_one_le_left (Ring.toll_nonneg_at (Γ := Γ) hT hε hu) (by norm_num : (1:ℝ) ≤ 2))
+    (mul_nonneg (by positivity) hw)).trans (toll_cost_at Γ hT hl hq hε hu hw)
+
 theorem toll_cost {ε u w : ℝ} (Δ : ℝ) (hT : 0 ≤ T) (hl : l ≤ d) (hq : m+l+q ≤ d+d)
     (hε : 0 < ε) (hu : 0 < u) (hw : 0 ≤ w) :
     2 * toll d T Δ ε u m l q * (32^q * w) ≤
-      price d T * factor Δ ε * factor Δ u ^ (l-1) * w := by
-  rw [toll_factor]
-  refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_right
-    (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (toll_le Δ hT hl hq)
-      (factor_pos Δ hε).le) (pow_nonneg (factor_pos Δ hu).le _)) hw)
-  ring
+      price d T * factor Δ ε * factor Δ u ^ (l-1) * w :=
+  toll_cost_at (Ring.homogeneous Δ) hT hl hq hε hu hw
 
 theorem toll_cost_single {ε u w : ℝ} (Δ : ℝ) (hT : 0 ≤ T) (hl : l ≤ d)
     (hq : m+l+q ≤ d+d) (hε : 0 < ε) (hu : 0 < u) (hw : 0 ≤ w) :
     toll d T Δ ε u m l q * (32^q * w) ≤
       price d T * factor Δ ε * factor Δ u ^ (l-1) * w :=
-  (mul_le_mul_of_nonneg_right
-    (le_mul_of_one_le_left (toll_nonneg hT hε hu) (by norm_num : (1:ℝ) ≤ 2))
-    (mul_nonneg (by positivity) hw)).trans (toll_cost Δ hT hl hq hε hu hw)
+  toll_cost_single_at (Ring.homogeneous Δ) hT hl hq hε hu hw
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Odd

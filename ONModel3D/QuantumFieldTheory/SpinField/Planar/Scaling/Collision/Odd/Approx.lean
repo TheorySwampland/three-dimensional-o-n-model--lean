@@ -37,16 +37,18 @@ private theorem mean_product {n : ℕ} {D : Zone} {F G : Site → ℝ} {L E : �
   rw [← mul_sub,abs_mul]
   exact mul_le_mul (hf w hw) (hg w hw) (abs_nonneg _) (by norm_num)
 
-theorem Approx.push (ha : Approx ν z Δ H T M R ζ h d k S δ J)
-    (hp : Push ν z Δ C M T η H ε S r h e) (hr : 2*r ≤ δ) (hR : 0 ≤ R) :
-    ∃ (θ : ℝ) (J' : Coefficient), Approx ν z Δ H T M R ζ h d (k+1)
-      (S.push r (shell Δ 0 e r) (-h)) θ J' := by
+variable {Γ : Ring.Gauge}
+
+theorem ApproxAt.push (ha : ApproxAt ν z Γ H T M R ζ h d k S δ J)
+    (hp : PushAt ν z Γ C M T η H ε S r h e) (hr : 2*r ≤ δ) (hR : 0 ≤ R) :
+    ∃ (θ : ℝ) (J' : Coefficient), ApproxAt ν z Γ H T M R ζ h d (k+1)
+      (S.push r (Γ.shell 0 e r) (-h)) θ J' := by
   have h₀ := hp.new.centered.pos
   have hK := remainder_nonneg d hp.old.nonneg M
-  obtain ⟨ρ,hρ,hlink⟩ := link_close hp.old.regular hp.old.grid h₀ hp.pos
-  let D := shell Δ 0 e r
+  obtain ⟨ρ,hρ,hlink⟩ := link_close_at hp.old.control h₀ hp.pos
+  let D := Γ.shell 0 e r
   let J' : Coefficient := fun n u p q v => J n u p q v +
-    h * mean D n (four ν z n Δ u p q v) * (1-h)^k
+    h * mean D n (fourAt ν z n Γ u p q v) * (1-h)^k
   refine ⟨min ρ (r/16), J', lt_min hρ (by positivity), ?_, ?_⟩
   · intro B hB
     filter_upwards [ha.single hB, hp.average_single d hB, hp.between, hlink] with
@@ -63,10 +65,17 @@ theorem Approx.push (ha : Approx ν z Δ H T M R ζ h d k S δ J)
     have hur : 16*u ≤ r := by linarith only [(le_min_iff.mp hδ).2]
     have hud : u ≤ δ := by linarith only [hur,hr,hu]
     filter_upwards [ha.single hB,ha.triple hB hu hud,hp.average_triple d hB hu hur,hp.between,
-      four_bound hp.old.regular hp.old.grid hu hur] with n hs ht hstep hw hf P N L hsrc p q v hv
+      four_bound_at hp.old.control hp.comparable hu hur] with n hs ht hstep hw hf P N L hsrc p q v hv
     refine triple_step hp.pos.le hp.small hR hK (hstep hsrc.1 hv) (ht hsrc hv)
-      (mean_product (D := D) (F := four ν z n Δ u p q v) ?_ ?_)
+      (mean_product (D := D) (F := fourAt ν z n Γ u p q v) ?_ ?_)
     · exact fun w hmem => hf p q v w hv (hw w hmem)
     exact fun w hmem => hs hsrc w ((hw w hmem).upper.trans hr)
+
+theorem Approx.push (ha : Approx ν z Δ H T M R ζ h d k S δ J)
+    (hp : Push ν z Δ C M T η H ε S r h e) (hr : 2*r ≤ δ) (hR : 0 ≤ R) :
+    ∃ (θ : ℝ) (J' : Coefficient), Approx ν z Δ H T M R ζ h d (k+1)
+      (S.push r (shell Δ 0 e r) (-h)) θ J' := by
+  obtain ⟨θ,J',h⟩ := ha.general.push hp.general hr hR
+  exact ⟨θ,J',h.original⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Odd

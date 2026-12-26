@@ -31,5 +31,13 @@ def averageTriple (S : Stack) (ν : State) (z : UnitFn) (n : ℕ) (Δ B : ℝ)
     (P N : List Dose) (u : ℝ) (p q v : Site) :=
   exterior P N (fun X Y => triple S ν z n Δ B X Y u p q v)
 
+def averageSingleAt (S : Stack) (ν : State) (z : UnitFn) (n : ℕ) (Γ : Ring.Gauge) (B : ℝ)
+    (P N : List Dose) (p : Site) :=
+  exterior P N (fun X Y => singleAt S ν z n Γ B X Y p)
+
+def averageTripleAt (S : Stack) (ν : State) (z : UnitFn) (n : ℕ) (Γ : Ring.Gauge) (B : ℝ)
+    (P N : List Dose) (u : ℝ) (p q v : Site) :=
+  exterior P N (fun X Y => tripleAt S ν z n Γ B X Y u p q v)
+
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Odd
 end

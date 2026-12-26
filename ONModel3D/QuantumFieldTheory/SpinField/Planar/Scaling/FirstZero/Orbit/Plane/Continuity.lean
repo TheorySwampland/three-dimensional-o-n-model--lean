@@ -1,5 +1,6 @@
 module
 
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.General
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.Plane.Definition
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Point.Isolate.Continuity
 
@@ -14,10 +15,10 @@ open Cloud (Close close_gap)
 open Return (Tail)
 open scoped Topology
 
-variable {ν : State} {S : LatticeFamily} {z : UnitFn} {μ : FieldLaw 2} {Δ : ℝ}
+variable {ν : State} {S : LatticeFamily} {z : UnitFn} {μ : FieldLaw 2} {Γ : Ring.Gauge} {Δ : ℝ}
     {U : Tail} {X Y : List (Point 2)}
 
-theorem Resolved.neighborhood (hr : Resolved U ν z X Y) (h : Sample ν S z μ Δ U)
+theorem Resolved.neighborhood_at (hr : Resolved U ν z X Y) (h : SampleAt ν S z μ Γ U)
     (hd : X.Disjoint Y) {ε : ℝ} (hε : 0 < ε) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ A B, Close δ A X → Close δ B Y →
       |joint U ν z A B - joint U ν z X Y| ≤ ε := by
@@ -32,18 +33,32 @@ theorem Resolved.neighborhood (hr : Resolved U ν z X Y) (h : Sample ν S z μ �
     refine ⟨r / 2, half_pos hr', fun P N hi hp hn => he P N hi ?_ ?_⟩
     · exact (hp.trans (ha.mono (min_le_right _ _))).mono (add_halves r).le
     · exact (hn.trans (hb.mono (min_le_right _ _))).mono (add_halves r).le
-  exact hnear.joint_le h hab hε.le
+  exact hnear.joint_le_on h.toSnapshot hab hε.le
 
-theorem Resolved.tendsto_joint (hr : Resolved U ν z X Y) (h : Sample ν S z μ Δ U)
+theorem Resolved.tendsto_joint_at (hr : Resolved U ν z X Y) (h : SampleAt ν S z μ Γ U)
     (hd : X.Disjoint Y)
     {ι : Type*} {L : Filter ι} {A B : ι → List (Point 2)}
     (ha : ∀ δ : ℝ, 0 < δ → ∀ᶠ i in L, Close δ (A i) X)
     (hb : ∀ δ : ℝ, 0 < δ → ∀ᶠ i in L, Close δ (B i) Y) :
     Tendsto (fun i => joint U ν z (A i) (B i)) L (𝓝 (joint U ν z X Y)) := by
   refine Metric.tendsto_nhds.mpr fun ε hε => ?_
-  obtain ⟨δ,hδ,he⟩ := hr.neighborhood h hd (half_pos hε)
+  obtain ⟨δ,hδ,he⟩ := hr.neighborhood_at h hd (half_pos hε)
   filter_upwards [ha δ hδ, hb δ hδ] with i hi hj
   rw [Real.dist_eq]
   exact (he _ _ hi hj).trans_lt (half_lt_self hε)
+
+theorem Resolved.neighborhood (hr : Resolved U ν z X Y) (h : Sample ν S z μ Δ U)
+    (hd : X.Disjoint Y) {ε : ℝ} (hε : 0 < ε) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ A B, Close δ A X → Close δ B Y →
+      |joint U ν z A B - joint U ν z X Y| ≤ ε :=
+  Resolved.neighborhood_at hr h.general hd hε
+
+theorem Resolved.tendsto_joint (hr : Resolved U ν z X Y) (h : Sample ν S z μ Δ U)
+    (hd : X.Disjoint Y)
+    {ι : Type*} {L : Filter ι} {A B : ι → List (Point 2)}
+    (ha : ∀ δ : ℝ, 0 < δ → ∀ᶠ i in L, Close δ (A i) X)
+    (hb : ∀ δ : ℝ, 0 < δ → ∀ᶠ i in L, Close δ (B i) Y) :
+    Tendsto (fun i => joint U ν z (A i) (B i)) L (𝓝 (joint U ν z X Y)) :=
+  Resolved.tendsto_joint_at hr h.general hd ha hb
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit

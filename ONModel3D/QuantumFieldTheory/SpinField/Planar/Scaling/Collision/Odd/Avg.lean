@@ -32,20 +32,28 @@ theorem avg_swap (P N : List Site) (F : Legs → Legs → ℝ) :
   simp only [avg, sum_swap N]
   rw [sum_swap P (fun U => ∑ τ, F U (assign N τ))]
 
-variable (S : Stack) (ν : State) (z : UnitFn) (n : ℕ) (Δ B : ℝ) (P N : List Site)
+variable (S : Stack) (ν : State) (z : UnitFn) (n : ℕ) (Γ : Ring.Gauge) (Δ B : ℝ) (P N : List Site)
 
-theorem folded_swap (X Y : Legs) :
-    folded S ν z n Δ B P N (swap X) (swap Y) = folded S ν z n Δ B P N X Y := by
+theorem folded_swap_at (X Y : Legs) :
+    foldedAt S ν z n Γ B P N (swap X) (swap Y) = foldedAt S ν z n Γ B P N X Y := by
   have he (U V : Legs) : swap (U ++ V) = swap U ++ swap V := List.map_append
-  rw [folded, ← avg_swap]
-  simp only [folded, Stack.read, ← he, scaled_swap]
+  rw [foldedAt, ← avg_swap]
+  simp only [foldedAt, Stack.read, ← he, scaled_swap]
 
-theorem folded_perm {X X' Y Y' : Legs} (hx : X.Perm X') (hy : Y.Perm Y') :
-    folded S ν z n Δ B P N X Y = folded S ν z n Δ B P N X' Y' := by
-  unfold folded
-  apply congrArg (· / normal Δ B N.length)
+theorem folded_perm_at {X X' Y Y' : Legs} (hx : X.Perm X') (hy : Y.Perm Y') :
+    foldedAt S ν z n Γ B P N X Y = foldedAt S ν z n Γ B P N X' Y' := by
+  unfold foldedAt
+  apply congrArg (· / normalAt Γ B N.length)
   apply avg_congr
   intro σ τ
   exact scaled_perm ν z n _ _ (hx.append_right _) (hy.append_right _)
+
+theorem folded_swap (X Y : Legs) :
+    folded S ν z n Δ B P N (swap X) (swap Y) = folded S ν z n Δ B P N X Y :=
+  folded_swap_at S ν z n (Ring.homogeneous Δ) B P N X Y
+
+theorem folded_perm {X X' Y Y' : Legs} (hx : X.Perm X') (hy : Y.Perm Y') :
+    folded S ν z n Δ B P N X Y = folded S ν z n Δ B P N X' Y' :=
+  folded_perm_at S ν z n (Ring.homogeneous Δ) B P N hx hy
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Odd

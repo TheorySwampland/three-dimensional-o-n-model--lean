@@ -21,30 +21,48 @@ theorem avg_zone (P N : List Site) (D : Zone) (n : ℕ) (F : Legs → Legs → S
   rw [avg_div, avg_sum P N _ (fun i X Y => D.shape (point n i) * F X Y i)]
   simp only [avg_const_mul]
 
-variable (S : Stack) (ν : State) (z : UnitFn) (n : ℕ) (Δ B : ℝ) (P N : List Site) (U V : Legs)
+variable (S : Stack) (ν : State) (z : UnitFn) (n : ℕ) (Γ : Ring.Gauge) (Δ B : ℝ) (P N : List Site) (U V : Legs)
 
-theorem avg_mark (i : Site) :
-    avg P N (fun X Y => S.mark ν z n (U ++ X) (V ++ Y) i) / normal Δ B N.length =
-      marked S ν z n Δ B P N U V i := by
-  simp only [Stack.mark, Ring.marked, marked, Fintype.sum_bool, avg_add, add_div, folded,
+theorem avg_mark_at (i : Site) :
+    avg P N (fun X Y => S.mark ν z n (U ++ X) (V ++ Y) i) / normalAt Γ B N.length =
+      markedAt S ν z n Γ B P N U V i := by
+  simp only [Stack.mark, Ring.marked, markedAt, Fintype.sum_bool, avg_add, add_div, foldedAt,
     Stack.read, List.cons_append]
 
-theorem avg_marked_sum (D : Zone) :
-    avg P N (fun X Y => D.sum n (S.mark ν z n (U ++ X) (V ++ Y))) / normal Δ B N.length =
-      D.sum n (marked S ν z n Δ B P N U V) := by
+theorem avg_marked_sum_at (D : Zone) :
+    avg P N (fun X Y => D.sum n (S.mark ν z n (U ++ X) (V ++ Y))) / normalAt Γ B N.length =
+      D.sum n (markedAt S ν z n Γ B P N U V) := by
   rw [avg_zone P N D n (fun X Y => S.mark ν z n (U ++ X) (V ++ Y)), div_eq_mul_inv, ← D.sum_mul]
   apply congrArg (D.sum n)
   funext i
   rw [← div_eq_mul_inv]
-  exact avg_mark S ν z n Δ B P N U V i
+  exact avg_mark_at S ν z n Γ B P N U V i
+
+theorem avg_remainder_at (r : ℝ) (D : Zone) (t : ℝ) :
+    avg P N (fun X Y => (S.push r D t).read ν z n (U ++ X) (V ++ Y) -
+      (S.read ν z n (U ++ X) (V ++ Y) +
+        t * D.sum n (S.mark ν z n (U ++ X) (V ++ Y)))) / normalAt Γ B N.length =
+      foldedAt (S.push r D t) ν z n Γ B P N U V -
+        (foldedAt S ν z n Γ B P N U V + t * D.sum n (markedAt S ν z n Γ B P N U V)) := by
+  rw [avg_sub, avg_add, avg_const_mul, sub_div, add_div, mul_div_assoc, avg_marked_sum_at]
+  rfl
+
+theorem avg_mark (i : Site) :
+    avg P N (fun X Y => S.mark ν z n (U ++ X) (V ++ Y) i) / normal Δ B N.length =
+      marked S ν z n Δ B P N U V i :=
+  avg_mark_at S ν z n (Ring.homogeneous Δ) B P N U V i
+
+theorem avg_marked_sum (D : Zone) :
+    avg P N (fun X Y => D.sum n (S.mark ν z n (U ++ X) (V ++ Y))) / normal Δ B N.length =
+      D.sum n (marked S ν z n Δ B P N U V) :=
+  avg_marked_sum_at S ν z n (Ring.homogeneous Δ) B P N U V D
 
 theorem avg_remainder (r : ℝ) (D : Zone) (t : ℝ) :
     avg P N (fun X Y => (S.push r D t).read ν z n (U ++ X) (V ++ Y) -
       (S.read ν z n (U ++ X) (V ++ Y) +
         t * D.sum n (S.mark ν z n (U ++ X) (V ++ Y)))) / normal Δ B N.length =
       folded (S.push r D t) ν z n Δ B P N U V -
-        (folded S ν z n Δ B P N U V + t * D.sum n (marked S ν z n Δ B P N U V)) := by
-  rw [avg_sub, avg_add, avg_const_mul, sub_div, add_div, mul_div_assoc, avg_marked_sum]
-  rfl
+        (folded S ν z n Δ B P N U V + t * D.sum n (marked S ν z n Δ B P N U V)) :=
+  avg_remainder_at S ν z n (Ring.homogeneous Δ) B P N U V r D t
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Odd

@@ -76,5 +76,27 @@ def surplus (S : Stack) (ν : State) (z : UnitFn) (n : ℕ) (Δ B : ℝ)
     (P N : List Site) (u : ℝ) (p q v : Site) :=
   folded S ν z n Δ B P N [(false,p),(false,q)] [(true,v)] / factor Δ u
 
+def normalAt (Γ : Ring.Gauge) (B : ℝ) (k : ℕ) := Γ.rate B ^ k
+
+def foldedAt (S : Stack) (ν : State) (z : UnitFn) (n : ℕ) (Γ : Ring.Gauge) (B : ℝ)
+    (P N : List Site) (X Y : Legs) :=
+  avg P N (fun U V => S.read ν z n (X ++ U) (Y ++ V)) / normalAt Γ B N.length
+
+def singleAt (S : Stack) (ν : State) (z : UnitFn) (n : ℕ) (Γ : Ring.Gauge) (B : ℝ)
+    (P N : List Site) (p : Site) :=
+  foldedAt S ν z n Γ B P N [(true,p)] []
+
+def tripleAt (S : Stack) (ν : State) (z : UnitFn) (n : ℕ) (Γ : Ring.Gauge) (B : ℝ)
+    (P N : List Site) (u : ℝ) (p q v : Site) :=
+  foldedAt S ν z n Γ B P N [(true,p),(true,q)] [(true,v)] / Γ.rate u
+
+def mixedAt (S : Stack) (ν : State) (z : UnitFn) (n : ℕ) (Γ : Ring.Gauge) (B : ℝ)
+    (P N : List Site) (u : ℝ) (p q v : Site) :=
+  foldedAt S ν z n Γ B P N [(true,p),(false,q)] [(true,v)] / Γ.rate u
+
+def surplusAt (S : Stack) (ν : State) (z : UnitFn) (n : ℕ) (Γ : Ring.Gauge) (B : ℝ)
+    (P N : List Site) (u : ℝ) (p q v : Site) :=
+  foldedAt S ν z n Γ B P N [(false,p),(false,q)] [(true,v)] / Γ.rate u
+
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Odd
 end

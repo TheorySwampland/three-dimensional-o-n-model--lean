@@ -112,18 +112,25 @@ theorem Outer.fit (ht : Outer n H B d U V) (hs : Centered S H ε)
     exact (by linarith only [hs.inner k] : ε / 4 ≤ S.radius k / 4).trans
       (hs.inside_zone (hy j hj) k x hx)
 
+theorem Outer.mass_at (ht : Outer n H B d U V) (Γ : Ring.Gauge) (hs : Centered S H ε)
+    (hf : Clear n ε u P N) :
+    Ring.massAt Γ (level n H B u) (P ++ U) (N ++ V) =
+      32 ^ (P.length + U.length + (N.length + V.length)) *
+        (Γ.rate u) ^ N.length * normalAt Γ B V.length := by
+  let f (i : Bool × Site) := Γ.rate (level n H B u i.2)
+  have hn : N.map f = N.map (fun _ => Γ.rate u) :=
+    List.map_congr_left fun i hi => congrArg Γ.rate (hs.level_inside (hf.right i hi))
+  have hv : V.map f = V.map (fun _ => Γ.rate B) :=
+    List.map_congr_left fun i hi => congrArg Γ.rate (ht.level_right i hi)
+  rw [Ring.massAt, List.length_append, List.length_append, List.map_append, List.prod_append,
+    hn, hv, List.map_const', List.map_const', List.prod_replicate, List.prod_replicate,
+    normalAt, mul_assoc]
+
 theorem Outer.mass (ht : Outer n H B d U V) (Δ : ℝ) (hs : Centered S H ε)
     (hf : Clear n ε u P N) :
     Ring.mass Δ (level n H B u) (P ++ U) (N ++ V) =
       32 ^ (P.length + U.length + (N.length + V.length)) *
-        (factor Δ u) ^ N.length * normal Δ B V.length := by
-  let f (i : Bool × Site) := factor Δ (level n H B u i.2)
-  have hn : N.map f = N.map (fun _ => factor Δ u) :=
-    List.map_congr_left fun i hi => congrArg (factor Δ) (hs.level_inside (hf.right i hi))
-  have hv : V.map f = V.map (fun _ => factor Δ B) :=
-    List.map_congr_left fun i hi => congrArg (factor Δ) (ht.level_right i hi)
-  rw [Ring.mass, List.length_append, List.length_append, List.map_append, List.prod_append,
-    hn, hv, List.map_const', List.map_const', List.prod_replicate, List.prod_replicate,
-    normal, mul_assoc]
+        (factor Δ u) ^ N.length * normal Δ B V.length :=
+  ht.mass_at (Ring.homogeneous Δ) hs hf
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Odd

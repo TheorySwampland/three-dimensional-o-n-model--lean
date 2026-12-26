@@ -14,39 +14,57 @@ open scoped Topology
 
 variable {ν : State} {z : UnitFn} {Δ : ℝ}
 
+theorem link_close_at {Γ : Ring.Gauge} (h : Ring.Control ν z Γ)
+    {r γ : ℝ} (hr : 0 < r) (hγ : 0 < γ) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n : ℕ in Γ.net, ∀ p w : Site,
+      ‖point n p‖ ≤ δ → Between n r w →
+      |Ring.link ν z n p w / Γ.kernel 0 (point n w) - 1| ≤ γ := by
+  let K := Metric.closedBall (0 : Point 2) (2*r) ∩ {y | r/2 ≤ ‖y‖}
+  have hK : IsCompact K :=
+    (isCompact_closedBall _ _).inter_right (isClosed_le continuous_const continuous_norm)
+  let P (d : ℝ) (n : ℕ) (y : Point 2) :=
+    ∀ p w : Site, ‖point n p‖ ≤ d → point n w = y →
+      |Ring.link ν z n p w / Γ.kernel 0 y - 1| ≤ γ
+  have hu : ∀ᶠ a in (𝓝[>] (0 : ℝ) ×ˢ Γ.net) ×ˢ 𝓝ˢ K, P a.1.1 a.1.2 a.2 := by
+    apply hK.mem_prod_nhdsSet_of_forall
+    intro y hy
+    have hxy : 0 ≠ y := (norm_pos_iff.mp ((half_pos hr).trans_le hy.2)).symm
+    have hd := radius_pos (sub_ne_zero.mpr hxy)
+    have hradius : Continuous (fun x : Point 2 => Critical.Interaction.radius (0 - x)) :=
+      radius_continuous.comp (continuous_const.sub continuous_id)
+    have hc : ContinuousAt (Γ.kernel 0) y :=
+      (h.continuous hd).comp (f := fun x : Point 2 => Critical.Interaction.radius (0 - x))
+        (x := y) hradius.continuousAt
+    have hk : Γ.kernel 0 y ≠ 0 := (Γ.positive hd).ne'
+    have hq : ContinuousAt (fun a : ℝ × Point 2 => a.1 / Γ.kernel 0 a.2) (Γ.kernel 0 y, y) :=
+      continuousAt_fst.div (hc.comp (f := Prod.snd) (x := (Γ.kernel 0 y, y)) continuousAt_snd) hk
+    obtain ⟨ε,hε,hclose⟩ := Metric.continuousAt_iff.mp hq γ hγ
+    obtain ⟨δ,hδ,hn⟩ := h.near hxy hε
+    have hs : ∀ᶠ d in 𝓝[>] (0 : ℝ), d ≤ δ :=
+      (eventually_le_nhds hδ).filter_mono nhdsWithin_le_nhds
+    have hw : ∀ᶠ x in 𝓝 y, dist x y < min δ ε := Metric.ball_mem_nhds y (lt_min hδ hε)
+    refine ((hs.prod_mk hn).prod_mk hw).mono ?_
+    rintro ⟨⟨d,n⟩,x⟩ ⟨⟨hd',hn'⟩,hx⟩ p w hp hw'
+    change point n w = x at hw'
+    subst x
+    have hl := hn' p w (by rw [dist_zero_right]; exact hp.trans hd')
+      (lt_min_iff.mp hx).1.le
+    have he := hclose (x := (Ring.link ν z n p w, point n w)) (by
+      rw [Prod.dist_eq]
+      exact max_lt (by rw [Real.dist_eq]; exact hl) (lt_min_iff.mp hx).2)
+    simpa only [Real.dist_eq, div_self hk] using he.le
+  obtain ⟨δ,hδ,hb⟩ := (eventually_mem_nhdsWithin.and hu.curry.curry).exists
+  refine ⟨δ,hδ,hb.mono fun n hn p w hp hw => ?_⟩
+  have hw' : point n w ∈ K := ⟨Metric.mem_closedBall.mpr (by
+    rw [dist_zero_right]
+    exact hw.upper),hw.lower⟩
+  exact hn.self_of_nhdsSet _ hw' p w hp rfl
+
 theorem link_close (h : Regular ν z Δ) (hg : GridLimit ν z (powerKernel Δ))
     {r γ : ℝ} (hr : 0 < r) (hγ : 0 < γ) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n : ℕ in atTop, ∀ p w : Site,
       ‖point n p‖ ≤ δ → Between n r w →
-      |Ring.link ν z n p w / powerKernel Δ 0 (point n w) - 1| ≤ γ := by
-  simp only [eventually_atTop]
-  by_contra! bad
-  let t (k : ℕ) := 1 / ((k : ℝ) + 1)
-  have ht : Tendsto t atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
-  choose v hv p w hp hw hb using fun k : ℕ => bad (t k) (by unfold t; positivity) k
-  have hv' : Tendsto v atTop atTop := tendsto_atTop_mono hv tendsto_id
-  have hp' : Tendsto (fun k => point (v k) (p k)) atTop (𝓝 0) := by
-    refine tendsto_iff_dist_tendsto_zero.mpr (squeeze_zero (fun _ => dist_nonneg) ?_ ht)
-    intro k
-    rw [dist_zero_right]
-    exact hp k
-  obtain ⟨y, _, φ, hφ, hy⟩ := (isCompact_closedBall (0 : Point 2) (2*r)).tendsto_subseq
-    (x := fun k => point (v k) (w k)) (fun k => Metric.mem_closedBall.mpr (by
-      rw [dist_zero_right]
-      exact (hw k).upper))
-  have hl : r/2 ≤ ‖y‖ := ge_of_tendsto' hy.norm fun k => (hw (φ k)).lower
-  have hxy : 0 ≠ y := (norm_pos_iff.mp ((half_pos hr).trans_le hl)).symm
-  have hd := radius_pos (sub_ne_zero.mpr hxy)
-  have hc : ContinuousAt (powerKernel Δ 0) y :=
-    (radius_continuous.comp (continuous_const.sub continuous_id)).continuousAt.rpow_const
-      (.inl hd.ne')
-  have hk : powerKernel Δ 0 y ≠ 0 := (Ring.factor_pos Δ hd).ne'
-  have he := Ring.tendsto_link_of h hg hxy (hv'.comp hφ.tendsto_atTop)
-    (X := p ∘ φ) (Y := w ∘ φ) (hp'.comp hφ.tendsto_atTop) hy
-  have hq := he.div (hc.tendsto.comp hy) hk
-  rw [div_self hk] at hq
-  obtain ⟨k, hk'⟩ := (Metric.tendsto_nhds.mp hq γ hγ).exists
-  rw [Real.dist_eq] at hk'
-  exact (hb (φ k)).not_ge hk'.le
+      |Ring.link ν z n p w / powerKernel Δ 0 (point n w) - 1| ≤ γ :=
+  link_close_at (h.control hg) hr hγ
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Odd

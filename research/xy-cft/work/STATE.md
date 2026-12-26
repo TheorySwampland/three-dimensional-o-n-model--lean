@@ -313,3 +313,11 @@
 * [Sample.Family.recurrent](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Growth/Sample/Result.lean) 同时返回场律和所有整数荷的分离读数，归一化使单位距离复二点等于一。收缩和放大都使用该样本自己的径向二点函数。四阶严格亏损来自原先选定的放大盒。
 * [Sample.positive](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Growth/Sample/Window.lean) 把成对返回的内端再退两个二进步，利用慢增历史与双尺度估计，先在原格固定有限间隔取极限，再收缩两窗，得到同一场的单位距离二荷读数严格为正。
 * 两尺度估计允许普通历史斜率在一与二之间。独立固定尾部所需的分离界和原齐次定理已分别核对，原生构建和三公理检查通过。尚须证明上述非高斯双向复返场的二荷读数消失。未假定该场是全极限或有纯幂协方差。
+
+## 壳层与远端归一
+
+[Price.exists_selected](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Growth/Price/Result.lean) 已在二荷幂降的反设下构造 [SelectedAt](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/General.lean) 和严格正的二荷读数。只需证明该结构的二荷读数消失。
+
+* 设 $g(r)$ 为真实径向二点读数，估计用 $f(r)=r^{-2}\sup_{0\le t\le r}t^2 g(t)$。超一次纪录给出原点处 $t^2g(t)\to0$。单调性和四分之一尺度界控制固定收缩的代价，包络接触点给出任意小的可用壳层。原格估计沿同一尾部成立。
+* [Odd.project_at](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Odd/Project.lean) 的逐层误差使用 $f$，实际抵消保留 $g$。固定倍率的比较只在双向返回上使用。沿外向返回，$g(R)/f(R/2)$ 有严格正的统一下界。
+* [Leg.remote_compare_at](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Leg/Remote.lean) 在三角式两侧先约去这一比值的同次幂。[Leg.highest_at](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Leg/Highest.lean) 沿内探针满足有限比较常数的正半空间滤子给出最高荷系数。齐次核保留原接口。以上新旧定理均通过原生构建和三公理核验。

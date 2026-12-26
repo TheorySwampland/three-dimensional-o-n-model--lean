@@ -33,6 +33,37 @@ theorem Exterior.advance {n d : ℕ} {H B h c : ℝ} {P N : List Dose}
     exterior_mean P N D n (fun w X Y => K w * F w X Y)] at he
   simpa only [exterior_const_mul] using he
 
+namespace PushAt
+
+variable {ν : State} {z : UnitFn} {Γ : Ring.Gauge} {C M T η H ε B r h u : ℝ} {S : Stack} {e : Point 2}
+    (hP : PushAt ν z Γ C M T η H ε S r h e) (d : ℕ) (hB : H ≤ B)
+
+include hP hB
+
+theorem average_single :
+    ∀ᶠ n : ℕ in Γ.net, ∀ {P N : List Dose} {p : Site},
+      Exterior n H B d P N → Inside n r p →
+      |averageSingleAt (S.push r (Γ.shell 0 e r) (-h)) ν z n Γ B P N p -
+        (averageSingleAt S ν z n Γ B P N p - h * mean (Γ.shell 0 e r) n
+          (fun w => firstAt ν z n Γ p w * averageSingleAt S ν z n Γ B P N w))| ≤
+        remainder d T M * h^2 := by
+  filter_upwards [hP.advance_single d hB] with n hn P N p ht hp
+  unfold averageSingleAt
+  exact ht.advance (F := fun w X Y => singleAt S ν z n Γ B X Y w) (fun _ _ hxy => hn hxy hp)
+
+theorem average_triple (hu : 0 < u) (hur : 16*u ≤ r) :
+    ∀ᶠ n : ℕ in Γ.net, ∀ {P N : List Dose} {p q v : Site},
+      Exterior n H B d P N → Near n u p q v →
+      |averageTripleAt (S.push r (Γ.shell 0 e r) (-h)) ν z n Γ B P N u p q v -
+        (averageTripleAt S ν z n Γ B P N u p q v - h * mean (Γ.shell 0 e r) n
+          (fun w => fourAt ν z n Γ u p q v w * averageSingleAt S ν z n Γ B P N w))| ≤
+        remainder d T M * h^2 := by
+  filter_upwards [hP.advance_triple d hB hu hur] with n hn P N p q v ht hv
+  unfold averageTripleAt averageSingleAt
+  exact ht.advance (F := fun w X Y => singleAt S ν z n Γ B X Y w) (fun _ _ hxy => hn hxy hv)
+
+end PushAt
+
 variable {ν : State} {z : UnitFn} {Δ C M T η H ε B r h u : ℝ} {S : Stack} {e : Point 2}
     (hP : Push ν z Δ C M T η H ε S r h e) (d : ℕ) (hB : H ≤ B)
 
@@ -44,10 +75,8 @@ theorem Push.average_single :
       |averageSingle (S.push r (shell Δ 0 e r) (-h)) ν z n Δ B P N p -
         (averageSingle S ν z n Δ B P N p - h * mean (shell Δ 0 e r) n
           (fun w => first ν z n Δ p w * averageSingle S ν z n Δ B P N w))| ≤
-        remainder d T M * h^2 := by
-  filter_upwards [hP.advance_single d hB] with n hn P N p ht hp
-  unfold averageSingle
-  exact ht.advance (F := fun w X Y => single S ν z n Δ B X Y w) (fun _ _ hxy => hn hxy hp)
+        remainder d T M * h^2 :=
+  hP.general.average_single d hB
 
 theorem Push.average_triple (hu : 0 < u) (hur : 16*u ≤ r) :
     ∀ᶠ n : ℕ in atTop, ∀ {P N : List Dose} {p q v : Site},
@@ -55,9 +84,7 @@ theorem Push.average_triple (hu : 0 < u) (hur : 16*u ≤ r) :
       |averageTriple (S.push r (shell Δ 0 e r) (-h)) ν z n Δ B P N u p q v -
         (averageTriple S ν z n Δ B P N u p q v - h * mean (shell Δ 0 e r) n
           (fun w => four ν z n Δ u p q v w * averageSingle S ν z n Δ B P N w))| ≤
-        remainder d T M * h^2 := by
-  filter_upwards [hP.advance_triple d hB hu hur] with n hn P N p q v ht hv
-  unfold averageTriple averageSingle
-  exact ht.advance (F := fun w X Y => single S ν z n Δ B X Y w) (fun _ _ hxy => hn hxy hv)
+        remainder d T M * h^2 :=
+  hP.general.average_triple d hB hu hur
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Odd
