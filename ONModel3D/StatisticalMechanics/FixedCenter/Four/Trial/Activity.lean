@@ -46,7 +46,7 @@ theorem measurable_act (hV : V.Valid) (ω : Tape T R) (d : Index T R m) :
     simp only [Set.ofPred_forall]
     exact .iInter fun j => .iInter fun _ => (hV.measurable_pick ω j).compl
 
-theorem prior (V : Test T C R m) {d : Index T R m} (h : ∀ k, start i k < d)
+theorem prior [DecidableEq C] (V : Test T C R m) {d : Index T R m} (h : ∀ k, start i k < d)
     (hp : z ∈ V.pick ω i) (c : C) :
     (V.place i,c) ∈ (V.scheme ω).past d z := by
   obtain ⟨k,rfl⟩ := V.axes.surjective c

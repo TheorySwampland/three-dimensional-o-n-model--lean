@@ -30,6 +30,8 @@ theorem known_pick (hV : V.Valid) {z' : Sample T C}
     z ∈ V.pick ω i ↔ z' ∈ V.pick ω i :=
   and_congr_left' (hV.known ω i z z' h).1
 
+variable [DecidableEq C]
+
 theorem proper (hV : V.Valid) (ω : Tape T R) : (V.scheme ω).Proper := by
   refine ⟨hV.measurable_act ω,?_,?_,?_⟩
   · intro d z z' he
