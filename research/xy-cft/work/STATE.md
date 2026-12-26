@@ -414,3 +414,7 @@
 ## 有序三因子
 
 [Ordered.ordered](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Ordered/Factor.lean) 在任意固定形状范围内给出 `pole/asymptotic.md` 的有序三因子主项，点态余项至多 $C_H(s/t)^{2Δ}$。[Fee](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Ordered/Fee.lean) 消去两端和两个中介的全部幂因子。[Diagonal](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Ordered/Diagonal.lean) 将同一尺度的原格上界化为对应的四点费用乘积，允许两中介重合。本组严格构建、三公理及导入检查通过。下一步对固定概率窗取有限加权和，用磁场四阶矩直接支付同壳普通配对。
+
+## 固定概率窗的正核
+
+[Window.kernel](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Window/Kernel.lean) 给出两个固定外端之间全部中介标签共用的正半定核。每个固定光滑窗先按两枚独立测试在原格上取样，保留所有对角项，再令格距趋零。[Energy](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Window/Energy.lean) 以同一个磁场四阶矩控制同壳费用，无需二荷核在端点可积。[Cross](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Window/Cross.lean) 只取有序三因子在两个窗口支集上的值域。该组已严格构建，核对三公理和导入。下一步是有序弱极限的交换、四点族的局部一致性和每个开片上的正读数。
