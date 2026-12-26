@@ -17,6 +17,16 @@
 * [Wick.shell_covariance_le](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Wick/Bound.lean) 允许各点不同的半正定二次罚。格点 Green 函数与块 Green 函数使用[同一列指标的分解](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Green/Factor.lean)。比较路径的每个步骤仅用标量协方差。[Pair](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Pair/Result.lean) 将一、二、三、四枚测试腿化为开放路径，可重复使用同一位置。
 * [Trace](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Trace/Table.lean) 给出单边指数矩比较。[Strand](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Strand/Result.lean) 完成给定角向图的局部比较，[Leaf](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Leaf/Result.lean) 给出固定方向数据的耗散界。[Harmonic.bound](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Harmonic/Result.lean) 在易平面压强界下得到棱柱的一次与二次谐波矩估计。
 
+## 易平面压强界
+
+[Pressure.bound](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Pressure/Result.lean) 在 $N\ge8$、$\beta>0$、$m_*(\beta)=0$ 下给出所用的压强界，已可直接供给 `Harmonic.bound`。大磁化段取 $u^{1.6}\le M\le 2u$。在 [Wick.test_le](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Wick/Result.lean) 中，同时改变实高斯记录和补偿场，对有限维积分做两次微分，以散度的平方控制二阶项。额外记录的代价使用 $y^2/(B+ty)$ 的凸性和斜率界。先在全部位置加噪，合并随机抽样的尾项，再投影到已记录的位置。[Charge.input](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Charge/Result.lean) 给出该比较的图上一致常数，[Range.upper_of_comparison](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Range/Comparison.lean) 将它接到谱估计。
+
+## 有限读数
+
+固定有限图和 $b$，先用 $m$ 个方差 $\Delta=b/m$ 的独立复高斯增量。沿枝每个相邻角差的耦合为 $T_{j-1}T_j/\Delta$，其中 $T_0=1$。保留末端箭头后，每段给出同一净流的 Bessel 函数比。[Chain](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Chain/Result.lean) 给出这张有限图的正展开。[Endpoint](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Endpoint/Result.lean) 积掉每个未读增量，[Lifted.transfer_id](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Lifted/Result.lean) 对未截断的单时刻对数增压给出可积性及投影等式。[Tilted](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Tilted/Mass.lean) 把整条网格和每个单时刻的质量都还原为原图角配分比。
+
+至 `d03ae141` 的 949 个四平面模块已经逐件严格检查。5,360 个公开声明通过签名与公理检查，依赖的公理限于 `propext`、`Classical.choice`、`Quot.sound`。
+
 ## 在途
 
-仍需在大磁化段把带噪记录的方差估计接到谱分解和列估计，再闭合易平面压强界。还需完成带高斯枝的局部相位预测与斜率估计，并把这些估计接入两平面转移。此阶段尚未给出 $N=8,9$ 的最终声明。
+还需把逐边尾界和标记重采接到有限读数，合并角向预测、耗散、转动及小半径估计，最后给出两平面转移界。$N=8,9$ 的最终声明尚未交付。
