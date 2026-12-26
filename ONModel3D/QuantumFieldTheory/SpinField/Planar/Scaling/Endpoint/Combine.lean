@@ -17,7 +17,7 @@ open StatisticalMechanics.PhaseDiagram.Pressure (box_mem_iff)
 
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {R : ℕ}
 
-private def Admissible (R : ℕ) (e : Side) (t : Site → ℝ) : Prop :=
+def Admissible (R : ℕ) (e : Side) (t : Site → ℝ) : Prop :=
   0 ≤ t ∧ t ≤ 1 ∧ ∀ y ∈ face 0 R e, t y = 0
 
 private def cost (R : ℕ) (t u : Site → ℝ) : ℝ :=
@@ -25,7 +25,7 @@ private def cost (R : ℕ) (t u : Site → ℝ) : ℝ :=
     (inside R t x * (1 - u y) + (1 - t y) * inside R u x)
 
 /-- Test a single ordered edge with no cost on the losses. -/
-private theorem diff_nonneg (hface : FaceBound ν) (e : Side) (x : Site) (hx : x ∈ box R)
+theorem diff_nonneg (hface : FaceBound ν) (e : Side) (x : Site) (hx : x ∈ box R)
     (y : Site) (hy : y ∈ adjacent x) : 0 ≤ twoPoint ν x - twoPoint ν (mirror R e x) := by
   let B (z w : Site) : ℝ := if z = x then if w = y then 1 else 0 else 0
   have hb (z w) : 0 ≤ B z w := by unfold B; split_ifs <;> simp
@@ -72,7 +72,7 @@ private theorem two_copy (hν : IsFreeBoundaryState betaChi ν) (hface : FaceBou
   refine congrArg (_ + ·) (Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_)
   ring
 
-private theorem loss_union (t u : Side → ℝ) (ht : ∀ e, t e ∈ Set.Icc (0:ℝ) 1)
+theorem loss_union (t u : Side → ℝ) (ht : ∀ e, t e ∈ Set.Icc (0:ℝ) 1)
     (hu : ∀ e, u e ∈ Set.Icc (0:ℝ) 1) (s : Finset Side) :
     1 - ∏ e ∈ s, t e * u e ≤ ∑ e ∈ s, (1 - t e + (1 - u e)) := by
   induction s using Finset.induction_on with

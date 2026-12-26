@@ -62,7 +62,7 @@ theorem mirror_adjacent (e : Side) (hx : x ∈ box R) (hy : y ∈ adjacent x) :
   rw [← Int.natCast_natAbs] at h
   omega
 
-private theorem layer_card (R : ℕ) (e : Side) (k : ℕ) :
+theorem layer_card (R : ℕ) (e : Side) (k : ℕ) :
     ((box R).filter fun x => layer R e x = k).card ≤ (2*R+1)^2 := by
   let P := Fintype.piFinset (fun _ : Fin 2 => Finset.Icc (-(R:ℤ)) R)
   have hc : P.card = (2*R+1)^2 := by
@@ -89,7 +89,7 @@ private theorem layer_card (R : ℕ) (e : Side) (k : ℕ) :
     obtain ⟨j,rfl⟩ := Fin.exists_succAbove_eq hi
     exact congrFun he j
 
-private theorem sqrt_sum (n : ℕ) :
+theorem sqrt_sum (n : ℕ) :
     ∑ k ∈ Finset.range n, (√((k:ℝ) + 1))⁻¹ ≤ 2 * √(n:ℝ) := by
   let f := fun k : ℕ => √(k:ℝ)
   calc

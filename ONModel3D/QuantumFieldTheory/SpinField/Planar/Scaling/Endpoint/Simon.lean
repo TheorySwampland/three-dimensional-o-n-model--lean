@@ -38,7 +38,7 @@ private theorem continuous_difference (a : I) : Continuous (difference g t b a) 
     (((continuous_endpoint g _ a).comp (continuous_const.mul continuous_id)).mul continuous_const)
 
 omit [Fintype I] in
-private theorem hold_scale (q : I → ℝ) (a : I) (f : (I → ℝ) → ℝ) :
+theorem hold_scale (q : I → ℝ) (a : I) (f : (I → ℝ) → ℝ) :
     (∫ x in (0 : ℝ)..(t * q) a, f (Function.update (t * q) a x)) =
       t a * ∫ x in (0 : ℝ)..q a, f (t * Function.update q a x) := by
   simpa only [Pi.mul_apply, mul_zero, smul_eq_mul, Function.update_mul,
@@ -65,7 +65,7 @@ private theorem price_step (h0 : 0 ≤ t) {q : I → ℝ} (hq : 0 ≤ q) (a : I)
 
 /-- The vacuum comparison charges a failed continuation to the full
 two-point function, without a division by any residual response. -/
-private theorem continuation_le (h0 : 0 ≤ t) (h1 : t ≤ 1)
+theorem continuation_le (h0 : 0 ≤ t) (h1 : t ≤ 1)
     {q : I → ℝ} (hq : 0 ≤ q) (hQ : q ≤ 1) (a j : I) :
     (∫ x in (0 : ℝ)..q a, source g (Function.update q a x) j b) * vacuum g t ≤
       (∫ x in (0 : ℝ)..q a, vacuum g (t * Function.update q a x)) * vacuum g 1 *

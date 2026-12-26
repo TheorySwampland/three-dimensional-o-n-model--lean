@@ -24,7 +24,7 @@ open scoped Topology
 
 variable {R : ℕ} {t : Site → ℝ} {Λ : Finset Site}
 
-private theorem jump_bound (h : box R ⊆ Λ) (F : Site → Site → ℝ)
+theorem jump_bound (h : box R ⊆ Λ) (F : Site → Site → ℝ)
     (hF : ∀ x y, 0 ≤ F x y) (hz : ∀ x ∉ box R, ∀ y, F x y = 0) :
     (∑ u, ∑ v, (freeGraph betaChi_pos.le Λ).jump u v * F u.val v.val) ≤
       3 * betaChi * ∑ x ∈ box R, ∑ y ∈ adjacent x, F x y := by
@@ -45,7 +45,7 @@ private theorem jump_bound (h : box R ⊆ Λ) (F : Site → Site → ℝ)
 
 /-- Outside the cutoff box the terminal radius vanishes. Inside, the
 remaining response is independent of the larger free volume. -/
-private theorem response_inside (h : box R ⊆ Λ) (hs : ∀ x ∉ box R, t x = 0)
+theorem response_inside (h : box R ⊆ Λ) (hs : ∀ x ∉ box R, t x = 0)
     (ho : (0 : Site) ∈ Λ) (u : ↥Λ) :
     response (freeGraph betaChi_pos.le Λ) (fun i => t i.val) ⟨0, ho⟩ u = inside R t u.val := by
   have hz : (0 : Site) ∈ box R := by simp [box, Fintype.mem_piFinset]
