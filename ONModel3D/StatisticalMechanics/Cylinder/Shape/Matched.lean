@@ -18,7 +18,7 @@ open FixedCenter.Large (prismMap)
 
 variable {N L : ℕ+} {β ρ m : ℝ} {r : ℕ} [NeZero r]
 
-theorem Endpoint.expand {t : ℕ+ → ℝ} (h : Endpoint N β ρ m r t)
+theorem SmallEndpoint.expand {t : ℕ+ → ℝ} (h : SmallEndpoint N β ρ m r t)
     (hρ : 0 < ρ) (hm : 0 < m) (ht : Tendsto t widths (𝓝[>] 0))
     (hl : Tendsto (fun L => (L.val : ℝ) * t L) widths atTop) :
     Tendsto (fun L => logAt N L β ρ m r (t L) - Real.log (Z N L β r) -

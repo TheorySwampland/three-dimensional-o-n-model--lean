@@ -1,6 +1,6 @@
 module
 
-public import ONModel3D.StatisticalMechanics.Cylinder.Shape.Orientation
+public import ONModel3D.StatisticalMechanics.Cylinder.Shape.Weak
 import Mathlib.Tactic
 
 /-! The image term linear in the time aspect ratio cancels in the relative pressure. -/
@@ -27,7 +27,7 @@ def defect (N L : ℕ+) (β ρ m : ℝ) (r : ℕ) [NeZero r] (t : ℝ) :=
 def Matched (N : ℕ+) (β ρ m : ℝ) (r : ℕ) [NeZero r] : Prop :=
   ∃ t : ℕ+ → ℝ, Tendsto t widths (𝓝[>] 0) ∧
     Tendsto (fun L => (L.val : ℝ) * t L) widths atTop ∧
-    Endpoint N β ρ m r t ∧ Endpoint N β ρ m 1 t ∧
+    SmallEndpoint N β ρ m r t ∧ SmallEndpoint N β ρ m 1 t ∧
     Tendsto (fun L => defect N L β ρ m r (t L)) widths (𝓝 0)
 
 theorem thermal_eq (r : ℕ) (t : ℝ) :
