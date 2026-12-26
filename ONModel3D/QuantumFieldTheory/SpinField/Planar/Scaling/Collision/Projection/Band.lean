@@ -1,5 +1,6 @@
 module
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Projection.Geometry
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Evolution.General
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Ring.Cube
 
 /-! The remote block and the probe sites lie inside the enlarged band.
@@ -11,7 +12,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collisi
 
 open Filter QFTInfra.Foundation
 open Cloud (Stage cluster cluster_le mesh_limit smooth_spot spot)
-open Collision.Evolution (Fits Budget)
+open Collision.Evolution (FitsAt Fits BudgetAt Budget)
 open Collision.Ring (Stack)
 open NonGaussian.Harmonic.Spatial (point)
 open Replica.Free (Legs)
@@ -46,27 +47,43 @@ theorem probe_clear (W : Peak.Windows) {R δ : ℝ} (hr : 10 ≤ R) (hδ : 0 < �
     rw [dist_zero_left, dist_zero_left] at ht
     linarith only [ht, Pole.le_remote R, hr, W.small, hn, hl j.2 (hL j hj), min_le_left W.r δ]
 
-variable {ν : State} {z : UnitFn} {Δ R δ : ℝ} {Q : Budget ν z Δ}
+section
+
+variable {ν : State} {z : UnitFn} {Γ : Ring.Gauge} {R δ : ℝ} {Q : BudgetAt ν z Γ}
     {W : Peak.Windows} {hδ : 0 < δ} {S : Stack}
 
-private theorem outside (hf : Fits Q (band W R hδ) S) (j : Fin S.length)
+private theorem outside (hf : FitsAt Q (band W R hδ) S) (j : Fin S.length)
     {y : Point 2} (hy : y ∈ (S.zone j).region) : y ∉ region W R := by
   intro hm
   have hd := (hf.safe j).away y hm y hy
   exact (half_pos (band W R hδ).pos).not_ge (hd.trans_eq (dist_self _))
 
-theorem probe_away (hf : Fits Q (band W R hδ) S) {x : Point 2} (hx : x ∈ W.second.region)
+theorem probe_away_at (hf : FitsAt Q (band W R hδ) S) {x : Point 2} (hx : x ∈ W.second.region)
     (j : Fin S.length) {y : Point 2} (hy : y ∈ (S.zone j).region) : W.r ≤ dist x y := by
   change dist x W.g ≤ 2*W.r at hx
   by_contra! hd
   exact outside hf j hy (Or.inl (Metric.mem_closedBall.mpr
     (by linarith only [hx,hd,dist_triangle_left y W.g x])))
 
-theorem remote_away (hf : Fits Q (band W R hδ) S) {x : Point 2}
+theorem remote_away_at (hf : FitsAt Q (band W R hδ) S) {x : Point 2}
     (hx : dist x (remote R) ≤ W.r) (j : Fin S.length) {y : Point 2}
     (hy : y ∈ (S.zone j).region) : W.r ≤ dist x y := by
   by_contra! hd
   exact outside hf j hy (Or.inr (Metric.mem_closedBall.mpr
     (by linarith only [hx,hd,dist_triangle_left y (remote R) x])))
+
+end
+
+variable {ν : State} {z : UnitFn} {Δ R δ : ℝ} {Q : Budget ν z Δ}
+    {W : Peak.Windows} {hδ : 0 < δ} {S : Stack}
+
+theorem probe_away (hf : Fits Q (band W R hδ) S) {x : Point 2} (hx : x ∈ W.second.region)
+    (j : Fin S.length) {y : Point 2} (hy : y ∈ (S.zone j).region) : W.r ≤ dist x y :=
+  probe_away_at hf.general hx j hy
+
+theorem remote_away (hf : Fits Q (band W R hδ) S) {x : Point 2}
+    (hx : dist x (remote R) ≤ W.r) (j : Fin S.length) {y : Point 2}
+    (hy : y ∈ (S.zone j).region) : W.r ≤ dist x y :=
+  remote_away_at hf.general hx j hy
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Projection

@@ -16,15 +16,17 @@ open Collision Filter
 open Return (Tail)
 open Cloud (Stage)
 open Collision.Ring (Stack)
-open Collision.Evolution (Budget Band Fits)
+open Collision.Evolution (Budget BudgetAt Band Fits FitsAt)
 open Replica.Free (Legs)
 open Projection (Proper block left right block_eq clip_sum)
 open scoped Topology
 
-variable {ν : State} {z : UnitFn} {Δ : ℝ} {Q : Budget ν z Δ} {A : Band} {S : Stack}
+section
+
+variable {ν : State} {z : UnitFn} {Γ : Ring.Gauge} {Q : BudgetAt ν z Γ} {A : Band} {S : Stack}
     {X₀ : LatticeFamily} {μ : FieldLaw 2} {U : Tail} {k : ℕ} {s : ℝ}
 
-theorem clip (hf : Fits Q A S) (h : Sample ν X₀ z μ Δ U)
+theorem clip_at (hf : FitsAt Q A S) (h : SampleAt ν X₀ z μ Γ U)
     (hd : Terminal.Degree (unitReading μ) (k+2)) (hs : Proper k s) (d : ℕ) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ a in (stage U : Filter Stage), ∀ {P N : Legs},
       Coupled.Clear A a.2 P N → P.length + N.length ≤ d →
@@ -36,7 +38,7 @@ theorem clip (hf : Fits Q A S) (h : Sample ν X₀ z μ Δ U)
   have ht (i j l m : ℕ) (hz : k+2 < l ∨ k+2 < m) :
       Tendsto (fun q => F q i j l m) L (𝓝 0) := by
     refine Metric.tendsto_nhds.mpr fun δ hδ => eventually_bind.mpr ?_
-    filter_upwards [raw_cap hf h hd d i j l m hz (half_pos hδ)] with a ha
+    filter_upwards [raw_cap_at hf h hd d i j l m hz (half_pos hδ)] with a ha
     refine eventually_map.mpr (eventually_principal.mpr fun p hp => ?_)
     rw [Real.dist_eq,sub_zero]
     exact (ha hp.1 hp.2).trans_lt (half_lt_self hδ)
@@ -46,5 +48,17 @@ theorem clip (hf : Fits Q A S) (h : Sample ν X₀ z μ Δ U)
   rw [Real.dist_eq,sub_zero] at he
   rw [block_eq]
   exact he.le
+
+end
+
+variable {ν : State} {z : UnitFn} {Δ : ℝ} {Q : Budget ν z Δ} {A : Band} {S : Stack}
+    {X₀ : LatticeFamily} {μ : FieldLaw 2} {U : Tail} {k : ℕ} {s : ℝ}
+
+theorem clip (hf : Fits Q A S) (h : Sample ν X₀ z μ Δ U)
+    (hd : Terminal.Degree (unitReading μ) (k+2)) (hs : Proper k s) (d : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ a in (stage U : Filter Stage), ∀ {P N : Legs},
+      Coupled.Clear A a.2 P N → P.length + N.length ≤ d →
+      |block ν z S k a P N - Projection.coefficient k * Coupled.pair ν z S k left (right s) a P N| ≤ ε :=
+  clip_at hf.general h.general hd hs d hε
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.Signed

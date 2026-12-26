@@ -1,6 +1,7 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Probe.Fixed.Map
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Evolution.General
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Probe.Linear.Basic
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Probe.Price
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Coupled.Absolute
@@ -15,13 +16,15 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collisi
 
 open Filter Replica
 open Collision.Ring (Stack spinUnit spinUnit_pos)
-open Collision.Evolution (Fits Budget Band)
+open Collision.Evolution (Fits FitsAt Budget BudgetAt Band)
 
-variable {ν : State} {z : UnitFn} {Δ : ℝ} {Q : Budget ν z Δ} {A : Band} {S : Stack}
+section
 
-theorem fixed_paid (hf : Fits Q A S) (W : Peak.Windows) (η : ℝ) {K u : ℝ}
+variable {ν : State} {z : UnitFn} {Γ : Ring.Gauge} {Q : BudgetAt ν z Γ} {A : Band} {S : Stack}
+
+theorem fixed_paid_at (hf : FitsAt Q A S) (W : Peak.Windows) (η : ℝ) {K u : ℝ}
     (hK : 0 < K) (hu : 0 < u) :
-    ∀ᶠ n : ℕ in atTop, ∀ p q : List Site,
+    ∀ᶠ n : ℕ in Γ.net, ∀ p q : List Site,
       Paid W n (Ring.link ν z n) η K u (fixed ν z S n p q) (fixed ν z S.absolute n p q) := by
   filter_upwards [hf.absolute_field] with n hn p q
   have hb := fixed_block baseMap ν z S n p q (F := 1) continuous_const (extra_base ν z S n)
@@ -39,9 +42,19 @@ theorem fixed_paid (hf : Fits Q A S) (W : Peak.Windows) (η : ℝ) {K u : ℝ}
       (by positivity)
   unfold Paid
   rw [hb, hr, hp, abs_mul, abs_of_nonneg hC]
-  refine ⟨mul_nonneg hC (Free.block_nonneg Q.regular.free _ _ _), ?_⟩
-  exact (mul_le_mul_of_nonneg_left (Free.signed Q.regular.free
+  refine ⟨mul_nonneg hC (Free.block_nonneg Q.control.free _ _ _), ?_⟩
+  exact (mul_le_mul_of_nonneg_left (Free.signed Q.control.free
     (Layer.total (S.field z n) Finset.univ) p q (dose_nonneg W z n) (near W n η) hK hu)
     hC).trans_eq (by rw [mul_add, mul_left_comm _ (K + (4*u)⁻¹)])
+
+end
+
+variable {ν : State} {z : UnitFn} {Δ : ℝ} {Q : Budget ν z Δ} {A : Band} {S : Stack}
+
+theorem fixed_paid (hf : Fits Q A S) (W : Peak.Windows) (η : ℝ) {K u : ℝ}
+    (hK : 0 < K) (hu : 0 < u) :
+    ∀ᶠ n : ℕ in atTop, ∀ p q : List Site,
+      Paid W n (Ring.link ν z n) η K u (fixed ν z S n p q) (fixed ν z S.absolute n p q) :=
+  fixed_paid_at hf.general W η hK hu
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Probe

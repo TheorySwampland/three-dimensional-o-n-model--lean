@@ -1,6 +1,7 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Probe.Terms
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Projection.General
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Probe.Taylor.Lift
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Probe.Expansion
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Probe.Linear
@@ -40,18 +41,25 @@ private def slot (P N : Legs) : Reading →ₗ[ℝ] ℝ where
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
+theorem cancel_at {M C R : ℝ} (hM : 0 < M) (hC : 0 < C) (hr : 0 < R)
+    (Γ : Ring.Gauge) (t : ℝ) (k : ℕ) {v w : ℝ × ℝ} (hv : size v ≤ M) (hw : size w ≤ M) :
+    2 * (coefficient k / Projection.unitAt Γ R k *
+      (2 * size v * (2 * size w * (C * Projection.unitAt Γ R k * t^2)))) ≤
+        8 * coefficient k * M^2 * C * t^2 := by
+  have hu := Projection.unit_pos_at Γ hr k
+  have hc := Projection.coefficient_pos k
+  have hn := size_nonneg w
+  calc
+    _ ≤ 2 * (coefficient k / Projection.unitAt Γ R k *
+        (2 * M * (2 * M * (C * Projection.unitAt Γ R k * t^2)))) := by gcongr
+    _ = _ := by field_simp; ring
+
 private theorem cancel {M C R : ℝ} (hM : 0 < M) (hC : 0 < C) (hr : 0 < R)
     (Δ t : ℝ) (k : ℕ) {v w : ℝ × ℝ} (hv : size v ≤ M) (hw : size w ≤ M) :
     2 * (coefficient k / unit Δ R k *
       (2 * size v * (2 * size w * (C * unit Δ R k * t^2)))) ≤
-        8 * coefficient k * M^2 * C * t^2 := by
-  have hu := Projection.unit_pos Δ hr k
-  have hc := Projection.coefficient_pos k
-  have hn := size_nonneg w
-  calc
-    _ ≤ 2 * (coefficient k / unit Δ R k *
-        (2 * M * (2 * M * (C * unit Δ R k * t^2)))) := by gcongr
-    _ = _ := by field_simp; ring
+        8 * coefficient k * M^2 * C * t^2 :=
+  cancel_at hM hC hr (Ring.homogeneous Δ) t k hv hw
 
 variable {ν : State} {z : UnitFn} {Δ : ℝ}
 

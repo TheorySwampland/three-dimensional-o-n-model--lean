@@ -1,5 +1,6 @@
 module
 
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Probe.General
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Probe.Terms
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Probe.Screen
 
@@ -10,15 +11,15 @@ negative leg can pay the probe unit. -/
 public section
 namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Probe
 
-open Collision.Ring (Zone Screen Front factor)
-open Collision.Projection (unit unit_pos probeSites)
+open Collision.Ring (Zone ScreenAt Screen Front)
+open Collision.Projection (unit probeSites)
 open Replica.Free (Legs)
 
 variable {I : Type} {r : I → ℝ} {D : I → Zone} {b : Site → ℝ}
-    {W : Peak.Windows} {n k : ℕ} {P N U V : Legs} {Δ R c L : ℝ}
+    {W : Peak.Windows} {n k : ℕ} {P N U V : Legs} {Δ R c L : ℝ} {Γ : Ring.Gauge}
 
-theorem One.front (ho : One W n U V)
-    (hs : Screen n r D b P N (probeSites W n : Set Site) L Δ) :
+theorem One.front_at (ho : One W n U V)
+    (hs : ScreenAt n r D b P N (probeSites W n : Set Site) L Γ) :
     Front n r D b (U ++ P) (V ++ N) := by
   cases ho with
   | empty => exact hs.toFront
@@ -37,23 +38,34 @@ theorem One.lengths (ho : One W n U V) (he : Ends W R c n k P N) :
   rw [List.length_append, List.length_append, he.lengths.1, he.lengths.2]
   cases ho <;> simp [Nat.add_comm]
 
-theorem One.mass_le (ho : One W n U V) (he : Ends W R c n k P N) (hr : 0 < R)
-    (hs : Screen n r D (toll W R n) P N (probeSites W n : Set Site) L Δ) :
-    Ring.mass Δ (toll W R n) (U ++ P) (V ++ N) ≤
-      32 ^ (2*(k+2)+1 + (2*(k+2)+1)) * L * unit Δ R k := by
-  have hn : N.map (fun l => factor Δ (toll W R n l.2)) = N.map (fun _ => factor Δ R) :=
-    List.map_congr_left fun l hl => congrArg (factor Δ) (he.toll_far l hl)
-  have hv : (V.map (fun l => factor Δ (toll W R n l.2))).prod ≤ L := by
+theorem One.mass_le_at (ho : One W n U V) (he : Ends W R c n k P N) (hr : 0 < R)
+    (hs : ScreenAt n r D (toll W R n) P N (probeSites W n : Set Site) L Γ) :
+    Ring.massAt Γ (toll W R n) (U ++ P) (V ++ N) ≤
+      32 ^ (2*(k+2)+1 + (2*(k+2)+1)) * L * charged Γ R k := by
+  have hn : N.map (fun l => Γ.rate (toll W R n l.2)) = N.map (fun _ => Γ.rate R) :=
+    List.map_congr_left fun l hl => congrArg Γ.rate (he.toll_far l hl)
+  have hv : (V.map (fun l => Γ.rate (toll W R n l.2))).prod ≤ L := by
     cases ho with
     | empty => exact hs.one
     | site i hi t => simpa only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
         mul_one] using hs.bound i hi
   obtain ⟨h₁,h₂⟩ := ho.lengths he
-  rw [Ring.mass, List.map_append, List.prod_append, hn, List.map_const',
+  rw [Ring.massAt, List.map_append, List.prod_append, hn, List.map_const',
     List.prod_replicate, he.lengths.2, ← mul_assoc]
-  refine mul_le_mul_of_nonneg_right ?_ (unit_pos Δ hr k).le
+  refine mul_le_mul_of_nonneg_right ?_ (charged_pos Γ hr k).le
   exact (mul_le_mul_of_nonneg_left hv (by positivity)).trans
     (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num) (Nat.add_le_add h₁ h₂))
       (zero_le_one.trans hs.one))
+
+theorem One.front (ho : One W n U V)
+    (hs : Screen n r D b P N (probeSites W n : Set Site) L Δ) :
+    Front n r D b (U ++ P) (V ++ N) :=
+  ho.front_at hs.general
+
+theorem One.mass_le (ho : One W n U V) (he : Ends W R c n k P N) (hr : 0 < R)
+    (hs : Screen n r D (toll W R n) P N (probeSites W n : Set Site) L Δ) :
+    Ring.mass Δ (toll W R n) (U ++ P) (V ++ N) ≤
+      32 ^ (2*(k+2)+1 + (2*(k+2)+1)) * L * unit Δ R k :=
+  ho.mass_le_at he hr hs.general
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Probe

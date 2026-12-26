@@ -1,6 +1,6 @@
 # XY 全格距判据
 
-首批两项已通过原生验收。第二批 [严格端点](#严格端点交付) 已完成。第三批按原顺序接两个格距的首零点判据。
+前三批五项已通过题面端原生验收。第四批 [二荷振幅和平方泡图](#第四批交付) 两项已完成本仓原生核验。下一项按原序接第五批二荷指数。
 
 ## 固定版本
 
@@ -57,7 +57,7 @@
 第四批冻结在 `303f77d0765103047949a6f852407107f8819ab6`。[9f3d9d77](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/commit/9f3d9d77af67375e5bc06074e6ad1e245d6dab2c) 已在 [IntegerCharge/Growth](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Growth/) 证明有限折叠估计及增长归约。
 
 * `Stop` 先将两套镜面参数的失效分为浅层与深层。浅层保留镜像差。深层按首次到访前的双荷递推估计重复到访，用标记点半径固定为一、其余半径继续衰减的比较函数控制总次数。再用横向反射和逐层求和。与临界轴值下界合并，得 `finite_stopping`。
-* `Growth.secondAmplitude_eq`，把第二谐波振幅接到 `Qualification.amplitude`。`prefixGrowth_of_power` 只取同一临界自由态和二荷幂降。以 $\delta$ 和一的较小者为幂降指数，选 $l=\lceil R^{1-\delta/4}\rceil$，小半径另用平凡下界处理。`bubbleGrowth` 使用 $H_R^2\le27\,\mathcal B_R$，泡图在给定的 $R$ 求和。尚缺无条件 `PowerBound`，未反向使用依赖增长纪录的 `drift/cone.md`。
+* `Growth.secondAmplitude_eq`，把第二谐波振幅接到 `Qualification.amplitude`。`prefixGrowth_of_power` 只取同一临界自由态和二荷幂降。以 $\delta$ 和一的较小者为幂降指数，选 $l=\lceil R^{1-\delta/4}\rceil$，小半径另用平凡下界处理。`bubbleGrowth` 使用 $H_R^2\le27\,\mathcal B_R$，泡图在给定的 $R$ 求和。当时尚缺的无条件幂降已在[第四批交付](#第四批交付)补齐。未反向使用依赖增长纪录的 `drift/cone.md`。
 
 ## 两端点裂的同一系数
 
@@ -341,3 +341,14 @@
 [Peak.exists_strong_at](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Peak/Window.lean) 先定双窗到端点的距离，再由真实二点函数在原点发散选窗距及窗宽。[TopPair.bounded_remote](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/TopPair/Remote.lean) 直接由一次外向返回控制整个有界球上的远列。每个复本按自己分到的远腿数归一，两个次数之和等于原远端总次数。
 
 若最高荷至少为二，[Output.uniform_at](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Output/Uniform.lean) 给出同一固定双窗中所有成对站点的共同严格正下界，空读数则由 [Output.empty_zero_at](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Output/Zero.lean) 沿外向返回趋零。两项及原齐次接口均通过原生构建和三公理检查。下一步在同一滤子上以正负小剂量消去双窗平均。
+
+## 第四批交付
+
+题面冻结在 [303f77d0](https://github.com/ACACIA0047/constructive-qft-comparator/blob/303f77d0765103047949a6f852407107f8819ab6/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Growth/Challenge.lean)。[Growth.Result](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Growth/Result.lean) 两条原声明的输入均只有给定的全格概率律和 $β_χ$ 自由态假设。
+
+* `charge_two_power_bound` 的指纹为 `580cf72b64ab38d1`。对每个正整数 $R$，轴向真实二荷核的平方根相对 $X_R/R^3$ 至少衰减一个正幂。
+* `box_and_bubble_growth` 的指纹为 `f52f88ba605a3b78`。对每个 $R\ge2$，前缀最大值 $H_R$ 有正幂下界，在指定半径 $R$ 的平方泡图有两倍指数的下界。没有把前缀最大值替换为末项，泡图用普通点积的平方。
+
+[Output.decay_at](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Output/Decay.lean) 在同一双窗上作两符号试验。固定内向容量和整组远腿的比较常数，再取剂量与远端半径。近对由盒界和四分尺度的收缩估计控制，分离三点在截断后计价。逼近误差只须小于剂量平方。[SelectedAt.zero_two](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Output.lean) 将平均趋零与统一正下界合并，排除二及以上的最高荷。[Growth.power](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Growth/Power.lean) 因此与反设所选同一复返样本上的二荷正性矛盾。
+
+原生 Lean 严格构建通过。逐条按冻结题面完整类型作独立调用，原生声明核验确认两条均无未注册证明洞，只依赖 `propext`、`Classical.choice`、`Quot.sound`。含私有导入的 5682 项工程闭包齐全，其中 112 项为本批 Growth 模块，无 `Challenge`。前三批五个旧声明也已分别按各自的原型与三公理复核。未运行 Comparator。

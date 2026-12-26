@@ -30,13 +30,21 @@ theorem selected :
   ⟨⟨A.sample q.main, control A ho, le_rfl, fun {_ _} => kernel_eq_reading A q.main,ho.first⟩,
     ho.strict,ho.inner,ho.outer,fun _ => inside A ho,fun _ => outside A ho,distant A ho⟩
 
+theorem exists_bounded (hν : IsFreeBoundaryState NonGaussian.betaChi ν)
+    (h : ¬ PowerBound ν) :
+    ∃ (S : LatticeFamily) (z : Collision.UnitFn) (μ : FieldLaw 2)
+      (Γ : Collision.Ring.Gauge) (q : Cycle),
+      SelectedAt ν S z μ Γ q ∧ Collision.Ring.BoxBound ν z Γ ∧ 0 < unitReading μ 2 := by
+  obtain ⟨A⟩ := Sample.exists_family hν h
+  obtain ⟨q,hq⟩ := A.exists_recurrent
+  exact ⟨_,_,_,_,_,selected A hq,bound A hq,hq.second⟩
+
 theorem exists_selected (hν : IsFreeBoundaryState NonGaussian.betaChi ν)
     (h : ¬ PowerBound ν) :
     ∃ (S : LatticeFamily) (z : Collision.UnitFn) (μ : FieldLaw 2)
       (Γ : Collision.Ring.Gauge) (q : Cycle),
       SelectedAt ν S z μ Γ q ∧ 0 < unitReading μ 2 := by
-  obtain ⟨A⟩ := Sample.exists_family hν h
-  obtain ⟨q,hq⟩ := A.exists_recurrent
-  exact ⟨_,_,_,_,_,selected A hq,hq.second⟩
+  obtain ⟨S,z,μ,Γ,q,hs,_,hp⟩ := exists_bounded hν h
+  exact ⟨S,z,μ,Γ,q,hs,hp⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.IntegerCharge.Growth.Price
