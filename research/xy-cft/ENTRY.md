@@ -29,6 +29,14 @@
 
 两条[独立补充题](input/README.md#逐点估计与角流)沿用已有定义和次序，在前述各批之后单独验收。`Growth.pointwise_two_point_lower_bound` 取 `2c8560ef` 的严格幂次版，适用于 $\beta_\chi$ 自由态的每个格点，与第十批共用有限图极值论证。`Current.current_lower_bound_of_full_limit` 只要求某正单位下磁场有非零全弱极限。格点的两向角流下界不需要预先构造连续流。主要落点分别是第十批的 `Growth/` 与 `ONModel3D/QuantumFieldTheory/SpinField/Planar/Current/`。
 
+## 谱底与角流的补充题
+
+接在已有两条补充题之后，按[输入与假设](input/README.md#谱底与角流的补充题)逐条验收。沿用原 `Current/` 与 `IntegerCharge/Radial/`，不改在途声明。
+
+1. `Current.current_lower_density`。在 $\beta_\chi$ 的全格自由态，原点二进前缀下密度严格超过 $3/4$，同时给出全部带内整数距离的两向角流下界和盒和增长。只有升级到全距离时加半盒比条件。
+2. `IntegerCharge.Radial.charge_ground_law`。接第十一批同一径向空间。无剪切前提时只断言谱底投影秩至多一。$B>0$ 给出基态和相邻跃迁。再加非零全极限，荷二孤立。
+3. `Current.spectral_edge_of_bounded_twist` 与 `Current.current_bounds_of_bounded_twist` 用同一个临界标准柱界。两条分别给出全部聚点的谱底和原格全距离估计。假设中的柱界本身仍待证明。
+
 ## 接续
 
 前三批的主要落点为仓根 Lake 工程的 `ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/`，命名空间 `QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling`。先接局部紧性、方差换元和聚点判据。共用定义取题面仓的对应文件，按工程布局映射导入，不导入待证声明。源版本与入口见[输入](input/README.md)。进度、已证范围和缺口留在本单元的 `work/STATE.md`。
