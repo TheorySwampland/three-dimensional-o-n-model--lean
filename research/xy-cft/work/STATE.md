@@ -121,3 +121,13 @@
 * [Ring/Front](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Ring/Front/) 提供磁场单位下的逐环替换、任意子族的统一上界以及正图的一至三标估计。远负腿逐腿保留各自的半径因子。二标中扣除的边仍为原格二点，整个估计一起换单位。
 * [Descent](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Descent/) 完成[三条边的实根论证](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/85128b98c0129445d27bc7ac69549bc22b41f781/research/ising-to-o-n/work/xy-cft/kelvin/descent.md)。从有界次数表的半平面不等式逐个加入四个指数源，确定支撑及导数，保留重根、零多项式和特化降次。短边二阶取等时得到等重根，再用平移倒序后的根平方和界证明逐列刚性。`Model.factor` 给出全部系数，`Model.square` 给出预言降阶余量的反射平方为零。这里仍须对实际平均极限表建立有限最高荷、二阶取等和中性分解。
 * 上述条件推论已联合核验，仅用标准三公理，无题面声明导入。
+
+## 反射与中性组
+
+* [Ring/Mirror.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Ring/Mirror.lean) 的 `Paired.cauchy` 保留外侧全部有号指数。场及其镜像在同一尺度合并计费，逐对真空由两组之间的二点比较控制。所得外侧范数界在固定几何下与细格距及内侧有限线性组合无关。
+* [Group/Word.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Group/Word.lean) 将中性组的正向、翻转比较从图上传到全格及场内任意非负紧支窗。两方向的误差分开，重合标签保留重数。
+* [Terminal/Draw.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Terminal/Draw.lean) 给出两层全部分配与同层、异层二项计数的恒等式。[Top/Mark.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Top/Mark.lean) 与 [Top/Opposite.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Top/Opposite.lean) 控制双重叠反向项中的指定边误差与首项。上述定理联合核验通过，仅标准三公理，无题面声明导入。实际读数的多环极限和两端正性仍待接入。
+
+## 径向谱版本
+
+[92ee268f](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/92ee268f/research/xy-cft/ENTRY.md) 在前十批后追加 `fb324277147d41b99a6683ec177ed509e777db99` 的 `IntegerCharge.Radial.charge_convexity_and_gap`。已给共形子列，采用复二点单位，按 $e^{-D}$ 的变分能量计重数。
