@@ -64,12 +64,19 @@
 
 ## 原格荷与角流
 
-接在局域绝对磁化之后。按[输入](input/README.md#原格荷与角流)分开验收，复用原有谐波、径向空间和单键流的定义。三题均固定 $\beta_\chi$ 自由态。复用第八批的严格上界。全荷与角流另需全格距共形磁极限、标准柱曲率界及单盒恢复。主要落点均相对于 `ONModel3D/QuantumFieldTheory/SpinField/Planar/`。
+接在局域绝对磁化之后。按[输入](input/README.md#原格荷与角流)分开验收，复用原有谐波、径向空间和单键流的定义。四题均固定 $\beta_\chi$ 自由态。复用第八批的严格上界。全荷与角流另需全格距共形磁极限、标准柱曲率界及单盒恢复。主要落点均相对于 `ONModel3D/QuantumFieldTheory/SpinField/Planar/`。
 
 1. [二荷严格端点](https://github.com/ACACIA0047/constructive-qft-comparator/blob/673569a09cc9237a1826b36d1ec21940ff62fe7d/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Harmonic/Strict/Challenge.lean)。`IntegerCharge/Exponent/Fusion/Harmonic/Strict/`。正剪切版按原型验收，复用第八批严格版及第一批的极限识别。两条路线只需一份严格上界证明。
 2. [全整数荷](https://github.com/ACACIA0047/constructive-qft-comparator/blob/673569a09cc9237a1826b36d1ec21940ff62fe7d/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Radial/Character/Challenge.lean)。`IntegerCharge/Radial/Character/`，另取单盒恢复，不加 $B>0$。按各荷的实际轴向幅度取单位，共用磁词给出的径向空间。高荷只要求互离核及差商。
 3. [真实角流](https://github.com/ACACIA0047/constructive-qft-comparator/blob/6bdb843f8f3a354d79d5517761c6727abd886276/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/Current/Canonical/Challenge.lean)。`Current/Canonical/`，复用第二条的单盒定义，实分量协方差归一。实现 `canonical_bond_current`，包含原格全列与独立宽度的磁点对极限、二点振幅、分离守恒及允许磁窗重叠的单流梯度 Ward 恒等式。
 4. [单盒恢复下的固定格步应力](https://github.com/ACACIA0047/constructive-qft-comparator/blob/a2a3e14574036fa8ff97c3e351aed3b17fd275c9/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Fixed/Challenge.lean#L38-L53)。`Stress/Fixed/`，沿用实分量二点系数为一的全格距共形极限、标准柱界和单盒恢复。四点核和 $B>0$ 都放在结论中。与原双壳匹配路线共用应力核和 Ward 接口，按各自的前提独立验收。
+
+## 径向大荷与平面压强
+
+接在原格荷与角流之后，前面顺序不变。按 `537fb93f` 的[两条题面](https://github.com/ACACIA0047/constructive-qft-comparator/blob/537fb93f634c4163100c8cda4ae6a0c93fbc28c3/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Radial/LargeCharge/Challenge.lean)及[输入](input/README.md#径向大荷与平面压强)分别验收。主要落点为 `ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Radial/LargeCharge/`。
+
+1. `subsequence_lower_bound` 取 $\beta_\chi$ 自由态的共形磁场子列和标准柱界。实现在同一列上可抽取压强，并让每个局部一致压强聚点都给出下界。不加全格距极限、单盒恢复、径向谱紧性或实际净流收敛前提。
+2. `radial_pressure_law` 用全格距共形磁极限、标准柱界及单盒恢复，沿用整数谐波题面的前提。压强系数、谱底、相邻差分和共轭用同一 $c_*>0$。每个荷先取连续极限再增大荷数。
 
 ## 接续
 
