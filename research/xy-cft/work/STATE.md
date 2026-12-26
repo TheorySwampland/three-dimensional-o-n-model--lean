@@ -101,3 +101,9 @@
 ## 响应与谐波版本
 
 [d1ec84bd](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/d1ec84bd/research/xy-cft/ENTRY.md) 保留前六批。第七批 `b295a9d989b539a407bf8c17b547d042d06eba3b` 的 `Planar.Response.strict_response_bounds`，指纹 `ec787de3bf850315`，只用第四批格点输入。第八批 `8ab1f0baae188695a3df5ea945b2b1e014802b05` 的 `Fusion.Harmonic.second_harmonic_limit`，指纹 `aabb785e142e6b80`，沿用第六批同一见证。三半端点下分离位置与涂抹分别用轴向单位和盒单位。
+
+## 全格上的逐环替换
+
+* [Replica/Free](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Replica/Free/) 以两个独立的原题自由态为底，传递任意有限支撑的实剂量、折叠正性、归一化截断和一阶响应。有限图的扣除边用该有限图的真实读数，随体积一起趋向自由态的二点，未在有限体积使用平移不变性。镜面测试允许同侧带整块剂量，并保留镜像后真空相等。
+* [Replica/Layer.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Replica/Layer.lean) 的 `Ordered.step` 对任意有限有序壳族、任意子族及尚未选入的一壳给出[逐环剂量截断](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/1149433b/research/ising-to-o-n/work/xy-cft/endpoint/sample.md)。每壳各除自身真空。若壳的费用分别为 $m_j$，总费用不超过 $T$，每个方向的外腿数不超过 $d$，单次余项至多为 $C(d,T)m_j^2$ 乘外腿权重积。常数不依赖壳数。该估计保留其余壳的指数，尚需结合场内降阶并取各极限。正图的单标、二标、三标估计也已在同一归一化下得到。
+* 联合核验覆盖逐环余项、正图探针、带号尾界、反射 Cauchy 及无剂量双复本分解，公理仅标准三项，不含 `Challenge`。本节尚未给出端点转移的极限公式。
