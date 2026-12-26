@@ -12,7 +12,11 @@
 * [Band](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Band/Result.lean) 从二次场幂和零和场的高斯支配推出副本乘积增压幂 $1/(1-e)$。使用质量参数非零的预解式及其平方的迹估计。
 * [Scan](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Scan/Tower.lean) 定义多轮估计的观测次序、后验检验与独立币。未作决定时，预测的一次矩可以在上一轮支付。
 * [Ultra](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Ultra/Result.lean) 对内点的反向半边配对后递归收缩，给出固定奇偶性下的定向数比较及单边计数的方差和指数矩界。[Merge](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Merge/Result.lean) 在固定合并次数下把差写成平方和。[Net](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Net/Result.lean) 用净流分解双向计数。
+* [Round.lower](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Round/Result.lean) 已给出小磁化段。在 `Pressure.Window` 内，若 $M\le u^{1.6}$，则 $hM\operatorname{Var}(\sum_i Y_i^2)/V\le u^{8.0001}$，对足够小的 $u$ 和随后足够大的偶周期立方体一致成立。证明用 [Scan.expense_bound](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Scan/Result.lean) 控制自适应选择的误差，用 [Sweep.bounds](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Sweep/Result.lean) 和二次谐波上尾支付各轮费用。
+* 在大磁化段，[Rank.bound](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Rank/Window.lean) 给出稀疏记录下的谱分解和四项平均控制。[Sign.Columns](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Sign/Columns.lean) 给出带外投影记录时的两条列估计。
+* [Wick.shell_covariance_le](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Wick/Bound.lean) 允许各点不同的半正定二次罚。格点 Green 函数与块 Green 函数使用[同一列指标的分解](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Green/Factor.lean)。比较路径的每个步骤仅用标量协方差。[Pair](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Pair/Result.lean) 将一、二、三、四枚测试腿化为开放路径，可重复使用同一位置。
+* [Trace](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Trace/Table.lean) 给出单边指数矩比较。[Strand](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Strand/Result.lean) 完成给定角向图的局部比较，[Leaf](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Leaf/Result.lean) 给出固定方向数据的耗散界。[Harmonic.bound](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Harmonic/Result.lean) 在易平面压强界下得到棱柱的一次与二次谐波矩估计。
 
 ## 在途
 
-仍需完成易平面压强、带高斯枝的局部相位预测与斜率估计，并把这些估计接入两平面转移。此阶段尚未给出 $N=8,9$ 的最终声明。
+仍需在大磁化段把带噪记录的方差估计接到谱分解和列估计，再闭合易平面压强界。还需完成带高斯枝的局部相位预测与斜率估计，并把这些估计接入两平面转移。此阶段尚未给出 $N=8,9$ 的最终声明。
