@@ -2,6 +2,8 @@
 
 [快纪录的四阶亏损](deficit.md)模块七的论证。形式化采用下文的[Lean 路线](#lean-路线)。来源 `slow/exchange.md` (2)、`slow/doublet.md`，频带版见 `slow/subspace.md`。逐层合并用[一般形式](deficit-merge.md)，见「输入」。行数为阅读估计。
 
+**Lean 已证。** [`Deficit.mirror_moment`](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Decay/Deficit/Mirror/Result.lean)（`87e84d2a`）由 `Setting β ν i j` 得到 `MirrorMoment i j ν`。`mirror_moment'` 给出消矩阶数提高后的统一版本。`Mirror.Total.of_weak` 合并三部分，分别为孤立点较少时的 `Weak.estimate`、孤立点较多时的 `Strong.sparse` 和不超过两枚标签时的 `Short.control`。下文记录原手稿的参数选择，实际量词以 `Interface/Mirror.lean` 为准。
+
 ## 结论
 
 **定理 `mirror_moment`。** 存在绝对常数 $\kappa'>0$、$C$，对每个 $0<\epsilon\le1$ 存在 $C_\epsilon$ 与 $N_0(\epsilon)$，使在下文的设置中，当 $N=R/W\ge N_0(\epsilon)$、$\eta\le\eta_1$、$l=f+b\le N^{\kappa'}$ 时

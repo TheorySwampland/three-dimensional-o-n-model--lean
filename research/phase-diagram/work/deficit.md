@@ -162,7 +162,7 @@ theorem fine_zero (j ≥ 2) : ‖H_D K j‖_op ≤ (C*j)^(C*j) * ∏ i ∈ D, (d
 
 ## 七、镜像矩（Mirror）
 
-完整论证见 [deficit-mirror.md](deficit-mirror.md)。原页的负幂依赖平移校正 $J$：没有它，高斯模型中三枚以上的分量是 $O(1)$。
+`Deficit.mirror_moment`（`87e84d2a`）已在 `Setting` 下证明本节实际接口，`Subspace.result` 用它和 `Fine.Past.fine_point`、`Fine.Thin.fine_layer` 得到 `Terminal.Subspace`。完整论证见 [deficit-mirror.md](deficit-mirror.md)。原页的负幂依赖平移校正 $J$：没有它，高斯模型中三枚以上的分量是 $O(1)$。
 
 **5200–7800 行，最难。** 依赖一、四、五、六。来源 `slow/exchange.md` (2)，`slow/doublet.md` 的分拆与计数。
 
@@ -302,14 +302,14 @@ $$
 | 14 | 初值按阶数求和，代入模型 | `Order`、`Initial`、`Sum`、`Submatrix`、`Short`、`Level`、`Start`、`First` `first_norm` | 已证，由 `CumulantStart`、`CumulantLow`、`TerminalStart` |
 | 15 | 共同常数的吸收，停止概率，二进标号 | `Absorb` | 已证 |
 | 16a | 漂移按时间分段：有限项加逐步余项，经两侧收缩换到冻结矩阵的行列 | `Ladder/Cut` `segments`、`Remainder`、`Divide` `divided_drift` | 已证 |
-| 16b | 存活步上 `Walk.rest` 等于各项漂移之和加余项，各项费用按矩由停止的量控制 | `Ladder` | 待做，用 `insert.md` (8) 与 `pinch.md` (6)–(8) |
-| 17 | 二、三阶的相位表 | `Ladder/Low/Close` `Stop.low_order` | 已证，窗上的收益进行中 |
+| 16b | 存活步上 `Walk.rest` 等于各项漂移之和加余项，各项费用按矩由停止的量控制 | `Joint.charged_rest`、`Joint.insert_cost`、`Balance.paired` | 已证，末步用 `Joint.jump_price` |
+| 17 | 二、三阶的相位表 | `Ladder/Low/Close` `Stop.low_order`、`Joint.Live.Ready.result` | 已证，末轮用 `Joint.Last.current` |
 | 18a | 噪声分成上升、低阶插入与空带三部分 | `Climb` `climb_norm` | 已证 |
 | 18b | 两标号矩形至公共停止的粗上界，按矩陈述 | `Rectangle` `frame_bound` | 已证 |
 | 18c | 一组空带行的当前表与扣除由无终点的表支配 | `Group` | 已证 |
 | 18d | `Cap` 的各片相加，得每组行的适应条件；代入 10 | `Match`、`Shelf`、`Shelter` `shelter_of_cap`、`Terrace`、`Ledge` `rows_le` | 已证，漂移的分段是 `Terrace.segments` |
 | 18e | 保留事件：全部试验与两块的界同时成立，两块的尾概率 | `Event` `exists_event`、`Source/Tail` `block_tail` | 已证 |
-| 19 | 全部门槛合取，15 的假设由 5–11、16–18 验证 | `Stop` | 待做 |
+| 19 | 全部门槛合取，15 的假设由 5–11、16–18 验证 | `Balance.Run.close` | 已证，三个门槛族使用同一停止律 |
 | 20a | 列作为向量鞅，噪声分成三部分，列的改变量 | `Vector`、`Single`、`Ascend` `ascend`、`Change` `change_le` | 已证 |
 | 20b | 由两列的改变量推出 `Response` 与 `HasDeficit` | `Answer`、`Response` `has_deficit_of_change` | 已证 |
 | 20c | 两列的改变量 `ColumnChange` | `Stop` | 待做，用 11、19、20a |
