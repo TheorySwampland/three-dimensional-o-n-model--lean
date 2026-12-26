@@ -135,3 +135,13 @@
 ## 格点窗与碰撞控制
 
 [Cloud](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Cloud/) 直接对全格有限支撑的非负窗给出两种标签独立的稳定表。每次出现独立抽样，按同一磁单位还原格点词。[Local.read](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Cloud/Local/Read.lean) 对异号分离的紧集把分离点估计传到格点读数，允许同号窗重叠。仅要求各对独立抽样的近邻概率一致趋小，因而能在连续窗外保留已经互离的单点探针。[内侧线性组合](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Cloud/Linear/) 给出归一化反射 Cauchy、双层张量积和同一站点的两种竖边插入。联合核验仅标准三公理，无题面声明导入。
+
+## 点裂读数与最高荷
+
+* [Point/Joint.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Point/Joint.lean) 在先固定点裂宽度、再细化网格的迭代滤子上取共同聚点。所有正负位置分离的词共用一张表。普通互异位置和两个同号团的值由极限唯一确定。一般混合重合位置尚未断言与取法无关。
+* [Point/Cap.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Point/Cap.lean) 把 $b_k=0$ 传到由任一坐标平面隔开的 $k$ 枚同号点裂。允许外侧有任意有限个同号团，且每一团可有重复标签。[Point/Far.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Point/Far.lean) 给出远端纯荷与有界正位置之间的一致估计，在空间缩放后应用同一个碰撞系数。
+* [Descent/Surface](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Descent/Surface/) 对短窗和点源同时保留原向与翻转矩表。格点的两次比较在共同聚点中只需两条消失边即给中性分解。有限最高荷和单侧二阶系数的取等尚需证明。联合检查通过，仅标准三公理，无题面声明导入。
+
+## 独立补充题
+
+[154959b8](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/154959b8/research/xy-cft/ENTRY.md) 追加 `2c8560efbf4f1990a26badee48603f61baf19811` 的 `Growth.pointwise_two_point_lower_bound`，指纹 `d81e259fc09dc3b6`，取逐点 $-3/2+δ$ 的严格版。角流为 `3035f6f2078027d36f8d0bda87d5351c4cc5c155` 的 `Current.current_lower_bound_of_full_limit`，保留法向负号、切向正号。两项均在原十一批之后。
