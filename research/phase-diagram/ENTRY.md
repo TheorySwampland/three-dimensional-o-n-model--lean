@@ -65,6 +65,12 @@
 
 按内部次数 $n(R)\le D\sqrt L$ 及全部横动量一致验收热迹与整数重数，并验收任意有界 $LE$ 窗口的覆盖。$4\pi$ 附近是不变子空间的首个正能量簇，总重数十、零动量二。计数按固定小窗口，允许有限宽度时分裂。无需逐能级温度导数。
 
+## 一个表面压强判别两个阈值
+
+接在有序长柱之后，目标是 [Susceptibility.Surface.surface_thresholds](https://github.com/ACACIA0047/constructive-qft-comparator/blob/809e95331ec1352a05bf1137904b60798c26712f/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/Surface/Challenge.lean)，版本 `809e9533`，指纹 `1eb03aa7439ab31c`。主要落点为 `ONModel3D/StatisticalMechanics/Susceptibility/Surface/`。沿用[已有输入与题源](input/README.md#surface-pressure)。不改变在途任务。
+
+取 $N\ge2$ 及一切 $\beta>0$。先固定源强取全部偶周期边长的极限。两道接缝只除一次 $L^2$，两半的 $X+\mathrm iY$、$X-\mathrm iY$ 都乘同一个复参数。表面压强、两组按面积计数的零点极限和体刚度在同一份结论中选取。分别识别磁化率发散集合与有序集合，不预设两阈值重合或有序集连通。
+
 ## 证明复用
 
 先对照[覆盖范围](work/COVERAGE.md)、[已有论证](input/README.md#research-arguments)和本次目标的完整量词。已有候选证明时，优先把它写成 Lean，按需核对当前步骤的前提。可直接调整局部证明。只有新路线明显能立即闭合且优势很大时，才改走新路线。若确实缺少实质数学论证，写清所缺的命题和引用位置，交给研究端，同时继续能独立推进的部分。
