@@ -239,3 +239,14 @@
 [Heat.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Heat.lean) 已由 `LocalConvergence` 推出 `grid_of_local`。沿每一列收敛的磁矩以原格振荡界取得分离二点读数，由可积上界同时识别全部涂抹二点。旋转和平移用各自的重构。高斯探针经配方后给径向核的全部热核读数，以多项式一致逼近证明分离核唯一。再对原格换元，即得全格距幂核和同一常数定标。`covariance_of_mesh` 给这一单位所有聚点的复二点系数一，包含对角控制。三项核心结论及其公理已通过原生检查。
 
 仍需从首参数共同恢复高阶磁矩。与探索端对过的可用简化是同号平方点裂消失时，单槽点窗生成函数对增量仿射。可在局部重数极小的主窗上比较零图。这里尚未把第二批以 `HasFullLimit` 为前提的点裂结论用于任何未证全极限的场。
+
+## 单槽点窗和双向返回
+
+采用 [637f06af 的单槽仿射证明](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/637f06af/research/ising-to-o-n/work/xy-cft/affine.md)，只要求一份参考场具有单侧平方零值。
+
+* [Branch](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Branch/) 在复参数双盘上以压缩映射解出单槽增量。先在每个固定窗允许的正区间上得到共同零点，再用恒等定理继续，未假设增量区间对缩窗宽度一致。[Local.simple_minimum](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Local/Simple.lean) 在单侧零值假设下证明，局部极小重数为一，且可在开域内选到集中在同一点、一次响应不退化的一列窗。
+* [Pencil.Tracks.identity](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Pencil/Identity.lean) 只对第一份场使用仿射极限。在零径向振幅处继续所得的方程以同一协方差使第二份场达到迹界，交错级数和抽腿递推消去所有二次及以上的缩窗项。于是两份场的一次响应在原点附近有相同的对数导数读数。
+* [Orbit.recurrent](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Return.lean) 对共同单位的二进格距取双向返回样本。先用 Hermite 坐标上的概率律识别超滤极限，再于极小闭不变集对可数项读数取共同相对连续点。任意固定磁矩及单位距离所有阶的点裂系数沿同一对滤子返回。正首参数排除了高斯，原来的非高斯定理给出全部四窗严格性。[Orbit.Gap](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Gap.lean) 在任意一对互离点的邻域选得严格四阶亏损。
+* [Side.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Side.lean) 已在样本上从双端同号平方消失推出单侧消失。用两枚辅助窗和垂直反射面接合两半空间，由亏损半正定性处理跨两侧的负腿，再用势核的一致小量估计去掉薄层。无需测试之间分离。
+
+上列原生检查通过，核心定理仅标准三公理。仍须在选定的双向返回样本上证明双端平方消失，接上单槽对数导数识别局部全部磁矩，并用共同尺度比取回整个场律。未把复返律当作伸缩协变律，未交付第三批题面。
