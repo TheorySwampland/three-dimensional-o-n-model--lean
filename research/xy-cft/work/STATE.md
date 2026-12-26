@@ -274,3 +274,15 @@
 [FirstZero.Result](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Result.lean) 已按 `e93dd827` 的完整声明证明 `full_limit_iff_local_convergence`。在原窗上预留严格正余量，选极小重数后平移主窗及其标记，得到一块对所有聚点共用的开集。两列同点缩窗取均值可以消去第二列的一次响应非零条件。对双槽增量，在 $2n+2$ 个固定正节点用 Lagrange 插值恢复 $2n+1$ 次项。逐阶识别局部磁矩后，对每个紧支测试分别换网格并平移，任意两份聚点的全部磁矩相同。由紧支向量窗的指数可积性和特征泛函唯一性得到场律相同。
 
 原生严格构建、冻结类型 `example`、原生声明和公理检查通过。指纹 `a7f41ee0e8bd73fc`，无未注册证明洞。含私有导入的 5041 项工程闭包完整，含本项 320 个模块，无 `Challenge`，仅 `propext`、`Classical.choice`、`Quot.sound`。未运行 Comparator。证明没有判定原格首参数是否实际收敛。第三批下一项为同题面 `conformal_limit_iff_inversion_test`，保留独立格距的单侧条件。
+
+## 球内反演判据交付
+
+局部首零点等价式已于 `475d4988` 登记验收。[FirstZero.Inversion](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Inversion.lean) 按 `e93dd827` 证明同批第二条 `conformal_limit_iff_inversion_test`。
+
+* [Ball.Test](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Ball/Test.lean) 对原比较取两列独立格距。缩小一次增量邻域后，反演变换后的增量仍在原邻域，交换两列再比较就得到首参数相等。用第一条得到全格距极限，再在复二点单位中以正首参数和小伸缩识别候选维数。
+* [Ball.Selected](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Ball/Selected.lean) 以全极限作每个二进尾的共同场律，恢复同一开集上的全部实分量混合矩。用 $\sqrt 2$ 将复二点单位换成每个实分量的二点单位。[Kernel.Transport](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Kernel/Transport.lean) 用概率窗把局部比较变为分离核等式，再在互异、远离极点的构形上解析延拓。零阶包括在内。
+* 从共形性回推测试时，[Contact](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Contact.lean) 按支撑相交的槽对数作归纳。固定一槽的集中点，再从另一槽裁去薄层。其协方差对所有单位质量的第一槽一致趋零。逐行配对界和反演下的二点恒等式使两边余项都消失，因此原窗允许相交和重复。
+
+原生严格构建、冻结类型与证明项核验通过。指纹 `05b644601afc2c07`，含私有导入的 5082 个工程模块齐全，其中本项 359 个模块，无 `Challenge` 和未注册证明洞，仅 `propext`、`Classical.choice`、`Quot.sound`。未运行 Comparator。此处没有证明原格反演测试实际成立。下一项接第四批 `Growth.charge_two_power_bound`。
+
+后续以 [767fd645](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/767fd645/research/xy-cft/ENTRY.md) 为准。第八批先取 [5c383cf3](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/5c383cf3/research/ising-to-o-n/work/xy-cft/endpoint/coincidence.md) 的全极限二荷严格上界，解决 `Strict.local_square_of_full_limit` 后复用。局域绝对磁化后的全整数荷、真实角流及单盒固定格步应力共用 `Planar.Definition.Recovery`，不加正剪切假设。
