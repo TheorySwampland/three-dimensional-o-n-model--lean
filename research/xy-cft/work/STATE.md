@@ -64,3 +64,13 @@
 * 整团平移直接使用格点的平面反射和沿良好路径的差分估计。同组允许重合，镜像范数只付异号配对。固定一个格点位移后沿其全部整数细分取场极限。
 * 平滑时对重复窗用既有 `Decay.Graph.State.arm_le` 逐端比较。将固定窗对格胞的质量作有限平移平均，平均中至少一个平移的对应矩不超过上盖窗的矩。由平移模和两侧独立比较得到唯一极限，最后逐组极化。这样只需重复矩的比较，不用同时构造全部根前缀。
 * [Collision/Defect.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Defect.lean) 传递了带号测试的半正定亏损和两次 Cauchy 上界。上述声明同 `Input.strict_of_double` 联合核查通过，公理仅标准三项，未导入题面声明。
+
+## 严格亏损与极限表
+
+* [Defect/Strict.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Defect/Strict.lean) 的 `Input.strict_collisionLaw` 将二荷系数的上界改进为 $b_2<2$。以单分量四阶截断见证给出复场亏损非零，用两次 Cauchy 及窗内正性将它传到任意两个非零正窗。此处尚未推出 $b_2=0$。
+* [Mirror.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Mirror.lean) 在任意平移镜面上给出磁词有限实组合的半正定性及差向量的反射 Cauchy 界。[Stable](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Stable/) 给出有限个带符号源的右半平面判据，可对正负腿分别换单位，取逐项极限并对任意有限个非负实部的系数取齐次项。
+* [Top](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Top/) 已证明[最高荷整除](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/85128b98c0129445d27bc7ac69549bc22b41f781/research/ising-to-o-n/work/xy-cft/kelvin/top.md)中从最高次配对恒定到零和方向三次及以上系数消失的代数推论、极化恒等式和指定配对误差界。此处的最高次和远端配对条件仍需在实际极限表上建立。上述定理均已联合核查标准三公理及无题面声明导入。
+
+## 后续题面版本
+
+按 [caa02457 的任务入口](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/caa02457/research/xy-cft/ENTRY.md) 和[输入](../input/README.md)保留前四批次序。第五批取 `f7f5209a29900641709cecced7c4045ea35e466d` 的 `Planar.IntegerCharge.Exponent.charge_two_exponent`，指纹 `f8dcf6d2b0ab1a4b`。仅假设原题全弱极限，原格两式共享同一个指数，连续场两端的宽度独立。沿用已映射的定义路径。
