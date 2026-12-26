@@ -182,3 +182,9 @@
 * 先在固定半径下细化网格并点裂，再取内外半径的迭代极限。[Comparison](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Lower/Comparison.lean) 对固定外环的整个紧支撑一致比较。有限半径平均的非对角项共用一个短腿系数，余下对角项由反射两表的配对界控制。
 * 无最高荷假设时，一荷、二荷的强降荷系数分别为 $1$ 与 $a$，其中 $0\le a<2$。给定有限最高荷 $d\ge2$ 后，$a=2(1-1/d)$。此时[同号次数上限](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Lower/Cap.lean)对每个固定有限窗成立。取正反两表共同聚点，得 $i\le d$ 时强降荷系数 $i(d+1-i)/d$。
 * 全部受影响文件按导入顺序原生增量构建通过，联合检查仅标准三公理，未导入题面声明。下一步在两复本共用同一竖边的格点读数上实现转移，以证明最高荷存在。
+
+## 竖边转移
+
+[Vertical.move](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Vertical.lean) 保留两层共用同一站点的竖边插入。把其中的正腿换成端点处的独立点裂后，反射平方差分为同号碰撞误差和归一化负腿的有界读数。误差对具有同一反射上界的全部带号外词一致。两个端点通过单位板中面在原格上精确反射，同一组半径可同时用于两端。
+
+[Vertical.cap](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Vertical/Cap.lean) 将单层碰撞系数的零值传给任一端的双层分配。以上联合检查通过，仅三项标准公理，无题面声明导入。尚需带实际剂量的逐环迭代及最高荷排除。

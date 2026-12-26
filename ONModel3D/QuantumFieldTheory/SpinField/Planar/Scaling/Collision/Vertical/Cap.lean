@@ -1,0 +1,50 @@
+module
+
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Vertical.Mirror.Definition
+import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Cloud.Linear.Tensor
+import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Point.Cap
+import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Point.Isolate.Geometry
+
+/-! A vanishing collision coefficient kills the corresponding replica
+factor in the reflected square. The resulting estimate is uniform in
+the exterior functional and works at either endpoint. -/
+
+public section
+namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Vertical
+
+open Filter
+open Cloud (Stage cluster cluster_le spot power)
+open scoped Topology
+
+theorem cap {ν : State} {S : LatticeFamily} {z : UnitFn} {μ : FieldLaw 2}
+    {Δ : ℝ} {b : ℕ → ℝ} (h : Input ν S z μ Δ) (hg : GridLimit ν z (powerKernel Δ))
+    (hb : CollisionLaw μ Δ b) {c : ℝ} (hc : 0 < c) (e : Bool) (i j : ℕ)
+    (hz : b i = 0 ∨ b j = 0) (K : ℝ) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ a in (cluster : Filter Stage), ∀ f : Form, Allowed ν z e c K a f →
+      |f (power (spot (center e) a) i j)| ≤ ε := by
+  have ha : (barrier e c).axis = 0 := by cases e <;> rfl
+  have hx : (barrier e c).gap (center e) < 0 := by
+    cases e
+    · exact sub_neg.mpr hc
+    · change 1 - c - Pole.tip 0 < 0
+      rw [Pole.tip_apply]
+      linarith only [hc]
+  have hs := ((Cloud.packet_points [center e]).mono cluster_le).other cluster_le
+    (List.forall_mem_singleton.mpr hx)
+  have hp (k : ℕ) := ((Cloud.smooth_spot (center e)).mono cluster_le).replicate k
+  have ht (k : ℕ) := (hp k).one_collision (hp k) cluster_le h hg hb (Cloud.ne_mirror_of_neg hx)
+  have hv := ((ht i).mul (ht j)).mul_const K
+  have he (x : ℝ) : b i * x ^ i * (b j * x ^ j) * K = 0 := by
+    rcases hz with hi | hj
+    · rw [hi,zero_mul,zero_mul,zero_mul]
+    · rw [hj,zero_mul,mul_zero,zero_mul]
+  rw [he,ha] at hv
+  rw [ha] at hs
+  filter_upwards [hs,hv.eventually_le_const (sq_pos_of_pos hε)] with a hA hB f hf
+  apply (sq_le_sq₀ (abs_nonneg _) hε.le).mp
+  rw [sq_abs]
+  refine (hf _ (Cloud.held_power (hA (spot (center e) a) List.mem_cons_self) i j)).trans ?_
+  rw [power, Cloud.inner_tensor h.free]
+  exact hB
+
+end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Vertical
