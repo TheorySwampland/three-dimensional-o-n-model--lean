@@ -27,4 +27,22 @@ $$
 
 `Frame.split` 将全正交群的 Haar 概率分解成首列方向与独立的稳定子标架。可测代表用首轴与目标向量差的正交补上的反射取得。`Character.bound_shift` 对任意强连续酉表示给出式 (4) 的整体估计，界中不出现随宽度增长的表示维数。
 
-尚需把相对真空的热迹渐近和定向两层的亲和度极限接到该投影。固定半程为 $rL/2$。必须覆盖全部偶宽，保持先取宽度极限、再放大辅助长宽比的次序。
+[Assembly.window](../../../ONModel3D/StatisticalMechanics/Cylinder/Assembly/Window.lean) 已将题面连同体刚度归约为 `Temperature` 与 `Oriented`，两者均只读有限周期实自旋。这里先固定长宽比，宽度取全体趋于无穷的偶数。
+
+* `Affinity` 用第一层均值方向分解正交群作用。`Smoothing` 在稳定子上取正多项式核，使所需的检验落到固定维数。`Chart` 和 `Zoom` 按坐标平面逐个转动，`Rotor` 用高斯分部积分及换序误差恢复 Casimir 的指数因子。这些界可同时用于题面中所有随宽度增长的内部类型。
+* `Mixture.integral_read` 把两段半程 $rL/2$、$RL/2$ 的归一化核乘积还原为时间长度 $ML$ 的周期分布，要求 $r+R=2M$。总质量恰为 $\Theta_M/\sqrt{\Theta_r\Theta_R}$。从两层同时读取零模方向差及每对非零相反动量的两种实分量。`Characteristic.model` 在同一空间计算极限高斯律的特征函数，零模方差为 $rR/(2\rho(r+R))$。
+* `Hellinger.transfer` 用截断密度比把有限读数的弱极限转成亲和度估计。设 $q$ 是所保留的质量因子，$K$ 是密度比所需的矩界，$D$ 是截点，$\eta$ 是较长半程的亲和度亏损。误差至多为
+  $$
+       \epsilon+8\left(\sqrt{1-q}+\frac{\sqrt K}{D}+D^2\eta\right).
+  $$
+  `Truncation.local_input` 先定足够大的同奇偶 $R$，再定足够多的频率，最后让所有偶宽趋于无穷。$K$ 对 $R$ 只有多项式增长，$\eta$ 指数下降。
+* `Gauge.Tilted.finiteLaw` 先对两层作共同转动，把首层平均自旋调到北极。首层均值为零的集合在零场下为零测集。此处的可测代表在北极连续，横向稳定子平均与任意选取代表给出同一结果。在正场下可由对称性略去稳定子平均。`Bias.remove` 只需两端模长平方误差乘总场趋于零。
+
+## 有限周期输入
+
+`Typical.exponential` 已给零场立方柱的固定精度指数集中。`Increment.bound` 由体响应给出 $j=\lfloor\sqrt L\rfloor$ 时层均值增量的锐上界，所需的频率尾由 `Band.of_limits` 归到立方压强误差与热迹多项式界。前者用 `Excess.input` 的三向加倍比较，后者用 `Shape.Relative.theta_le`。
+
+尚待闭合的两项输入如下。
+
+* `Temperature` 对每个固定正整数长宽比，在 $t=L^{-\delta}$ 到 $2L^\delta$ 上需要有场纵向曲率的余项、下端及零场的径向误差、上端和两倍处的相对压强收敛，以及立方体在 $t=L^\delta/4,L^\delta/2$ 的加倍压差。实际场强为 $\rho t/(m L^2)$。
+* `Oriented` 在同一类下端需要选向后两层有限频率的联合高斯极限，首层方向由该层自旋给出。
