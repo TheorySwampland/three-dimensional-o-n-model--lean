@@ -10,25 +10,27 @@
 | --- | --- | --- |
 | XY 全温段 | $0<\beta\le\beta_c(2)$，所有格点 | 已证，`Planar.free_power_decay` |
 | 红外尺度消失 | $N=2$ | 已证，`Planar.star_axial_decay` |
-| 红外尺度消失 | $N\ge3$ | `Backward.Double.axial_decay_of_selected`。两条远腿的下界已接入，只待反设下的选择器输出 `Far.Selected`，见[依赖页](decay-vanish.md) |
+| 红外尺度消失 | $N\ge3$ | 已证，`Result.axial_at_star`，并有任意边界态的 `Result.axial_of_boundary`，见[依赖页](decay-vanish.md) |
 | 严格幂次与盒和 | $N=2$ | 已证，`Planar.star_power` |
-| 严格幂次与盒和 | $N=3,4$ | 条件归约已证，`Result.strict_at_star`；前提 `Deficit.HasDeficit` 已归结为 `Deficit.ColumnChange`（`has_deficit_of_change`），有候选证明、待译，见[四阶亏损](deficit.md) |
+| 严格幂次与盒和 | $N=3,4$ | 条件归约已证，`Result.strict_at_star`；前提 `Deficit.HasDeficit` 已归结为 `Deficit.ColumnChange`（`has_deficit_of_change`），正在接入联合停止，见[四阶亏损](deficit.md) |
 
 ## 阈值处的接口
 
-从 `7da6bd95` 接续，题源为 `4730c9da`。[Result.lean](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Decay/Result.lean) 把两路输入都限制在 $\beta_*(N)$ 的各向同性态，只需一对不同的内部坐标。下面三条仍是条件定理，已核对完整类型和公理。
+从 `7da6bd95` 接续，题源为 `4730c9da`。[Result.lean](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Decay/Result.lean) 汇总阈值处的结论。
+
+**第一项已证**（`442d6a65`）。`Result.axial_at_star` 只取 $2\le N$ 和 $k\in\mathrm{Fin}\,3$，沿自然数的 `atTop` 取极限。已用题面同型的 Lean 声明确认量词，并核对证明项。公理只有 `propext`、`Classical.choice`、`Quot.sound`。$N=2$ 引用 `Planar.star_axial_decay`，$N\ge3$ 将 `Threshold.state_at_star` 代入 `Result.axial_of_boundary`。
 
 * `Result.strict_at_star_of_change` 对 $2\le N\le 4$ 同时给出轴向和盒和上界。$N=3,4$ 还需 `ColumnChange`。常数在选择半径和空间坐标轴之前取定。
 * `Result.axial_at_star_of_change` 在这个范围由同一输入得到第一项，不用选择器。
 * `Result.axial_at_star_of_selected` 对所有 $N\ge 2$ 给出第一项。$N\ge 3$ 时在反设 `Combine.Quadratic` 下只需 `Far.Selected`。`Far.Mixed.second` 已由同一输出证明，对每个 $C$ 都成立。$N=2$ 直接引用 `Planar`。
 
-### 在途证明
+### 证明进度
 
 * 选择器的二次型下界见 `Chain.reserve`，轴向下界和一般上界见 `Chain.pinch`。正性只用于无迹标记，`Selector.Fat.colour_ne_zero` 验证实际用词。`Chain.low` 已给出单点混色词估计。
 * 四阶亏损沿用 `Layers.apart` 和 `Layers.side_small`，分别对应二进深度和格胞边长的上界。格胞、行核与消矩见 `Deficit/Mirror` 及 `Deficit/Fine/Offset`。薄层应用按 `slow/fine.md` (1) 与 `slow/stratum.md` (2) 取 $d_i\le W(R/W)^{-\epsilon}$。原 `FineLow` 缺少此限制，不能直接从这两式引用，未将它作为已证结论。
-* `Selector.Hit.hit` 及 `Selector.Hit.tube` 已证，系数为 $N/2$。按题源 `405f1a36` 修订的 `Duration.cell_factorial` 给出逐序阶乘估计，`Selector.Fat.growth` 合计循环次序，`Selector.Law.Circles.mass_le` 合并正性与倒数权试验。`Selector.Kernel.exhausted_of_generated` 已把核取等归结为圈律及命中估计。尚需实现圈律，证明 `Chain.Colour` 并读出选择器的三项。
+* `Selector.Hit.hit` 及 `Selector.Hit.tube` 已证，系数为 $N/2$。按题源 `405f1a36` 修订的 `Duration.cell_factorial` 给出逐序阶乘估计，`Selector.Fat.growth` 合计循环次序，`Selector.Law.Circles.mass_le` 合并正性与倒数权试验。`Selector.Kernel.exhausted_of_generated` 已把核取等归结为圈律及命中估计。圈律见 `Selector.State.generated`，混色收缩见 `Chain.colour`。核取等给出 `Selector.exhausted`，三项输出已由 `Selector.selected` 合并。
 * `Deficit.Fine.zero` 已给出无报告累积量的高频算子界，尚需有真面的条件估计。镜像矩正在接固定层的 `Mirror.ComponentEstimate`，单个分拆的混合范数见 `Mirror.Block.Input.term_sum`。
-* `Deficit.Joint.column_change` 保留参数次序，将 `ColumnChange` 归结为 `TerminalStart`、`Joint.Screened` 和 `Joint.Uniform`。筛选与共同上界须使用同一族试验，按阶有多项式个数。递进的存活步方程见 `Deficit/Ladder/Pair/Result`，费用界与内部停止条件仍在接入。
+* `Deficit.Joint.column_change` 保留参数次序，将 `ColumnChange` 归结为 `TerminalStart`、`Joint.Screened` 和 `Joint.Uniform`。筛选与共同上界须使用同一族试验，按阶有多项式个数。`Cap.screened` 已把 `Joint.Screened` 归结为同一族试验的两个静态界。实际末步按[修订后的费用](deficit.md#远端行的离散形式)接入，须保留静态界的低阶子表。
 
 ## XY 的论证
 

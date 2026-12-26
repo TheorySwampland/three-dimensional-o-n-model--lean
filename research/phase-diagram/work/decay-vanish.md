@@ -1,6 +1,8 @@
 # 三分量以上的轴向二点在红外单位下消失
 
-目标是第 1 项的 $N\ge3$，即对每根轴 $i$，沿所有正整数 $R\to\infty$ 有 $R\,G_{\pi_N}(Re_i)\to0$。`Backward.Double.axial_decay_of_selected` 已将这条结论归结为反设下的选择器输出。最新状态见[总表](decay.md)。各节行数和初始拆分保留作依赖记录。
+目标是第 1 项的 $N\ge3$，即对每根轴 $i$，沿所有正整数 $R\to\infty$ 有 $R\,G_{\pi_N}(Re_i)\to0$。已由 [`Result.axial_at_star`](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Decay/Result.lean) 证明，提交 `442d6a65`。下文的初始拆解、未证标注及行数预估保留作历史记录。现行接口见[总表](decay.md)。
+
+`Chain.colour` 与 `Selector.exhausted` 给出二荷核取等。`Selector.Output.selected` 由它导出相邻比值、光滑响应和均方替换。`Selector.selected` 在反设 `Combine.Quadratic` 下提供全部三项，再由 `Far.Mixed.second` 取得两条远腿下界。`Backward.Double.axial_decay_of_second` 消去反设，见 `Result.axial_of_boundary`。
 
 数学依据是题源 `4730c9d` 的 `research/ising-to-o-n/work/`。下文页名都相对这个目录，`NG/` 表示 `non-gaussianity/`。主页是 `NG/summable/vanish.md`。多数来源页只核对了陈述、引用和前提，没有逐行复核证明。行数由已形式化的同类页折算，没有试写，只能当量级用。标“改写”的步骤不在原页中，动手前须先复核。
 

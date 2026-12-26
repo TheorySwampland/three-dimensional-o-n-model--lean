@@ -213,8 +213,10 @@ $Q,\bar Q$ 是列侧、行侧平方函数，$C$ 支配行侧，$L$ 支配尚存�
 
 在有限树上，$M_{j+1}-M_j=\varepsilon_jN_j+F_j+D_j$，$0\le j<K$，$\mathbb E_j\varepsilon_j=0$，$\frac12\le|\varepsilon_j|\le\frac32$。$N_j,A_j$ 在第 $j$ 步已知，$D_j$ 在第 $j+1$ 步已知，$Q=\sum N_j^*N_j$，$\bar Q=\sum N_jN_j^*$。因 $N_j$ 可预测，列的选取、门槛停时都用 $Q$ 含第 $j$ 步的值，没有跳跃误差。与原页相比改动两处：
 
-* **多一项 $m_*^2\max_j\|N_j\|_2^2$。** 没有它不成立：一步、一维，$N_0=1$，$D_0=-\varepsilon_0$，则 $M=0$，$Q=\bar Q=d_*=1$。在报告中 $R,n$ 固定而每单位时段的步数趋于无穷，此项趋于零。
+* **多一项 $m_*^2\max_j\|N_j\|_2^2$。** 没有它不成立：一步、一维，$N_0=1$，$D_0=-\varepsilon_0$，则 $M=0$，$Q=\bar Q=d_*=1$。对于原信号，固定 $R,n$ 后可令报告增益趋于零。含 $v$ 的实际噪声不能这样处理，按下述修订计费。
 * **分割可漏掉每段的末步。** $F$ 的分解只须在每段除末步外成立，末步的 $\varepsilon_jN_j$ 直接由上项支付。
+
+**实际报告的末步。** 采用题源 `cba56bb8` 的[离散远端行的末步](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/cba56bb8f794c2c85644394a5ca22cd961c062de/research/ising-to-o-n/work/non-gaussianity/onset/jump.md) (1)–(5)。取 $b,r\ge1$，仅要求 $\|N_j X\|_2^2\le b^2 r^{99/200}S$，其中 $\|X\|_\infty^2\le b$、$\|X\|_2^2\le r$。每段只有一个末步，末步总费用至多 $\tfrac94 n' b^2 r^{99/200}S$，其中 $n'$ 是段数。用七、八次范数分解控制这项。删行需要同一试验在低一至三阶的逐时静态界。保留事件仍可读最后一枚报告。
 
 ### 小秩处的有限变差
 
