@@ -11,7 +11,7 @@
 
 ## 交付顺序
 
-前三批以题面仓中 `Planar.Scaling` 的声明为准。第四至六批采用 `Planar.IntegerCharge` 下的声明，依次考察格点估计、全极限条件下的二荷指数和同一指数的强融合。各批分开验收，先交前一批，保留原声明。共用格点场、联合重构和尺度作用的定义沿用原命名空间。
+前三批以题面仓中 `Planar.Scaling` 的声明为准。第四至六批采用 `Planar.IntegerCharge` 下的声明，依次考察格点估计、全极限条件下的二荷指数和同一指数的强融合。第七批是第四批的热力学推论，第八批在第六批上识别格点二次谐波。各批分开验收，先交前一批，保留原声明。共用格点场、联合重构和尺度作用的定义沿用原命名空间。
 
 1. **归一化与标度。** 题面版本 `05dfa3adc480116a0ee90434f7c92ae1ccf74996`。证明 `full_limit_iff` 与 `scaling_of_full_limit`。第二条上端为 $\Delta\le3/4$。
 2. **严格端点与同号点裂。** 题面版本 `dc36b749ea1d82faea51a668cc2bc03a4c791b17`，`Collision.strict_dimension_and_collisions`。见[严格端点](input/README.md#严格端点)。在第一批的非零全弱极限条件下，给出同一正单位和极限场，使 $1/2<\Delta<3/4$，分片常值二点局部平方收敛，且每个 $k\ge2$ 的两组同号磁窗在不同中心各自收缩时，平衡矩趋零。复磁场二点系数为一。先取格距极限，再收缩测试。无需共形性。
@@ -19,6 +19,8 @@
 4. **二荷振幅和平方泡图。** 题面版本 `303f77d0765103047949a6f852407107f8819ab6`，`charge_two_power_bound` 与 `box_and_bubble_growth`。见[格点估计](input/README.md#二荷振幅和平方泡图)。对每个正整数 $R$，$\sqrt{K(R e_1)}$ 相对 $X_R/R^3$ 衰减一个幂次。对每个 $R\ge2$，$H_R=\max_{1\le r\le R} X_r/r^{3/2}$ 至少按 $R^\epsilon$ 增长，在 $R$ 处的平方泡图至少按 $R^{2\epsilon}$ 增长。两题都不以全格距收敛或前三批的条件为前提。
 5. **二荷指数。** 题面版本 `f7f5209a29900641709cecced7c4045ea35e466d`，`Exponent.charge_two_exponent`，指纹 `f8dcf6d2b0ab1a4b`。见[二荷指数与独立宽度](input/README.md#二荷指数与独立宽度)。在首批 `HasFullLimit` 下，固定同一复场二点单位，存在 $\alpha>0$ 使 $2\Delta+\alpha\le3/2$。同一个 $\alpha$ 出现在任意整数尺度比趋于无穷时的一致幂次、任意格点方向的二荷指数，以及连续场两个独立宽度的四窗与首零点亏损中。
 6. **同号点裂与强融合。** 题面版本 `e1120feec9837953f75eba710233bc4132486449`，`Exponent.Fusion.charge_two_fusion`，指纹 `4e9001c508993db1`。见[强融合](input/README.md#强融合)。沿用第五批的前提与结论，同一归一化、极限场律和 $\alpha$ 还给出 $\Psi(x)=\lim_{h\to0}|h|^{-\alpha}Z(x)Z(x+h)$，二点系数严格为正。任意有限多次插入，位移独立趋零。要求分离中心紧集上含任意中心导数的收敛以及同侧每个词按反射范数强收敛。
+7. **等温线与磁化率。** 题面 `b295a9d989b539a407bf8c17b547d042d06eba3b`，`Planar.Response.strict_response_bounds`，指纹 `ec787de3bf850315`。见[两条响应下界](input/README.md#两条响应下界)。沿用第四批的格点估计。固定 $\beta_\chi$ 下的沿场磁化至少为 $c h^{1/(3+\eta)}$，零场单分量磁化率在 $\beta_\chi-t$ 至少为 $c t^{-1-\kappa}$。$\eta,\kappa>0$，两个参数独立。无全极限、临界指数存在或阈值相等的前提。
+8. **格点二次谐波的极限。** 题面 `8ab1f0baae188695a3df5ea945b2b1e014802b05`，`Planar.IntegerCharge.Exponent.Fusion.Harmonic.second_harmonic_limit`，指纹 `aabb785e142e6b80`。见[格点二次谐波](input/README.md#格点二次谐波)。与第六批同一磁场、单位、指数和反射空间。证明 $b_{tR}/b_R\to t^{-D_2}$ 在正紧段上一致，原格二次谐波的全部分离混合核收敛到 $\Psi/\sqrt{c_2}$ 所给的核。对涂抹后的全格距联合律和全混合矩，区分 $D_2<3/2$ 的局部平方和 $D_2=3/2$ 的独立复白噪声。
 
 ## 接续
 
@@ -31,6 +33,10 @@
 第五批主要落点为 `ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/`。题面在公共目录中整份复用了 `Collision`、`FirstZero`、`Growth` 的定义，原命名空间和旧题指纹不变。此处仍可导入前四批已映射的定义文件，无须移动既有解答。
 
 第六批主要落点在第五批下的 `Fusion/`。直接使用第五批定义和已证部分。先取连续自旋场，再考察场内的点裂，保留格点二次谐波和连续融合场之间的区别。原五批题面、顺序与独立验收不变。
+
+第七批主要落点为 `ONModel3D/QuantumFieldTheory/SpinField/Planar/Response/`。采用现有自由态、正场及其温度参数。此项独立于第五、六批，涉及正场和变温比较的引理可以在第四批后复用。
+
+第八批主要落点为第六批下的 `Harmonic/`。强 Schwartz 对偶上的四个实坐标记录同一格点配置生成的两个复场。复用第六批的 `Fusion.IsFusion`，不要求另选磁场或另抽子列。
 
 ## 验收
 
