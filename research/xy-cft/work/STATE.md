@@ -394,3 +394,9 @@
 冻结题面 `e1120feec9837953f75eba710233bc4132486449`，`Exponent.Fusion.charge_two_fusion`，指纹 `4e9001c508993db1`。数学来源为 `20ad64bd74ce468d408790c0d181a636ea198ae7` 的 `pole/asymptotic.md`、`pole/strong.md` 和 `several.md` 及其引用。共用第五批的复磁单位、场律和 $α$，保留 $D_2=3/2$ 的可能性。
 
 [Pointwise](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Pointwise/Read.lean) 把第二批的格点极限与重构核的实分量展开相认。普通自旋部分已证任意符号的分离矩、解析性、变换律和[反射正性](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Pointwise/Positive.lean)。[Construction.isFusion](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Construction.lean) 已将其余题面归约到同一自旋读数上的独立点裂极限、反射范数一致正下界、解析性和各阶中心导数收敛。[Strong](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Basic/Strong.lean) 在两组位移的联合极限里先固定一侧，恢复距离平方中的两个交叉项。[Covariance](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Basic/Covariance.lean) 用时间 $1/2$ 处单个词的反射范数固定正系数。上述归约已严格构建和核对三公理。尚未完成点裂极限本身，先处理四点的全尺度上界和中介内积。
+
+## 四点与远端
+
+[Quad.upper](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Quad/Upper.lean) 已从原格按两个独立的固定宽度选取二进间隔。四个异号距离在 $[r/2,4r]$ 时，得到 $C r^{-2D_2}|x-y|^α |u-v|^α$ 一致上界。这里只在分离点读取真四点。
+
+[Quad.single](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Quad/Single.lean) 允许两枚远腿的距离比任意大。固定第一条近腿为锚，除以它到两枚远腿的二点乘积，[三角不等式](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Quad/Triangle.lean) 的系数保持为一。沿径向逐次倍增，正指数 $α$ 使代价按公比 $2^{-α}$ 求和。严格构建和三公理核验已通过。下一步为 `pole/gram.md` 的中介内积及三因子比较。
