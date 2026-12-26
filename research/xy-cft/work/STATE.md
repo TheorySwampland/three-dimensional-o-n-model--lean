@@ -364,3 +364,7 @@
 * [Continuum](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Continuum.lean) 已将首零点亏损归约到四窗界。用第一对窗组成重复测试，在两宽独立趋零时配对趋于一。交错级数的前四项将首零点相对亏损夹在四点读数的 $1/48$ 倍与两倍之间。
 
 上述三项及归一化选择均已严格原生构建并核对三公理。第五批余下固定间距增量和连续场四窗界，正在处理同号裂腿的两端比较。
+
+## 两团的逐点上界
+
+[Split.upper](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Split/Upper.lean) 用同一组常数覆盖远端重合、单端点裂和两端不同宽度的点裂。两端点裂给出 $d_r d_s U\le C b_R^2$。在 $d_R/d_r$ 小的分支，用同一中间壳中的两访消去和同号三角控制两端。另一分支逐腿使用普通二点与单端读数的上界。[Split.mono](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Split/Monotone.lean) 给出二进尺度 $i\le j$ 时 $d_{2^j}\le C d_{2^i}$。两项及其上游均通过原生严格构建，公理核验通过。下界只要求正窗平均，目前在处理指定负腿的标记。
