@@ -268,3 +268,9 @@
 下一步从首参数相同恢复局部各阶矩，先在局部最低重数处用单槽仿射，再对增量取最高次。第一条逆向及球内反演判据尚未完成。
 
 后续按 [c67ad396](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/c67ad396/research/xy-cft/input/README.md) 在固定格步应力后追加 `b2b0a385` 的 `Scaling.Inversion.Absolute` 三项。相图端 [3b0b569d](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/3b0b569d/ONModel3D/StatisticalMechanics/Susceptibility/Moment/Planar.lean) 的 `Susceptibility.Moment.lower` 已给每个 $1<A<3/2$ 的全半径下界，另有 `Bond.split` 和 `Bond.dominate` 可用于后续增长题。严格超过三半次幂仍需单独证明。
+
+## 局部首零点等价交付
+
+[FirstZero.Result](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Result.lean) 已按 `e93dd827` 的完整声明证明 `full_limit_iff_local_convergence`。在原窗上预留严格正余量，选极小重数后平移主窗及其标记，得到一块对所有聚点共用的开集。两列同点缩窗取均值可以消去第二列的一次响应非零条件。对双槽增量，在 $2n+2$ 个固定正节点用 Lagrange 插值恢复 $2n+1$ 次项。逐阶识别局部磁矩后，对每个紧支测试分别换网格并平移，任意两份聚点的全部磁矩相同。由紧支向量窗的指数可积性和特征泛函唯一性得到场律相同。
+
+原生严格构建、冻结类型 `example`、原生声明和公理检查通过。指纹 `a7f41ee0e8bd73fc`，无未注册证明洞。含私有导入的 5041 项工程闭包完整，含本项 320 个模块，无 `Challenge`，仅 `propext`、`Classical.choice`、`Quot.sound`。未运行 Comparator。证明没有判定原格首参数是否实际收敛。第三批下一项为同题面 `conformal_limit_iff_inversion_test`，保留独立格距的单侧条件。
