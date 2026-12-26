@@ -57,7 +57,7 @@
 1. `axial_product_lower_bound`。在任意平移不变 Gibbs 态的全点积二点函数不可和时，证明所有充分大的整数半径满足 $R G(R e_i)X_R\ge c\log R$，三条轴共用常数。
 2. `pressure_energy_summability`。先取无限时间，再放大周期截面，给出化学势增压 $g$ 与其凸共轭 $e$。在正逆温度紧集内，发散集合上两列非负项的全部部分和共用一个上界。先核对有限图定义和既有归一化。
 3. `field_stiffness_lower_bound`。在[新版本](https://github.com/ACACIA0047/constructive-qft-comparator/blob/fd7c94095bdfe7dd17932d291e017d3c8d2db0ed/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/Challenge.lean)上接正场刚度。$N\ge3$ 时取 $0<h\le1$，在每个正逆温度紧集与发散集合的交上统一证明 $\rho(h)\ge c\sqrt h$。$N=2$ 时取 $\gamma<1/2$，在整个发散集合用同一 $c,\gamma,h_0>0$ 证明 $0<h\le h_0$ 时 $\rho(h)\ge ch^\gamma$。使用正场平移不变 Gibbs 态和横向空间二阶矩。
-4. `pressure_energy_powers`。取 $N\ge2$。在每个正逆温度紧集与发散集合的交上，给出近三次增压下界及其对偶能量上界。常数和小参数半径都要统一。
+4. `pressure_energy_powers`。采用[对数修正版](https://github.com/ACACIA0047/constructive-qft-comparator/blob/54bf7118cb76c07767a9ada456e698078f1c3ab7/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/Challenge.lean#L46-L57)。对 $N\ge2$，在每个正逆温度紧集与发散集合的交上统一给出 $g(\mu)\ge c|\mu|^3/\log^2(1/|\mu|)$ 和 $e(v)\le C|v|^{3/2}\log(1/|v|)$，包括统一的小参数半径。
 
 ## 有序长柱的横向振子谱
 
