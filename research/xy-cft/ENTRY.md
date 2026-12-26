@@ -15,7 +15,7 @@
 
 1. **归一化与标度。** 题面版本 `05dfa3adc480116a0ee90434f7c92ae1ccf74996`。证明 `full_limit_iff` 与 `scaling_of_full_limit`。第二条上端为 $\Delta\le3/4$。
 2. **严格端点与同号点裂。** 题面版本 `dc36b749ea1d82faea51a668cc2bc03a4c791b17`，`Collision.strict_dimension_and_collisions`。见[严格端点](input/README.md#严格端点)。已由[第二批证明](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/a5855d19b2c1a499d1bbb7d3e1c3432aa71d3608/ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Result.lean#L18-L27)按原型验收，指纹 `5b29b867e7b4d088`。在第一批的非零全弱极限条件下，给出同一正单位和极限场，使 $1/2<\Delta<3/4$，分片常值二点局部平方收敛，且每个 $k\ge2$ 的两组同号磁窗在不同中心各自收缩时，平衡矩趋零。复磁场二点系数为一。先取格距极限，再收缩测试。无需共形性。
-3. **局部首零点判据。** 题面版本 `e93dd8278ab4c193a3861261213a2a5a84f57612`，`FirstZero.full_limit_iff_local_convergence` 与 `FirstZero.conformal_limit_iff_inversion_test`。见[两个格距](input/README.md#两个格距)。前者在任一有界非空开域中检验首参数。后者取反演保持的球和加权反演不变的主窗，两个格距独立趋零，只比较差的正部。单位二点按每个实分量各自取一。只证明等价关系，原模型是否满足测试仍待研究。
+3. **局部首零点判据。** 题面版本 `e93dd8278ab4c193a3861261213a2a5a84f57612`，`FirstZero.full_limit_iff_local_convergence` 与 `FirstZero.conformal_limit_iff_inversion_test`。见[两个格距](input/README.md#两个格距)。前者在任一有界非空开域中检验首参数，[原证明](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/0e7c70a9fe32d3b0f4fadd46f90f2f7704d783f5/ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Result.lean#L19-L37)已按 `a7f41ee0e8bd73fc` 验收。后者取反演保持的球和加权反演不变的主窗，两个格距独立趋零，只比较差的正部。单位二点按每个实分量各自取一。只证明等价关系，原模型是否满足测试仍待研究。
 4. **二荷振幅和平方泡图。** 题面版本 `303f77d0765103047949a6f852407107f8819ab6`，`charge_two_power_bound` 与 `box_and_bubble_growth`。见[格点估计](input/README.md#二荷振幅和平方泡图)。对每个正整数 $R$，$\sqrt{K(R e_1)}$ 相对 $X_R/R^3$ 衰减一个幂次。对每个 $R\ge2$，$H_R=\max_{1\le r\le R} X_r/r^{3/2}$ 至少按 $R^\epsilon$ 增长，在 $R$ 处的平方泡图至少按 $R^{2\epsilon}$ 增长。两题都不以全格距收敛或前三批的条件为前提。
 5. **二荷指数。** 题面版本 `f7f5209a29900641709cecced7c4045ea35e466d`，`Exponent.charge_two_exponent`，指纹 `f8dcf6d2b0ab1a4b`。见[二荷指数与独立宽度](input/README.md#二荷指数与独立宽度)。在首批 `HasFullLimit` 下，固定同一复场二点单位，存在 $\alpha>0$ 使 $2\Delta+\alpha\le3/2$。同一个 $\alpha$ 出现在任意整数尺度比趋于无穷时的一致幂次、任意格点方向的二荷指数，以及连续场两个独立宽度的四窗与首零点亏损中。
 6. **同号点裂与强融合。** 题面版本 `e1120feec9837953f75eba710233bc4132486449`，`Exponent.Fusion.charge_two_fusion`，指纹 `4e9001c508993db1`。见[强融合](input/README.md#强融合)。沿用第五批的前提与结论，同一归一化、极限场律和 $\alpha$ 还给出 $\Psi(x)=\lim_{h\to0}|h|^{-\alpha}Z(x)Z(x+h)$，二点系数严格为正。任意有限多次插入，位移独立趋零。要求分离中心紧集上含任意中心导数的收敛以及同侧每个词按反射范数强收敛。
@@ -60,6 +60,14 @@
 1. `full_limit_iff_absolute_ratios` 在任意一个开球上固定参考窗。判定非零全格距极限存在，不要求反演。
 2. `conformal_limit_iff_absolute_comparison` 在反演不变球内用同一个稠密窗表比较绝对矩。两个极限独立，候选维数是输入。
 3. `conformal_subsequence_of_imbalance` 在同一构形上作符号比较，一列前缀适用于固定锐角锥内所有双窗。要求全体经验极限支撑上的共形维数相同，另有一条非高斯共形子列。此条不要求全列极限。
+
+## 原格荷与角流
+
+接在局域绝对磁化之后。按[输入](input/README.md#原格荷与角流)分开验收，复用原有谐波、径向空间和单键流的定义。三题均固定 $\beta_\chi$ 自由态，假设磁场全格距收敛、分离磁核共形及标准柱曲率界。主要落点均相对于 `ONModel3D/QuantumFieldTheory/SpinField/Planar/`。
+
+1. [二荷严格端点](https://github.com/ACACIA0047/constructive-qft-comparator/blob/673569a09cc9237a1826b36d1ec21940ff62fe7d/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Harmonic/Strict/Challenge.lean)。`IntegerCharge/Exponent/Fusion/Harmonic/Strict/`，再取 $B>0$。保留原第八批的两分支定理。此处只需严格分支，原格二次谐波的联合律给同一磁场的局部平方。
+2. [全整数荷](https://github.com/ACACIA0047/constructive-qft-comparator/blob/673569a09cc9237a1826b36d1ec21940ff62fe7d/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Radial/Character/Challenge.lean)。`IntegerCharge/Radial/Character/`，另取单盒恢复，不加 $B>0$。按各荷的实际轴向幅度取单位，共用磁词给出的径向空间。高荷只要求互离核及差商。
+3. [真实角流](https://github.com/ACACIA0047/constructive-qft-comparator/blob/6bdb843f8f3a354d79d5517761c6727abd886276/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/Current/Canonical/Challenge.lean)。`Current/Canonical/`，复用第二条的单盒定义，实分量协方差归一。实现 `canonical_bond_current`，包含原格全列与独立宽度的磁点对极限、二点振幅、分离守恒及允许磁窗重叠的单流梯度 Ward 恒等式。
 
 ## 接续
 
