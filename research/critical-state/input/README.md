@@ -26,7 +26,7 @@ theorem exists_unique_critical_free_state_of_five_planes (N : ℕ+) (hN : 10 ≤
     ∃! ν : ProbabilityMeasure (SpinConfiguration N), IsFreeBoundaryState (criticalBeta N) ν
 ```
 
-Both conclusions concern the ordinary free cube at the fixed origin. The first takes zero spontaneous magnetization as its temperature condition. The second uses its established vanishing at `criticalBeta N`. Neither conclusion requires equality with the susceptibility threshold.
+Both conclusions concern the ordinary free cube at the fixed origin. The first takes zero spontaneous magnetization as its temperature condition. The second uses its established vanishing at `criticalBeta N`. Neither conclusion requires equality with the susceptibility threshold. [Both proof terms](../../../ONModel3D/StatisticalMechanics/FixedCenter/Five/Result.lean#L16-L24) were checked at `7de486df`. They cover every $N\ge10$. The fixed-center question remains open for $5\le N\le9$.
 
 ## Reference
 
