@@ -94,13 +94,14 @@ theorem none_reach (hD : ∀ C ∈ D, none ∉ C) (h : Reach K 0 J (initial D) t
   | next _ _ _ ih => exact ih
 
 open scoped Classical in
-/-- Lemma 12, first part: the bound for the labels which are not updated in the layer `t + 1`. -/
-theorem burden_reach {M u V g G : ℝ} (hM : 1 ≤ M) (hrel : ∀ f k, K.rel f k)
+/-- The fixed insertion is outside every cluster of sites. Its block need not
+have large diameter to meet both sides. -/
+theorem burden_active {M u V g G : ℝ} (hM : 1 ≤ M) (hrel : ∀ f k, K.rel f k)
     (hnear : ∀ l, K.near l = M ^ l)
-    (hfree : ∀ C i, none ∉ C → ¬ K.free (t+1) C i → ∀ a, ∃ k, k ≠ i ∧ some k ∈ C ∧
+    (hfree : ∀ C ∈ s.blocks, ∀ i, ¬ K.free (t+1) C i → ∀ a, ∃ k, k ≠ i ∧ some k ∈ C ∧
       |pair a (point (position K.point) i - point (position K.point) k)| ≤ g)
-    (h1D : ∀ C ∈ D, none ∉ C) (hcov : ∀ i, ∃ C ∈ D, some i ∈ C)
-    (hwide : ∀ C ∈ D, ∃ i k c, some i ∈ C ∧ some k ∈ C ∧
+    (hcov : ∀ i, ∃ C ∈ D, some i ∈ C)
+    (hwide : ∀ C ∈ D, none ∈ C ∨ ∃ i k c, some i ∈ C ∧ some k ∈ C ∧
       G < |point (position K.point) i c - point (position K.point) k c|)
     (hu : 0 ≤ u) (h : u ≤ V) (huM : Fintype.card ι * u ≤ M ^ (t+1)) (huG : Fintype.card ι * u ≤ G)
     (hV : M ^ (t+1) ≤ V) (hr : Reach K 0 J (initial D) t s)
@@ -125,7 +126,8 @@ theorem burden_reach {M u V g G : ℝ} (hM : 1 ≤ M) (hrel : ∀ f k, K.rel f k
   obtain ⟨C₀, hC₀, hiC₀⟩ := hcov i₀
   have hcross : ∃ C ∈ D, Crosses p C := by
     refine ⟨C₀, hC₀, ⟨_, hiC₀, (hp i₀).2 hi₀⟩, ?_⟩
-    obtain ⟨i, k, c, hi, hk, hfar⟩ := hwide C₀ hC₀
+    rcases hwide C₀ hC₀ with hnone | ⟨i, k, c, hi, hk, hfar⟩
+    · exact ⟨none, hnone, by simp [p]⟩
     by_contra hn
     push Not at hn
     have e1 := (hp i).1 (hn _ hi)
@@ -134,7 +136,7 @@ theorem burden_reach {M u V g G : ℝ} (hM : 1 ≤ M) (hrel : ∀ f k, K.rel f k
   obtain ⟨C, hC, ⟨o, hoC, i, rfl, hi⟩, -⟩ := Crosses.reach hr hside hcross
   refine ⟨i, hi, fun a => ?_⟩
   have hnf : ¬ K.free (t+1) C i := fun hf => (mem_filter.1 (hq i hi)).2 ⟨C, hC, hoC, hf⟩
-  obtain ⟨k, hki, hkC, hk⟩ := hfree C i (none_reach h1D hr C hC) hnf a
+  obtain ⟨k, hki, hkC, hk⟩ := hfree C hC i hnf a
   refine ⟨k, fun e => ?_, hk⟩
   have hn (i k : ι) (hi : cluster Set.univ y u i = q) (hk : cluster Set.univ y u k = q) :
       Near (K.near (t+1)) (K.point i) (K.point k) := fun c => by
@@ -143,6 +145,22 @@ theorem burden_reach {M u V g G : ℝ} (hM : 1 ≤ M) (hrel : ∀ f k, K.rel f k
   rcases le_total (s.time i) (s.time k) with ht | ht
   · exact hc C i k ⟨hC, hoC, hkC, hki.symm, hrel _ _, hn i k hi e, ht⟩
   · exact hc C k i ⟨hC, hkC, hoC, hki, hrel _ _, hn k i e hi, ht⟩
+
+open scoped Classical in
+/-- Lemma 12, first part: the bound for the labels which are not updated in the layer `t + 1`. -/
+theorem burden_reach {M u V g G : ℝ} (hM : 1 ≤ M) (hrel : ∀ f k, K.rel f k)
+    (hnear : ∀ l, K.near l = M ^ l)
+    (hfree : ∀ C i, none ∉ C → ¬ K.free (t+1) C i → ∀ a, ∃ k, k ≠ i ∧ some k ∈ C ∧
+      |pair a (point (position K.point) i - point (position K.point) k)| ≤ g)
+    (h1D : ∀ C ∈ D, none ∉ C) (hcov : ∀ i, ∃ C ∈ D, some i ∈ C)
+    (hwide : ∀ C ∈ D, ∃ i k c, some i ∈ C ∧ some k ∈ C ∧
+      G < |point (position K.point) i c - point (position K.point) k c|)
+    (hu : 0 ≤ u) (h : u ≤ V) (huM : Fintype.card ι * u ≤ M ^ (t+1)) (huG : Fintype.card ι * u ≤ G)
+    (hV : M ^ (t+1) ≤ V) (hr : Reach K 0 J (initial D) t s)
+    (hc : ∀ C f k, ¬ Close K (t+1) s C f k) :
+    #{i | ¬ State.Free K (t+1) s i} ≤ burden (position K.point) g h := by
+  exact burden_active hM hrel hnear (fun C hC i => hfree C i (none_reach h1D hr C hC))
+    hcov (fun C hC => .inr (hwide C hC)) hu h huM huG hV hr hc
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Cumulant.Count
 end

@@ -144,16 +144,18 @@ theorem layer_le {y : ι × Fin 3 → ℤ} {u V g : ℝ} (hu : 0 ≤ u) (h : u �
 
 variable [DecidableEq ι] {K : Frame ι} {D : Finset (Finset (Option ι))} {t : ℕ} {s : State ι}
 
-/-- Theorem B: the cost of a reachable state, with the gain of a thin layer. -/
-theorem cost_energy (hM : 15 ≤ M) (hd : (Fintype.card ι : ℝ) ≤ M) (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ 1.0001)
+/-- The cost with a possible fixed insertion outside the site clusters.
+The blocking test is needed only for the active blocks. -/
+theorem cost_active (hM : 15 ≤ M) (hd : (Fintype.card ι : ℝ) ≤ M) (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ 1.0001)
     (hε : 0 ≤ ε) (hε1 : ε ≤ 1/10^6) (hL : 1 ≤ L) (hJ : ∀ j ∈ Icc 1 J, upper M L ε 11 j ≤ L)
     (T : Finset ι) (hT : ∀ i ∉ T, mask 0 i)
     (hτ : ∀ i ∉ T, τ 0 < position K.point (i, 0) ∧ (position K.point (i, 0) : ℝ) ≤ τ 0 + Λ)
     (hrel : ∀ f k, K.rel f k) (hnear : ∀ l, K.near l = M ^ l)
-    (hfree : ∀ l C i, none ∉ C → ¬ K.free l C i → ∀ a, ∃ k, k ≠ i ∧ some k ∈ C ∧
-      |pair a (point (position K.point) i - point (position K.point) k)| ≤ gap M L ε l)
-    (hD : Family D) (h1D : ∀ C ∈ D, none ∉ C) (hcov : ∀ i, ∃ C ∈ D, some i ∈ C)
-    (hwide : 1 ≤ J → ∀ C ∈ D, ∃ i k c, some i ∈ C ∧ some k ∈ C ∧
+    (hfree : ∀ t s, Reach K 0 J (initial D) t s → t < J → ∀ C ∈ s.blocks, ∀ i,
+      ¬ K.free (t+1) C i → ∀ a, ∃ k, k ≠ i ∧ some k ∈ C ∧
+        |pair a (point (position K.point) i - point (position K.point) k)| ≤ gap M L ε (t+1))
+    (hD : Family D) (hcov : ∀ i, ∃ C ∈ D, some i ∈ C)
+    (hwide : 1 ≤ J → ∀ C ∈ D, none ∈ C ∨ ∃ i k c, some i ∈ C ∧ some k ∈ C ∧
       M ^ J < |point (position K.point) i c - point (position K.point) k c|)
     (hr : Reach K 0 J (initial D) t s) :
     2 * Real.log (cost M L ρ ε J t s) + Real.log M * (thin ι T * #{j ∈ Icc 1 J | Λ ≤ M ^ j}) ≤
@@ -192,7 +194,7 @@ theorem cost_energy (hM : 15 ≤ M) (hd : (Fintype.card ι : ℝ) ≤ M) (hρ0 :
       have hj : t + 1 ∈ Icc 1 J := mem_Icc.2 ⟨by omega, ht⟩
       simp only [ℓ]
       rw [dite_eq_left hj]
-      exact burden_reach hM1.le hrel hnear (hfree (t+1)) h1D hcov (hwide (by omega)) (hu _)
+      exact burden_active hM1.le hrel hnear (hfree t s hs ht) hcov (hwide (by omega)) (hu _)
         (huV _ hj) (hdu _ hj) ((hdu _ hj).trans (pow_le_pow_right₀ hM1.le ht)) (hjV _ hj) hs hc) hr
   let a (j : ℕ) : ℝ := if hj : j ∈ Icc 1 J then
     2 * ρ * (contraction Set.univ y (lower M j) + (large Set.univ y (lower M j) +
@@ -233,6 +235,25 @@ theorem cost_energy (hM : 15 ≤ M) (hd : (Fintype.card ι : ℝ) ≤ M) (hρ0 :
       ∫ w in (1:ℝ)..L, (rankAt (rows mask) (offset mask τ) y w : ℝ) / w := rfl
   rw [e]
   linarith
+
+/-- Theorem B: the cost of a reachable state, with the gain of a thin layer. -/
+theorem cost_energy (hM : 15 ≤ M) (hd : (Fintype.card ι : ℝ) ≤ M) (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ 1.0001)
+    (hε : 0 ≤ ε) (hε1 : ε ≤ 1/10^6) (hL : 1 ≤ L) (hJ : ∀ j ∈ Icc 1 J, upper M L ε 11 j ≤ L)
+    (T : Finset ι) (hT : ∀ i ∉ T, mask 0 i)
+    (hτ : ∀ i ∉ T, τ 0 < position K.point (i, 0) ∧ (position K.point (i, 0) : ℝ) ≤ τ 0 + Λ)
+    (hrel : ∀ f k, K.rel f k) (hnear : ∀ l, K.near l = M ^ l)
+    (hfree : ∀ l C i, none ∉ C → ¬ K.free l C i → ∀ a, ∃ k, k ≠ i ∧ some k ∈ C ∧
+      |pair a (point (position K.point) i - point (position K.point) k)| ≤ gap M L ε l)
+    (hD : Family D) (h1D : ∀ C ∈ D, none ∉ C) (hcov : ∀ i, ∃ C ∈ D, some i ∈ C)
+    (hwide : 1 ≤ J → ∀ C ∈ D, ∃ i k c, some i ∈ C ∧ some k ∈ C ∧
+      M ^ J < |point (position K.point) i c - point (position K.point) k c|)
+    (hr : Reach K 0 J (initial D) t s) :
+    2 * Real.log (cost M L ρ ε J t s) + Real.log M * (thin ι T * #{j ∈ Icc 1 J | Λ ≤ M ^ j}) ≤
+      (1 - 1/10^4) * energy (rows mask) (offset mask τ) L (position K.point) +
+        100 * Fintype.card ι * Real.log M := by
+  exact cost_active hM hd hρ0 hρ hε hε1 hL hJ T hT hτ hrel hnear
+    (fun t _ hs _ C hC i => hfree (t+1) C i (none_reach h1D hs C hC)) hD hcov
+    (fun hj C hC => .inr (hwide hj C hC)) hr
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Cumulant.Count
 end
