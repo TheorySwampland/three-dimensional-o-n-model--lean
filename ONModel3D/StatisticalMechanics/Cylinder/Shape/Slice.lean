@@ -35,7 +35,7 @@ theorem row_integral (β : ℝ) (hm : 0 < m) (hA : MeasurableSet A) :
   refine integral_congr_ae (ae_of_all _ fun z => ?_)
   by_cases hz : z.1 ∈ A <;> simp [hz]
 
-theorem row_le (β : ℝ) (hm : 0 < m) (hA : MeasurableSet A) :
+theorem slice_row_le (β : ℝ) (hm : 0 < m) (hA : MeasurableSet A) :
     (law N L β).real A ≤ ∫ z in Prod.fst ⁻¹' A, P N L β m z.1 z.2 ^ 2 ∂independent N L β := by
   have h₁ : (independent N L β).real (Prod.fst ⁻¹' A) = (law N L β).real A := by
     rw [measureReal_def, ← Measure.fst_apply hA, Measure.fst_prod]
@@ -57,7 +57,7 @@ theorem slice_le (hβ : 0 ≤ β) (hL : Even L.val) (hr : 0 < r) (hA : Measurabl
     (law N L β).real A ≤ theta N L β r *
       ∫ z in Prod.fst ⁻¹' A, Affinity.U N L β r z ^ 2 ∂independent N L β := by
   have ht := theta_pos N hβ hL hr
-  refine (row_le β (Affinity.half_pos hL hr) hA).trans_eq ?_
+  refine (slice_row_le β (Affinity.half_pos hL hr) hA).trans_eq ?_
   rw [← integral_const_mul]
   refine integral_congr_ae (ae_of_all _ fun z => ?_)
   change _ = theta N L β r * (P N L β (Affinity.half L r) z.1 z.2 / √(theta N L β r))^2
