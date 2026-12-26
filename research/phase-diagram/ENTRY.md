@@ -95,6 +95,13 @@
 
 同组随后接[有序紧区间的两条题面](https://github.com/ACACIA0047/constructive-qft-comparator/blob/e30a5ddb5e6558eef555d049cebe60544cd6c137/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/Rotation/Ordered/Challenge.lean)，版本 `e30a5ddb`，主目录 `Rotation/Ordered/`。`ordered_response` 覆盖每个 $N\ge2$，含 $N\ge3$ 的严格三次下界。`planar_expansion` 只取 XY，保留 $|\mu|\le K\sqrt h$ 整条带和 $h=0+$ 右导数。沿用[本组外场和旋转约定](input/README.md#field-rotation)，联合增压统一减去零场零偏移值。
 
+## 选向后的弱场极限
+
+作为有序响应的延伸，按[题源与验收范围](input/README.md#ordered-weak-field)分别接入 `Susceptibility/Rotation/Ordered/`。先保留现有批次及优先顺序。版本 `bd8b8ada`，共用[零场实测刚度](https://github.com/ACACIA0047/constructive-qft-comparator/blob/bd8b8ada0d6590bb9c16ade36fe127a632c2a127/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/Rotation/Ordered/Definition/Measurement.lean)。固定任意已知有序点，无需排除重入。
+
+* [`Entropy.entropy_split`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/bd8b8ada0d6590bb9c16ade36fe127a632c2a127/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/Rotation/Ordered/Entropy/Challenge.lean)。$N\ge2$，先沿偶边长周期立方盒取体极限，后降场。保留 $N=2$ 退化记录及 $a=0$ 的两项熵，条件磁化只取 $0<a\le1$。
+* [`Yukawa.transverse_yukawa`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/bd8b8ada0d6590bb9c16ade36fe127a632c2a127/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/Rotation/Ordered/Yukawa/Challenge.lean)。$N\ge3$，外场在转角平面中，读数垂直于该平面。先时间后偶横宽。由同一实场导数归一，验收任意方向三维动量与带权端点弱极限。
+
 ## 横向平面谱的最低质量
 
 接在外场转角与压强曲率之后，按[原型](https://github.com/ACACIA0047/constructive-qft-comparator/blob/3561813e34250b074e60cadf05342e51b4fe8740/QFTModel/ONModel3D/StatisticalMechanics/ExternalField/Pole/Challenge.lean#L13-L17)与[输入](input/README.md#transverse-pole)实现 `ExternalField.Pole.transverse_pole`，主要落点为 `ONModel3D/StatisticalMechanics/ExternalField/Pole/`。固定版本 `3561813e`，指纹 `fbce30f6700e6825`。
