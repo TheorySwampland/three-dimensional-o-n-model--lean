@@ -11,7 +11,7 @@
 
 ## 交付顺序
 
-前三批以题面仓中 `Planar.Scaling` 的声明为准。第四至六批采用 `Planar.IntegerCharge` 下的声明，依次考察格点估计、全极限条件下的二荷指数和同一指数的强融合。第七批是第四批的热力学推论，第八批在第六批上识别格点二次谐波。第九批独立处理一条子列上的条件共形与应力。第十批加强第四批的格点下界，先单列有限图上的独立结果。各批分开验收，先交前一批，保留原声明。共用格点场、联合重构和尺度作用的定义沿用原命名空间。
+前三批以题面仓中 `Planar.Scaling` 的声明为准。第四至六批采用 `Planar.IntegerCharge` 下的声明，依次考察格点估计、全极限条件下的二荷指数和同一指数的强融合。第七批是第四批的热力学推论，第八批在第六批上识别格点二次谐波。第九批独立处理一条子列上的条件共形与应力。第十批加强第四批的格点下界，先单列有限图上的独立结果。第十一批以一条共形子列为条件研究径向荷谱。各批分开验收，先交前一批，保留原声明。共用格点场、联合重构和尺度作用的定义沿用原命名空间。
 
 1. **归一化与标度。** 题面版本 `05dfa3adc480116a0ee90434f7c92ae1ccf74996`。证明 `full_limit_iff` 与 `scaling_of_full_limit`。第二条上端为 $\Delta\le3/4$。
 2. **严格端点与同号点裂。** 题面版本 `dc36b749ea1d82faea51a668cc2bc03a4c791b17`，`Collision.strict_dimension_and_collisions`。见[严格端点](input/README.md#严格端点)。在第一批的非零全弱极限条件下，给出同一正单位和极限场，使 $1/2<\Delta<3/4$，分片常值二点局部平方收敛，且每个 $k\ge2$ 的两组同号磁窗在不同中心各自收缩时，平衡矩趋零。复磁场二点系数为一。先取格距极限，再收缩测试。无需共形性。
@@ -23,6 +23,7 @@
 8. **格点二次谐波的极限。** 题面 `8ab1f0baae188695a3df5ea945b2b1e014802b05`，`Planar.IntegerCharge.Exponent.Fusion.Harmonic.second_harmonic_limit`，指纹 `aabb785e142e6b80`。见[格点二次谐波](input/README.md#格点二次谐波)。与第六批同一磁场、单位、指数和反射空间。证明 $b_{tR}/b_R\to t^{-D_2}$ 在正紧段上一致，原格二次谐波的全部分离混合核收敛到 $\Psi/\sqrt{c_2}$ 所给的核。对涂抹后的全格距联合律和全混合矩，区分 $D_2<3/2$ 的局部平方和 $D_2=3/2$ 的独立复白噪声。
 9. **四点共形判据与格点应力。** 题面 `217912dd2f8457bdb6c69d2b89a09a43244dcf6c`，`Planar.Stress.conformal_stress_of_four_point`，指纹 `9b43f9a4499073bc`。见[四点共形判据](input/README.md#四点共形判据)。固定一条格距列，磁场有非零弱极限。前提为实分量单位二点无接触、维数在 $(1/2,1)$、四点共形和四磁腿剪切系数 $B>0$。结论为同一列全部磁矩与场律共形，面对角自旋给出格点应力二点系数及单次插入 Ward 恒等式。无须假定高阶伸缩律或格距全列收敛。
 10. **有号源与所有半径的盒和。** 题面版本 `632b2c0ef71ce4bf0558a5f3394cf7a5054312e3`。见[有限图与立方盒](input/README.md#有限图与立方盒)。`StatisticalMechanics.SignedSource.max_response_eq_cut` 给任意有限无自环铁磁 XY 图的有号源最大响应。`Planar.IntegerCharge.Growth.box_growth_at_every_radius` 给 $\beta_\chi$ 全格自由态的 $X_R\ge cR^{3/2+\tau}$，所有正整数 $R$ 共用 $0<\tau<1/2$ 和 $c>0$。两条分别验收。无需假定任何连续极限或两个阈值相等。
+11. **电荷凸性与径向谱隙。** 题面版本 `fb324277147d41b99a6683ec177ed509e777db99`，`IntegerCharge.Radial.charge_convexity_and_gap`。给定[一条共形子列](input/README.md#径向荷谱)，在同一磁词空间中给出 $0\le L_{k-1}+L_{k+1}-2L_k\le M_k-L_k\le1$，严格凸处有单重标量基态。无需证明这类子列存在，不以径向谱离散或应力非零为前提。
 
 ## 接续
 
@@ -43,6 +44,8 @@
 第九批主要落点为 `ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/`。沿用自旋场和分离核接口，判据以单条子列为对象。先前各批顺序不变。原格上找到满足四点条件和 $B>0$ 的列仍属探索问题。
 
 第十批先用 `ONModel3D/StatisticalMechanics/SignedSource/`，再接第四批 `Growth/`。第四批的原声明和指纹保留。可复用第四批的二荷幂降及其全方向推广，前缀最大值下界本身不足以给指定半径的下界。共用引理只实现一次。
+
+第十一批主要落点为 `ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Radial/`。沿用第二批的复二点单位，径向半群与所有整数荷扇区共同构造。此项不需要二荷指数的全列假设，和第九批的剪切系数正性独立。
 
 ## 验收
 
