@@ -1,6 +1,6 @@
 # 证明进度
 
-[两条目标](../input/README.md)在 $N=1$ 已证明，第一题另在 $N=2,3,4$ 和所有 $N\ge10$ 已证明，对任意正整数 $N$ 的完整证明均待完成。以下模块用仓根的 Lake 环境原生严编，所列已核定理的公理仅为 `propext`、`Classical.choice`、`Quot.sound`。
+[两条目标](../input/README.md)在 $N=1$ 已证明，第一题另在 $N=2,3,4$ 和所有 $N\ge8$ 已证明，对任意正整数 $N$ 的完整证明均待完成。以下模块用仓根的 Lake 环境原生严编，所列已核定理的公理仅为 `propext`、`Classical.choice`、`Quot.sound`。
 
 ## 任意正整数维数
 
@@ -187,10 +187,12 @@ $$
 
 ## 接续
 
-五平面证明已覆盖 $N=10,11$ 的固定中心。[Result](../../../ONModel3D/StatisticalMechanics/FixedCenter/Five/Result.lean) 的 `free_of_zero_of_five_planes` 与 `exists_unique_critical_free_state_of_five_planes` 均对 $N\ge10$ 成立，见[五个正交平面](five.md)。$5\le N\le9$ 仍缺数学论证。
+[四平面证明](four.md) 在 `a97d869c` 将固定中心推进到 $N=8,9$。[Result](../../../ONModel3D/StatisticalMechanics/FixedCenter/Four/Result.lean) 的 `free_of_zero_of_four_planes` 对 $N\ge8$、$\beta>0$ 且 $m_*(\beta)=0$ 成立，`exists_unique_critical_free_state_of_four_planes` 给出临界点的唯一自由立方盒全列极限。第一题尚余 $5\le N\le7$。
+
+五平面证明已覆盖 $N=10,11$ 的固定中心。[Result](../../../ONModel3D/StatisticalMechanics/FixedCenter/Five/Result.lean) 的 `free_of_zero_of_five_planes` 与 `exists_unique_critical_free_state_of_five_planes` 均对 $N\ge10$ 成立，见[五个正交平面](five.md)。
 
 $N\ge852$ 的自由盒固定原点已证，见 [Result](../../../ONModel3D/StatisticalMechanics/FixedCenter/Large/Result.lean) 的 `exists_unique_critical_free_state_of_large`，论证与模块见 [大分量数的固定中心](large.md)。$N\ge12$ 由 [Result](../../../ONModel3D/StatisticalMechanics/FixedCenter/Moderate/Result.lean) 的 `free_of_zero_of_moderate`（任意 $\beta>0$、$m_*(\beta)=0$）和 `exists_unique_critical_free_state_of_moderate` 覆盖，论证与模块见 [至少十二个分量的固定中心](moderate.md)。
 
 本单元只负责把已有数学证明译成 Lean、补充标准引理和原生核验。未解的数学问题交由研究端处理，按本机自有稿件的提交、路径、段落与适用范围接收新论证。证明中不得假定待证结论，保持题面和来源隔离。
 
-对 $N\ge2$，研究稿中的分类针对平移不变 Gibbs 态。六面估计已将临界唯一性扩展到具有任意两条独立格周期的 Gibbs 态。零场深内点比较覆盖 $N=2,3,4$，稀疏记录与平面交换覆盖 $N\ge10$。$N\ge2$ 的任意临界 Gibbs 态唯一性仍缺数学论证。单分量的正边界序不能直接用于一般球面自旋。单面判据尚缺 $5\le N\le11$ 的平面收敛。自由柱自有稿 `229f800` 的 `work/ising-ii/prism/bridge.md` 第 (1) 式仍需指定中心熵差趋零，`sampling.md` 末节仍需上述压强割线的界。
+对 $N\ge2$，研究稿中的分类针对平移不变 Gibbs 态。六面估计已将临界唯一性扩展到具有任意两条独立格周期的 Gibbs 态。零场深内点比较覆盖 $N=2,3,4$，稀疏记录与平面交换覆盖 $N\ge8$。$N\ge2$ 的任意临界 Gibbs 态唯一性仍缺数学论证。单分量的正边界序不能直接用于一般球面自旋。单面判据尚缺 $5\le N\le11$ 的平面收敛。自由柱自有稿 `229f800` 的 `work/ising-ii/prism/bridge.md` 第 (1) 式仍需指定中心熵差趋零，`sampling.md` 末节仍需上述压强割线的界。
