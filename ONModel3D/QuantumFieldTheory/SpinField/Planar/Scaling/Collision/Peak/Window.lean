@@ -1,6 +1,7 @@
 module
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Peak.Definition
-import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Ring.Factor
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Peak.General
+import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Ring.Profile
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-! First fix the distance to the tip. The kernels from both endpoints
 then have a common upper bound independent of the window size. Reducing
@@ -11,28 +12,26 @@ public section
 namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Peak
 
 open Filter QFTInfra.Foundation
-open Collision.Ring (factor factor_pos factor_antitone window)
+open Collision.Ring (factor_antitone window)
 open Pole (tip tip_norm tip_apply axis axis_norm)
 open scoped Topology
 
-private theorem kernel_large {Δ : ℝ} (h : 0 < Δ) (C : ℝ) :
-    ∃ δ > 0, ∀ x y : Point 2, x ≠ y → dist x y < δ → C < powerKernel Δ x y := by
-  have hc : 0 < max C 1 := zero_lt_one.trans_le (le_max_right _ _)
-  have ht := Pole.tendsto_inv_origin h (tendsto_id (x := 𝓝 (0 : Point 2)))
-  obtain ⟨δ,hδ,he⟩ := Metric.mem_nhds_iff.mp (ht.eventually_lt_const (inv_pos.mpr hc))
-  refine ⟨δ,hδ,fun x y hxy hd => ?_⟩
-  have hv : y-x ∈ Metric.ball (0 : Point 2) δ := by
-    rw [Metric.mem_ball, dist_zero_right, ← dist_eq_norm, dist_comm]
-    exact hd
-  have hi : (powerKernel Δ 0 (y-x))⁻¹ < (max C 1)⁻¹ := he hv
-  rw [show powerKernel Δ 0 (y-x) = powerKernel Δ x y by
-    rw [powerKernel, powerKernel, zero_sub, neg_sub]] at hi
-  exact (le_max_left _ _).trans_lt ((inv_lt_inv₀ (powerKernel_pos Δ hxy) hc).mp hi)
-
-private theorem kernel_upper {Δ r : ℝ} {x y : Point 2} (h : 0 < Δ)
-    (hr : 0 < r) (hd : r ≤ dist x y) : powerKernel Δ x y ≤ factor Δ r := by
+private theorem kernel_large {Γ : Ring.Gauge}
+    (h : ∀ {r t : ℝ}, 0 < r → r ≤ t → Γ.radial t ≤ Γ.radial r)
+    (hsing : Tendsto Γ.radial (𝓝[>] 0) atTop) (C : ℝ) :
+    ∃ δ > 0, ∀ x y : Point 2, x ≠ y → dist x y < δ → C < Γ.kernel x y := by
+  obtain ⟨t,ht,hC⟩ := ((show ∀ᶠ t : ℝ in 𝓝[>] 0, 0 < t from self_mem_nhdsWithin).and
+    (hsing.eventually (eventually_gt_atTop C))).exists
+  refine ⟨t/2,half_pos ht,fun x y hxy hd => hC.trans_le ?_⟩
+  apply h (radius_pos (sub_ne_zero.mpr hxy))
   rw [dist_eq_norm] at hd
-  exact factor_antitone h hr (hd.trans (norm_le_radius _))
+  exact (Ring.radius_le_two_norm _).trans (by linarith only [hd])
+
+private theorem kernel_upper {Γ : Ring.Gauge} {r : ℝ} {x y : Point 2}
+    (h : ∀ {r t : ℝ}, 0 < r → r ≤ t → Γ.radial t ≤ Γ.radial r)
+    (hr : 0 < r) (hd : r ≤ dist x y) : Γ.kernel x y ≤ Γ.radial r := by
+  rw [dist_eq_norm] at hd
+  exact h hr (hd.trans (norm_le_radius _))
 
 private theorem windows {r u : ℝ} (hr : 0 < r) (hs : 32*r ≤ u) (hu : u ≤ 1/8) :
     ∃ W : Windows,
@@ -90,29 +89,31 @@ private theorem windows {r u : ℝ} (hr : 0 < r) (hs : 32*r ≤ u) (hu : u ≤ 1
   · intro x hx y hy
     linarith only [close x (.inl hx),close y (.inr hy),dist_triangle_right x y a]
 
-theorem exists_strong {Δ b : ℝ} {d : ℕ} (h : 0 < Δ) (hb : 0 < b) (hd : 2 ≤ d) :
-    ∃ (W : Windows) (B : ℝ), Strong W Δ b B d := by
+private theorem strong_of_radial {Γ : Ring.Gauge} {b : ℝ} {d : ℕ}
+    (h : ∀ {r t : ℝ}, 0 < r → r ≤ t → Γ.radial t ≤ Γ.radial r)
+    (hsing : Tendsto Γ.radial (𝓝[>] 0) atTop) (hb : 0 < b) (hd : 2 ≤ d) :
+    ∃ (W : Windows) (B : ℝ), StrongAt W Γ b B d := by
   have hd' : 0 < (d : ℝ) := Nat.cast_pos.mpr (by omega)
-  let C := factor Δ (1/2)
-  obtain ⟨δ,hδ,ht⟩ := kernel_large h ((1 + (d : ℝ) * b * C) / b)
+  let C := Γ.radial (1/2)
+  obtain ⟨δ,hδ,ht⟩ := kernel_large h hsing ((1 + (d : ℝ) * b * C) / b)
   let u := min (δ/4) (1/8)
   have hu : 0 < u := by unfold u; positivity
   have hu' : u ≤ 1/8 := min_le_right _ _
   have hut : 2*u < δ := by linarith only [hδ, show u ≤ δ/4 from min_le_left _ _]
-  let B := factor Δ (u/2)
-  have hCB : C ≤ B := factor_antitone h (half_pos hu) (by linarith only [hu'])
+  let B := Γ.radial (u/2)
+  have hCB : C ≤ B := h (half_pos hu) (by linarith only [hu'])
   have hdb : 0 < 8 / (d : ℝ) * b := by positivity
-  obtain ⟨η,hη,hp⟩ := kernel_large h
+  obtain ⟨η,hη,hp⟩ := kernel_large h hsing
     ((3 + 2*b*expense d B + 8 * ((d : ℝ) * b * B)^2) / (8 / (d : ℝ) * b))
   let r := min (u/32) (η/32)
   have hr : 0 < r := by unfold r; positivity
   have hs : 32*r ≤ u := by linarith only [show r ≤ u/32 from min_le_left _ _]
   have hrt : 20*r < η := by linarith only [hη, show r ≤ η/32 from min_le_right _ _]
   obtain ⟨W,hw,he⟩ := windows hr hs hu'
-  refine ⟨W,B,factor_pos Δ (half_pos hu),?_,?_⟩
+  refine ⟨W,B,Γ.positive (half_pos hu),?_,?_⟩
   · intro x hx
     obtain ⟨h₀,hl,hu₁⟩ := hw x hx
-    have hc : powerKernel Δ 0 x ≤ C := kernel_upper h (by norm_num) h₀
+    have hc : Γ.kernel 0 x ≤ C := kernel_upper h (by norm_num) h₀
     refine ⟨hc.trans hCB, kernel_upper h (half_pos hu) hl, ?_⟩
     have hne := dist_pos.mp ((half_pos hu).trans_le hl)
     have hh := (div_lt_iff₀ hb).mp (ht tip x hne (hu₁.trans_lt hut))
@@ -123,5 +124,16 @@ theorem exists_strong {Δ b : ℝ} {d : ℕ} (h : 0 < Δ) (hb : 0 < b) (hd : 2 �
     have hh := (div_lt_iff₀ hdb).mp (hp x y hne ((he x hx y hy).trans_lt hrt))
     rw [le_sub_iff_add_le]
     exact hh.le.trans_eq (by ring)
+
+theorem exists_strong_at {ν : State} {z : UnitFn} {Γ : Ring.Gauge} {b : ℝ} {d : ℕ}
+    (h : Ring.Control ν z Γ) (hb : 0 < b) (hd : 2 ≤ d) :
+    ∃ (W : Windows) (B : ℝ), StrongAt W Γ b B d :=
+  strong_of_radial h.decrease h.singular hb hd
+
+theorem exists_strong {Δ b : ℝ} {d : ℕ} (h : 0 < Δ) (hb : 0 < b) (hd : 2 ≤ d) :
+    ∃ (W : Windows) (B : ℝ), Strong W Δ b B d := by
+  obtain ⟨W,B,hs⟩ := strong_of_radial (Γ := Ring.homogeneous Δ) (fun {_ _} => factor_antitone h)
+    (tendsto_rpow_neg_nhdsGT_zero (by linarith only [h] : -2 * Δ < 0)) hb hd
+  exact ⟨W,B,hs.original⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Peak

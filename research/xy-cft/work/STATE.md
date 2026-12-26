@@ -335,3 +335,9 @@
 * [Flow.capacity_at](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Flow/Budget.lean) 沿内向返回先固定壳层常数与容量，再细分正负剂量。新环只需从该返回中选取。外部泛函的反射界和单步误差沿同一网格尾部使用。
 * [Paired.joint_at](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Paired.lean) 保留正负两种转移共用的有限抽样。先用原点的转移给出折叠比较，两个外部点簇分别收缩至原点和单位点。严格斜率上界保证比较参数小于一。两端的联合转移也已原生构建。
 * 有限次数及转移的新旧原型均只依赖三条标准公理。还需在假定的最高荷上证明固定双窗读数的严格正下界和小剂量消失，由此排除二及以上的最高荷。
+
+## 固定双窗的正响应
+
+[Peak.exists_strong_at](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Peak/Window.lean) 先定双窗到端点的距离，再由真实二点函数在原点发散选窗距及窗宽。[TopPair.bounded_remote](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/TopPair/Remote.lean) 直接由一次外向返回控制整个有界球上的远列。每个复本按自己分到的远腿数归一，两个次数之和等于原远端总次数。
+
+若最高荷至少为二，[Output.uniform_at](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Output/Uniform.lean) 给出同一固定双窗中所有成对站点的共同严格正下界，空读数则由 [Output.empty_zero_at](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Output/Zero.lean) 沿外向返回趋零。两项及原齐次接口均通过原生构建和三公理检查。下一步在同一滤子上以正负小剂量消去双窗平均。

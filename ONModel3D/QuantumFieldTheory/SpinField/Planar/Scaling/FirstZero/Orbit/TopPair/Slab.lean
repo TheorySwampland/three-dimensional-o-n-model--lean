@@ -1,6 +1,6 @@
 module
 
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.TopPair.Definition
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.TopPair.General
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.Plane
 import all ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Peak.Slab
 import all ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Peak.Slab.Ends
@@ -19,12 +19,12 @@ open Cloud (Isolated Exterior slab_walls close_replicate_iff)
 open Pole (tip tip_apply tip_norm remote remote_one)
 
 variable {ν : State} {S : LatticeFamily} {z : UnitFn} {μ : FieldLaw 2}
-    {Δ R : ℝ} {U : Tail} {P N : List (Point 2)}
+    {Γ : Ring.Gauge} {Δ R : ℝ} {U : Tail} {P N : List (Point 2)}
 
 /-- Both repeated endpoint groups have positive charge. The separating
 walls only use the positions, so the second group can be kept on the
 positive list throughout the first split. -/
-theorem resolved_ends (h : Sample ν S z μ Δ U)
+theorem resolved_ends_at (h : SampleAt ν S z μ Γ U)
     (hs : ∀ x ∈ P ++ N, 0 < x 0 ∧ x 0 < 1) (hn : (P ++ N).Nodup) (i j : ℕ) :
     Resolved U ν z (replicate i 0 ++ replicate j tip ++ P) N := by
   have ht : (0 : Point 2) 0 < tip 0 := by rw [tip_apply, Pi.zero_apply]; exact zero_lt_one
@@ -37,16 +37,16 @@ theorem resolved_ends (h : Sample ν S z μ Δ U)
   have hd : (replicate j tip ++ P).Disjoint N := by
     simpa using Peak.ends_disjoint (fun x hx => hs x (List.mem_append_right P hx)) hn.disjoint 0 j
   rw [List.append_assoc]
-  refine resolve_group h hi hd i hθ fun A hA hclose => ?_
+  refine resolve_group_at h hi hd i hθ fun A hA hclose => ?_
   obtain ⟨hb',he⟩ := hw A hA hclose
   have hi' : Isolated b tip (A ++ P) N :=
     ⟨hb'.1, fun x hx => hb'.2 x (List.perm_append_comm.mem_iff.mp hx)⟩
-  have hr := resolved_one h hi' (List.perm_append_comm.nodup_iff.mp he) j
+  have hr := resolved_one_at h hi' (List.perm_append_comm.nodup_iff.mp he) j
   exact hr.perm (List.perm_append_comm_assoc _ _ _) (.refl _)
 
 /-- Split the remote negative group across the second coordinate first.
 Every point of that split is still strictly between the endpoint times. -/
-theorem resolved (h : Sample ν S z μ Δ U) (hr : 10 ≤ R)
+theorem resolved_at (h : SampleAt ν S z μ Γ U) (hr : 10 ≤ R)
     (hs : ∀ x ∈ P ++ N, 0 < x 0 ∧ x 0 < 1 ∧ ‖x‖ ≤ 2) (hn : (P ++ N).Nodup)
     (i j m : ℕ) :
     Resolved U ν z (replicate i 0 ++ replicate j tip ++ P) (N ++ replicate m (remote R)) := by
@@ -71,7 +71,7 @@ theorem resolved (h : Sample ν S z μ Δ U) (hr : 10 ≤ R)
     rw [remote_one]
     linarith only [hr]
   have hs' : Resolved U ν z (replicate m (remote R) ++ N) W := by
-    refine resolve_group h hi hd m (by norm_num : (0:ℝ) < 1/4) fun A hA hc => ?_
+    refine resolve_group_at h hi hd m (by norm_num : (0:ℝ) < 1/4) fun A hA hc => ?_
     have hI := hc.interior hθ
     have ha := hI.append_nodup he hA hn
     rw [List.append_assoc] at ha
@@ -86,8 +86,19 @@ theorem resolved (h : Sample ν S z μ Δ U) (hr : 10 ≤ R)
       have hp := hs x (List.mem_append_right _ hx)
       exact ⟨hp.1,hp.2.1⟩
     have hdA := (List.disjoint_append_right.mp (hI.disjoint hi.2)).2
-    exact (resolved_ends h ht hn' i j).comm h
+    exact (resolved_ends_at h ht hn' i j).comm_at h
       (List.disjoint_append_right.mpr ⟨hdA.symm,hd.symm⟩)
-  exact (hs'.comm h (hi.replicate_disjoint hd m)).perm (.refl _) List.perm_append_comm
+  exact (hs'.comm_at h (hi.replicate_disjoint hd m)).perm (.refl _) List.perm_append_comm
+
+theorem resolved_ends (h : Sample ν S z μ Δ U)
+    (hs : ∀ x ∈ P ++ N, 0 < x 0 ∧ x 0 < 1) (hn : (P ++ N).Nodup) (i j : ℕ) :
+    Resolved U ν z (replicate i 0 ++ replicate j tip ++ P) N :=
+  resolved_ends_at h.general hs hn i j
+
+theorem resolved (h : Sample ν S z μ Δ U) (hr : 10 ≤ R)
+    (hs : ∀ x ∈ P ++ N, 0 < x 0 ∧ x 0 < 1 ∧ ‖x‖ ≤ 2) (hn : (P ++ N).Nodup)
+    (i j m : ℕ) :
+    Resolved U ν z (replicate i 0 ++ replicate j tip ++ P) (N ++ replicate m (remote R)) :=
+  resolved_at h.general hr hs hn i j m
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.TopPair

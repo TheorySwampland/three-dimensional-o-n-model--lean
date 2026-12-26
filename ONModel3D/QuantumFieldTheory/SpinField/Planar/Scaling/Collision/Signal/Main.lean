@@ -27,22 +27,36 @@ private theorem product_mul (k : ℕ) (v w : ℝ × ℝ) (c : ℝ) (F : ℕ → 
 
 variable {ν : State} {z : UnitFn} {Δ : ℝ}
 
-theorem field_empty (h : Regular ν z Δ) {R : ℝ} (hr : 0 < R)
+theorem field_empty_at (hν : IsFreeBoundaryState NonGaussian.betaChi ν) (z : UnitFn)
+    (Γ : Ring.Gauge) {R : ℝ} (hr : 0 < R)
     (k : ℕ) (v w : ℝ × ℝ) (a : Stage) (P N : Legs) :
     Projection.field ν z Stack.empty k R v w a P N =
-      Projection.unit Δ R k * contract k v w (bare ν z Δ R a P N) := by
+      Projection.unitAt Γ R k * contract k v w (bareAt ν z Γ R a P N) := by
   rw [field_draw, contract, ← mul_div_assoc, Finset.mul_sum]
   refine congrArg (· / (2:ℝ)^(2*(k+2))) (Finset.sum_congr rfl fun l hl => ?_)
   have he : l + (2*(k+2)-l) = 2*(k+2) :=
     Nat.add_sub_of_le (Nat.le_of_lt_succ (Finset.mem_range.mp hl))
-  simp only [draw_empty h hr, he, product_mul, Projection.unit, couple]
+  simp only [draw_empty_at hν z Γ hr, he, product_mul, Projection.unitAt, couple]
   exact mul_left_comm _ _ _
+
+theorem main_eq_at (hν : IsFreeBoundaryState NonGaussian.betaChi ν) (z : UnitFn)
+    (Γ : Ring.Gauge) {R : ℝ} (hr : 0 < R)
+    (k : ℕ) (v w : ℝ × ℝ) (a : Stage) (P N : Legs) :
+    Projection.mainAt ν z Γ Stack.empty k R v w a P N =
+      Projection.coefficient k * contract k v w (bareAt ν z Γ R a P N) := by
+  rw [Projection.mainAt, Projection.scaleReading, field_empty_at hν z Γ hr, ← mul_assoc,
+    div_mul_cancel₀ _ (Projection.unit_pos_at Γ hr k).ne']
+
+theorem field_empty (h : Regular ν z Δ) {R : ℝ} (hr : 0 < R)
+    (k : ℕ) (v w : ℝ × ℝ) (a : Stage) (P N : Legs) :
+    Projection.field ν z Stack.empty k R v w a P N =
+      Projection.unit Δ R k * contract k v w (bare ν z Δ R a P N) :=
+  field_empty_at h.free z (Ring.homogeneous Δ) hr k v w a P N
 
 theorem main_eq (h : Regular ν z Δ) {R : ℝ} (hr : 0 < R)
     (k : ℕ) (v w : ℝ × ℝ) (a : Stage) (P N : Legs) :
     Projection.main ν z Δ Stack.empty k R v w a P N =
-      Projection.coefficient k * contract k v w (bare ν z Δ R a P N) := by
-  rw [Projection.main, Projection.scaleReading, field_empty h hr, ← mul_assoc,
-    div_mul_cancel₀ _ (Projection.unit_pos Δ hr k).ne']
+      Projection.coefficient k * contract k v w (bare ν z Δ R a P N) :=
+  main_eq_at h.free z (Ring.homogeneous Δ) hr k v w a P N
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Signal

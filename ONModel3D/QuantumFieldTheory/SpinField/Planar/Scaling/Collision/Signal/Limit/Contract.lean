@@ -1,6 +1,6 @@
 module
 
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Signal.Definition
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Signal.General
 
 /-! At fixed charges only finitely many matrix entries contribute to
 the remote allocation, so entrywise convergence suffices. -/
@@ -26,12 +26,18 @@ theorem tendsto_contract {ι : Type*} {L : Filter ι} {F : ι → Matrix} {G : M
       tendsto_pi_nhds.mpr fun j => tendsto_pi_nhds.mpr (ht c i j)
   exact ((continuous_contract k v w).tendsto G).comp hf
 
+theorem pair_eq_at (ν : State) (z : UnitFn) (Γ : Ring.Gauge) (k : ℕ) (s R : ℝ)
+    (a : Stage) (i j : Site) :
+    pairAt ν z Γ k s R a i j = ∑ c : Bool, ∑ d : Bool,
+      endpointAt ν z Γ k s R a [(c,i),(d,j)] [(!c,i),(!d,j)] := by
+  unfold pairAt Probe.mark
+  rw [Finset.sum_comm]
+
 theorem pair_eq (ν : State) (z : UnitFn) (Δ : ℝ) (k : ℕ) (s R : ℝ)
     (a : Stage) (i j : Site) :
     pair ν z Δ k s R a i j = ∑ c : Bool, ∑ d : Bool,
-      endpoint ν z Δ k s R a [(c,i),(d,j)] [(!c,i),(!d,j)] := by
-  unfold pair Probe.mark
-  rw [Finset.sum_comm]
+      endpoint ν z Δ k s R a [(c,i),(d,j)] [(!c,i),(!d,j)] :=
+  pair_eq_at ν z (Ring.homogeneous Δ) k s R a i j
 
 theorem tendsto_marked {ν : State} {z : UnitFn} {Δ s R : ℝ} {k : ℕ} {x y : Point 2}
     {i j : Stage → Site}
