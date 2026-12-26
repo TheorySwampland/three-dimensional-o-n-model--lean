@@ -94,6 +94,13 @@
 2. `pressure_at_mass_edge`，$N\ge2$。实场垂直于化学势平面，XY 只能取零实场。质量按同一系统的二点函数测量。区分正紧温区的一致下界与固定正质量点的邻域估计。
 3. `xy_charge_energy`，仅 $N=2$，零实场。对所有正逆温、全部实密度及化学势给严格凸性和连续可微性。两个定量模量在紧区间上一致。
 
+## 投影单项矩与弱键衰减
+
+接在横向质量与增压端点之后，固定题面 `fb55ce0a`。按[输入](input/README.md#projection-and-bond-strength)分别验收。主要目录相对 `ONModel3D/StatisticalMechanics/`。
+
+1. [`ProjectedMoment.moment_comparison_iff`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/fb55ce0a98a6d5dd5cb190909eeb77250294f1ad/QFTModel/ONModel3D/StatisticalMechanics/ProjectedMoment/Challenge.lean)，落点 `ProjectedMoment/`。单轴和活动平面共用一条等价式，允许逐点不同维数及未改动的任意有界对称先验。这里比较全部单项矩，不要求整表随机序。
+2. [`Susceptibility.WeakBond`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/fb55ce0a98a6d5dd5cb190909eeb77250294f1ad/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/WeakBond/Challenge.lean)，落点 `Susceptibility/WeakBond/`。`induced_decay_and_threshold` 使用各分量的等强表。`weak_bond_decay` 则要求强度逐边独立选择，常数先于维数。后者可先交 $N\ge3$ 的直接部分。XY 的外部数值输入若无可用 Lean 证明，保留单列缺口，不能以该输入为公理验收全称。
+
 ## 证明复用
 
 先对照[覆盖范围](work/COVERAGE.md)、[已有论证](input/README.md#research-arguments)和本次目标的完整量词。已有候选证明时，优先把它写成 Lean，按需核对当前步骤的前提。可直接调整局部证明。只有新路线明显能立即闭合且优势很大时，才改走新路线。若确实缺少实质数学论证，写清所缺的命题和引用位置，交给研究端，同时继续能独立推进的部分。
