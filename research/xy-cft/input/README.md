@@ -91,7 +91,7 @@ $H_R$ 取前缀最大值，平方泡图直接在 $R$ 处求和。另稿的[任�
 
 ## 二荷盒和的加强
 
-`686ba151` 的定理名称、类型与指纹保留。优先在同一证明中先取[开缝损失](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/48ed67f3c753f4b219b7d90c5b2fd8af6c0a297b/research/ising-to-o-n/work/xy-cft/drift/window.md#L3-L14)及[加强估计](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/48ed67f3c753f4b219b7d90c5b2fd8af6c0a297b/research/ising-to-o-n/work/xy-cft/drift/root.md#L103-L121)。在 `Exponent` 的原有命名空间和导入下，强式的结论为
+`686ba151` 的定理名称、类型与指纹保留。过渡估计取[开缝损失](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/48ed67f3c753f4b219b7d90c5b2fd8af6c0a297b/research/ising-to-o-n/work/xy-cft/drift/window.md#L3-L14)及[加强估计](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/48ed67f3c753f4b219b7d90c5b2fd8af6c0a297b/research/ising-to-o-n/work/xy-cft/drift/root.md#L103-L121)。在 `Exponent` 的原有命名空间和导入下，强式的结论为
 
 ```lean
 ∃ c : ℝ, 0 < c ∧ ∀ᶠ T : ℝ in atTop,
@@ -99,7 +99,17 @@ $H_R$ 取前缀最大值，平方泡图直接在 $R$ 处求和。另稿的[任�
     ∑ x ∈ box ⌊T⌋₊, secondCorrelation ν x
 ```
 
-原题和强式都只要求 `IsFreeBoundaryState betaChi ν`，不需要全格距收敛。两者均未给出 $Y_T$ 相对于 $T$ 的正幂下界。
+原题和强式都只要求 `IsFreeBoundaryState betaChi ν`，不需要全格距收敛。新版给出更强的正幂下界，先接此版，再交原题。
+
+[`charge_two_power_growth`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/ecd0229752b13e03114a49a54f5715c57e65b133/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Challenge.lean#L34-L46) 题面 `ecd02297`，指纹 `f9eb6125357c6dfd`。用[所有大半径的下幂](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/a5f5e4cabc3cec43f82bea488ab569929455380d/research/ising-to-o-n/work/xy-cft/endpoint/power.md#L3-L18)及[收尾](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/a5f5e4cabc3cec43f82bea488ab569929455380d/research/ising-to-o-n/work/xy-cft/endpoint/power.md#L104-L114)。[同一批指标](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/a5f5e4cabc3cec43f82bea488ab569929455380d/research/ising-to-o-n/work/xy-cft/virial/slope.md#L11-L24)的 $R^3K(Re_1)$ 下界保留[原盒四阶亏损](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/a5f5e4cabc3cec43f82bea488ab569929455380d/research/ising-to-o-n/work/xy-cft/virial/record.md#L3-L20)。题面把 `NonGaussian.Recurrence` 的[二进盒和频率定义](https://github.com/ACACIA0047/constructive-qft-comparator/blob/878e5ff4ccc7d81e276f6ac0d8df32b83a9e1817/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Definition/Dyadic.lean)提升为共用模块，声明名与原题指纹不变。
+
+## 同列重构
+
+[`IntegerCharge.Exponent.Fusion.Harmonic.Companion.exists_joint_harmonic_limit`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/878e5ff4ccc7d81e276f6ac0d8df32b83a9e1817/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Harmonic/Companion/Challenge.lean#L12-L26)，题面 `878e5ff4`，指纹 `9eb01f3ed62fa0b5`。只要求 `IsFreeBoundaryState betaChi ν`。
+
+* [两种单位与选列](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/63e07fb49a297310808b7404e6238c221cb92d90/research/ising-to-o-n/work/xy-cft/companion.md#L3-L42)。$R=2^j$，分别除以 $R^3\sqrt{G(Re_1)}$ 和 $R^3\sqrt{K(Re_1)}$。正下密度集内任一严格增列可以再抽。无需与正幂题的另一份正下密度集取交。
+* [同一联合律](https://github.com/ACACIA0047/constructive-qft-comparator/blob/878e5ff4ccc7d81e276f6ac0d8df32b83a9e1817/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Harmonic/Companion/Definition.lean)复用 `Harmonic.first`、`second`、`pointMoment` 及 `NoContact ρ 1 K`。[去碰撞与重构](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/63e07fb49a297310808b7404e6238c221cb92d90/research/ising-to-o-n/work/xy-cft/companion.md#L78-L108)允许磁窗与二荷窗重叠。联合标签 0、1 是自旋，2、3 是二荷。使用同一 `Reconstructs ρ M W` 核对两种非零实时间数据。
+* [双向复返](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/63e07fb49a297310808b7404e6238c221cb92d90/research/ising-to-o-n/work/xy-cft/companion.md#L110-L126)用同一极限的两个二点读数分别恢复单位。此题不假定共形性、伸缩协变或柱界，也不认定二荷是磁场的局部平方。一般半周偶读数留在研究稿中。
 
 ## 原格反演检验
 
