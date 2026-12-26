@@ -1,8 +1,8 @@
 module
 
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.Scale
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Lower.Geometry
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.Layers.General
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Lower.Compact
+import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Pole.Highest.Filter
 
 /-! The selected returning radii carry whole shells to the positive
 side of the origin. For a fixed outer shell its compactness makes
@@ -13,7 +13,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZe
 
 open Collision Filter QFTInfra.Foundation
 open Cloud (Stage)
-open Lower (zone zone_norm zone_time compact_uniform)
+open Lower (zone zoneAt zone_norm zone_time compact_uniform compact_uniform_at)
 open scoped Topology
 
 variable (q : Cycle)
@@ -27,6 +27,24 @@ theorem zone_small {Δ : ℝ} {P : Point 2 → Prop} (hp : ∀ᶠ x in Pole.inwa
   · rw [dist_zero_right]
     linarith only [hε,hs,(zone_norm hr hx).2]
   · exact lt_of_lt_of_le (by positivity) (zone_time hr hx).1
+
+theorem zone_small_at {q : Cycle} {Γ : Ring.Gauge} {K : ℝ} (hc : Covers q Γ K)
+    {P : Point 2 → Prop} (hp : ∀ᶠ x in Pole.inward ⊓ Leg.approach Γ K, P x) :
+    ∀ᶠ r in (q.radial : Filter ℝ), ∀ x ∈ (zoneAt Γ r).region, P x := by
+  rw [Leg.approach, ← inf_assoc, inf_eq_left.mpr Pole.inward_le, eventually_inf_principal] at hp
+  filter_upwards [zone_small q (Δ := 0) hp, hc] with r hr ha x hx
+  exact hr x hx (ha x hx)
+
+theorem zone_uniform_at {q : Cycle} {Γ : Ring.Gauge} {K : ℝ} (hc : Covers q Γ K)
+    {s : ℝ} {f : Point 2 → Point 2 → ℝ}
+    (hf : ∀ x ∈ (zoneAt Γ s).region, Tendsto (fun p : Point 2 × Point 2 => f p.2 p.1)
+      (Leg.approach Γ K ×ˢ 𝓝 x) (𝓝 0)) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ r in (q.radial : Filter ℝ), ∀ x ∈ (zoneAt Γ s).region, ∀ y ∈ (zoneAt Γ r).region,
+      |f x y| < ε := by
+  have hk : IsCompact (zoneAt Γ s).region := isCompact_closedBall _ _
+  have hu := compact_uniform_at hk hf hε
+  filter_upwards [zone_small_at hc (hu.filter_mono inf_le_right)] with r hr x hx y hy
+  exact hr y hy x hx
 
 theorem zone_uniform {Δ s : ℝ} {f : Point 2 → Point 2 → ℝ}
     (hf : ∀ x ∈ (zone Δ s).region, Tendsto (fun p : Point 2 × Point 2 => f p.2 p.1)

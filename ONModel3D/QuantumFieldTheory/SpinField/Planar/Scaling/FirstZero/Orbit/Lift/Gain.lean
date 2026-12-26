@@ -1,5 +1,7 @@
 module
 
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.General
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Vertical.General
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.Lift.Gain.Near
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.Layers.Transfer.Average
 import all ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Vertical.Gain
@@ -21,7 +23,7 @@ open NonGaussian.Harmonic.Spatial (point)
 open scoped Topology
 
 variable {ν : State} {S : LatticeFamily} {z : UnitFn} {μ : FieldLaw 2}
-    {Δ c : ℝ} {q : Cycle}
+    {Γ : Ring.Gauge} {Δ c : ℝ} {q : Cycle}
 
 private theorem marked_packet {U : Tail} {i : Stage → Site} {x : Point 2}
     (hi : Tendsto (fun a => point a.2 (i a)) (stage U : Filter Stage) (𝓝 x))
@@ -38,10 +40,10 @@ private theorem marked_packet {U : Tail} {i : Stage → Site} {x : Point 2}
   | succ j ih =>
     simpa only [List.cons_append,List.replicate_succ'] using ih.snoc hs
 
-theorem gain_limit (h : Selected ν S z μ Δ q) (hc : 0 < c) (j : ℕ) (s t : Bool) :
+theorem gain_limit_at (h : SelectedAt ν S z μ Γ q) (hc : 0 < c) (j : ℕ) (s t : Bool) :
     Tendsto (fun p => gain ν z c p.1.2 j
       (if s then atom p.2 else spot 0 p.1.2) (if t then atom p.2 else spot 0 p.1.2))
-      (sample q Δ) (𝓝 (reading μ (j+1) 0 (image c))) := by
+      (sample q 0) (𝓝 (reading μ (j+1) 0 (image c))) := by
   have hne : 0 ≠ image c := by
     have ht : 0 < image c 0 := (mul_pos zero_lt_two hc).trans_eq (Lower.image_apply c).symm
     exact fun he => ht.ne (congrFun he 0)
@@ -49,10 +51,11 @@ theorem gain_limit (h : Selected ν S z μ Δ q) (hc : 0 < c) (j : ℕ) (s t : B
     intro x hx hy
     exact hne ((List.eq_of_mem_replicate hx).symm.trans (List.eq_of_mem_replicate hy))
   refine Metric.tendsto_nhds.mpr fun ε hε => ?_
-  obtain ⟨δ,hδ,he⟩ := transfer_near h.toSample (readout_collision h.toSample (j+1) hne) hd hε
+  obtain ⟨δ,hδ,he⟩ := transfer_near_at h.toSnapshot
+    (readout_collision_on h.toSnapshot (j+1) hne) hd hε
   rw [sample_iff,Cycle.phase,eventually_curry_iff]
   filter_upwards [q.radial_pos,q.radial_zero.eventually_lt_const (half_pos hδ)] with r hr hu
-  refine eventual_uniform q.main (S := fun a => (zone Δ r).sites a.2)
+  refine eventual_uniform q.main (S := fun a => (zone 0 r).sites a.2)
     (H := fun a l => dist (gain ν z c a j (if s then atom l else spot 0 a)
       (if t then atom l else spot 0 a)) (reading μ (j+1) 0 (image c)) < ε) ?_
   intro i hi
@@ -66,11 +69,21 @@ theorem gain_limit (h : Selected ν S z μ Δ q) (hc : 0 < c) (j : ℕ) (s t : B
     (marked_close hnear j t) hm
   simpa only [gain,Cloud.one,Cloud.value,wall,List.map_nil,List.nil_append,List.append_nil] using hl
 
-theorem defect_limit (h : Selected ν S z μ Δ q) {c : ℝ} (hc : 0 < c) (j : ℕ) :
-    Tendsto (fun p => Vertical.defect ν z c p.1.2 j p.2) (sample q Δ) (𝓝 0) := by
-  have ht := ((gain_limit h hc j true true).sub
-    ((gain_limit h hc j true false).const_mul 2)).add (gain_limit h hc j false false)
+theorem defect_limit_at (h : SelectedAt ν S z μ Γ q) {c : ℝ} (hc : 0 < c) (j : ℕ) :
+    Tendsto (fun p => Vertical.defect ν z c p.1.2 j p.2) (sample q 0) (𝓝 0) := by
+  have ht := ((gain_limit_at h hc j true true).sub
+    ((gain_limit_at h hc j true false).const_mul 2)).add (gain_limit_at h hc j false false)
   rw [show ∀ x : ℝ, x - 2*x + x = 0 from fun _ => by ring] at ht
   exact ht
+
+theorem gain_limit (h : Selected ν S z μ Δ q) (hc : 0 < c) (j : ℕ) (s t : Bool) :
+    Tendsto (fun p => gain ν z c p.1.2 j
+      (if s then atom p.2 else spot 0 p.1.2) (if t then atom p.2 else spot 0 p.1.2))
+      (sample q Δ) (𝓝 (reading μ (j+1) 0 (image c))) :=
+  gain_limit_at h.general hc j s t
+
+theorem defect_limit (h : Selected ν S z μ Δ q) {c : ℝ} (hc : 0 < c) (j : ℕ) :
+    Tendsto (fun p => Vertical.defect ν z c p.1.2 j p.2) (sample q Δ) (𝓝 0) :=
+  defect_limit_at h.general hc j
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.Lift

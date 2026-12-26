@@ -12,17 +12,24 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collisi
 open Filter QFTInfra.Foundation
 open scoped Topology
 
-theorem compact_uniform {K : Set (Point 2)} (hk : IsCompact K)
-    {f : Point 2 → Point 2 → ℝ}
-    (hf : ∀ x ∈ K, Tendsto (fun p : Point 2 × Point 2 => f p.2 p.1)
-      ((𝓝[≠] 0) ×ˢ 𝓝 x) (𝓝 0)) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ y in Pole.inward, ∀ x ∈ K, |f x y| < ε := by
-  have he : ∀ᶠ p : Point 2 × Point 2 in (𝓝[≠] 0) ×ˢ 𝓝ˢ K, |f p.2 p.1| < ε := by
+theorem compact_uniform_at {ι : Type*} {L : Filter ι} {K : Set (Point 2)} (hk : IsCompact K)
+    {f : Point 2 → ι → ℝ}
+    (hf : ∀ x ∈ K, Tendsto (fun p : ι × Point 2 => f p.2 p.1)
+      (L ×ˢ 𝓝 x) (𝓝 0)) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ y in L, ∀ x ∈ K, |f x y| < ε := by
+  have he : ∀ᶠ p : ι × Point 2 in L ×ˢ 𝓝ˢ K, |f p.2 p.1| < ε := by
     refine hk.mem_prod_nhdsSet_of_forall fun x hx => ?_
     have ht := Metric.tendsto_nhds.mp (hf x hx) ε hε
     simp only [Real.dist_eq, sub_zero] at ht
     exact ht
-  exact (he.curry.filter_mono Pole.inward_le).mono fun _ hy => hy.self_of_nhdsSet
+  exact he.curry.mono fun _ hy => hy.self_of_nhdsSet
+
+theorem compact_uniform {K : Set (Point 2)} (hk : IsCompact K)
+    {f : Point 2 → Point 2 → ℝ}
+    (hf : ∀ x ∈ K, Tendsto (fun p : Point 2 × Point 2 => f p.2 p.1)
+      ((𝓝[≠] 0) ×ˢ 𝓝 x) (𝓝 0)) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ y in Pole.inward, ∀ x ∈ K, |f x y| < ε :=
+  (compact_uniform_at hk hf hε).filter_mono Pole.inward_le
 
 theorem zone_uniform {Δ s : ℝ} {f : Point 2 → Point 2 → ℝ}
     (hf : ∀ x ∈ (zone Δ s).region, Tendsto (fun p : Point 2 × Point 2 => f p.2 p.1)

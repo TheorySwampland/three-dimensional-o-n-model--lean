@@ -36,15 +36,20 @@ private theorem mirror_product (P N : List Dose) (i : Fin 3) (k : ℤ) :
     ((P.map (mirrorDose i k) ++ N).map mass).prod = ((P ++ N).map mass).prod := by
   simp only [List.map_append, List.map_map, Function.comp_def, mass_mirror]
 
-theorem separated_square (h : Regular ν z Δ) (hg : GridLimit ν z (powerKernel Δ))
-    (hδ : 0 < δ) (w : Wall) (M : ℝ) (l : ℕ) :
+private theorem separated_square_of_mass (hδ : 0 < δ) (w : Wall) (M : ℝ) (l : ℕ)
+    {C : ℝ} (hC : 0 < C)
+    (hbound : ∀ᶠ n : ℕ in atTop, ∀ P N : List Dose, Pos P → Pos N →
+      (∀ u ∈ P, ∀ v ∈ N, ∀ i ∈ u.support, ∀ j ∈ v.support,
+        δ ≤ dist (point n i) (point n j)) →
+      |(table ν z n P N).re| ≤ (P.length.factorial : ℝ) * C^P.length *
+        (P.map mass).prod * (N.map mass).prod) :
     ∀ᶠ n : ℕ in atTop, ∀ P N : List Dose, P.length + N.length = l → Pos P → Pos N →
       (∀ u ∈ P ++ N, mass u ≤ M ∧ ∀ i ∈ u.support, δ ≤ w.gap (point n i)) →
       (∀ u ∈ P, ∀ v ∈ N, ∀ i ∈ u.support, ∀ j ∈ v.support,
         δ ≤ dist (point n i) (point n j)) →
       |one ν z n w.axis (w.height n) P N P N| ≤
-        (l.factorial : ℝ) * (8 * Ring.factor Δ δ)^l * |M|^l * |M|^l := by
-  filter_upwards [mass_bound h hg hδ, (unit_zero tendsto_id).eventually_le_const hδ]
+        (l.factorial : ℝ) * C^l * |M|^l * |M|^l := by
+  filter_upwards [hbound, (unit_zero tendsto_id).eventually_le_const hδ]
     with n hb ht P N hl hp hn hm hs
   have he := reflected_distance (w := w) ht (fun u hu => (hm u hu).2) hs
   have hu := hb _ _ ((reflected_pos _ _ hn).append hp) ((reflected_pos _ _ hp).append hn) he
@@ -54,9 +59,28 @@ theorem separated_square (h : Regular ν z Δ) (hg : GridLimit ν z (powerKernel
     (List.perm_append_comm.map mass).prod_eq
   rw [List.length_append, List.length_map, Nat.add_comm, hl, mirror_product, mirror_product,
     hprod] at hu
-  have h₀ := Ring.factor_pos Δ hδ
   exact hu.trans (mul_le_mul (mul_le_mul_of_nonneg_left hm'.2 (by positivity))
     hm'.2 hm'.1 (by positivity))
+
+theorem separated_square_on (h : SeparatedBound ν z) (hδ : 0 < δ) (w : Wall) (M : ℝ) (l : ℕ) :
+    ∃ B : ℝ, ∀ᶠ n : ℕ in atTop, ∀ P N : List Dose, P.length + N.length = l → Pos P → Pos N →
+      (∀ u ∈ P ++ N, mass u ≤ M ∧ ∀ i ∈ u.support, δ ≤ w.gap (point n i)) →
+      (∀ u ∈ P, ∀ v ∈ N, ∀ i ∈ u.support, ∀ j ∈ v.support,
+        δ ≤ dist (point n i) (point n j)) →
+      |one ν z n w.axis (w.height n) P N P N| ≤ B := by
+  obtain ⟨C,hC,hbound⟩ := mass_bound_on h hδ
+  exact ⟨_,separated_square_of_mass hδ w M l hC hbound⟩
+
+theorem separated_square (h : Regular ν z Δ) (hg : GridLimit ν z (powerKernel Δ))
+    (hδ : 0 < δ) (w : Wall) (M : ℝ) (l : ℕ) :
+    ∀ᶠ n : ℕ in atTop, ∀ P N : List Dose, P.length + N.length = l → Pos P → Pos N →
+      (∀ u ∈ P ++ N, mass u ≤ M ∧ ∀ i ∈ u.support, δ ≤ w.gap (point n i)) →
+      (∀ u ∈ P, ∀ v ∈ N, ∀ i ∈ u.support, ∀ j ∈ v.support,
+        δ ≤ dist (point n i) (point n j)) →
+      |one ν z n w.axis (w.height n) P N P N| ≤
+        (l.factorial : ℝ) * (8 * Ring.factor Δ δ)^l * |M|^l * |M|^l :=
+  separated_square_of_mass hδ w M l (mul_pos (by norm_num) (Ring.factor_pos Δ hδ))
+    (mass_bound h hg hδ)
 
 theorem cap_of_separated {S : LatticeFamily} {μ : FieldLaw 2} {b : ℕ → ℝ} {k : ℕ}
     (h : Input ν S z μ Δ) (hg : GridLimit ν z (powerKernel Δ)) (hc : CollisionLaw μ Δ b)

@@ -16,23 +16,36 @@ open NonGaussian.Harmonic.Spatial (point)
 open Collision.Ring (avg Zone)
 open scoped Topology
 
+theorem sum_short_at (Γ : Ring.Gauge) (r : ℝ) (a : Stage) (f : Site → ℝ) :
+    Cloud.sum (shortAt Γ r a) f =
+      avg a.2 (zoneAt Γ r).center (zoneAt Γ r).width
+        (fun i => f i / Γ.kernel 0 (point a.2 i)) := by
+  rw [shortAt, sum_window, Zone.sum]
+  simp only [zoneAt, Ring.Gauge.shell, div_eq_inv_mul]
+
 theorem sum_short (Δ r : ℝ) (a : Stage) (f : Site → ℝ) :
     Cloud.sum (short Δ r a) f =
       avg a.2 (zone Δ r).center (zone Δ r).width
-        (fun i => f i / powerKernel Δ 0 (point a.2 i)) := by
-  rw [short, sum_window, Zone.sum]
-  simp only [zone, Ring.shell, div_eq_inv_mul]
+        (fun i => f i / powerKernel Δ 0 (point a.2 i)) :=
+  sum_short_at (Ring.homogeneous Δ) r a f
+
+theorem sum_double_at (Γ : Ring.Gauge) (s r : ℝ) (a : Stage) (f : Site → Site → ℝ) :
+    Cloud.sum (shortAt Γ s a) (fun i => Cloud.sum (shortAt Γ r a) (f i)) =
+      avg a.2 (zoneAt Γ s).center (zoneAt Γ s).width (fun i =>
+        avg a.2 (zoneAt Γ r).center (zoneAt Γ r).width (fun j =>
+          f i j / Γ.kernel 0 (point a.2 i) / Γ.kernel 0 (point a.2 j))) := by
+  rw [sum_short_at]
+  refine congrArg (avg a.2 (zoneAt Γ s).center (zoneAt Γ s).width) (funext fun i => ?_)
+  rw [sum_short_at, div_eq_mul_inv, ← Ring.avg_mul]
+  exact congrArg (avg a.2 (zoneAt Γ r).center (zoneAt Γ r).width)
+    (funext fun j => by simp only [div_eq_mul_inv]; ring)
 
 theorem sum_double (Δ s r : ℝ) (a : Stage) (f : Site → Site → ℝ) :
     Cloud.sum (short Δ s a) (fun i => Cloud.sum (short Δ r a) (f i)) =
       avg a.2 (zone Δ s).center (zone Δ s).width (fun i =>
         avg a.2 (zone Δ r).center (zone Δ r).width (fun j =>
-          f i j / powerKernel Δ 0 (point a.2 i) / powerKernel Δ 0 (point a.2 j))) := by
-  rw [sum_short]
-  refine congrArg (avg a.2 (zone Δ s).center (zone Δ s).width) (funext fun i => ?_)
-  rw [sum_short, div_eq_mul_inv, ← Ring.avg_mul]
-  exact congrArg (avg a.2 (zone Δ r).center (zone Δ r).width)
-    (funext fun j => by simp only [div_eq_mul_inv]; ring)
+          f i j / powerKernel Δ 0 (point a.2 i) / powerKernel Δ 0 (point a.2 j))) :=
+  sum_double_at (Ring.homogeneous Δ) s r a f
 
 variable {Δ s r M : ℝ} {c : Stage → ℝ}
 

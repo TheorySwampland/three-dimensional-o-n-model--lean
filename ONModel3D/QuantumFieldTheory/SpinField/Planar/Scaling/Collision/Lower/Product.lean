@@ -16,15 +16,24 @@ open Collision.Ring (avg)
 
 /-- In the product term each kernel divides exactly the leg depending
 on its own site. Both terms use the same ordered pair of averages. -/
+theorem double_product_at (Γ : Ring.Gauge) (s r : ℝ) (a : Stage) (F : Site → Site → ℝ) (G H : Site → ℝ) :
+    Cloud.sum (shortAt Γ s a) (fun i => Cloud.sum (shortAt Γ r a) (F i)) -
+      Cloud.sum (shortAt Γ s a) G * Cloud.sum (shortAt Γ r a) H =
+    avg a.2 (zoneAt Γ s).center (zoneAt Γ s).width (fun i =>
+      avg a.2 (zoneAt Γ r).center (zoneAt Γ r).width (fun j =>
+        F i j / Γ.kernel 0 (point a.2 i) / Γ.kernel 0 (point a.2 j) -
+        G i / Γ.kernel 0 (point a.2 i) * (H j / Γ.kernel 0 (point a.2 j)))) := by
+  rw [sum_double_at, sum_short_at, sum_short_at]
+  simp only [Ring.avg_sub, Ring.avg_const_mul, Ring.avg_mul]
+
 theorem double_product (Δ s r : ℝ) (a : Stage) (F : Site → Site → ℝ) (G H : Site → ℝ) :
     Cloud.sum (short Δ s a) (fun i => Cloud.sum (short Δ r a) (F i)) -
       Cloud.sum (short Δ s a) G * Cloud.sum (short Δ r a) H =
     avg a.2 (zone Δ s).center (zone Δ s).width (fun i =>
       avg a.2 (zone Δ r).center (zone Δ r).width (fun j =>
         F i j / powerKernel Δ 0 (point a.2 i) / powerKernel Δ 0 (point a.2 j) -
-        G i / powerKernel Δ 0 (point a.2 i) * (H j / powerKernel Δ 0 (point a.2 j)))) := by
-  rw [sum_double, sum_short, sum_short]
-  simp only [Ring.avg_sub, Ring.avg_const_mul, Ring.avg_mul]
+        G i / powerKernel Δ 0 (point a.2 i) * (H j / powerKernel Δ 0 (point a.2 j)))) :=
+  double_product_at (Ring.homogeneous Δ) s r a F G H
 
 /-- Forget the inner radius while retaining the splitting stage paired
 with the outer radius. -/

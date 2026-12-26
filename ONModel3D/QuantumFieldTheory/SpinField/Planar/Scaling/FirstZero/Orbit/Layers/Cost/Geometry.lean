@@ -1,5 +1,6 @@
 module
 
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.Layers.General
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.Layers.Thin
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.Result.Basic
 import all ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Lower.Cost.Geometry
@@ -20,17 +21,24 @@ open Replica.Free (Dose mirrorDose mirrorDose_support)
 open scoped Topology
 
 variable {ν : State} {S : LatticeFamily} {z : UnitFn} {μ : FieldLaw 2} {Δ c : ℝ}
-    {U : Tail} {ι : Type*} {L : Filter ι} {a : ι → Stage} {v : ι → Dose}
+    {Γ : Ring.Gauge} {U : Tail} {ι : Type*} {L : Filter ι} {a : ι → Stage} {v : ι → Dose}
+
+theorem spot_image_limit_at (h : SampleAt ν S z μ Γ U) (hc : 0 < c) :
+    Tendsto (fun t : Stage => (Cloud.table ν z t.2 [spot 0 t]
+      [mirrorDose 0 ((wall c).height t.2) (spot 0 t)]).re) (stage U : Filter Stage)
+      (𝓝 (Γ.kernel 0 (image c))) := by
+  have hi : ([(0 : Point 2)] ++ [image c]).Nodup := by simp [origin_ne_image hc]
+  have hp := (Cloud.packet_points [0]).mono (cluster_le U)
+  have hn := hp.mirror (cluster_le U) (wall c)
+  rw [← h.joint_pair (origin_ne_image hc), joint_of_nodup_on h.toSnapshot hi]
+  exact (readout_of_nodup_on h.toSnapshot hi).tendsto_on h.toSnapshot hp hn
+    (stage_le U) hi.disjoint
 
 theorem spot_image_limit (h : Sample ν S z μ Δ U) (hc : 0 < c) :
     Tendsto (fun t : Stage => (Cloud.table ν z t.2 [spot 0 t]
       [mirrorDose 0 ((wall c).height t.2) (spot 0 t)]).re) (stage U : Filter Stage)
-      (𝓝 (powerKernel Δ 0 (image c))) := by
-  have hi : ([(0 : Point 2)] ++ [image c]).Nodup := by simp [origin_ne_image hc]
-  have hp := (Cloud.packet_points [0]).mono (cluster_le U)
-  have hn := hp.mirror (cluster_le U) (wall c)
-  rw [← joint_pair h (origin_ne_image hc), joint_of_nodup h hi]
-  exact (readout_of_nodup h hi).tendsto h hp hn (stage_le U) hi.disjoint
+      (𝓝 (powerKernel Δ 0 (image c))) :=
+  spot_image_limit_at h.general hc
 
 theorem Thin.mirror_gap (ht : Thin U L a v) (hc : 0 < c) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ t in L, ∀ u ∈ [v t, spot 0 (a t)], ∀ w ∈ [v t, spot 0 (a t)],

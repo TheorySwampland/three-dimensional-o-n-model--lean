@@ -7,6 +7,7 @@ public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Lo
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Lower.Cost
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Lower.Thin
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Lower.Diagonal
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Lower.Window
 
 /-! Average over a finite family of radii. For the cross term and
 the two short legs on one side, each ordered pair of distinct radii
@@ -23,15 +24,21 @@ open scoped Topology
 variable {ν : State} {S : LatticeFamily} {z : UnitFn} {μ : FieldLaw 2} {Δ : ℝ}
   {b : ℕ → ℝ} {c L : ℝ}
 
+theorem mix_sum_at (Γ : Ring.Gauge) (B : Finset ℝ) (a : Stage) (F : Site → Site → ℝ) :
+    sum (mixAt Γ B a) (fun i => sum (mixAt Γ B a) (F i)) =
+      mean B (fun s => mean B (fun r => sum (shortAt Γ s a)
+        (fun i => sum (shortAt Γ r a) (F i)))) := by
+  rw [sum_mix_at]
+  refine congrArg (mean B) (funext fun s => ?_)
+  rw [Cloud.sum_comm]
+  rw [sum_mix_at]
+  exact congrArg (mean B) (funext fun r => Cloud.sum_comm _ _ _)
+
 private theorem mix_sum (Δ : ℝ) (B : Finset ℝ) (a : Stage) (F : Site → Site → ℝ) :
     sum (mix Δ B a) (fun i => sum (mix Δ B a) (F i)) =
       mean B (fun s => mean B (fun r => sum (short Δ s a)
-        (fun i => sum (short Δ r a) (F i)))) := by
-  rw [sum_mix]
-  refine congrArg (mean B) (funext fun s => ?_)
-  rw [Cloud.sum_comm]
-  rw [sum_mix]
-  exact congrArg (mean B) (funext fun r => Cloud.sum_comm _ _ _)
+        (fun i => sum (short Δ r a) (F i)))) :=
+  mix_sum_at (Ring.homogeneous Δ) B a F
 
 theorem mix_limit {F : Stage → Dose → Dose → ℝ}
     (hF : ∀ a u v, F a u v = sum u (fun i => sum v (fun j => F a (atom i) (atom j))))

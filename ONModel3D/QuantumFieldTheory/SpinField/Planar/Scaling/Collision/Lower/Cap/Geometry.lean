@@ -1,6 +1,7 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Lower.Edge
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Lower.Gauge
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Lower.Mass
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Descent.Surface.Parallel.Word
 
@@ -24,16 +25,28 @@ def left (c Δ : ℝ) (B : Finset ℝ) (p : List Bool) (a : Stage) : List Dose :
 def right (c Δ : ℝ) (B : Finset ℝ) (n : List Bool) (a : Stage) : List Dose :=
   n.map (Descent.labels (reflect (wall c) (spot 0) a) (mix Δ B a))
 
-theorem direct_eq (ν : State) (z : UnitFn) (c Δ : ℝ) (B : Finset ℝ) (p n : List Bool) (a : Stage) :
-    direct ν z c a (mix Δ B a) p n =
-      table ν z a.2 (List.replicate (p.count true) (spot 0 a) ++ left c Δ B p a)
-        (right c Δ B n a) := by
+def leftAt (c : ℝ) (Γ : Ring.Gauge) (B : Finset ℝ) (p : List Bool) (a : Stage) : List Dose :=
+  List.replicate (p.count false) (reflect (wall c) (mixAt Γ B) a)
+
+def rightAt (c : ℝ) (Γ : Ring.Gauge) (B : Finset ℝ) (n : List Bool) (a : Stage) : List Dose :=
+  n.map (Descent.labels (reflect (wall c) (spot 0) a) (mixAt Γ B a))
+
+theorem direct_eq_at (ν : State) (z : UnitFn) (c : ℝ) (Γ : Ring.Gauge) (B : Finset ℝ) (p n : List Bool) (a : Stage) :
+    direct ν z c a (mixAt Γ B a) p n =
+      table ν z a.2 (List.replicate (p.count true) (spot 0 a) ++ leftAt c Γ B p a)
+        (rightAt c Γ B n a) := by
   have hp : p.Perm (Descent.row (p.count true) (p.count false)) := by
     refine List.perm_iff_count.mpr fun b => ?_
     cases b <;> simp [Descent.row, List.count_replicate]
-  have hm := hp.map (Descent.labels (spot 0 a) (reflect (wall c) (mix Δ B) a))
+  have hm := hp.map (Descent.labels (spot 0 a) (reflect (wall c) (mixAt Γ B) a))
   rw [Descent.map_labels_row] at hm
   exact Cloud.table_perm ν z a.2 hm (List.Perm.refl _)
+
+theorem direct_eq (ν : State) (z : UnitFn) (c Δ : ℝ) (B : Finset ℝ) (p n : List Bool) (a : Stage) :
+    direct ν z c a (mix Δ B a) p n =
+      table ν z a.2 (List.replicate (p.count true) (spot 0 a) ++ left c Δ B p a)
+        (right c Δ B n a) :=
+  direct_eq_at ν z c (Ring.homogeneous Δ) B p n a
 
 private theorem coord (x y : Point 2) : x 0 - y 0 ≤ dist x y :=
   (le_abs_self _).trans ((norm_le_pi_norm (x - y) 0).trans_eq (dist_eq_norm _ _).symm)

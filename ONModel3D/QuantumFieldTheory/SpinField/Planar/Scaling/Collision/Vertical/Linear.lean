@@ -1,6 +1,6 @@
 module
 
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Vertical.Definition
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Vertical.General
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Lower.Window
 
 /-! Evaluate a shared vertical insertion and its separated replacement
@@ -57,15 +57,25 @@ theorem raise_split (x v : Dose) (i j : ℕ) :
     Cloud.sum_sub_fun, Cloud.sum_add_fun]
   ring
 
+theorem raise_mix_at (Γ : Ring.Gauge) (B : Finset ℝ) (a : Stage) (V : Cloud.Vector) :
+    f (Cloud.raise (Lower.mixAt Γ B a) V) =
+      Lower.mean B (fun r => f (Cloud.raise (Lower.shortAt Γ r a) V)) := by
+  simp only [raise_sum, Lower.sum_mix_at]
+
+theorem separate_mix_at (o : Bool) (x : Dose) (Γ : Ring.Gauge) (B : Finset ℝ) (a : Stage) (i j : ℕ) :
+    f (separate o x (Lower.mixAt Γ B a) i j) =
+      Lower.mean B (fun r => f (separate o x (Lower.shortAt Γ r a) i j)) := by
+  rw [separate_sum, Lower.sum_mix_at]
+  exact congrArg (Lower.mean B) (funext fun r => (separate_sum f o x (Lower.shortAt Γ r a) i j).symm)
+
 theorem raise_mix (Δ : ℝ) (B : Finset ℝ) (a : Stage) (V : Cloud.Vector) :
     f (Cloud.raise (Lower.mix Δ B a) V) =
-      Lower.mean B (fun r => f (Cloud.raise (Lower.short Δ r a) V)) := by
-  simp only [raise_sum, Lower.sum_mix]
+      Lower.mean B (fun r => f (Cloud.raise (Lower.short Δ r a) V)) :=
+  raise_mix_at f (Ring.homogeneous Δ) B a V
 
 theorem separate_mix (o : Bool) (x : Dose) (Δ : ℝ) (B : Finset ℝ) (a : Stage) (i j : ℕ) :
     f (separate o x (Lower.mix Δ B a) i j) =
-      Lower.mean B (fun r => f (separate o x (Lower.short Δ r a) i j)) := by
-  rw [separate_sum, Lower.sum_mix]
-  exact congrArg (Lower.mean B) (funext fun r => (separate_sum f o x (Lower.short Δ r a) i j).symm)
+      Lower.mean B (fun r => f (separate o x (Lower.short Δ r a) i j)) :=
+  separate_mix_at f o x (Ring.homogeneous Δ) B a i j
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Vertical

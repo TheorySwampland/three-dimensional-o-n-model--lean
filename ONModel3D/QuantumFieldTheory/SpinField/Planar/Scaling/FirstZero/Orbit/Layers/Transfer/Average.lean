@@ -2,6 +2,7 @@ module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.Select
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Lower.Geometry
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.Layers.General
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Ring.Cube
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Ring.Zone
 
@@ -16,11 +17,11 @@ open Collision Filter
 open Return (Tail)
 open Cloud (Stage mesh_limit)
 open NonGaussian.Harmonic.Spatial (point)
-open Collision.Lower (zone)
+open Collision.Lower (zone zoneAt)
 open Collision.Ring (avg)
 open scoped Topology
 
-variable (U : Tail) {Δ s r M : ℝ}
+variable (U : Tail) {Γ : Ring.Gauge} {Δ s r M : ℝ}
 
 theorem zone_compact {i : Stage → Site} (hr : 0 < r)
     (hi : ∀ᶠ a in (stage U : Filter Stage), i a ∈ (zone Δ r).sites a.2) :
@@ -66,5 +67,29 @@ theorem double_avg_le {F : Stage → Site → Site → ℝ} (hs : 0 < s) (hr : 0
   refine avg_le U (Δ := Δ) (F := fun a i => avg a.2 (zone Δ r).center (zone Δ r).width (F a i))
     hs fun x hx i hi => ?_
   exact avg_le U (Δ := Δ) (F := fun a => F a (i a)) hr fun y hy j hj => he x hx y hy i j hi hj
+
+theorem zone_compact_at {i : Stage → Site} (hr : 0 < r)
+    (hi : ∀ᶠ a in (stage U : Filter Stage), i a ∈ (zoneAt Γ r).sites a.2) :
+    ∃ x ∈ (zoneAt Γ r).region,
+      Tendsto (fun a : Stage => point a.2 (i a)) (stage U : Filter Stage) (𝓝 x) :=
+  zone_compact U (Δ := 0) (i := i) hr hi
+
+theorem avg_le_at {F : Stage → Site → ℝ} (hr : 0 < r)
+    (he : ∀ x ∈ (zoneAt Γ r).region, ∀ i : Stage → Site,
+      Tendsto (fun a => point a.2 (i a)) (stage U : Filter Stage) (𝓝 x) →
+        ∀ᶠ a in (stage U : Filter Stage), |F a (i a)| ≤ M) :
+    ∀ᶠ a in (stage U : Filter Stage),
+      |avg a.2 (zoneAt Γ r).center (zoneAt Γ r).width (F a)| ≤ M :=
+  avg_le U (Δ := 0) (F := F) hr he
+
+theorem double_avg_le_at {F : Stage → Site → Site → ℝ} (hs : 0 < s) (hr : 0 < r)
+    (he : ∀ x ∈ (zoneAt Γ s).region, ∀ y ∈ (zoneAt Γ r).region, ∀ i j : Stage → Site,
+      Tendsto (fun a => point a.2 (i a)) (stage U : Filter Stage) (𝓝 x) →
+      Tendsto (fun a => point a.2 (j a)) (stage U : Filter Stage) (𝓝 y) →
+        ∀ᶠ a in (stage U : Filter Stage), |F a (i a) (j a)| ≤ M) :
+    ∀ᶠ a in (stage U : Filter Stage),
+      |avg a.2 (zoneAt Γ s).center (zoneAt Γ s).width (fun i =>
+        avg a.2 (zoneAt Γ r).center (zoneAt Γ r).width (F a i))| ≤ M :=
+  double_avg_le U (Δ := 0) (F := F) hs hr he
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.Layers

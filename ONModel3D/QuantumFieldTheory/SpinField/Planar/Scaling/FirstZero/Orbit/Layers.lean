@@ -15,66 +15,97 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZe
 
 open Collision Filter
 open Descent (entry rate)
-open Lower (mix mix_nonneg wall image direct direct_cross outerEdge)
+open Lower (mixAt wall image direct direct_cross_at outerEdge)
 open scoped Topology
 
 variable {ν : State} {S : LatticeFamily} {z : UnitFn} {μ : FieldLaw 2}
     {Δ c : ℝ} {q : Cycle} {d i : ℕ}
 
-theorem slope_highest (h : Selected ν S z μ Δ q)
+variable {Γ : Ring.Gauge}
+
+theorem slope_highest_at (h : SelectedAt ν S z μ Γ q)
     (hd : Terminal.Degree (unitReading μ) d) (hk : 2 ≤ d) :
-    q.slope ν z Δ = 2 * (1 - (d : ℝ)⁻¹) := by
-  unfold Cycle.slope
+    q.slopeAt ν z Γ = 2 * (1 - (d : ℝ)⁻¹) := by
+  unfold Cycle.slopeAt
   apply Tendsto.limUnder_eq
   refine Metric.tendsto_nhds.mpr fun ε hε => ?_
-  have ht := Metric.tendsto_nhds.mp (Leg.highest h hd hk) _ (half_pos hε)
+  obtain ⟨K,hK,hc⟩ := covers h
+  have ht := Metric.tendsto_nhds.mp (Leg.highest_at h hK hd hk) _ (half_pos hε)
   simp only [Real.dist_eq] at ht ⊢
-  exact (ref_close h ht).mono fun _ hp => hp.trans_lt (half_lt_self hε)
+  exact (ref_close_at h hc ht).mono fun _ hp => hp.trans_lt (half_lt_self hε)
 
-theorem zero (h : Selected ν S z μ Δ q)
-    (hp : 0 < c) : Lowers q ν z Δ c 0 0 := by
-  have h0 := (mix_edges h hp).direct false false
+theorem zero_at (h : SelectedAt ν S z μ Γ q)
+    (hp : 0 < c) : LowersAt q ν z Γ c 0 0 := by
+  have h0 := (mix_edges_at h hp).direct false false
   refine h0.congr fun p => ?_
   simp only [mul_zero,zero_mul,sub_zero,ne_eq,OfNat.ofNat_ne_zero,not_false_eq_true,
     zero_pow,add_zero]
   rfl
 
-theorem first (h : Selected ν S z μ Δ q)
-    (hp : 0 < c) : Lowers q ν z Δ c 1 1 := by
-  have he := mix_edges h hp
-  have ht := (he.first.sub ((mix_unit h).const_mul (2*(1:ℝ)))).add
+theorem first_at (h : SelectedAt ν S z μ Γ q)
+    (hp : 0 < c) : LowersAt q ν z Γ c 1 1 := by
+  have he := mix_edges_at h hp
+  have ht := (he.first.sub ((mix_unit_at h).const_mul (2*(1:ℝ)))).add
     (tendsto_const_nhds (x := (1:ℝ)^2 * 1))
   norm_num at ht
-  refine ht.congr fun p => ?_
-  have hv : entry (direct ν z c p.2 (mix Δ p.1 p.2)) 0 0 0 0 = 1 :=
+  refine ht.congr' ?_
+  filter_upwards [(mix_thin_at q h.control).pos] with p hp'
+  have hv : entry (direct ν z c p.2 (mixAt Γ p.1 p.2)) 0 0 0 0 = 1 :=
     congrArg Complex.re ((Descent.surface h.free z p.2.2 0 ((wall c).height p.2.2)
-      (Cloud.cube_prob (n := p.2.2) (x := 0) (r := p.2.1)).1 (mix_nonneg Δ p.1 p.2)).direct.vacuum)
+      (Cloud.cube_prob (n := p.2.2) (x := 0) (r := p.2.1)).1 hp').direct.vacuum)
   simp only [Nat.sub_self, hv,one_pow,mul_one]
   rfl
+
+theorem second_at (h : SelectedAt ν S z μ Γ q)
+    (hp : 0 < c) :
+    LowersAt q ν z Γ c 2 (q.slopeAt ν z Γ) := by
+  have hh := (mix_edges_at h hp).direct true true
+  have ht := ((cross_mix_at h hp).sub
+    ((single_mix_at h hp).const_mul (2*q.slopeAt ν z Γ))).add
+    (hh.const_mul (q.slopeAt ν z Γ ^ 2))
+  rw [show Γ.kernel 0 (image c) * q.slopeAt ν z Γ * q.slopeAt ν z Γ -
+    2*q.slopeAt ν z Γ * (Γ.kernel 0 (image c) * q.slopeAt ν z Γ) + q.slopeAt ν z Γ ^ 2 *
+      outerEdge (Γ.kernel 0 (image c)) true true = 0 from by simp [outerEdge]; ring] at ht
+  refine ht.congr fun p => ?_
+  simp only [direct_cross_at]
+  rfl
+
+theorem highest_at (h : SelectedAt ν S z μ Γ q)
+    (hp : 0 < c)
+    (hd : Terminal.Degree (unitReading μ) d) (hk : 2 ≤ d) (hi : i ≤ d) : LowersAt q ν z Γ c i (rate d i) := by
+  cases i with
+  | zero => rw [Descent.rate_zero]; exact zero_at h hp
+  | succ j =>
+    have h2 := contact_mix_at h
+    rw [slope_highest_at h hd hk] at h2
+    exact (mix_edges_at h hp).square hd.pos
+      (fun p n hj => mix_cap_at h hp p n (hd.zero _ hj)) h2 hi
+
+theorem lowers_power (q : Cycle) (ν : State) (z : UnitFn) (Δ c : ℝ) (i : ℕ) (m : ℝ) :
+    LowersAt q ν z (Ring.homogeneous Δ) c i m = Lowers q ν z Δ c i m := by
+  simp only [LowersAt, Lowers, mix_power]
+
+theorem slope_highest (h : Selected ν S z μ Δ q)
+    (hd : Terminal.Degree (unitReading μ) d) (hk : 2 ≤ d) :
+    q.slope ν z Δ = 2 * (1 - (d : ℝ)⁻¹) := by
+  simpa only [slope_power] using slope_highest_at h.general hd hk
+
+theorem zero (h : Selected ν S z μ Δ q)
+    (hp : 0 < c) : Lowers q ν z Δ c 0 0 := by
+  simpa only [lowers_power] using zero_at h.general hp
+
+theorem first (h : Selected ν S z μ Δ q)
+    (hp : 0 < c) : Lowers q ν z Δ c 1 1 := by
+  simpa only [lowers_power] using first_at h.general hp
 
 theorem second (h : Selected ν S z μ Δ q)
     (hp : 0 < c) :
     Lowers q ν z Δ c 2 (q.slope ν z Δ) := by
-  have hh := (mix_edges h hp).direct true true
-  have ht := ((cross_mix h hp).sub
-    ((single_mix h hp).const_mul (2*q.slope ν z Δ))).add
-    (hh.const_mul (q.slope ν z Δ ^ 2))
-  rw [show powerKernel Δ 0 (image c) * q.slope ν z Δ * q.slope ν z Δ -
-    2*q.slope ν z Δ * (powerKernel Δ 0 (image c) * q.slope ν z Δ) + q.slope ν z Δ ^ 2 *
-      outerEdge (powerKernel Δ 0 (image c)) true true = 0 from by simp [outerEdge]; ring] at ht
-  refine ht.congr fun p => ?_
-  simp only [direct_cross h.toRegular]
-  rfl
+  simpa only [lowers_power, slope_power] using second_at h.general hp
 
 theorem highest (h : Selected ν S z μ Δ q)
     (hp : 0 < c)
     (hd : Terminal.Degree (unitReading μ) d) (hk : 2 ≤ d) (hi : i ≤ d) : Lowers q ν z Δ c i (rate d i) := by
-  cases i with
-  | zero => rw [Descent.rate_zero]; exact zero h hp
-  | succ j =>
-    have h2 := contact_mix h
-    rw [slope_highest h hd hk] at h2
-    exact (mix_edges h hp).square hd.pos
-      (fun p n hj => mix_cap h hp p n (hd.zero _ hj)) h2 hi
+  simpa only [lowers_power] using highest_at h.general hp hd hk hi
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.Layers

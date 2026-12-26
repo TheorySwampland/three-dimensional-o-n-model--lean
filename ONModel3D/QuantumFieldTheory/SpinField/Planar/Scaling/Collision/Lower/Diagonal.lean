@@ -32,31 +32,52 @@ theorem Edges.entry_bound (he : Edges L F G g) (i j k l : ℕ) :
 theorem direct_contact (ν : State) (z : UnitFn) (c : ℝ) (a : Stage) (v : Dose) :
     entry (direct ν z c a v) 2 0 0 2 = contact ν z a v v := rfl
 
-theorem direct_cross (_h : Regular ν z Δ) (c : ℝ) (a : Stage) (v : Dose) :
+theorem direct_cross_at (ν : State) (z : UnitFn) (c : ℝ) (a : Stage) (v : Dose) :
     entry (direct ν z c a v) 2 1 2 1 = cross ν z c a v v := by
   let m := mirrorDose 0 ((wall c).height a.2)
   exact congrArg Complex.re (Cloud.table_perm ν z a.2
     (List.perm_append_comm (l₁ := [spot 0 a, spot 0 a]) (l₂ := [m v]))
     (List.Perm.refl [m (spot 0 a), m (spot 0 a), v]))
 
-theorem direct_single (_h : Regular ν z Δ) (c : ℝ) (a : Stage) (v : Dose) :
+theorem direct_single_at (ν : State) (z : UnitFn) (c : ℝ) (a : Stage) (v : Dose) :
     entry (direct ν z c a v) 2 0 1 1 = single ν z c a v := rfl
 
 variable {a : ι → Stage} {v : ι → Dose} {c : ℝ}
 
-theorem Edges.contact_bound (_h : Regular ν z Δ)
-    (he : Edges L (fun t => Lower.direct ν z c (a t) (v t)) G g) :
+theorem Edges.contact_bound_at (he : Edges L (fun t => Lower.direct ν z c (a t) (v t)) G g) :
     ∃ M : ℝ, ∀ᶠ t in L, |contact ν z (a t) (v t) (v t)| ≤ M := by
   simpa only [direct_contact] using he.entry_bound 2 0 0 2
+
+theorem Edges.cross_bound_at (he : Edges L (fun t => Lower.direct ν z c (a t) (v t)) G g) :
+    ∃ M : ℝ, ∀ᶠ t in L, |cross ν z c (a t) (v t) (v t)| ≤ M := by
+  simpa only [direct_cross_at] using he.entry_bound 2 1 2 1
+
+theorem Edges.single_bound_at (he : Edges L (fun t => Lower.direct ν z c (a t) (v t)) G g) :
+    ∃ M : ℝ, ∀ᶠ t in L, |single ν z c (a t) (v t)| ≤ M := by
+  simpa only [direct_single_at] using he.entry_bound 2 0 1 1
+
+theorem direct_cross (_h : Regular ν z Δ) (c : ℝ) (a : Stage) (v : Dose) :
+    entry (direct ν z c a v) 2 1 2 1 = cross ν z c a v v :=
+  direct_cross_at ν z c a v
+
+theorem direct_single (_h : Regular ν z Δ) (c : ℝ) (a : Stage) (v : Dose) :
+    entry (direct ν z c a v) 2 0 1 1 = single ν z c a v :=
+  direct_single_at ν z c a v
+
+theorem Edges.contact_bound (_h : Regular ν z Δ)
+    (he : Edges L (fun t => Lower.direct ν z c (a t) (v t)) G g) :
+    ∃ M : ℝ, ∀ᶠ t in L, |contact ν z (a t) (v t) (v t)| ≤ M :=
+  he.contact_bound_at
 
 theorem Edges.cross_bound (h : Regular ν z Δ)
     (he : Edges L (fun t => Lower.direct ν z c (a t) (v t)) G g) :
     ∃ M : ℝ, ∀ᶠ t in L, |cross ν z c (a t) (v t) (v t)| ≤ M := by
-  simpa only [direct_cross h] using he.entry_bound 2 1 2 1
+  have _ := h
+  exact he.cross_bound_at
 
 theorem Edges.single_bound (_h : Regular ν z Δ)
     (he : Edges L (fun t => Lower.direct ν z c (a t) (v t)) G g) :
-    ∃ M : ℝ, ∀ᶠ t in L, |single ν z c (a t) (v t)| ≤ M := by
-  simpa only [direct_single _h] using he.entry_bound 2 0 1 1
+    ∃ M : ℝ, ∀ᶠ t in L, |single ν z c (a t) (v t)| ≤ M :=
+  he.single_bound_at
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Lower

@@ -55,7 +55,7 @@ private theorem real_four (hm : RegularLaw μ) (f g u v : Label) :
     hz 6 (by decide),hz 7 (by decide),Complex.zero_re,add_zero]
   rfl
 
-theorem Sample.cumulant_defect (h : Sample ν S z μ Δ U) (hf : Window f) (hg : Window g)
+theorem Snapshot.cumulant_defect (h : Snapshot ν S z μ U) (hf : Window f) (hg : Window g)
     (hu : Window u) (hv : Window v) :
     -8 * fourthCumulant μ (EuclideanSpace.single (0 : Fin 2) 1) ![f,g,u,v] =
       defect μ f g u v + defect μ f u g v + defect μ f v g u := by
@@ -78,7 +78,7 @@ theorem Sample.cumulant_defect (h : Sample ν S z μ Δ U) (hf : Window f) (hg :
   rw [neg_mul, mul_sub, he]
   ring
 
-theorem Sample.defect_double_strict (h : Sample ν S z μ Δ U)
+theorem Snapshot.defect_double_strict (h : Snapshot ν S z μ U)
     (hk : ∀ e : SpinSpace 2, ‖e‖ = 1 → ∀ f : Fin 4 → RealTest, IsQuartet f →
       fourthCumulant μ e f < 0)
     (hf : Window f) (hf' : f ≠ 0) (hg : Window g) (hg' : g ≠ 0) : 0 < defect μ f f g g := by
@@ -94,7 +94,21 @@ theorem Sample.defect_double_strict (h : Sample ν S z μ Δ U)
   have hc := h.cumulant_defect hf hf hf hg
   rw [defect_swap μ f g f f] at hc
   have hd : 0 < defect μ f f f g := by linarith only [hc,hk _ he _ hq]
+  rw [defect_swap μ f f f g] at hd
+  rw [defect_swap μ f f g g]
   exact pos_of_mul_pos_right ((sq_pos_of_pos hd).trans_le
-    (h.defect_fixed_sq_le hf hf.1 hg.1)) (h.regular.defect_nonneg hf hf hf hf)
+    (h.defect_sq_le hf.1 hg.1 hf hf)) (h.regular.defect_nonneg hf hf hf hf)
+
+theorem Sample.cumulant_defect (h : Sample ν S z μ Δ U) (hf : Window f) (hg : Window g)
+    (hu : Window u) (hv : Window v) :
+    -8 * fourthCumulant μ (EuclideanSpace.single (0 : Fin 2) 1) ![f,g,u,v] =
+      defect μ f g u v + defect μ f u g v + defect μ f v g u :=
+  h.snapshot.cumulant_defect hf hg hu hv
+
+theorem Sample.defect_double_strict (h : Sample ν S z μ Δ U)
+    (hk : ∀ e : SpinSpace 2, ‖e‖ = 1 → ∀ f : Fin 4 → RealTest, IsQuartet f →
+      fourthCumulant μ e f < 0)
+    (hf : Window f) (hf' : f ≠ 0) (hg : Window g) (hg' : g ≠ 0) : 0 < defect μ f f g g :=
+  h.snapshot.defect_double_strict hk hf hf' hg hg'
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit

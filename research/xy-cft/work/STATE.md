@@ -321,3 +321,9 @@
 * 设 $g(r)$ 为真实径向二点读数，估计用 $f(r)=r^{-2}\sup_{0\le t\le r}t^2 g(t)$。超一次纪录给出原点处 $t^2g(t)\to0$。单调性和四分之一尺度界控制固定收缩的代价，包络接触点给出任意小的可用壳层。原格估计沿同一尾部成立。
 * [Odd.project_at](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Odd/Project.lean) 的逐层误差使用 $f$，实际抵消保留 $g$。固定倍率的比较只在双向返回上使用。沿外向返回，$g(R)/f(R/2)$ 有严格正的统一下界。
 * [Leg.remote_compare_at](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Leg/Remote.lean) 在三角式两侧先约去这一比值的同次幂。[Leg.highest_at](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Leg/Highest.lean) 沿内探针满足有限比较常数的正半空间滤子给出最高荷系数。齐次核保留原接口。以上新旧定理均通过原生构建和三公理核验。
+
+## 非齐次返回的短窗降阶
+
+* [Gap.strict_at](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Gap/Strict.lean) 在单位距离附近选取四阶有严格亏损的点。对同一小返回先以一荷与二荷读数共同控制其邻域，再固定相对宽度、价格常数、壳容量和小剂量。远腿的估计保留 $f(1)$。在短窗中保留固定正比例的亏损，从而斜率严格小于二。
+* [Layers.highest_at](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Layers.lean) 对假定存在的最高荷 $d\ge2$ 得到平均降阶系数 $i(d+1-i)/d$。一般情形先得到零、一、二荷的三个系数。内外窗取有序极限，有限半径族中的对角项由反射表控制。仅在网格足够细、站点处于短窗区域后使用权重非负性，不对 $g(0)$ 作约定。
+* [Lift.move_at](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Orbit/Lift.lean) 将同一组平均降阶式传给任一端的有界外部泛函。相关新旧证明均经原生检查与三公理核验。尚待有限次数、双端转移及小剂量消去最高荷。

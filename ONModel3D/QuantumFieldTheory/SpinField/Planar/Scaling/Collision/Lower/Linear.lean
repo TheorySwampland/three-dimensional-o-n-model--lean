@@ -39,9 +39,14 @@ theorem contact_sum (u v : Dose) :
 
 variable {ν z} {Δ : ℝ} {u v : Dose}
 
+theorem cross_comm_at (hν : IsFreeBoundaryState NonGaussian.betaChi ν) (z : UnitFn)
+    (c : ℝ) (a : Stage) (u v : Dose) :
+    cross ν z c a u v = cross ν z c a v u :=
+  one_comm hν z a.2 0 ((wall c).height a.2) [spot 0 a, spot 0 a] [u] [spot 0 a, spot 0 a] [v]
+
 theorem cross_comm (h : Regular ν z Δ) (c : ℝ) (a : Stage) (_hu : 0 ≤ u) (_hv : 0 ≤ v) :
     cross ν z c a u v = cross ν z c a v u :=
-  one_comm h.free z a.2 0 ((wall c).height a.2) [spot 0 a, spot 0 a] [u] [spot 0 a, spot 0 a] [v]
+  cross_comm_at h.free z c a u v
 
 theorem contact_comm (_h : Regular ν z Δ) (a : Stage) (_hu : 0 ≤ u) (_hv : 0 ≤ v) :
     contact ν z a u v = contact ν z a v u :=

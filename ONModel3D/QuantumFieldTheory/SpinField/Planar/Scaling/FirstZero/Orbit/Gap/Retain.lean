@@ -1,5 +1,6 @@
 module
 
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Gap.General
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.Gap.Moving
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Gap.Retain
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Ring.Zone
@@ -14,17 +15,14 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZe
 
 open Collision Filter NonGaussian QFTInfra.Foundation
 open Return (Tail)
-open Collision.Gap (Setting edge gain deficit penalty retain)
+open Collision.Gap (Setting patchAt edge gain deficit penalty retain)
 open Cloud (Stage spot atom mesh_limit)
 open Collision.Ring (factor)
 open Harmonic.Spatial (point)
 open scoped Topology
 
 variable {ν : State} {S : LatticeFamily} {z : UnitFn} {μ : FieldLaw 2} {Δ : ℝ} {U : Tail}
-  {v y : Point 2} {u α M t : ℝ}
-
-private theorem kernel_nonneg (Δ : ℝ) (x y : Point 2) : 0 ≤ powerKernel Δ x y :=
-  Real.rpow_nonneg ((norm_nonneg _).trans (norm_le_radius _)) _
+  {Γ : Ring.Gauge} {v y : Point 2} {u α C M t : ℝ}
 
 private theorem select_zone (U : Tail) (D : Ring.Zone) (hD : 0 < D.width) (F : Stage → Site → ℝ) :
     ∃ (i : Stage → Site) (w : Point 2), w ∈ D.region ∧
@@ -45,18 +43,39 @@ private theorem select_zone (U : Tail) (D : Ring.Zone) (hD : 0 < D.width) (F : S
   refine le_trans (Ring.avg_const a.2 D.center D.width _).symm.le ?_
   exact Ring.avg_mono (hmin a)
 
-private theorem select_patch (U : Tail) (hS : Setting y v u α)
-    (Δ : ℝ) (F : Stage → Site → ℝ) :
-    ∃ (i : Stage → Site) (w : Point 2), w ∈ (Collision.Gap.patch Δ v u α).region ∧
+theorem retained_at (hs : Setting y v u α) (h : SampleAt ν S z μ Γ U)
+    (hC : 256 ≤ C) (hr : Γ.Comparable (α*u) C) (hc : Ring.CapacityAt ν z Γ C M)
+    (ht : 0 < t) (hsmall : M * t ≤ 1/8) :
+    ∃ (i : Stage → Site) (w : Point 2), w ∈ (patchAt Γ v u α).region ∧
       Tendsto (fun a : Stage => point a.2 (i a)) (stage U : Filter Stage) (𝓝 w) ∧
-      ∀ᶠ a : Stage in (stage U : Filter Stage),
-        F a (i a) ≤ powerKernel Δ v (point a.2 (i a)) * (Collision.Gap.patch Δ v u α).sum a.2 (F a) := by
-  have hd : 0 < (Collision.Gap.patch Δ v u α).width := div_pos hS.mul_pos (by norm_num)
-  obtain ⟨i, w, hw, ht, hm⟩ := select_zone U (Collision.Gap.patch Δ v u α) hd F
-  refine ⟨i, w, hw, ht, ?_⟩
-  filter_upwards [hm] with a ha
-  refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left ha.2 (kernel_nonneg Δ v _))
-  rw [← mul_assoc, mul_comm (powerKernel _ _ _), hS.shape_mul ha.1, one_mul]
+      ∀ᶠ a in (stage U : Filter Stage),
+        let X := spot 0 a
+        let V := spot v a
+        let Y := spot y a
+        let W := atom (i a)
+        let K := Γ.kernel v (point a.2 (i a))
+        let D := deficit ν z a.2 X X V Y
+        t * deficit ν z a.2 X X V W * edge ν z a.2 Y W ≤
+          K * (D + penalty M * Γ.rate 1 * t^2 * Γ.rate (α*u)) + D * edge ν z a.2 V W +
+            2 * t^2 * edge ν z a.2 X W ^ 2 * edge ν z a.2 Y W := by
+  have hd : 0 < (patchAt Γ v u α).width := div_pos hs.mul_pos (by norm_num)
+  obtain ⟨i,w,hw,hi,hsel⟩ := select_zone U (patchAt Γ v u α) hd fun a j =>
+    gain ν z a.2 (spot 0 a) (spot v a) (spot y a) (atom j)
+  refine ⟨i,w,hw,hi,?_⟩
+  filter_upwards [hsel,hs.upper_at h.control hC hr hc ht hsmall (cluster_le U) h.stage]
+    with a hm hu
+  dsimp only
+  have hk := (hs.kernel_pos_at hm.1).le
+  have hg := mul_le_mul_of_nonneg_left hm.2 hk
+  rw [← mul_assoc, mul_comm (Γ.kernel _ _), hs.shape_mul_at hm.1, one_mul] at hg
+  have hn (x) := (Cloud.cube_prob a.2 x a.1).1
+  refine (retain h.free z a.2 (hn 0) (hn v) (hn y) (Cloud.atom_nonneg _) ht).trans ?_
+  refine add_le_add (add_le_add ?_ le_rfl) le_rfl
+  refine (mul_le_mul_of_nonneg_left hg ht.le).trans ?_
+  rw [mul_left_comm t]
+  refine mul_le_mul_of_nonneg_left (hu.trans_eq ?_) hk
+  unfold penalty
+  ring
 
 theorem retained (hs : Setting y v u α) (h : Sample ν S z μ Δ U)
     (hc : Ring.Capacity ν z Δ 256 M)
@@ -73,19 +92,11 @@ theorem retained (hs : Setting y v u α) (h : Sample ν S z μ Δ U)
         t * deficit ν z a.2 X X V W * edge ν z a.2 Y W ≤
           K * (D + penalty M * t^2 * factor Δ (α*u)) + D * edge ν z a.2 V W +
             2 * t^2 * edge ν z a.2 X W ^ 2 * edge ν z a.2 Y W := by
-  obtain ⟨i,w,hw,hi,hsel⟩ := select_patch U hs Δ fun a j =>
-    gain ν z a.2 (spot 0 a) (spot v a) (spot y a) (atom j)
-  refine ⟨i,w,hw,hi,?_⟩
-  filter_upwards [hsel,(hs.upper h.toRegular h.grid hc ht hsmall).filter_mono (cluster_le U)]
-    with a hm hu
-  dsimp only
-  have hn (x) := (Cloud.cube_prob a.2 x a.1).1
-  refine (retain h.free z a.2 (hn 0) (hn v) (hn y) (Cloud.atom_nonneg _) ht).trans ?_
-  refine add_le_add (add_le_add ?_ le_rfl) le_rfl
-  refine (mul_le_mul_of_nonneg_left hm ht.le).trans ?_
-  rw [mul_left_comm t]
-  refine mul_le_mul_of_nonneg_left (hu.trans_eq ?_) (kernel_nonneg Δ v _)
-  unfold penalty
-  ring
+  have hr : (Ring.homogeneous Δ).Comparable (α*u) 256 :=
+    Ring.Gauge.Comparable.mono (h.toRegular.comparable hs.mul_pos) (by norm_num)
+  have h₁ : (Ring.homogeneous Δ).rate 1 = 1 := Real.one_rpow _
+  have he := retained_at hs h.general le_rfl hr hc.general ht hsmall
+  rw [h₁, mul_one] at he
+  exact he
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.Gap

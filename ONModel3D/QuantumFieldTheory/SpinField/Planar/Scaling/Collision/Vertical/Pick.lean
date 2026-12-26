@@ -1,6 +1,7 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Vertical.Definition
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Vertical.General
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Lower.Unit
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Pole.Highest.Pair
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Point.Select
@@ -53,8 +54,12 @@ theorem sample_point (Δ : ℝ) :
 theorem price_pos (Δ : ℝ) : ∀ᶠ p in sample Δ, 0 < price Δ p.1.2 p.2 :=
   (sample_region Δ).mono fun _ hp => Lower.zone_pos hp.1 hp.2
 
-theorem weighted_mass (Δ : ℝ) (p : Pick) : Lower.mass (weighted Δ p) = (price Δ p.1.2 p.2)⁻¹ := by
-  rw [Lower.mass, weighted, Cloud.sum_smul, Cloud.sum_atom, mul_one]
+theorem weighted_mass_at (Γ : Ring.Gauge) (p : Pick) :
+    Lower.mass (weightedAt Γ p) = (priceAt Γ p.1.2 p.2)⁻¹ := by
+  rw [Lower.mass, weightedAt, Cloud.sum_smul, Cloud.sum_atom, mul_one]
+
+theorem weighted_mass (Δ : ℝ) (p : Pick) : Lower.mass (weighted Δ p) = (price Δ p.1.2 p.2)⁻¹ :=
+  weighted_mass_at (Ring.homogeneous Δ) p
 
 theorem weighted_thin {Δ : ℝ} (hd : 1/2 < Δ) (_hu : Δ ≤ 3/4) :
     Lower.Thin (sample Δ) (fun p => p.1.2) (weighted Δ) where
@@ -73,9 +78,13 @@ theorem weighted_thin {Δ : ℝ} (hd : 1/2 < Δ) (_hu : Δ ≤ 3/4) :
     rw [dist_zero_right] at hp
     exact he.symm ▸ hp.le
 
+theorem weighted_edge_at (ν : State) (z : UnitFn) (Γ : Ring.Gauge) (p : Pick) :
+    edge ν z p.1.2 (weightedAt Γ p) = edge ν z p.1.2 (atom p.2) / priceAt Γ p.1.2 p.2 := by
+  rw [Lower.edge_sum, weightedAt, Cloud.sum_smul, Cloud.sum_atom, inv_mul_eq_div]
+
 theorem weighted_edge (ν : State) (z : UnitFn) (Δ : ℝ) (p : Pick) :
-    edge ν z p.1.2 (weighted Δ p) = edge ν z p.1.2 (atom p.2) / price Δ p.1.2 p.2 := by
-  rw [Lower.edge_sum, weighted, Cloud.sum_smul, Cloud.sum_atom, inv_mul_eq_div]
+    edge ν z p.1.2 (weighted Δ p) = edge ν z p.1.2 (atom p.2) / price Δ p.1.2 p.2 :=
+  weighted_edge_at ν z (Ring.homogeneous Δ) p
 
 theorem weighted_unit {ν : State} {S : LatticeFamily} {z : UnitFn} {μ : FieldLaw 2} {Δ : ℝ}
     (h : Input ν S z μ Δ) (hg : GridLimit ν z (powerKernel Δ)) (hu : UnitCovariance μ Δ) :

@@ -1,5 +1,6 @@
 module
 
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Lower.Gauge
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Lower.Edge
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Lower.Mean
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Lower.Linear.Word
@@ -60,10 +61,14 @@ theorem short_unit (h : Input ν S z μ Δ) (hg : GridLimit ν z (powerKernel Δ
   Tendsto.curry (f := fun r a => edge ν z a (short Δ r a))
     (radial_pos.mono fun _ hr => short_cluster h hg hu hr)
 
+theorem edge_mix_at (ν : State) (z : UnitFn) (Γ : Ring.Gauge) (B : Finset ℝ) (a : Stage) :
+    edge ν z a (mixAt Γ B a) = mean B (fun r => edge ν z a (shortAt Γ r a)) := by
+  rw [edge_sum,sum_mix_at]
+  exact congrArg (mean B) (funext fun r => (edge_sum ν z a (shortAt Γ r a)).symm)
+
 theorem edge_mix (ν : State) (z : UnitFn) (Δ : ℝ) (B : Finset ℝ) (a : Stage) :
-    edge ν z a (mix Δ B a) = mean B (fun r => edge ν z a (short Δ r a)) := by
-  rw [edge_sum,sum_mix]
-  exact congrArg (mean B) (funext fun r => (edge_sum ν z a (short Δ r a)).symm)
+    edge ν z a (mix Δ B a) = mean B (fun r => edge ν z a (short Δ r a)) :=
+  edge_mix_at ν z (Ring.homogeneous Δ) B a
 
 theorem mix_unit (h : Input ν S z μ Δ) (hg : GridLimit ν z (powerKernel Δ))
     (hu : UnitCovariance μ Δ) :
