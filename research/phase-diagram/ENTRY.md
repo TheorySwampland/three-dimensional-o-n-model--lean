@@ -86,6 +86,14 @@
 
 每个 $N\ge2$ 在正逆温度紧区间与 $0<h\le1$ 上给未归一化平面和的首质量原子一致下界。仅在有序集内的紧区间加上撤场平方根渐近。两句用同一个衰减率、同一个选态族，零场系数复用刚度定律。无需排除重入或假设原子孤立。
 
+## 横向质量与增压端点
+
+排在横向平面谱之后，前序工作不变。按 [`f3f726e6`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/f3f726e607faf0739fc4a1b02b0852fa699cac6a/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/Edge/Challenge.lean) 与[输入](input/README.md#mass-and-charge)分项验收。主要落点 `ONModel3D/StatisticalMechanics/Susceptibility/Edge/`。复用既有轴向二点、正场选态和周期柱压强。
+
+1. `transverse_mass_response`，$N\ge2$。任意正场下比较 $\log\tanh(\tau/4)$，取常数一。穿过零场的局部 Lipschitz 结论限磁化率有限点。
+2. `pressure_at_mass_edge`，$N\ge2$。实场垂直于化学势平面，XY 只能取零实场。质量按同一系统的二点函数测量。区分正紧温区的一致下界与固定正质量点的邻域估计。
+3. `xy_charge_energy`，仅 $N=2$，零实场。对所有正逆温、全部实密度及化学势给严格凸性和连续可微性。两个定量模量在紧区间上一致。
+
 ## 证明复用
 
 先对照[覆盖范围](work/COVERAGE.md)、[已有论证](input/README.md#research-arguments)和本次目标的完整量词。已有候选证明时，优先把它写成 Lean，按需核对当前步骤的前提。可直接调整局部证明。只有新路线明显能立即闭合且优势很大时，才改走新路线。若确实缺少实质数学论证，写清所缺的命题和引用位置，交给研究端，同时继续能独立推进的部分。
