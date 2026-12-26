@@ -88,9 +88,9 @@ theorem first_high (hN : 2 ≤ N.val) (hij : i ≠ j) {R r L : ℕ} (hr : 0 < r)
 
 /-- The frozen matrix before the first report. With a label it is small with the width of the
 label, and without a label it is bounded. -/
-theorem first_norm (h : Setting β ν i j) (hs : CumulantStart i j ν) (hl : CumulantLow i j ν)
+theorem first_norm_with_loss (h : Setting β ν i j) (hs : CumulantStart i j ν) (hl : CumulantLow i j ν)
     (ht : TerminalStart i j ν) : ∃ c > (0:ℝ), ∀ a : ℝ, 0 < a → a ≤ 1 → ∃ A₀ : ℝ, ∀ A ≥ A₀,
-      ∃ κ₀ > 0, ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ → ∃ β' > (0:ℝ), ∃ η₁ > 0, ∀ η : ℝ, 0 < η → η ≤ η₁ →
+      ∃ κ₀ > 0, ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ → ∃ β' > (0:ℝ), ∃ η₁ > 0, ∀ b > (0:ℝ), ∀ η : ℝ, 0 < η → η ≤ η₁ →
         ∀ C₀ : ℝ, ∃ n₀ : ℕ, ∀ n ≥ n₀, Late i j ν η C₀ fun R => ∀ s : ℝ, 0 < s → s ≤ 1 →
           let S := slab s ((n:ℝ)^(-a)) R
           let L := firstOrder κ n
@@ -100,7 +100,7 @@ theorem first_norm (h : Setting β ν i j) (hs : CumulantStart i j ν) (hl : Cum
             (∑ r ∈ Icc L J, ∫ σ, (1 - ζ r σ) ∂ν.toMeasure) ≤ Real.exp (-((n:ℝ)^κ)^β') ∧
             ∀ g g₀ : SpinConfiguration N → ℝ, Measurable g → Measurable g₀ →
               (∀ σ, 0 ≤ g σ ∧ g σ ≤ g₀ σ ∧ g₀ σ ≤ 1) →
-              1 - ∫ σ, g σ ∂ν.toMeasure ≤ Real.exp (-((n:ℝ)^κ)^β') →
+              1 - ∫ σ, g σ ∂ν.toMeasure ≤ Real.exp (-((n:ℝ)^κ)^b) →
               (∀ r, L ≤ r → r ≤ J → ∀ σ, g₀ σ ≤ 2 * ζ r σ) →
               ∀ (K m : ℕ) (site : Fin K → ↥S) (v : ℝ), 0 < v → ((n:ℝ)^(-a))^c / v ≤ 1/2 →
                 (∀ r, L ≤ r → r ≤ J → (r:ℝ) ^ (-0.03 : ℝ) ≤ v) →
@@ -124,9 +124,9 @@ theorem first_norm (h : Setting β ν i j) (hs : CumulantStart i j ν) (hl : Cum
   have hκ₂' := hκ'.trans ((min_le_right _ _).trans (min_le_left _ _))
   have hκ₃' := hκ'.trans ((min_le_right _ _).trans (min_le_right _ _))
   obtain ⟨β',hβ,η₃,hη₃,h₃⟩ := h₃ κ hκ hκ₃'
-  refine ⟨β',hβ,min η₁ (min η₂ η₃),lt_min hη₁ (lt_min hη₂ hη₃),fun η hη hη' C₀ => ?_⟩
-  obtain ⟨n₁,h₁⟩ := h₁ κ hκ hκ₁' β' hβ η hη (hη'.trans (min_le_left _ _)) C₀
-  obtain ⟨n₂,h₂⟩ := h₂ κ hκ hκ₂' β' hβ η hη
+  refine ⟨β',hβ,min η₁ (min η₂ η₃),lt_min hη₁ (lt_min hη₂ hη₃),fun b hb η hη hη' C₀ => ?_⟩
+  obtain ⟨n₁,h₁⟩ := h₁ κ hκ hκ₁' b hb η hη (hη'.trans (min_le_left _ _)) C₀
+  obtain ⟨n₂,h₂⟩ := h₂ κ hκ hκ₂' b hb η hη
     (hη'.trans ((min_le_right _ _).trans (min_le_left _ _))) C₀
   obtain ⟨n₃,h₃⟩ := h₃ η hη (hη'.trans ((min_le_right _ _).trans (min_le_right _ _))) C₀
   obtain ⟨n₄,hn₄⟩ := (((tendsto_rpow_atTop hκ).comp tendsto_natCast_atTop_atTop).eventually_ge_atTop
@@ -158,8 +158,8 @@ theorem first_norm (h : Setting β ν i j) (hs : CumulantStart i j ν) (hl : Cum
   have hg' (σ) : 0 ≤ g σ ∧ g σ ≤ 1 := ⟨(hgg σ).1,(hgg σ).2.1.trans (hgg σ).2.2⟩
   have hg₀' (σ) : 0 ≤ g₀ σ ∧ g₀ σ ≤ 1 := ⟨(hgg σ).1.trans (hgg σ).2.1,(hgg σ).2.2⟩
   have hz : 1/2 ≤ ∫ σ, g σ ∂ν.toMeasure := by
-    have k₁ : (1:ℝ) ≤ ((n:ℝ)^κ)^β' := Real.one_le_rpow hnκ1 hβ.le
-    have k₂ : Real.exp (-((n:ℝ)^κ)^β') ≤ Real.exp (-1) := Real.exp_le_exp.mpr (by linarith)
+    have k₁ : (1:ℝ) ≤ ((n:ℝ)^κ)^b := Real.one_le_rpow hnκ1 hb.le
+    have k₂ : Real.exp (-((n:ℝ)^κ)^b) ≤ Real.exp (-1) := Real.exp_le_exp.mpr (by linarith)
     have k₃ := Real.exp_neg_one_lt_d9
     norm_num at k₃ ⊢
     linarith
@@ -221,6 +221,38 @@ theorem first_norm (h : Setting β ν i j) (hs : CumulantStart i j ν) (hl : Cum
           (hgζ r (not_lt.mp hrL) hr) hz hI k₁
         refine k₂.trans (le_of_eq ?_)
         ring
+
+/-- The frozen matrix before the first report. With a label it is small with the width of the
+label, and without a label it is bounded. -/
+theorem first_norm (h : Setting β ν i j) (hs : CumulantStart i j ν) (hl : CumulantLow i j ν)
+    (ht : TerminalStart i j ν) : ∃ c > (0:ℝ), ∀ a : ℝ, 0 < a → a ≤ 1 → ∃ A₀ : ℝ, ∀ A ≥ A₀,
+      ∃ κ₀ > 0, ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ → ∃ β' > (0:ℝ), ∃ η₁ > 0, ∀ η : ℝ, 0 < η → η ≤ η₁ →
+        ∀ C₀ : ℝ, ∃ n₀ : ℕ, ∀ n ≥ n₀, Late i j ν η C₀ fun R => ∀ s : ℝ, 0 < s → s ≤ 1 →
+          let S := slab s ((n:ℝ)^(-a)) R
+          let L := firstOrder κ n
+          let J := lastOrder A R
+          ∃ ζ : ℕ → SpinConfiguration N → ℝ, (∀ r, Measurable (ζ r)) ∧
+            (∀ r σ, ζ r σ = 0 ∨ ζ r σ = 1) ∧
+            (∑ r ∈ Icc L J, ∫ σ, (1 - ζ r σ) ∂ν.toMeasure) ≤ Real.exp (-((n:ℝ)^κ)^β') ∧
+            ∀ g g₀ : SpinConfiguration N → ℝ, Measurable g → Measurable g₀ →
+              (∀ σ, 0 ≤ g σ ∧ g σ ≤ g₀ σ ∧ g₀ σ ≤ 1) →
+              1 - ∫ σ, g σ ∂ν.toMeasure ≤ Real.exp (-((n:ℝ)^κ)^β') →
+              (∀ r, L ≤ r → r ≤ J → ∀ σ, g₀ σ ≤ 2 * ζ r σ) →
+              ∀ (K m : ℕ) (site : Fin K → ↥S) (v : ℝ), 0 < v → ((n:ℝ)^(-a))^c / v ≤ 1/2 →
+                (∀ r, L ≤ r → r ≤ J → (r:ℝ) ^ (-0.03 : ℝ) ≤ v) →
+                ∀ (I : Option (Set ↥S)) (t : ℤ) (u : ℝ), 1/R ≤ u → u ≤ 1 → Within I t u R →
+                  Schatten.norm 4 (markedMatrix I I (pairMatrix (J := J) site m A L R
+                    (fun x => (x.val 0).toNat) v fun _ => startTable i j ν R S g₀ g)) ^ (1/2 : ℝ) ≤
+                      (I.elim 2 fun _ => 0) + 4 * (((n:ℝ)^(-a))^c / v) * u^c +
+                        4 * (1/2)^L * u ^ (1/16 : ℝ) := by
+  obtain ⟨c,hc,h₁⟩ := first_norm_with_loss h hs hl ht
+  refine ⟨c,hc,fun a ha ha1 => ?_⟩
+  obtain ⟨A₀,h₂⟩ := h₁ a ha ha1
+  refine ⟨A₀,fun A hA => ?_⟩
+  obtain ⟨κ₀,hκ₀,h₃⟩ := h₂ A hA
+  refine ⟨κ₀,hκ₀,fun κ hκ hκ' => ?_⟩
+  obtain ⟨β',hβ',η₁,hη₁,h₄⟩ := h₃ κ hκ hκ'
+  exact ⟨β',hβ',η₁,hη₁,h₄ β' hβ'⟩
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit
 end
