@@ -107,3 +107,11 @@
 * [Replica/Free](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Replica/Free/) 以两个独立的原题自由态为底，传递任意有限支撑的实剂量、折叠正性、归一化截断和一阶响应。有限图的扣除边用该有限图的真实读数，随体积一起趋向自由态的二点，未在有限体积使用平移不变性。镜面测试允许同侧带整块剂量，并保留镜像后真空相等。
 * [Replica/Layer.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Replica/Layer.lean) 的 `Ordered.step` 对任意有限有序壳族、任意子族及尚未选入的一壳给出[逐环剂量截断](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/1149433b/research/ising-to-o-n/work/xy-cft/endpoint/sample.md)。每壳各除自身真空。若壳的费用分别为 $m_j$，总费用不超过 $T$，每个方向的外腿数不超过 $d$，单次余项至多为 $C(d,T)m_j^2$ 乘外腿权重积。常数不依赖壳数。该估计保留其余壳的指数，尚需结合场内降阶并取各极限。正图的单标、二标、三标估计也已在同一归一化下得到。
 * 联合核验覆盖逐环余项、正图探针、带号尾界、反射 Cauchy 及无剂量双复本分解，公理仅标准三项，不含 `Challenge`。本节尚未给出端点转移的极限公式。
+
+## 壳层选取
+
+[Ring](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Ring/) 在二进细网格取平移立方盒的均匀平均。壳层另乘相对中心的二点幂核倒数，保证每个样本的短边单位相同。[行和](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Ring/Row.lean)对任意中心都有界，近对另保留三维体积因子。固定有限组分离壳层后，`exists_capacity` 和 `Plan.ordered` 在充分细格距上验证逐环截断所需的内部条件。仍须结合外腿、反射降阶及极限次序。上述结论联合核查仅标准三公理，无题面声明导入。
+
+## 共形与有限图版本
+
+[e011d2db](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/e011d2db/research/xy-cft/ENTRY.md) 保留前八批。第九批 `217912dd2f8457bdb6c69d2b89a09a43244dcf6c` 的 `Planar.Stress.conformal_stress_of_four_point`，指纹 `9b43f9a4499073bc`，按每个实分量取单位二点。第十批 `632b2c0ef71ce4bf0558a5f3394cf7a5054312e3` 的 `SignedSource.max_response_eq_cut` 与 `Growth.box_growth_at_every_radius` 分开验收。前者的 $q$ 改变半径平方，$r$ 只缩放外腿。后者使用第四批全方向荷界，要求每个指定半径均成立。第四批前缀最大值命题保持原样。
