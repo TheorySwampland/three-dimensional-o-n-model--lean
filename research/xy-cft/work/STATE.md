@@ -410,3 +410,7 @@
 [Estimate.book](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Estimate/Book.lean) 允许任意两团宽度与宽度比，只要求异号距离有共同正下界。[Costs](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Estimate/Costs.lean) 将这个上界与单窄团估计代入三层尺度，保留外团自己的宽度。对于同壳的两枚中介，[moving_tie](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Estimate/Tie.lean) 用固定第三点取原格极限，随后移动第三点，得到同号重复时的四点零极限。这个步骤只要求极限中的异号各点不同。[diagonal](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Estimate/Uniform.lean) 因而能在同壳紧集上统一控制八点项。[off_diagonal](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Estimate/Separated.lean) 处理全部位置分离的交叉项。已通过共锁严格构建、三公理及导入核查。
 
 接下来在固定小窗上平均中介并归一化。单端首项拟用 `pole/asymptotic.md` 的秩一比较，有限组先送外端再按逆序送中间各组。固定零尺度的中介可与两个弱均值组成三阶正半定矩阵，代替构造不变投影。
+
+## 有序三因子
+
+[Ordered.ordered](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Ordered/Factor.lean) 在任意固定形状范围内给出 `pole/asymptotic.md` 的有序三因子主项，点态余项至多 $C_H(s/t)^{2Δ}$。[Fee](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Ordered/Fee.lean) 消去两端和两个中介的全部幂因子。[Diagonal](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Ordered/Diagonal.lean) 将同一尺度的原格上界化为对应的四点费用乘积，允许两中介重合。本组严格构建、三公理及导入检查通过。下一步对固定概率窗取有限加权和，用磁场四阶矩直接支付同壳普通配对。
