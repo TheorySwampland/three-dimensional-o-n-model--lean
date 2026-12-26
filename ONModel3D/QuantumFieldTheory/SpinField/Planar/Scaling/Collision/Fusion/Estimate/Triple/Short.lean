@@ -7,7 +7,7 @@ import Mathlib.Tactic.Abel
 
 /-! The short-distance case of large-charge/gaussmark.md (5). Remove
 the other positive labels first. The last two negative partners are
-then paired with the intact far double. All lists allow repetitions. -/
+then paired with the two reserved far labels, which may coincide. -/
 
 public section
 namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Fusion.Estimate.Triple
@@ -17,11 +17,11 @@ open StatisticalMechanics.PhaseDiagram.XY (evaluation)
 
 variable {ν : State} {d D : ℝ}
 
-private theorem reserve (hν : IsFreeBoundaryState betaChi ν) (x : Site)
+private theorem reserve_pair (hν : IsFreeBoundaryState betaChi ν) (x t : Site)
     (P N : List Site) (hl : N.length = P.length + 2) (hd : 0 ≤ d) (hD : 0 ≤ D)
-    (hg : ∀ p ∈ P, ∀ t ∈ N, twoPoint ν (p-t) ≤ d)
-    (hh : ∀ t ∈ N, ∀ q ∈ N, H ν x t q ≤ D) :
-    (siteMoment ν (P ++ [x,x]) N).re ≤ (N.length.factorial : ℝ) * D * d ^ P.length := by
+    (hg : ∀ p ∈ P, ∀ s ∈ N, twoPoint ν (p-s) ≤ d)
+    (hh : ∀ s ∈ N, ∀ q ∈ N, Bridge.fourPoint ν x t s q ≤ D) :
+    (siteMoment ν (P ++ [x,t]) N).re ≤ (N.length.factorial : ℝ) * D * d ^ P.length := by
   induction P generalizing N with
   | nil =>
     obtain ⟨a,b,rfl⟩ := List.length_eq_two.mp hl
@@ -31,22 +31,45 @@ private theorem reserve (hν : IsFreeBoundaryState betaChi ν) (x : Site)
     exact h.trans (by linarith only [hD])
   | cons p P ih =>
     rw [List.cons_append]
-    refine (siteMoment_remove hν p (P ++ [x,x]) N).trans ?_
+    refine (siteMoment_remove hν p (P ++ [x,t]) N).trans ?_
     have hn : N.length = (P.length + 2) + 1 := by rw [List.length_cons] at hl; omega
     let C := d * (((P.length+2).factorial : ℝ) * D * d ^ P.length)
     refine le_trans (legSum_mono (L := N) (g := fun _ => C) ?_) ?_
-    · intro t ht
-      have hlen : (N.erase t).length = P.length + 2 := by
-        rw [List.length_erase_of_mem ht,hn,Nat.add_sub_cancel]
-      have hsub : N.erase t ⊆ N := List.erase_subset
-      have h := ih (N.erase t) hlen
+    · intro r hr
+      have hlen : (N.erase r).length = P.length + 2 := by
+        rw [List.length_erase_of_mem hr,hn,Nat.add_sub_cancel]
+      have hsub : N.erase r ⊆ N := List.erase_subset
+      have h := ih (N.erase r) hlen
         (fun q hq s hs => hg q (List.mem_cons_of_mem _ hq) s (hsub hs))
         (fun q hq s hs => hh q (hsub hq) s (hsub hs))
       rw [hlen] at h
-      exact mul_le_mul (hg p List.mem_cons_self t ht) h (siteMoment_nonneg hν _ _) hd
+      exact mul_le_mul (hg p List.mem_cons_self r hr) h (siteMoment_nonneg hν _ _) hd
     · rw [legSum_const,hn,Nat.factorial_succ,Nat.cast_mul,List.length_cons,pow_succ]
       unfold C
       exact le_of_eq (by ring)
+
+/-- Reserve x and t together, with ordinary pair costs for the other
+positive labels. There is no assumption on distances or coincidences. -/
+theorem partner_pair (hν : IsFreeBoundaryState betaChi ν) (x t : Site)
+    (P N : List Site) (hl : N.length = P.length + 2) (hd : 0 ≤ d) (hD : 0 ≤ D)
+    (hg : ∀ p ∈ P, ∀ s ∈ N, twoPoint ν (p-s) ≤ d)
+    (hh : ∀ s ∈ N, ∀ q ∈ N, Bridge.fourPoint ν x t s q ≤ D) :
+    Dipole.corr ν (evaluation x * evaluation t * labels P / labels N) ≤
+      (N.length.factorial : ℝ) * D * d ^ P.length := by
+  have h := reserve_pair hν x t P N hl hd hD hg hh
+  have he : labels (P ++ [x,t]) = evaluation x * evaluation t * labels P := by
+    simp only [labels,List.map_append,List.prod_append,List.map_cons,List.map_nil,
+      List.prod_cons,List.prod_nil,mul_one]
+    exact mul_comm _ _
+  rw [siteMoment_re,he] at h
+  exact h
+
+private theorem reserve (hν : IsFreeBoundaryState betaChi ν) (x : Site)
+    (P N : List Site) (hl : N.length = P.length + 2) (hd : 0 ≤ d) (hD : 0 ≤ D)
+    (hg : ∀ p ∈ P, ∀ t ∈ N, twoPoint ν (p-t) ≤ d)
+    (hh : ∀ t ∈ N, ∀ q ∈ N, H ν x t q ≤ D) :
+    (siteMoment ν (P ++ [x,x]) N).re ≤ (N.length.factorial : ℝ) * D * d ^ P.length :=
+  reserve_pair hν x x P N hl hd hD hg hh
 
 /-- Reserve both copies of x, with ordinary pair costs for all other
 positive labels. There is no assumption on distances or coincidences. -/
@@ -56,13 +79,8 @@ theorem partner (hν : IsFreeBoundaryState betaChi ν) (x : Site)
     (hh : ∀ t ∈ N, ∀ q ∈ N, H ν x t q ≤ D) :
     Dipole.corr ν (evaluation x ^ 2 * labels P / labels N) ≤
       (N.length.factorial : ℝ) * D * d ^ P.length := by
-  have h := reserve hν x P N hl hd hD hg hh
-  have he : labels (P ++ [x,x]) = evaluation x ^ 2 * labels P := by
-    simp only [labels,List.map_append,List.prod_append,List.map_cons,List.map_nil,
-      List.prod_cons,List.prod_nil,mul_one,sq]
-    exact mul_comm _ _
-  rw [siteMoment_re,he] at h
-  exact h
+  rw [sq]
+  exact partner_pair hν x x P N hl hd hD hg hh
 
 theorem short (hν : IsFreeBoundaryState betaChi ν) : Short ν := by
   refine ⟨120, by norm_num, ?_⟩

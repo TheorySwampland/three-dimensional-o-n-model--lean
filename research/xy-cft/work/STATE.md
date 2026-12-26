@@ -372,3 +372,7 @@
 ## 指定负腿的访问
 
 [Mark.exposure](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Mark/Result.lean) 在同一个有限自由盒内，用两种带标签的连接之和表示真实四点。先读通往指定负腿的路径，另一条路径按所余半径的实际二点函数加权。二者交换次序后，用三次标记的奇次时间矩控制任意三个分离读数，重合的两条正腿仍保留两种接法。只在有限多个一阶读数的下界里使用自由极限。[Mark.reverse](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Mark/Exchange.lean) 交换一枚远腿后保留每个被标记点的二荷费用。两条均已严格构建并核对三公理，剩下估计近区的三标记荷表，再逐团求和。
+
+## 三次近访
+
+[Triple.bound](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Triple/Result.lean) 保留同一远端对的实际费用 $L$。一端重合取 $b_R^2/d_r$，两端分离取 $b_R^2/(d_r d_s)$。[Price](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Triple/Price.lean) 把第二批同一尺度的估计用在局部半径，故只要求该处的普通盒和与二荷纪录。三次访问的距离有界时保留两枚远腿的实际伙伴，其他距离先插入辅助短偶极，再把一枚远腿交换出去。原来两枚远腿重合的定理仍按旧原型通过。[Panel](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Triple/Panel.lean) 的三个采样盒在选择远腿之前确定。已对上述估计严格构建和核对三公理，并回查受影响的旧模块和原声明。接下来在两个团上分别求和，再传递固定间距的极限。
