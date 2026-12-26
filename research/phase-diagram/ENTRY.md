@@ -67,9 +67,18 @@
 
 按内部次数 $n(R)\le D\sqrt L$ 及全部横动量一致验收热迹与整数重数，并验收任意有界 $LE$ 窗口的覆盖。$4\pi$ 附近是不变子空间的首个正能量簇，总重数十、零动量二。计数按固定小窗口，允许有限宽度时分裂。无需逐能级温度导数。
 
+## 可和温度与非零场的全体 Gibbs 态唯一性
+
+长柱之后优先取[五条题面](https://github.com/ACACIA0047/constructive-qft-comparator/blob/d339d4e9c2e1c760d0edf9ef44540a934ce3d19d/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/ShortArm/Challenge.lean)（`d339d4e9`）。主要落点为 `ONModel3D/StatisticalMechanics/Susceptibility/ShortArm/`。按[输入及原型](input/README.md#boundary-screening)分项验收。以下各取 $N\ge2$。
+
+* 零场。先接 `summable_iff_exponential` 与 `unique_of_summable`。在可和集的任意正紧子集上，任意单位轴、任意外自旋共用一对指数常数。单臂须穿出大盒。比较**所有** Gibbs 态，固定窗收敛对确定外自旋一致。`interior_comparison` 再给两份任意外界混合的整个内盒全变差与相对熵。允许按原稿的内盒路线直接得到唯一性。
+* 非零场。`unique_in_field` 使用旧齐次场规格，比较全体场 Gibbs 态。`profile_screening` 另给有共同空轴和正分量的有界场表，在固定内盒比例下控制全变差和所选空轴的单臂。保留撤场时的尺度损失。
+
+不要求发散集连通。零场结论不覆盖 $\beta_*$、$\beta_c$，不反推唯一性蕴含磁化率可和。
+
 ## 一个表面压强判别两个阈值
 
-接在有序长柱之后，目标是 [Susceptibility.Surface.surface_thresholds](https://github.com/ACACIA0047/constructive-qft-comparator/blob/809e95331ec1352a05bf1137904b60798c26712f/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/Surface/Challenge.lean)，版本 `809e9533`，指纹 `1eb03aa7439ab31c`。主要落点为 `ONModel3D/StatisticalMechanics/Susceptibility/Surface/`。沿用[已有输入与题源](input/README.md#surface-pressure)。不改变在途任务。
+接在可和温度与非零场的全体 Gibbs 态唯一性之后，目标是 [Susceptibility.Surface.surface_thresholds](https://github.com/ACACIA0047/constructive-qft-comparator/blob/809e95331ec1352a05bf1137904b60798c26712f/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/Surface/Challenge.lean)，版本 `809e9533`，指纹 `1eb03aa7439ab31c`。主要落点为 `ONModel3D/StatisticalMechanics/Susceptibility/Surface/`。沿用[已有输入与题源](input/README.md#surface-pressure)。不改变在途任务。
 
 取 $N\ge2$ 及一切 $\beta>0$。先固定源强取全部偶周期边长的极限。两道接缝只除一次 $L^2$，两半的 $X+\mathrm iY$、$X-\mathrm iY$ 都乘同一个复参数。表面压强、两组按面积计数的零点极限和体刚度在同一份结论中选取。分别识别磁化率发散集合与有序集合，不预设两阈值重合或有序集连通。
 
@@ -110,6 +119,13 @@
 3. [`Susceptibility.Sprinkling.volume_lower_tail`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/604df54d675a4027623e7781dda7c709e92128c7/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/Sprinkling/Challenge.lean)。只在 XY 自由态，$\beta_\chi\le\beta\le\beta_c$，不预设两个端点相等。旧路只要求点在已达集内。对旧可达集的每个可测事件验条件界，路径可走出计数盒。
 4. [`Susceptibility.RootedPath.transform_comparison`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/604df54d675a4027623e7781dda7c709e92128c7/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/RootedPath/Challenge.lean)。有序 $N\ge3$，有界总代价下比较按停留时间取根的两种局部变换。不要求各自全列局部收敛。
 5. [`Susceptibility.RootedPath.Profile.joint_profile`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/604df54d675a4027623e7781dda7c709e92128c7/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/RootedPath/Profile/Challenge.lean)。同一有序相给定时长和步数的两个系数。普通取样、按时间取根、前缀平均共用同一组路径权。预选点权和边权后，前缀时刻可由路径决定。
+
+## 有限图净流与 XY 绕数
+
+排在固定自旋、符号簇与有序配对路径之后。版本 `c6390262` 的[净流与耦合](https://github.com/ACACIA0047/constructive-qft-comparator/blob/c63902625c68b7fe0d9463a1cfdc37988d6e831c/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/ChargeFlow/Challenge.lean)、[绕数](https://github.com/ACACIA0047/constructive-qft-comparator/blob/c63902625c68b7fe0d9463a1cfdc37988d6e831c/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/ChargeFlow/Winding/Challenge.lean)按[三条原型](input/README.md#edge-flow-and-winding)分项验收。主要落点为 `ONModel3D/StatisticalMechanics/Susceptibility/ChargeFlow/` 及其 `Winding/`。
+
+* `xy_charge_transport` 对任意中性背景作一单位移荷的顶点简单路耦合，保留同一路的逐点访问界和任意正整数增量的平均净流极值。`edge_extrema` 对每个 $N\ge2$ 固定终点比较所有起点，$N\ge3$ 另有固定自旋的横向修正。
+* `odd_winding` 固定环厚比例，真空版含 $\beta_\chi$。任意中性背景和弱观测的逐份版取 $\beta>\beta_\chi$，保留同一组正下密度的二进半径。
 
 ## 证明复用
 
