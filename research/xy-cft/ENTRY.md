@@ -14,7 +14,7 @@
 前三批以题面仓中 `Planar.Scaling` 的声明为准。第四至六批采用 `Planar.IntegerCharge` 下的声明，依次考察格点估计、全极限条件下的二荷指数和同一指数的强融合。第七批是第四批的热力学推论，第八批在第六批上识别格点二次谐波。第九批独立处理一条子列上的条件共形与应力。第十批加强第四批的格点下界，先单列有限图上的独立结果。第十一批以一条共形子列为条件研究径向荷谱。各批分开验收，先交前一批，保留原声明。共用格点场、联合重构和尺度作用的定义沿用原命名空间。
 
 1. **归一化与标度。** 题面版本 `05dfa3adc480116a0ee90434f7c92ae1ccf74996`。证明 `full_limit_iff` 与 `scaling_of_full_limit`。第二条上端为 $\Delta\le3/4$。
-2. **严格端点与同号点裂。** 题面版本 `dc36b749ea1d82faea51a668cc2bc03a4c791b17`，`Collision.strict_dimension_and_collisions`。见[严格端点](input/README.md#严格端点)。在第一批的非零全弱极限条件下，给出同一正单位和极限场，使 $1/2<\Delta<3/4$，分片常值二点局部平方收敛，且每个 $k\ge2$ 的两组同号磁窗在不同中心各自收缩时，平衡矩趋零。复磁场二点系数为一。先取格距极限，再收缩测试。无需共形性。
+2. **严格端点与同号点裂。** 题面版本 `dc36b749ea1d82faea51a668cc2bc03a4c791b17`，`Collision.strict_dimension_and_collisions`。见[严格端点](input/README.md#严格端点)。已由[第二批证明](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/a5855d19b2c1a499d1bbb7d3e1c3432aa71d3608/ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Result.lean#L18-L27)按原型验收，指纹 `5b29b867e7b4d088`。在第一批的非零全弱极限条件下，给出同一正单位和极限场，使 $1/2<\Delta<3/4$，分片常值二点局部平方收敛，且每个 $k\ge2$ 的两组同号磁窗在不同中心各自收缩时，平衡矩趋零。复磁场二点系数为一。先取格距极限，再收缩测试。无需共形性。
 3. **局部首零点判据。** 题面版本 `e93dd8278ab4c193a3861261213a2a5a84f57612`，`FirstZero.full_limit_iff_local_convergence` 与 `FirstZero.conformal_limit_iff_inversion_test`。见[两个格距](input/README.md#两个格距)。前者在任一有界非空开域中检验首参数。后者取反演保持的球和加权反演不变的主窗，两个格距独立趋零，只比较差的正部。单位二点按每个实分量各自取一。只证明等价关系，原模型是否满足测试仍待研究。
 4. **二荷振幅和平方泡图。** 题面版本 `303f77d0765103047949a6f852407107f8819ab6`，`charge_two_power_bound` 与 `box_and_bubble_growth`。见[格点估计](input/README.md#二荷振幅和平方泡图)。对每个正整数 $R$，$\sqrt{K(R e_1)}$ 相对 $X_R/R^3$ 衰减一个幂次。对每个 $R\ge2$，$H_R=\max_{1\le r\le R} X_r/r^{3/2}$ 至少按 $R^\epsilon$ 增长，在 $R$ 处的平方泡图至少按 $R^{2\epsilon}$ 增长。两题都不以全格距收敛或前三批的条件为前提。
 5. **二荷指数。** 题面版本 `f7f5209a29900641709cecced7c4045ea35e466d`，`Exponent.charge_two_exponent`，指纹 `f8dcf6d2b0ab1a4b`。见[二荷指数与独立宽度](input/README.md#二荷指数与独立宽度)。在首批 `HasFullLimit` 下，固定同一复场二点单位，存在 $\alpha>0$ 使 $2\Delta+\alpha\le3/2$。同一个 $\alpha$ 出现在任意整数尺度比趋于无穷时的一致幂次、任意格点方向的二荷指数，以及连续场两个独立宽度的四窗与首零点亏损中。
@@ -36,10 +36,18 @@
 1. `Current.current_lower_density`。在 $\beta_\chi$ 的全格自由态，原点二进前缀下密度严格超过 $3/4$，同时给出全部带内整数距离的两向角流下界和盒和增长。只有升级到全距离时加半盒比条件。
 2. `IntegerCharge.Radial.charge_ground_law`。接第十一批同一共形子列和径向空间。一般情形谱底投影秩至多一。$B>0$ 时各荷有基态且相邻磁跃迁非零。荷二谱隙有三条独立充分条件，分别为 $B>0$、非零全格距弱极限、非高斯且前三个正荷取到谱底并有两个非零相邻跃迁。
 3. `Current.spectral_edge_of_bounded_twist` 与 `Current.current_bounds_of_bounded_twist` 用同一个临界标准柱界。两条分别给出全部聚点的谱底和原格全距离估计。假设中的柱界本身仍待证明。
-4. `IntegerCharge.Exponent.charge_two_susceptibility`。在 $\beta_\chi$ 自由态，原格二荷盒和 $Y_T$ 对全部充分大半径至少为 $\exp(c(\log T)^{1/3})$。此题与第五批共用二荷二点定义，无全极限前提。
+4. `IntegerCharge.Exponent.charge_two_susceptibility`。在 $\beta_\chi$ 自由态，原格二荷盒和 $Y_T$ 对全部充分大半径至少为 $\exp(c(\log T)^{1/3})$。此题与第五批共用二荷二点定义，无全极限前提。优先用[加强稿](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/48ed67f3c753f4b219b7d90c5b2fd8af6c0a297b/research/ising-to-o-n/work/xy-cft/drift/root.md#L3-L7)的 $\exp(c\sqrt{\log T})$ 下界推出已登记的结论，两版共用一次证明。
 5. `IntegerCharge.Radial.strict_charge_convexity`。同一条共形磁场子列，剪切系数 $B>0$ 就给全荷严格凸性和各扇区基态之上的谱隙。两种内部流情形都要覆盖，无需柱曲率界。
 6. `Current.spin_one_of_bounded_twist`。第九批的四点输入和标准柱界给同一四点函数的自旋一系数 $B_J>0$。独立验收。
 7. `Current.current_band_of_spin_growth`。在 $0<\beta\le\beta_\chi$，一次磁盒和增长或轴值与盒平均可比，就在相应距离区间同时给出两种角流下界。常数及起始半径先于逆温选取。
+
+## 两个原格反演检验
+
+[题面](https://github.com/ACACIA0047/constructive-qft-comparator/blob/e321c906b47ecc50fe6234354808cc74f46c1aa4/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Inversion/Challenge.lean)与[题源](input/README.md#原格反演检验)接在上述补充题之后，主要落点为 `ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Inversion/`。前三批次序不变。沿用第三批共同的全极限结论，再接第二批已证的严格上端。三项都只证给定的条件命题，格点检验本身能否通过仍待研究。
+
+1. `conformal_limit_iff_response` 比较两份独立自由态。每次比较取同一个候选维数，两个格距独立趋零。求导作用于配分函数比。
+2. `conformal_subsequence_of_reversal` 在同一份构形上依次记录含窗号的一位回答。连续二进前缀上加性检验量除以表长的下极限为零，只需选出一条非高斯共形子列，沿用原盒单位。
+3. `conformal_limit_iff_reversal` 先固定探针，用两份方差逐行拟合维数。所有相邻半径比至少为二的实半径表统一满足次线性估计，才是与全极限等价的版本。两条倒序题共用实现。
 
 ## 接续
 
