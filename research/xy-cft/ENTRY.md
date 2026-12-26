@@ -49,6 +49,10 @@
 2. `conformal_subsequence_of_reversal` 在同一份构形上依次记录含窗号的一位回答。连续二进前缀上加性检验量除以表长的下极限为零，只需选出一条非高斯共形子列，沿用原盒单位。
 3. `conformal_limit_iff_reversal` 先固定探针，用两份方差逐行拟合维数。所有相邻半径比至少为二的实半径表统一满足次线性估计，才是与全极限等价的版本。两条倒序题共用实现。
 
+## 固定格步应力
+
+[固定格步题面](https://github.com/ACACIA0047/constructive-qft-comparator/blob/d866bd00be78b712e1d720880a60a9087f89270a/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Fixed/Challenge.lean#L17-L31)与[输入](input/README.md#固定格步应力)接在原格反演检验之后。复用第九批的磁场律、剪切系数和归一化，主要落点为 `ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Fixed/`。本题额外假设全格距共形磁场、标准柱曲率界和一次双壳匹配。固定与可变宽度共用同一份分离核及单应力 Ward 泛函。原第九批只取一条子列，仍按其原假设独立验收。
+
 ## 接续
 
 前三批的主要落点为仓根 Lake 工程的 `ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/`，命名空间 `QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling`。先接局部紧性、方差换元和聚点判据。共用定义取题面仓的对应文件，按工程布局映射导入，不导入待证声明。源版本与入口见[输入](input/README.md)。进度、已证范围和缺口留在本单元的 `work/STATE.md`。
