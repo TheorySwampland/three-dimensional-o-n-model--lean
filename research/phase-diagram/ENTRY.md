@@ -56,6 +56,14 @@
 
 1. `axial_product_lower_bound`。在任意平移不变 Gibbs 态的全点积二点函数不可和时，证明所有充分大的整数半径满足 $R G(R e_i)X_R\ge c\log R$，三条轴共用常数。
 2. `pressure_energy_summability`。先取无限时间，再放大周期截面，给出化学势增压 $g$ 与其凸共轭 $e$。在正逆温度紧集内，发散集合上两列非负项的全部部分和共用一个上界。先核对有限图定义和既有归一化。
+3. `field_stiffness_lower_bound`。在[新版本](https://github.com/ACACIA0047/constructive-qft-comparator/blob/0a599eec5ce475c0a3ce395cccb5d7444b213fbb/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/Challenge.lean)上接正场刚度。$N\ge3$、$0<h\le1$，常数在正逆温度紧集与发散集合的交上统一。使用正场平移不变 Gibbs 态和横向空间二阶矩。无需零场磁化。
+4. `pressure_energy_powers`。对每个 $N\ge2$ 和发散集合中的固定温度证明 $g(\mu)\ge c|\mu|^{10/3}$ 及 $e(v)\le C|v|^{10/7}$。二分量用一荷柱论证。保留第二题的紧集一致可和性。
+
+## 有序长柱的横向振子谱
+
+[独立题面](https://github.com/ACACIA0047/constructive-qft-comparator/blob/a3f09eb772adb682d96ac4463ac87a7f48166b0d/QFTModel/ONModel3D/StatisticalMechanics/Cylinder/Challenge.lean) `Cylinder.oscillator_spectrum`，版本 `a3f09eb7`。按[题源和计数约定](input/README.md#ordered-cylinder)取固定 $N\ge2$、固定正逆温度和 $m_*>0$。先取无穷柱长，再沿全部偶宽 $L$ 放大周期正方形截面。每个表示、动量和窗口共用同一真空归一化和体刚度。主要落点为 `ONModel3D/StatisticalMechanics/Cylinder/`。排在发散集合的估计之后，不改变在途任务。
+
+按内部次数 $n(R)\le D\sqrt L$ 及全部横动量一致验收热迹与整数重数，并验收任意有界 $LE$ 窗口的覆盖。$4\pi$ 附近是不变子空间的首个正能量簇，总重数十、零动量二。计数按固定小窗口，允许有限宽度时分裂。无需逐能级温度导数。
 
 ## 证明复用
 
