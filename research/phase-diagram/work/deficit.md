@@ -223,6 +223,8 @@ $Q,\bar Q$ 是列侧、行侧平方函数，$C$ 支配行侧，$L$ 支配尚存�
 
 **实际报告的末步。** 采用题源 `cba56bb8` 的[离散远端行的末步](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/cba56bb8f794c2c85644394a5ca22cd961c062de/research/ising-to-o-n/work/non-gaussianity/onset/jump.md) (1)–(5)。取 $b,r\ge1$，仅要求 $\|N_j X\|_2^2\le b^2 r^{99/200}S$，其中 $\|X\|_\infty^2\le b$、$\|X\|_2^2\le r$。每段只有一个末步，末步总费用至多 $\tfrac94 n' b^2 r^{99/200}S$，其中 $n'$ 是段数。用七、八次范数分解控制这项。删行需要同一试验在低一至三阶的逐时静态界。保留事件仍可读最后一枚报告。
 
+**同一面上的最后一轮。** `Joint.Last.current`（`59a3c2d7`）实现题源 `0efe7fe0` 的[末轮估计](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/0efe7fe0e6b341ed9a7388ef8c643cd776a61a8f/research/ising-to-o-n/work/non-gaussianity/onset/last.md) (1)–(4)。当面内已有读完的槽，取该面末轮的首枚报告编号减一为 $j$。终点质量对应 $j+1$ 的存活度，此时各槽仍至少为 $1/2$。固定 $R$ 后选足够大的 $m$，将当前保留律下的非负期望控制在第 $j$ 步宽泛函的八倍以内，再由宽 Gram 控制一至三阶 Appell 表的平方和。取形式对数得二、三阶累积量的差。检验可取宽度指数 $\delta/2$，只用 $k$ 以前的宽 Gram，故首个失败点也在内。`Joint.Finish.column_change`（`60142dfd`）按这个指数接入 `Current` 和保留低阶子表的 `Control.Screened`。
+
 ### 小秩处的有限变差
 
 原页把 $D$ 的费用估为 $C\sqrt k\,m^{-0.02}$，实际得到的是 $Cd_*^2r^{13/28}\log^2$，$r\le km^{2\tau}$。当 $k$ 小于 $m_*$ 的一个小幂时，前者不能由后者推出。补法如下，单位取 $d=1$，$k<m_*^{0.05}$，此时没有移除行，$H=1$。

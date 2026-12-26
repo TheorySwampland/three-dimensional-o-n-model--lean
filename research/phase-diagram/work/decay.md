@@ -30,8 +30,8 @@
 * 四阶亏损沿用 `Layers.apart` 和 `Layers.side_small`，分别对应二进深度和格胞边长的上界。格胞、行核与消矩见 `Deficit/Mirror` 及 `Deficit/Fine/Offset`。薄层应用按 `slow/fine.md` (1) 与 `slow/stratum.md` (2) 取 $d_i\le W(R/W)^{-\epsilon}$。原 `FineLow` 缺少此限制，不能直接从这两式引用，未将它作为已证结论。
 * `Selector.Hit.hit` 及 `Selector.Hit.tube` 已证，系数为 $N/2$。按题源 `405f1a36` 修订的 `Duration.cell_factorial` 给出逐序阶乘估计，`Selector.Fat.growth` 合计循环次序，`Selector.Law.Circles.mass_le` 合并正性与倒数权试验。`Selector.Kernel.exhausted_of_generated` 已把核取等归结为圈律及命中估计。圈律见 `Selector.State.generated`，混色收缩见 `Chain.colour`。核取等给出 `Selector.exhausted`，三项输出已由 `Selector.selected` 合并。
 * `Deficit.Fine.zero` 已给出无报告累积量的高频算子界。真面条件估计已接到 `Fine.Past.fine_point`（`5640e079`）及 `Fine.Thin.fine_layer`（`6bbf830c`），分别给出逐点取矩后求平方和的全盒界和单槽的薄层界。`Subspace.projection`（`b3c07cde`）构造每个奇偶格胞上的多项式投影和相应正交基。
-* 镜像矩正在接固定层的 `Mirror.ComponentEstimate`。单个分拆的混合范数见 `Mirror.Block.Input.term_sum`。有号位移的计费已到 `Mirror.Bundle.Plan.signed_le`，二维计数和孤立更新见[镜像矩](deficit-mirror.md#lean-路线)。
-* `Deficit.Joint.column_change` 保留参数次序，将 `ColumnChange` 归结为 `TerminalStart`、`Joint.Screened` 和 `Joint.Uniform`。筛选与共同上界须使用同一族试验，按阶有多项式个数。`Cap.screened` 已把 `Joint.Screened` 归结为同一族试验的两个静态界。实际末步按[修订后的费用](deficit.md#远端行的离散形式)接入，须保留静态界的低阶子表。
+* 镜像矩的逐块位置求和见 `Mirror.Block.Input.term_sum`，有号位移见 `Mirror.Estimate.fixed_record`。孤立标签较少时，`Mirror.Weak.estimate`（`f34f41d6`）已将二维秩计数与跨簇更新合并，见[镜像矩](deficit-mirror.md#l11-的形式化)。`Subspace.result`（`f92b167c`）将终止子空间估计归结为两条细格估计与 `MirrorMoment`，法向平移见 `Terminal.translation`（`016532f8`）。
+* 实际收口用 `Deficit.Joint.Finish.column_change`（`60142dfd`）。`Terminal.start` 按镜面和阶数合并初始试验，`Joint.Control.screened` 需同一族静态试验在原阶及低阶子表上的上界。`Joint.Last.current` 已覆盖一张面上最后一轮的首个失败点，见[末步与末轮](deficit.md#远端行的离散形式)。
 
 ## XY 的论证
 

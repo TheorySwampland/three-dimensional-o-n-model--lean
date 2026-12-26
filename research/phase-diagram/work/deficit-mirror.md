@@ -1,6 +1,6 @@
 # 镜像矩
 
-[快纪录的四阶亏损](deficit.md)模块七的论证，Lean 只证了连通分解与分量计数，见「Lean 路线」。来源 `slow/exchange.md` (2)、`slow/doublet.md`，频带版见 `slow/subspace.md`。逐层合并用[一般形式](deficit-merge.md)，见「输入」。行数为阅读估计。
+[快纪录的四阶亏损](deficit.md)模块七的论证。形式化采用下文的[Lean 路线](#lean-路线)。来源 `slow/exchange.md` (2)、`slow/doublet.md`，频带版见 `slow/subspace.md`。逐层合并用[一般形式](deficit-merge.md)，见「输入」。行数为阅读估计。
 
 ## 结论
 
@@ -286,7 +286,7 @@ $$
 
 ## Lean 路线
 
-以下是手算的替代路线，用来代替 L6、L8–L12 中的两段合并。除第 1 条外都没有形式化，常数也没有逐项核对。
+以下六条概述替代路线。逐块合并与位置求和见 `Mirror.Merge.grouped_record` 和 `Mirror.Block.Input.term_sum`，有号项见 `Mirror.Estimate.fixed_record`。L11 形式化时只用两个切向阈值，见下节。
 
 1. **已证。** 连通分解 `Mirror.expo_over`（`Mirror/Linked.lean`），分量计数 `Mirror.component_count`（`Mirror/Pairing.lean`）。计数对标签数归纳，不需要 L4 的分类求和。
 2. **逐块合并。** 固定每枚标签的切向 $W$ 格盒后，对每个累积量单独合并，不对整个分量合并。端点按「镜面同侧、同一区域」分组，$\operatorname{free}$ 只与同组比较。L5 直接用 `Source.separated`：把一组整体平移，取 $\gamma=\delta_0-\sum_ac_a\delta_{t_aw}$，$w=(1,2,4)$ 与九个方向都不正交。
@@ -297,8 +297,21 @@ $$
 
 接口 `Layers` 已加两个条件：不同层的深度相差至少一倍，否则层数可与 $W$ 同阶，陈述不成立；格胞边长 $d\le\max(1,b\,w\,n_w^{-\epsilon})$，否则单枚细标签可达 $N^{1}$ 量级。
 
-## 未决
+### L11 的形式化
+
+`Mirror.Weak.estimate`（`f34f41d6`）证明 [WeakEstimate](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Decay/Deficit/Mirror/Case.lean)。写 $X=R/W$，$m$ 为标签数。取 $q=q'=10^9$，$\kappa=s=10^{-11}$，$C=6$，$\delta=10^{-6}$，$\eta_1=10^{-4}$。允许的最小格盒比在 $K,b$ 等常数之后选取。
+
+1. 按每枚标签第一端点的 $W$ 格盒分组。切向阈值取 $Y=X^{10^{-9}}$ 和 $V=X^{1/100}$。令 $E$ 为例外标签集，$H$ 为有一个切向坐标孤立的标签集，大小均小于 $m/10^9$。令 $T$ 包括满足下列任一条件的标签。其一，切向坐标之和与其他标签的差都至少为 $V$。其二，有另一枚标签与它的两个切向坐标分别相差至多 $Y$，其余标签与它的第一切向坐标相差至少 $V$。两种条件分别给出单点簇和两点簇。`Cluster.unique` 保证不同簇互不相交。除去含有例外标签的簇，余下的簇集记为 $\mathcal U$。
+2. 两个尺度的秩下界分别为 $2m-2|E|-|H|$ 和 $m-|E|+\tfrac76(m-|E|-|H|-|T|)$。若 $16|T|\ge m$，取第一个秩界和每簇一次的增益。否则取第二个秩界。`Weak.paid` 给出
+   $$
+   X^{2.000002 m}\le \operatorname{price}(X,x)\,X^{|\mathcal U|/10000}.
+   $$
+3. 对连通分拆，每簇指定一块同时含簇内和簇外端点的累积量。`Weak.geometry` 只在系数非零的样本上检验这一条件。簇内直径至多 $WX^{1/2000}$，与簇外的一个法向投影之差至少 $6L$，其中 $L=WX^{1/1000}$。
+4. `Weak.Range.history` 在 $W$ 的层数以内把两侧平移分开，用原来的位置估价。其余层在真实位置上更新。未到簇直径的上界时，所有槽都有尺度余量。到达后，跨簇的块必须更新簇内的槽。不同簇占用不同槽，故每簇可取出 $X^{1/10000}$。`Weak.record` 将额外尺度产生的费用和 $R/L$ 的幂合并，保留 $R/W$ 的原指数。
+5. `Weak.slice_bound` 按分拆、固定格盒的样本求和。`Weak.crowded` 再对格盒求和，`Weak.power` 吸收标签数与合并的多项式费用，得到上述 $\delta$。使用的层数可以为零。
+
+## 原手稿的未决项
 
 * 高斯核对是解析的幂次计数，数值脚本没有跑完。没有覆盖含高阶块的一般圈结构。
-* L11 的 $5/4$ 依赖 $7/5$ 的平均秩和 $h<m/8$；余量 $0.176-2\eta-C(\sigma+\epsilon+\delta)$ 很小，常数 $C$ 尚未核实。
-* L12 的「深度可比」一项需要第二段的完整重跑，这里只写了要求的不等式。
+* L11 原先的 $5/4$ 及 $0.176$ 的余量没有单独核实。上述形式化直接给出所需的分量估计。
+* L12 的「深度可比」一项在原手稿中只写了要求的不等式。形式化用 `Mirror.Restrict.result` 限制到活跃层，再按切向距离分壳求和，见 `Mirror.Pair.result`。
