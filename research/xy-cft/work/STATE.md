@@ -1,5 +1,7 @@
 # XY 全格距判据
 
+首批两项已通过原生验收。第二批 [严格端点](#严格端点交付) 已完成。第三批按原顺序接两个格距的首零点判据。
+
 ## 固定版本
 
 题面取 `constructive-qft-comparator@05dfa3adc480116a0ee90434f7c92ae1ccf74996` 的 `QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Challenge.lean`，任务入口取 [5cb4ab4b](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/5cb4ab4b/research/xy-cft/ENTRY.md)。数学来源为 [ddcdecfa 的归一化与唯一性](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/ddcdecfaf71cca2b2dc1d7171638d3cada91c177/research/ising-to-o-n/work/xy-cft/normalization.md#L3-L46)及其实际引用。以下模块相对 [Scaling](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/)。
@@ -211,3 +213,13 @@
 * `aa4d7635` 的 `IntegerCharge.Radial.strict_charge_convexity`，指纹 `3d6f385057e5bcbb`。同一共形子列和 $B>0$，分别接入内部流系数为正和为零的分支。
 * `aa4d7635` 的 `Current.spin_one_of_bounded_twist`，指纹 `da3ce63cf96f7c95`。使用实分量单位、四点输入和标准柱界。
 * `a6d55ac6` 的 `Current.current_band_of_spin_growth`，指纹 `daf8f1b9cc312ace`。常数与起始半径在选择逆温之前确定。
+
+## 严格端点交付
+
+[Collision/Result.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Result.lean) 完成 `strict_dimension_and_collisions` 的全部结论。冻结题面为 `constructive-qft-comparator@dc36b749ea1d82faea51a668cc2bc03a4c791b17`。假设为同一自由磁化率阈值下全格自由态、原格场和某一正单位中的非零全弱极限。保留复场二点系数一，同一正单位同时给出 $1/2<\Delta<3/4$、原格二点的局部平方收敛、连续场两组同号点裂的所有高阶消失。
+
+* [Projection](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Projection/) 保留两端幂次的完整二项展开，先固定实际剂量，再消去超过最高荷的分配。两种符号和两端的极限共享一张有限壳抽样表。
+* [Probe/Response.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Probe/Response.lean) 先选外截断和响应参数，再定总剂量和远距，最后才能选内截断。近对角用扣除两条直边后的单边开迹上界，分离区域用转移后只有一枚宏观窗的估计。全程不预设局部平方收敛。
+* [Signal.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Signal.lean) 在同一迭代极限上证明空读数抵消，从而双探针读数趋零。若最高荷至少为二，这与两个互离窗上的一致正下界矛盾。故最高荷等于一。[Strict.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Strict.lean) 用融合和纪录排除 $\Delta=3/4$，再得原格局部平方收敛和任意收缩窗结论。保留首批两条原证明，未引入反演或额外母尺度条件。
+
+冻结题面完整类型的原生 `example`、实际声明、公理依赖与导入闭包检查均通过。指纹 `5b29b867e7b4d088`，来源 `ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Result`，无未注册证明洞。含私有导入的工程闭包为 4773 项，不含 `Challenge`，公理仅 `propext`、`Classical.choice`、`Quot.sound`。未运行 Comparator。下一项为 `e93dd8278ab4c193a3861261213a2a5a84f57612` 的 `FirstZero.full_limit_iff_local_convergence`。

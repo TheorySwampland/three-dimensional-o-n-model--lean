@@ -1,0 +1,55 @@
+module
+
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Signal.Cap
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Signal.Algebra
+
+/-! Allocate the two marks to the replicas after imposing the common
+remote cap. Equal orientations give the same negative product. Opposite
+orientations exchange the two marked words in the diagonal expression. -/
+
+public section
+namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Signal
+
+open QFTInfra.Foundation
+open Collision.Projection (coefficient remoteWeight lead tail)
+
+variable {ν : State} {S : LatticeFamily} {z : UnitFn} {μ : FieldLaw 2}
+    {Δ : ℝ} {b : ℕ → ℝ} {k : ℕ}
+
+theorem marked_eq (h : Input ν S z μ Δ) (hg : GridLimit ν z (powerKernel Δ))
+    (hb : CollisionLaw μ Δ b) (hd : Terminal.Degree b (k+2)) {s : ℝ} (hs : s ≠ 0)
+    {R : ℝ} (hr : 10 ≤ R) {x y : Point 2}
+    (hx : 0 < x 0 ∧ x 0 < 1 ∧ ‖x‖ ≤ 2) (hy : 0 < y 0 ∧ y 0 < 1 ∧ ‖y‖ ≤ 2)
+    (hne : x ≠ y) :
+    marked ν z Δ k s R x y = scale k * Peak.response ν z Δ R (k+2) x y := by
+  let F (o p : Bool) := continuum ν z Δ R [(o,x),(p,y)] [(!o,x),(!p,y)]
+  let A := Peak.mark ν z Δ R (k+2) x y
+  let B := Peak.mark ν z Δ R (k+2) y x
+  have hcap (o p : Bool) :
+      contract k (lead s) (tail s) (F o p) =
+        remoteWeight (k+2) * couple k (lead s) (tail s) (F o p) (k+2) (k+2) :=
+    contract_cap h hg hb hd hr (clean_pair hx hy hne o p) _ _
+  have hsame (o : Bool) :
+      couple k (lead s) (tail s) (F o o) (k+2) (k+2) =
+        -Peak.same ν z Δ R (k+2) x y := by
+    have hz (i j : ℕ) (hij : i+j ≠ k) : F o o o i j (k+2) = 0 := by
+      refine neutral h.toRegular hg hr (clean_pair hx hy hne o o) o i j _ ?_
+      cases o <;> simp [Replica.tags] <;> omega
+    rw [two_marks o hz]
+    cases o <;> simp [F,continuum,Replica.tags,Peak.same]
+  have hopp (o : Bool) :
+      couple k (lead s) (tail s) (F o (!o)) (k+2) (k+2) =
+        if o then diagonal A B else diagonal B A := by
+    have hz (c : Bool) (i j : ℕ) (hij : i+j ≠ k+2) : F o (!o) c i j (k+2) = 0 := by
+      refine neutral h.toRegular hg hr (clean_pair hx hy hne o (!o)) c i j _ ?_
+      cases c <;> cases o <;> simp [Replica.tags] <;> omega
+    rw [balanced hs hz]
+    cases o <;> rfl
+  have ht : couple k (lead s) (tail s) (F true false) (k+2) (k+2) = diagonal A B := hopp true
+  have hf : couple k (lead s) (tail s) (F false true) (k+2) (k+2) = diagonal B A := hopp false
+  change coefficient k * (∑ o : Bool, ∑ p : Bool, contract k (lead s) (tail s) (F o p)) = _
+  simp only [Fintype.sum_bool,hcap,hsame,ht,hf,scale,Peak.response,← diagonal_add]
+  dsimp only [A,B]
+  ring
+
+end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Signal
