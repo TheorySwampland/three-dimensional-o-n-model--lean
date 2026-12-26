@@ -185,5 +185,91 @@ theorem lost_row_le (hβ : 0 ≤ β) (ω : Ω) : norm (7/2) ((S.span hβ).lost S
 
 end Terrace
 
+/-- A segment carrying a bound on the tested increments, onset/jump.md (1).
+Only steps inside this segment and before the common stop are tested. -/
+structure JumpTerrace {Ω : Type} [Fintype Ω] (T : Tree Ω) (K : ℕ) (n X Y : Type) [Fintype n] [DecidableEq n]
+    [Fintype Y] [DecidableEq Y] (ζ C₀ β : ℝ) (i₀ : ℕ) where
+  e : n → ℕ
+  row : n → ℝ
+  col : n → ℝ
+  p : n → X
+  ε : ℕ → Ω → ℝ
+  G : ℕ → Ω → X → X → ℝ
+  H : ℕ → Ω → X → X → ℝ
+  F : ℕ → Ω → X → X → ℝ
+  Λ : ℕ → Ω → X → X → ℝ
+  act : ℕ → Ω → Prop
+  start : ℕ
+  stop : ℕ
+  lay : Matrix Y n ℝ
+  group : (X → X → ℝ) → Matrix Y Y ℝ
+  column : Ω → Matrix n n ℝ
+  rough : Ω → ℝ
+  drift : Ω → ℝ
+  jump : Ω → ℝ
+  is_noise : Row.Noise T K ε
+  kernel : ∀ k ω, Kernel (G k ω)
+  loss : ∀ k ω, Kernel (Λ k ω)
+  G_known : ∀ k ≤ K, T.Known k (G k)
+  H_known : ∀ k < K, T.Known k (H k)
+  Λ_known : ∀ k < K, T.Known (k+1) (Λ k)
+  act_known : ∀ k ≤ K, T.Known k (act k)
+  step : ∀ k < K, ∀ ω x y, G (k+1) ω x y - G k ω x y = ε k ω * H k ω x y + F k ω x y - Λ k ω x y
+  lay_le : top lay ≤ 1
+  group_pos : ∀ D, Kernel D → (group D).PosSemidef
+  alive : ∀ a, row a ≠ 0 → stop < e a
+  frozen_eq : ∀ k ≤ stop, ∀ ω, frozen e row p (fun k => G k ω) k = layᵀ * group (G k ω) * lay
+  lift_eq : ∀ k ≤ stop, ∀ ω, lift e row p k (Λ k ω) = layᵀ * group (Λ k ω) * lay
+  stop_le : stop < K
+  shelter : ∀ k ω, live act k ω → (∃ U : Matrix Y Y ℝ, U.PosSemidef ∧ norm (7/2) U ≤ β ∧
+      ∀ l ≤ k, start ≤ l → l ≤ stop → Below (group (G l ω)) U) ∧
+    ∀ I : Finset ℕ, (∀ l ∈ I, l < k ∧ start ≤ l ∧ l ≤ stop) → norm (7/2) (∑ l ∈ I, group (Λ l ω)) ≤ β
+  column_pos : ∀ ω, (column ω).PosSemidef
+  column_le : ∀ s ≤ K, ∀ ω, Below (cut e s (frozen e col p (fun k => halted act G k ω) s)) (column ω)
+  rough_le : ∀ ω, Rough K (cross e row col p fun k => halted act G k ω) (rough ω)
+  jump_nonneg : ∀ ω, 0 ≤ jump ω
+  jump_le : ∀ k < K, ∀ ω, live act k ω → start ≤ k → k ≤ stop →
+    Row.Jump (raise e row col p k (H k ω)) (jump ω)
+  segments : ∀ t > 0, ∀ i ≥ i₀, ∃ (q : ℕ) (f : ℕ → Ω → Fin q),
+    (q:ℝ) ≤ C₀ * (2^i)^(1/10000:ℝ) ∧ (∀ j < K, T.Known j (f j)) ∧
+    (∀ ω, Row.Fibered fun j => f j ω) ∧ ∀ ω, drift ω ^ 2 ≤ t → ∃ c : Fin q → ℝ,
+      (∀ b, Row.Splits K (fun j => raise e row col p j (F j ω))
+        (fun j => j < K ∧ live act j ω ∧ live act (j+1) ω ∧ f j ω = b ∧ f (j+1) ω = b) (c b)) ∧
+      ∑ b, c b ^ 2 ≤ (2^i)^(-2*ζ) * t
+
+namespace JumpTerrace
+
+variable {Ω : Type} [Fintype Ω] {T : Tree Ω} {K : ℕ} {n X Y : Type} [Fintype n] [DecidableEq n]
+  [Fintype Y] [DecidableEq Y] {ζ C₀ β : ℝ} {i₀ : ℕ} (S : JumpTerrace T K n X Y ζ C₀ β i₀)
+
+/-- The steps of the segment before the common stop. -/
+def on (k : ℕ) (ω : Ω) : Prop := live S.act k ω ∧ S.start ≤ k ∧ k ≤ S.stop
+
+/-- The same stopped tables, using their finite sum to fill the unrestricted bound in
+`Terrace`. The cost in `charge` and the moment estimate uses only `S.jump`. -/
+def terrace : Terrace T K n X Y ζ C₀ β i₀ :=
+  { S with
+    jump := fun ω => ∑ k ∈ range K, Row.total (raise S.e S.row S.col S.p k (S.H k ω))
+    jump_nonneg := fun _ => sum_nonneg fun _ _ => Row.total_nonneg _
+    jump_le := fun _ hk ω _ => single_le_sum
+      (fun j _ => Row.total_nonneg (raise S.e S.row S.col S.p j (S.H j ω))) (mem_range.mpr hk) }
+
+theorem on_known {k : ℕ} (hk : k ≤ K) : T.Known k (S.on k) := S.terrace.on_known hk
+
+theorem charge (hβ : 0 ≤ β) : (S.terrace.span hβ).system.Charge S.jump := by
+  refine (S.terrace.span hβ).charge S.jump_nonneg fun j hj ω h => ?_
+  change live S.act j ω ∧ S.start ≤ j ∧ j ≤ S.stop at h
+  change Row.Jump (raise S.e S.row S.col S.p j (held (live S.act) S.H j ω)) (S.jump ω)
+  rw [held_on h.1]
+  exact S.jump_le j hj ω h.1 h.2.1 h.2.2
+
+end JumpTerrace
+
+/-- The full Hilbert–Schmidt bound supplies the tested bound on every segment. -/
+def Terrace.tested {Ω : Type} [Fintype Ω] {T : Tree Ω} {K : ℕ} {n X Y : Type} [Fintype n]
+    [DecidableEq n] [Fintype Y] [DecidableEq Y] {ζ C₀ β : ℝ} {i₀ : ℕ}
+    (S : Terrace T K n X Y ζ C₀ β i₀) : JumpTerrace T K n X Y ζ C₀ β i₀ :=
+  { S with jump_le := fun j hj ω h _ _ => Row.jump_of_total (S.jump_le j hj ω h) }
+
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Schatten
 end
