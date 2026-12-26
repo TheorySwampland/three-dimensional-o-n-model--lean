@@ -84,6 +84,14 @@
 4. [`Projection.radial_pressure_of_projection`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/7daaf23c7cf237e4aa1e33e6902610cf3b30fc3a/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Radial/LargeCharge/Projection/Challenge.lean) 仅在这条列上另给维二单流实现及一个正高度的反射取等，保留同列的精确主项与共轭。不要添加全格距收敛、单盒恢复或双磁模板唯一性。前两项补充固定在 `7daaf23c`。
 5. [`Flux.current_concentration`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/6f4e2b1c88bb9ce64d3a5fbd447c6e489dcedd70/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Radial/LargeCharge/Flux/Challenge.lean)（`6f4e2b1c`）用第二项的全格距共形、标准柱界和单盒恢复。固定两枚真谐波后，先取格距极限再撤图中截断，最后才取大荷极限。验收球面强分布上的指数集中、均值、混合矩、复矩母函数和闭集偏离上界。
 
+## 单层预测、局部共形检验与环带屏蔽
+
+接在前述批次之后。每组独立验收，见[题源与类型](input/README.md#单层与环带)。共用原来 $\beta_\chi$ 的 XY 全格自由态。保留原序和已锁定的题面。
+
+1. [`Prediction.layer_prediction`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/a06e91ad0db1ca606a34fe0b4040de53fa19d461/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Prediction/Challenge.lean) 与 [`Neighborhood.local_prediction`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/104d4f7127eeac7e30a856973ea09de92a2444f4/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Prediction/Neighborhood/Challenge.lean) 直接在原格上取真半空间。先单点谐波和真一荷的线性撤噪，再接固定邻域的局部和。主落点 `Planar/IntegerCharge/Prediction/`。
+2. [`Overlap.local_separation` 和 `conformal_of_overlap`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/a06e91ad0db1ca606a34fe0b4040de53fa19d461/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Inversion/Overlap/Challenge.lean) 取给定伸缩协变弱聚点、无接触单位实二点及 $1/2<\Delta<1$。无需全格距收敛。主落点 `Planar/Scaling/Inversion/Overlap/`。
+3. [`Screen.Screened`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/dff979e528ecede546237372a540bfb58fd94e95/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Radial/Definition/Screening.lean) 是单独的原格假设。先接[标准柱界、轴向比较及一条共形磁列的压强系数](https://github.com/ACACIA0047/constructive-qft-comparator/blob/dff979e528ecede546237372a540bfb58fd94e95/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Radial/LargeCharge/Screening/Challenge.lean)，再用[全格距条件的真整数荷](https://github.com/ACACIA0047/constructive-qft-comparator/blob/dff979e528ecede546237372a540bfb58fd94e95/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Radial/Character/Screening/Challenge.lean)。主落点在 `Planar/IntegerCharge/Radial/` 的 `LargeCharge/Screening/` 和 `Character/Screening/`，共用该组定义及已有径向谱底。单流取等、单盒恢复不作此处前提。
+
 ## 接续
 
 前三批的主要落点为仓根 Lake 工程的 `ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/`，命名空间 `QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling`。先接局部紧性、方差换元和聚点判据。共用定义取题面仓的对应文件，按工程布局映射导入，不导入待证声明。源版本与入口见[输入](input/README.md)。进度、已证范围和缺口留在本单元的 `work/STATE.md`。
