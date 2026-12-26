@@ -306,3 +306,10 @@
 * 原生共锁逐文件检查已通过改动的长段模块、非高斯性结论和相图侧受影响的下游。新归约和旧非高斯性定理均只依赖三条标准公理。原格二荷幂降尚待把复返样本的同号二次正下界与降阶矛盾合并。
 
 [aa95ef4c](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/aa95ef4c/research/xy-cft/input/README.md) 追加补充组。按原顺序，题面 `ecd02297` 的 `charge_two_power_growth` 接真二荷盒和与同一批半径的四阶亏损。之后 `878e5ff4` 的 `exists_joint_harmonic_limit` 用 [63e07fb4](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/63e07fb4/research/ising-to-o-n/work/xy-cft/companion.md) 的一、二荷共同四分量极限及重构。只取一列，不要求全格距弱极限。
+
+## 复返样本上的二荷正性
+
+* [Return.selection](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Growth/Return/Selection.lean) 从长段纪录的正上密度选取任意长的有限块。对块平均取不变概率，在纪录集正质量的部分作双向复返。可数多项可测读数在同一对返回滤子上回到原值。
+* [Sample.Family.recurrent](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Growth/Sample/Result.lean) 同时返回场律和所有整数荷的分离读数，归一化使单位距离复二点等于一。收缩和放大都使用该样本自己的径向二点函数。四阶严格亏损来自原先选定的放大盒。
+* [Sample.positive](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Growth/Sample/Window.lean) 把成对返回的内端再退两个二进步，利用慢增历史与双尺度估计，先在原格固定有限间隔取极限，再收缩两窗，得到同一场的单位距离二荷读数严格为正。
+* 两尺度估计允许普通历史斜率在一与二之间。独立固定尾部所需的分离界和原齐次定理已分别核对，原生构建和三公理检查通过。尚须证明上述非高斯双向复返场的二荷读数消失。未假定该场是全极限或有纯幂协方差。

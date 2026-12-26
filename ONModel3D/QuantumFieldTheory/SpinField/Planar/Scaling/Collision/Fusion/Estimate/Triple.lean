@@ -19,25 +19,25 @@ namespace Triple
 
 variable {ν : State} {C K δ : ℝ}
 
-private theorem long (hν : IsFreeBoundaryState betaChi ν) (hC : 1 ≤ C) (hK : 1 ≤ K)
+private theorem long (ρ : Slope) (hν : IsFreeBoundaryState betaChi ν) (hC : 1 ≤ C) (hK : 1 ≤ K)
     (hδ : 0 < δ) :
     ∃ (L : ℕ) (D : ℝ), 0 < L ∧ 0 < D ∧
-      ∀ {i j l : ℕ} {u v y z w : Site} {Y : Finset Site}, i+2 ≤ j → Good ν C i j →
-      Outer ν j K → Apart (2^i) δ u v Y → 4*L ≤ l → l ≤ 2^i →
+      ∀ {i j l : ℕ} {u v y z w : Site} {Y : Finset Site}, i+2 ≤ j → GoodAt ρ ν C i j →
+      OuterAt ρ ν j K → Apart (2^i) δ u v Y → 4*L ≤ l → l ≤ 2^i →
       y ∈ Y → z ∈ Y → w ∈ Y → (l:ℝ) ≤ dist y z → (l:ℝ) ≤ dist y w → (l:ℝ) ≤ dist z w →
       triple ν (far (2^j)) u v y z w ≤ D * (A ν (2^j) * B ν (2^j)) *
-        (((2:ℝ)^i)^(7/4:ℝ) * unit ν (2^i) (2^j) * (l:ℝ)^(-(7/4:ℝ)))^3 := by
-  obtain ⟨M,hM,hdrop,hprep⟩ := prepare hν K hK
+        (((2:ℝ)^i)^ρ.val * unit ν (2^i) (2^j) * (l:ℝ)^(-ρ.val))^3 := by
+  obtain ⟨M,hM,hdrop,hprep⟩ := prepare_at ρ hν K hK
   obtain ⟨L,hL,hLM,hLδ⟩ := cutoff M hδ
-  obtain ⟨P,hP,hprice⟩ := price hν C hC L hL
-  obtain ⟨E,hE,he⟩ := exchange hν K hK
+  obtain ⟨P,hP,hprice⟩ := price_at ρ hν C hC L hL
+  obtain ⟨E,hE,he⟩ := exchange_at ρ hν K hK
   refine ⟨L, E * (9*P)^3, hL, by positivity, ?_⟩
   intro i j l u v y z w Y hij hgood ho h hll hlr hy hz hw hyz hyw hzw
   obtain ⟨k,hk,hk'⟩ := NearLeg.auxiliary_index hL hll
   have hki : k+2 ≤ i := (pow_right_strictMono₀ (by decide : 1 < (2:ℕ))).le_iff_le.mp
     ((Nat.le_mul_of_pos_left _ hL).trans (hk.trans hlr))
   have hl : 0 < l := lt_of_lt_of_le (by positivity) hll
-  let m := P * (((2:ℝ)^i)^(7/4:ℝ) * unit ν (2^i) (2^j)) * (l:ℝ)^(-(7/4:ℝ))
+  let m := P * (((2:ℝ)^i)^ρ.val * unit ν (2^i) (2^j)) * (l:ℝ)^(-ρ.val)
   obtain ⟨hb,hw',hd⟩ := hprice hgood hl hki hk'
   have hm : 0 < m := (NearLeg.width_pos hν _ _).trans_le hb
   have h9 : m ≤ 9*m := le_mul_of_one_le_left hm.le (by norm_num)
@@ -53,16 +53,16 @@ private theorem long (hν : IsFreeBoundaryState betaChi ν) (hC : 1 ≤ C) (hK :
   unfold m
   ring
 
-private theorem bounded (hν : IsFreeBoundaryState betaChi ν) (hC : 1 ≤ C) (hK : 1 ≤ K)
+private theorem bounded (ρ : Slope) (hν : IsFreeBoundaryState betaChi ν) (hC : 1 ≤ C) (hK : 1 ≤ K)
     (L : ℕ) (hL : 0 < L) :
     ∃ D : ℝ, 0 < D ∧
-      ∀ {i j l : ℕ} {u v y z w : Site} {Y : Finset Site}, i+2 ≤ j → Good ν C i j →
-      Outer ν j K → Apart (2^i) δ u v Y → 1 ≤ l → l ≤ 4*L →
+      ∀ {i j l : ℕ} {u v y z w : Site} {Y : Finset Site}, i+2 ≤ j → GoodAt ρ ν C i j →
+      OuterAt ρ ν j K → Apart (2^i) δ u v Y → 1 ≤ l → l ≤ 4*L →
       y ∈ Y → z ∈ Y → w ∈ Y →
       triple ν (far (2^j)) u v y z w ≤ D * (A ν (2^j) * B ν (2^j)) *
-        (((2:ℝ)^i)^(7/4:ℝ) * unit ν (2^i) (2^j) * (l:ℝ)^(-(7/4:ℝ)))^3 := by
+        (((2:ℝ)^i)^ρ.val * unit ν (2^i) (2^j) * (l:ℝ)^(-ρ.val))^3 := by
   obtain ⟨F,hF,hf⟩ := short hν
-  let d := B ν 1 / C * ((↑(4*L:ℕ):ℝ)^(-(7/4:ℝ)))
+  let d := B ν 1 / C * ((↑(4*L:ℕ):ℝ)^(-ρ.val))
   have hc := zero_lt_one.trans_le hC
   have hk := zero_lt_one.trans_le hK
   have hd : 0 < d :=
@@ -76,11 +76,12 @@ private theorem bounded (hν : IsFreeBoundaryState betaChi ν) (hC : 1 ≤ C) (h
   have hb : 0 < B ν (2^j) := Qualification.amplitude_pos hν _
   have ht := hf (far (2^j)) u v y z w (K * A ν (2^j) * B ν (2^j))
     (by positivity) (fun a h₁ b h₂ => ho.both a b (hr a h₁) (hr b h₂))
-  have hs : d ≤ ((2:ℝ)^i)^(7/4:ℝ) * unit ν (2^i) (2^j) * (l:ℝ)^(-(7/4:ℝ)) :=
-    mul_le_mul (unit_floor hν hC hgood)
-      (Real.rpow_le_rpow_of_nonpos (by positivity) (Nat.cast_le.mpr hll) (by norm_num))
+  have hs : d ≤ ((2:ℝ)^i)^ρ.val * unit ν (2^i) (2^j) * (l:ℝ)^(-ρ.val) :=
+    mul_le_mul (unit_floor_at hν hC hgood)
+      (Real.rpow_le_rpow_of_nonpos (by positivity) (Nat.cast_le.mpr hll)
+        (neg_nonpos.mpr (zero_le_one.trans ρ.property.1.le)))
       (by positivity) ((div_pos (Qualification.amplitude_pos hν _) hc).le.trans
-        (unit_floor hν hC hgood))
+        (unit_floor_at hν hC hgood))
   refine ht.trans (le_trans ?_ (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hd.le hs 3)
     (by positivity : 0 ≤ F*K / d^3 * (A ν (2^j) * B ν (2^j)))))
   field_simp
@@ -88,13 +89,14 @@ private theorem bounded (hν : IsFreeBoundaryState betaChi ν) (hC : 1 ≤ C) (h
 
 end Triple
 
-/-- Uniform three-mark charge bound with the dyadic exponent 7/4.
-The constants do not depend on the two radii or the marked positions. -/
-theorem tripleBound {ν : State} (hν : IsFreeBoundaryState betaChi ν) : TripleBound ν := by
+/-- The three-mark estimate for every charge exponent strictly between
+one and two, with the corresponding magnetic exponent `3 - ρ.val`. -/
+theorem tripleBound_at (ρ : Slope) {ν : State} (hν : IsFreeBoundaryState betaChi ν) :
+    TripleBoundAt ρ ν := by
   intro C hC δ hδ
-  obtain ⟨K,hK,ho⟩ := Triple.outer hν C hC
-  obtain ⟨L,D,hL,hD,hd⟩ := Triple.long hν hC hK hδ
-  obtain ⟨E,_,he⟩ := Triple.bounded (δ := δ) hν hC hK L hL
+  obtain ⟨K,hK,ho⟩ := Triple.outer_at ρ hν C hC
+  obtain ⟨L,D,hL,hD,hd⟩ := Triple.long ρ hν hC hK hδ
+  obtain ⟨E,_,he⟩ := Triple.bounded (δ := δ) ρ hν hC hK L hL
   refine ⟨max D E,hD.trans_le (le_max_left _ _),?_⟩
   filter_upwards [ho] with i hi
   intro j hij hgood u v Y h l hl hlr y hy z hz w hw hyz hyw hzw
@@ -110,5 +112,14 @@ theorem tripleBound {ν : State} (hν : IsFreeBoundaryState betaChi ν) : Triple
   · exact (he hij hgood houter h hl hll hy hz hw).trans
       (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_right D E) (by positivity))
         (by positivity))
+
+/-- Uniform three-mark charge bound with the dyadic exponent 7/4.
+The constants do not depend on the two radii or the marked positions. -/
+theorem tripleBound {ν : State} (hν : IsFreeBoundaryState betaChi ν) : TripleBound ν := by
+  intro C hC δ hδ
+  obtain ⟨D,hD,hd⟩ := tripleBound_at Slope.base hν C hC δ hδ
+  refine ⟨D,hD,?_⟩
+  filter_upwards [hd] with i hi j hij hg u v Y h
+  exact hi j hij hg.at_base u v Y h
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Fusion.Estimate

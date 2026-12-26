@@ -42,7 +42,7 @@ private theorem shift_product (k : ℕ) (f g : RealTest) :
   simp only [productTest_apply, Fin.prod_univ_add, F, v, Pi.sub_apply, Fin.append_left,
     Fin.append_right, sub_zero, shiftProbe_apply]
 
-theorem Sample.continuous_shift_repeated (h : Sample ν S z μ Δ U) (k : ℕ) (f g : RealTest) :
+theorem Snapshot.continuous_shift_repeated (h : Snapshot ν S z μ U) (k : ℕ) (f g : RealTest) :
     Continuous (fun u : Point 2 => repeated μ k (shiftProbe u f) g) := by
   obtain ⟨M, W, hm, _⟩ := h.reconstructs
   refine Complex.continuous_re.comp (f := fun u =>
@@ -66,12 +66,12 @@ private theorem finer (m : ℕ) (i : Site) :
     Int.cast_mul, Int.cast_natCast, Nat.cast_pow, Nat.cast_ofNat, pow_add, mul_comm ((2:ℝ)^m)]
   exact mul_div_mul_left _ _ (pow_ne_zero _ two_ne_zero)
 
-theorem uniform_translation (h : Regular ν z Δ) (k : ℕ) (x y : Point 2) (hxy : x ≠ y) :
+theorem uniform_translation_on (h : SeparatedBound ν z) (k : ℕ) (x y : Point 2) (hxy : x ≠ y) :
     ∃ δ C : ℝ, 0 < δ ∧ 0 < C ∧ ∀ {S : LatticeFamily} {μ : FieldLaw 2} {U : Tail},
-      Sample ν S z μ Δ U → ∀ f g : RealTest, IsUnitBumpAt f x δ → IsUnitBumpAt g y δ →
+      Snapshot ν S z μ U → ∀ f g : RealTest, IsUnitBumpAt f x δ → IsUnitBumpAt g y δ →
       ∀ u, Split.OnGrid u → ‖u‖ ≤ δ →
         |repeated μ k (shiftProbe u f) g - repeated μ k f g| ≤ C * ‖u‖ := by
-  obtain ⟨δ,C,hδ,hC,ht⟩ := Split.travel h k x y hxy
+  obtain ⟨δ,C,hδ,hC,ht⟩ := Split.travel_on h k x y hxy
   refine ⟨δ/2,C,half_pos hδ,hC,?_⟩
   intro S μ U hs f g hf hg u _ hu
   have hr (F : RealTest) : Tendsto (fun j => repeated (lawAt ν S z j) k F g)
@@ -101,9 +101,24 @@ theorem uniform_translation (h : Regular ν z Δ) (k : ℕ) (x y : Point 2) (hxy
     (hf.mono (half_le_self hδ.le)) (hg.mono (half_le_self hδ.le))
     (fun p q hp hq => hj p q hp hq v hm')
 
-theorem Sample.translation (h : Sample ν S z μ Δ U) : Split.Translation μ := by
+theorem Snapshot.translation (h : Snapshot ν S z μ U) : Split.Translation μ := by
   intro k x y hxy
-  obtain ⟨δ,C,hδ,hC,hs⟩ := uniform_translation h.toRegular k x y hxy
+  obtain ⟨δ,C,hδ,hC,hs⟩ := uniform_translation_on h.toSeparatedBound k x y hxy
   exact ⟨δ,C,hδ,hC,hs h⟩
+
+theorem Sample.continuous_shift_repeated (h : Sample ν S z μ Δ U) (k : ℕ) (f g : RealTest) :
+    Continuous (fun u : Point 2 => repeated μ k (shiftProbe u f) g) :=
+  h.snapshot.continuous_shift_repeated k f g
+
+theorem uniform_translation (h : Regular ν z Δ) (k : ℕ) (x y : Point 2) (hxy : x ≠ y) :
+    ∃ δ C : ℝ, 0 < δ ∧ 0 < C ∧ ∀ {S : LatticeFamily} {μ : FieldLaw 2} {U : Tail},
+      Sample ν S z μ Δ U → ∀ f g : RealTest, IsUnitBumpAt f x δ → IsUnitBumpAt g y δ →
+      ∀ u, Split.OnGrid u → ‖u‖ ≤ δ →
+        |repeated μ k (shiftProbe u f) g - repeated μ k f g| ≤ C * ‖u‖ := by
+  obtain ⟨δ,C,hδ,hC,he⟩ := uniform_translation_on h.separated k x y hxy
+  exact ⟨δ,C,hδ,hC,fun hs => he hs.snapshot⟩
+
+theorem Sample.translation (h : Sample ν S z μ Δ U) : Split.Translation μ :=
+  h.snapshot.translation
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit

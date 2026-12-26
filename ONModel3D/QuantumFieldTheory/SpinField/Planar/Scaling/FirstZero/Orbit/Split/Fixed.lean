@@ -4,7 +4,7 @@ public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Or
 import all ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Split.Comparison
 import all ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Split.Polarization
 
-/-! For a fixed sample every candidate in a finite cover has a common
+/-! For a fixed snapshot every candidate in a finite cover has a common
 tail of convergence. Stability bounds the repeated words and makes them
 real, so polarization can be applied before varying the window shapes. -/
 
@@ -21,7 +21,7 @@ open scoped Topology
 variable {ν : State} {S : LatticeFamily} {z : UnitFn} {μ : FieldLaw 2}
     {Δ : ℝ} {U : Tail} {f g : RealTest} {x y : Point 2} {k : ℕ} {b : ℝ}
 
-theorem Sample.comparison (h : Sample ν S z μ Δ U) : Split.Comparison μ := by
+theorem Snapshot.comparison (h : Snapshot ν S z μ U) : Split.Comparison μ := by
   intro r f F g hf hF hg hcover k
   obtain ⟨n, c, w, hc, hs, hw, he⟩ := hcover
   have ht (q : RealTest) : Tendsto (fun j => repeated (lawAt ν S z j) k q g)
@@ -36,12 +36,12 @@ theorem Sample.comparison (h : Sample ν S z μ Δ U) : Split.Comparison μ := b
   obtain ⟨i, hi⟩ := Split.mesh_compare h.free h.raw z (mesh j) k c w hf hF hg hc hs he
   exact (hj i).not_ge hi
 
-theorem Sample.repeated_nonneg (h : Sample ν S z μ Δ U) (hf : Window f) (hg : Window g)
+theorem Snapshot.repeated_nonneg (h : Snapshot ν S z μ U) (hf : Window f) (hg : Window g)
     (k : ℕ) : 0 ≤ repeated μ k f g := by
   simpa only [repeated, table, List.map_replicate] using
     h.regular.stable.nonneg (replicate k ⟨f,hf⟩) (replicate k ⟨g,hg⟩)
 
-theorem Sample.replicate_bound (h : Sample ν S z μ Δ U) (hf : Window f) (hg : Window g)
+theorem Snapshot.replicate_bound (h : Snapshot ν S z μ U) (hf : Window f) (hg : Window g)
     (k : ℕ) :
     (moment μ (replicate (k+1) f) (replicate (k+1) g)).re ≤
       ((k+1 : ℕ) : ℝ) * ((moment μ [f] [g]).re *
@@ -58,7 +58,7 @@ theorem Sample.replicate_bound (h : Sample ν S z μ Δ U) (hf : Window f) (hg :
     Finset.sum_const, Finset.card_univ, Fintype.card_fin, List.length_replicate,
     nsmul_eq_mul, table, List.map_replicate, List.map_cons, List.map_nil, x, y] using hm
 
-theorem Sample.repeated_le (h : Sample ν S z μ Δ U) (hf : Window f) (hg : Window g)
+theorem Snapshot.repeated_le (h : Snapshot ν S z μ U) (hf : Window f) (hg : Window g)
     (k : ℕ) : repeated μ k f g ≤ (k.factorial : ℝ) * (moment μ [f] [g]).re ^ k := by
   have hb := h.regular.stable.bound (replicate k ⟨f,hf⟩) (replicate k ⟨g,hg⟩)
     (show 0 ≤ (moment μ [f] [g]).re from h.repeated_nonneg hf hg 1) (by
@@ -68,7 +68,7 @@ theorem Sample.repeated_le (h : Sample ν S z μ Δ U) (hf : Window f) (hg : Win
   rw [h.regular.stable.norm_eq] at hb
   simpa only [repeated, table, List.map_replicate, List.length_replicate] using hb
 
-private theorem complex_limit (h : Sample ν S z μ Δ U) (hb : RepeatLimit μ k x y b)
+private theorem complex_limit (h : Snapshot ν S z μ U) (hb : RepeatLimit μ k x y b)
     {f g : ℕ → RealTest} (hf : Concentrates f x) (hg : Concentrates g y) :
     Tendsto (fun j => moment μ (replicate k (f j)) (replicate k (g j)))
       atTop (𝓝 (b : ℂ)) := by
@@ -80,7 +80,7 @@ private theorem complex_limit (h : Sample ν S z μ Δ U) (hb : RepeatLimit μ k
 open Collision.Split.Polarization (scale_repeat normalized moment_expand)
 open Collision.Split.Polarization renaming coefficient → coeff
 
-private theorem subset_limit (h : Sample ν S z μ Δ U) (hb : RepeatLimit μ k x y b)
+private theorem subset_limit (h : Snapshot ν S z μ U) (hb : RepeatLimit μ k x y b)
     {f g : Fin k → ℕ → RealTest} (hf : ∀ i, Concentrates (f i) x)
     (hg : ∀ i, Concentrates (g i) y) (s t : Finset (Fin k)) :
     Tendsto (fun j => coeff s * starRingEnd ℂ (coeff t) *
@@ -94,7 +94,7 @@ private theorem subset_limit (h : Sample ν S z μ Δ U) (hb : RepeatLimit μ k 
   rw [mul_mul_mul_comm (coeff s) _ (starRingEnd ℂ (coeff t)), mul_assoc]
   exact ((complex_limit h hb hF hG).const_mul _).const_mul _
 
-theorem Sample.mixed (h : Sample ν S z μ Δ U) (hb : RepeatLimit μ k x y b) :
+theorem Snapshot.mixed (h : Snapshot ν S z μ U) (hb : RepeatLimit μ k x y b) :
     MixedLimit μ k x y b := by
   intro f g hf hg
   have ht := tendsto_finsetSum Finset.univ fun s _ =>
@@ -106,5 +106,27 @@ theorem Sample.mixed (h : Sample ν S z μ Δ U) (hb : RepeatLimit μ k x y b) :
   rw [hn] at ht
   exact ht.congr fun j => (moment_expand h.regular.products
     (fun i => f i j) (fun i => g i j)).symm
+
+theorem Sample.comparison (h : Sample ν S z μ Δ U) : Split.Comparison μ :=
+  h.snapshot.comparison
+
+theorem Sample.repeated_nonneg (h : Sample ν S z μ Δ U) (hf : Window f) (hg : Window g)
+    (k : ℕ) : 0 ≤ repeated μ k f g :=
+  h.snapshot.repeated_nonneg hf hg k
+
+theorem Sample.replicate_bound (h : Sample ν S z μ Δ U) (hf : Window f) (hg : Window g)
+    (k : ℕ) :
+    (moment μ (replicate (k+1) f) (replicate (k+1) g)).re ≤
+      ((k+1 : ℕ) : ℝ) * ((moment μ [f] [g]).re *
+        (moment μ (replicate k f) (replicate k g)).re) :=
+  h.snapshot.replicate_bound hf hg k
+
+theorem Sample.repeated_le (h : Sample ν S z μ Δ U) (hf : Window f) (hg : Window g)
+    (k : ℕ) : repeated μ k f g ≤ (k.factorial : ℝ) * (moment μ [f] [g]).re ^ k :=
+  h.snapshot.repeated_le hf hg k
+
+theorem Sample.mixed (h : Sample ν S z μ Δ U) (hb : RepeatLimit μ k x y b) :
+    MixedLimit μ k x y b :=
+  h.snapshot.mixed hb
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit

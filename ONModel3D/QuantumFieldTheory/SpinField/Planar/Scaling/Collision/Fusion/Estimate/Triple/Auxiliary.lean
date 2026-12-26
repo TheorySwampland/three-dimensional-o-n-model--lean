@@ -42,8 +42,8 @@ theorem tip_far (g : Layout j M s u v y z w) {q : Site} (hq : q ∈ [w,y,u]) :
   · exact ((g.location.choice 0) y hy).2
   · exact fun he => g.avoid y (by simp) (.inr ⟨0,he.symm⟩)
 
-theorem rightData (g : Layout j M (2^k) u v y z w) (hν : IsFreeBoundaryState betaChi ν)
-    (ho : Outer ν j K) (hK : 1 ≤ K) (hk : k ≤ j) (hm : NearLeg.width ν (7/4) k ≤ m) :
+theorem rightData_at (ρ : Slope) (g : Layout j M (2^k) u v y z w) (hν : IsFreeBoundaryState betaChi ν)
+    (ho : OuterAt ρ ν j K) (hK : 1 ≤ K) (hk : k ≤ j) (hm : NearLeg.width ν ρ.val k ≤ m) :
     RightData ν (far (2^j)) u y w (tip (2^k) 0 y) K (A ν (2^j)) (B ν (2^j))
       (Threshold.axial ν (2^k)) m := by
   have he {q : Site} (hq : q ∈ [w,y]) : q ∈ [w,y,u] := List.mem_append_left [u] hq
@@ -65,15 +65,21 @@ theorem rightData (g : Layout j M (2^k) u v y z w) (hν : IsFreeBoundaryState be
       (mul_le_mul_of_nonneg_left hm
         (mul_nonneg (zero_le_one.trans hK) (A_pos hν (by positivity)).le))
 
+theorem rightData (g : Layout j M (2^k) u v y z w) (hν : IsFreeBoundaryState betaChi ν)
+    (ho : Outer ν j K) (hK : 1 ≤ K) (hk : k ≤ j) (hm : NearLeg.width ν (7/4) k ≤ m) :
+    RightData ν (far (2^j)) u y w (tip (2^k) 0 y) K (A ν (2^j)) (B ν (2^j))
+      (Threshold.axial ν (2^k)) m :=
+  rightData_at Slope.base g hν ho.at_base hK hk hm
+
 end Layout
 
 /-- The drop of the axial function can be imposed at the same separation
 factor as the lower bound for each list of at most three auxiliary dipoles. -/
-theorem prepare (hν : IsFreeBoundaryState betaChi ν) (K : ℝ) (hK : 1 ≤ K) :
+theorem prepare_at (ρ : Slope) (hν : IsFreeBoundaryState betaChi ν) (K : ℝ) (hK : 1 ≤ K) :
     ∃ M : ℕ, 0 < M ∧
       (∀ s : ℕ, 0 < s → 2 * K^2 * Threshold.axial ν (M*s) ≤ Threshold.axial ν s) ∧
       ∀ {j k : ℕ} {u v y z w : Site} {m : ℝ} (g : Layout j M (2^k) u v y z w),
-        Outer ν j K → k ≤ j → B ν (2^k/4) ≤ m → NearLeg.width ν (7/4) k ≤ m →
+        OuterAt ρ ν j K → k ≤ j → B ν (2^k/4) ≤ m → NearLeg.width ν ρ.val k ≤ m →
         NearLeg.Label.Estimate ν g.location.domain
           (fee ν (2^k) (far (2^j)) (K * A ν (2^j))) (rate ν (2^k)) (9*m) 3 := by
   obtain ⟨ε,hε,hε',hpad⟩ := NearLeg.Label.pad_lower hν 3
@@ -94,6 +100,16 @@ theorem prepare (hν : IsFreeBoundaryState betaChi ν) (K : ℝ) (hK : 1 ≤ K) 
   · exact (inv_mul_le_iff₀ hε).mp ((mul_le_mul_of_nonneg_right
       (le_max_right _ _) (Threshold.axial_nonneg hν _)).trans
         (hdrop _ (by positivity)))
+
+theorem prepare (hν : IsFreeBoundaryState betaChi ν) (K : ℝ) (hK : 1 ≤ K) :
+    ∃ M : ℕ, 0 < M ∧
+      (∀ s : ℕ, 0 < s → 2 * K^2 * Threshold.axial ν (M*s) ≤ Threshold.axial ν s) ∧
+      ∀ {j k : ℕ} {u v y z w : Site} {m : ℝ} (g : Layout j M (2^k) u v y z w),
+        Outer ν j K → k ≤ j → B ν (2^k/4) ≤ m → NearLeg.width ν (7/4) k ≤ m →
+        NearLeg.Label.Estimate ν g.location.domain
+          (fee ν (2^k) (far (2^j)) (K * A ν (2^j))) (rate ν (2^k)) (9*m) 3 := by
+  obtain ⟨M,hM,hd,h⟩ := prepare_at Slope.base hν K hK
+  exact ⟨M,hM,hd,fun g ho => h g ho.at_base⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Fusion.Estimate.Triple
 end

@@ -17,13 +17,14 @@ open scoped Topology
 variable {ν : State} {z : UnitFn} {Δ : ℝ} {L : Filter Stage}
     {P N : Stage → List Dose} {X Y : List (Point 2)}
 
-theorem Packet.value_bound (hp : Packet L P X) (hn : Packet L N Y) (hl : L ≤ fine)
-    (h : Regular ν z Δ) (hg : GridLimit ν z (powerKernel Δ)) (hd : X.Disjoint Y) :
+theorem Packet.value_bound_on (hp : Packet L P X) (hn : Packet L N Y) (hl : L ≤ fine)
+    (h : SeparatedBound ν z) (hd : X.Disjoint Y) :
     ∃ C : ℝ, ∀ᶠ a in L, |value ν z P N a| ≤ C := by
   obtain ⟨ρ,hρ,hs⟩ := hp.gap hn hd
-  refine ⟨(X.length.factorial : ℝ) * (8 * Ring.factor Δ ρ)^X.length,?_⟩
+  obtain ⟨M,_,hsite⟩ := site_dist_bound_on h hρ
+  refine ⟨(X.length.factorial : ℝ) * M^X.length,?_⟩
   filter_upwards [hp.length,hp.prob,hn.prob,hs,
-    (mesh_limit.mono_left hl).eventually (site_dist_bound h hg hρ)] with a hk ha hb hd' he
+    (mesh_limit.mono_left hl).eventually hsite] with a hk ha hb hd' he
   rw [value,table_sample]
   refine abs_sample_le_of_forall ha fun p hP => abs_sample_le_of_forall hb fun q hN => ?_
   rw [abs_of_nonneg (site_nonneg h.free z _ _ _),← hk,← hP.length_eq]
@@ -31,6 +32,12 @@ theorem Packet.value_bound (hp : Packet L P X) (hn : Packet L N Y) (hl : L ≤ f
   obtain ⟨w,hw,hi'⟩ := hP.mem hi
   obtain ⟨v,hv,hj'⟩ := hN.mem hj
   exact hd' w hw v hv i hi' j hj'
+
+theorem Packet.value_bound (hp : Packet L P X) (hn : Packet L N Y) (hl : L ≤ fine)
+    (h : Regular ν z Δ) (hg : GridLimit ν z (powerKernel Δ)) (hd : X.Disjoint Y) :
+    ∃ C : ℝ, ∀ᶠ a in L, |value ν z P N a| ≤ C := by
+  have _ := hg
+  exact hp.value_bound_on hn hl h.separated hd
 
 theorem Packet.tendsto_coeff (hp : Packet (cluster : Filter Stage) P X)
     (hn : Packet (cluster : Filter Stage) N Y) (h : Regular ν z Δ)

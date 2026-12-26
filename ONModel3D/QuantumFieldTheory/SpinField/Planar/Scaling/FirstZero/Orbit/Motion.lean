@@ -60,19 +60,21 @@ theorem moment_translate (a : Point 2) (f g : List RealTest) :
 end Law
 
 variable {ν : State} {S : LatticeFamily} {z : UnitFn} {Δ : ℝ} {U : Tail}
-  (h : Sample ν S z μ Δ U)
+
+section
+variable (h : Snapshot ν S z μ U)
 include h
 
-theorem Sample.moment_motion (hQ : Q.transpose * Q = 1) (a : Point 2) (f g : List RealTest) :
+theorem Snapshot.moment_motion (hQ : Q.transpose * Q = 1) (a : Point 2) (f g : List RealTest) :
     moment μ (f.map fun p => shiftProbe a (rotationRealTestCLM Q hQ p))
       (g.map fun p => shiftProbe a (rotationRealTestCLM Q hQ p)) = moment μ f g :=
   Orbit.moment_motion h.regular.products h.reconstructs hQ a f g
 
-theorem Sample.moment_translate (a : Point 2) (f g : List RealTest) :
+theorem Snapshot.moment_translate (a : Point 2) (f g : List RealTest) :
     moment μ (f.map (shiftProbe a)) (g.map (shiftProbe a)) = moment μ f g :=
   Orbit.moment_translate h.regular.products h.reconstructs a f g
 
-theorem Sample.rigid {k : ℕ} {x y : Point 2} {c d : ℝ} (hQ : Q.transpose * Q = 1)
+theorem Snapshot.rigid {k : ℕ} {x y : Point 2} {c d : ℝ} (hQ : Q.transpose * Q = 1)
     (hc : RepeatLimit μ k x y c) (hd : RepeatLimit μ k (Q.mulVec (x-y)) 0 d) : c = d := by
   let move (f : RealTest) := shiftProbe y (rotationRealTestCLM Q hQ f)
   let C := ‖(rotationPointEquiv Q hQ).symm.toContinuousLinearMap‖
@@ -90,5 +92,23 @@ theorem Sample.rigid {k : ℕ} {x y : Point 2} {c d : ℝ} (hQ : Q.transpose * Q
   simpa only [List.map_replicate, repeated, move] using congrArg Complex.re
     (h.moment_motion hQ y (List.replicate k (bump (Q.mulVec (x-y)) j))
       (List.replicate k (bump 0 j)))
+
+end
+
+variable (h : Sample ν S z μ Δ U)
+include h
+
+theorem Sample.moment_motion (hQ : Q.transpose * Q = 1) (a : Point 2) (f g : List RealTest) :
+    moment μ (f.map fun p => shiftProbe a (rotationRealTestCLM Q hQ p))
+      (g.map fun p => shiftProbe a (rotationRealTestCLM Q hQ p)) = moment μ f g :=
+  h.snapshot.moment_motion hQ a f g
+
+theorem Sample.moment_translate (a : Point 2) (f g : List RealTest) :
+    moment μ (f.map (shiftProbe a)) (g.map (shiftProbe a)) = moment μ f g :=
+  h.snapshot.moment_translate a f g
+
+theorem Sample.rigid {k : ℕ} {x y : Point 2} {c d : ℝ} (hQ : Q.transpose * Q = 1)
+    (hc : RepeatLimit μ k x y c) (hd : RepeatLimit μ k (Q.mulVec (x-y)) 0 d) : c = d :=
+  h.snapshot.rigid hQ hc hd
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit

@@ -20,8 +20,8 @@ open scoped Topology
 
 variable {ν : State} {S : LatticeFamily} {z : UnitFn} {Δ : ℝ}
 
-theorem mixed_uniform {ι : Type*} {L : Filter ι} {V : ι → Tail} {F : Tail → FieldLaw 2}
-    (h : ∀ U, Sample ν S z (F U) Δ U) {U} (ht : Tendsto V L (𝓝 U))
+theorem mixed_uniform_on {ι : Type*} {L : Filter ι} {V : ι → Tail} {F : Tail → FieldLaw 2}
+    (h : ∀ U, Snapshot ν S z (F U) U) {U} (ht : Tendsto V L (𝓝 U))
     (k : ℕ) {x y : Point 2} (hxy : x ≠ y)
     (hr : Tendsto (fun i => reading (F (V i)) k x y) L (𝓝 (reading (F U) k x y)))
     {ε : ℝ} (he : 0 < ε) :
@@ -29,10 +29,10 @@ theorem mixed_uniform {ι : Type*} {L : Filter ι} {V : ι → Tail} {F : Tail �
       (∀ j, dist (P j) x < δ) → (∀ j, dist (N j) y < δ) →
       dist (kernel (V i) ν z P N) (reading (F U) k x y) < ε := by
   obtain ⟨η,hη,hm⟩ := mixed_tolerance k (reading (F U) k x y) (half_pos he)
-  obtain ⟨δ,hδ,hb⟩ := repeated_uniform h ht k hxy hr hη
+  obtain ⟨δ,hδ,hb⟩ := repeated_uniform_on h ht k hxy hr hη
   refine ⟨δ/2,half_pos hδ,?_⟩
   filter_upwards [hb] with i hi P N hinj hp hn
-  obtain ⟨ρ,hρ,hc⟩ := close_kernel (h (V i)) hinj (half_pos he)
+  obtain ⟨ρ,hρ,hc⟩ := close_kernel_on (h (V i)) hinj (half_pos he)
   let r := min ρ (δ/2)
   have hpos : 0 < r := lt_min hρ (half_pos hδ)
   let f (a : Point 2) := unitBumpTest a r hpos
@@ -46,5 +46,15 @@ theorem mixed_uniform {ι : Type*} {L : Filter ι} {V : ι → Tail} {F : Tail �
   rw [dist_comm] at h₁
   have hd := (dist_triangle _ _ _).trans_lt ((add_lt_add h₁ h₂).trans_eq (add_halves ε))
   rwa [dist_eq_norm, ← Complex.ofReal_sub, Complex.norm_real, ← dist_eq_norm] at hd
+
+theorem mixed_uniform {ι : Type*} {L : Filter ι} {V : ι → Tail} {F : Tail → FieldLaw 2}
+    (h : ∀ U, Sample ν S z (F U) Δ U) {U} (ht : Tendsto V L (𝓝 U))
+    (k : ℕ) {x y : Point 2} (hxy : x ≠ y)
+    (hr : Tendsto (fun i => reading (F (V i)) k x y) L (𝓝 (reading (F U) k x y)))
+    {ε : ℝ} (he : 0 < ε) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ i in L, ∀ P N : Fin k → Point 2, Function.Injective (Sum.elim P N) →
+      (∀ j, dist (P j) x < δ) → (∀ j, dist (N j) y < δ) →
+      dist (kernel (V i) ν z P N) (reading (F U) k x y) < ε :=
+  mixed_uniform_on (fun U => (h U).snapshot) ht k hxy hr he
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit

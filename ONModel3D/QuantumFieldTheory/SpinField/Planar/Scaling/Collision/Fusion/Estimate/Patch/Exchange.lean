@@ -28,8 +28,8 @@ private theorem determinant (hν : IsFreeBoundaryState betaChi ν) (x u v y : Si
     twoPoint_neg hν, twoPoint_neg hν, twoPoint_neg hν, twoPoint_neg hν] at h
   exact (le_abs_self _).trans h
 
-theorem background (hν : IsFreeBoundaryState betaChi ν) (hK : 1 ≤ K)
-    (ho : Triple.Outer ν j K) (hu : Triple.Remote j u) (hy : Triple.Remote j y)
+theorem background_at (ρ : Slope) (hν : IsFreeBoundaryState betaChi ν) (hK : 1 ≤ K)
+    (ho : Triple.OuterAt ρ ν j K) (hu : Triple.Remote j u) (hy : Triple.Remote j y)
     (huv : ((2^i:ℕ):ℝ) ≤ dist v u)
     (hg : K^2 * (3 * factor + 1) * A ν (2^i) ≤ twoPoint ν (v-y)) :
     twoPoint ν (far (2^j)-y) * (2 * twoPoint ν (v-u) + A ν (2^i)) ≤
@@ -58,19 +58,19 @@ theorem background (hν : IsFreeBoundaryState betaChi ν) (hK : 1 ≤ K)
 
 /-- Keep the other insertion at the short scale indexed by i-d.
 The bounded two-scale ratio converts its width to the unit in (4). -/
-theorem error (hν : IsFreeBoundaryState betaChi ν) (hK : 1 ≤ K)
-    (ho : Triple.Outer ν j K) (h : Good ν C i j) (hij : i+2 ≤ j) (hd : d ≤ i)
+theorem error_at (ρ : Slope) (hν : IsFreeBoundaryState betaChi ν) (hK : 1 ≤ K)
+    (ho : Triple.OuterAt ρ ν j K) (h : GoodAt ρ ν C i j) (hij : i+2 ≤ j) (hd : d ≤ i)
     (hy : Triple.Remote j y) (hv : (2:ℝ)^(i-d) ≤ dist v y) :
     H ν y (far (2^j)) v ≤ twoPoint ν (far (2^j)-y) *
-      ((K^2 * ((2:ℝ)^d)^(7/4:ℝ) * C) * unit ν (2^i) (2^j)) := by
+      ((K^2 * ((2:ℝ)^d)^ρ.val * C) * unit ν (2^i) (2^j)) := by
   have hp := zero_lt_one.trans_le hK
-  have hw : NearLeg.width ν (7/4) (i-d) ≤
-      ((2:ℝ)^d)^(7/4:ℝ) * (C * unit ν (2^i) (2^j)) := by
+  have hw : NearLeg.width ν ρ.val (i-d) ≤
+      ((2:ℝ)^d)^ρ.val * (C * unit ν (2^i) (2^j)) := by
     have he : (2:ℝ)^i / 2^(i-d) = 2^d := by
       rw [div_eq_iff (by positivity), ← pow_add, Nat.add_sub_of_le hd]
-    have hw := Long.Range.dyadicWeight_scale (B ν) (7/4) (Nat.sub_le i d)
+    have hw := Long.Range.dyadicWeight_scale (B ν) ρ.val (Nat.sub_le i d)
     rw [he] at hw
-    exact hw.trans (mul_le_mul_of_nonneg_left (width_le_unit hν h) (by positivity))
+    exact hw.trans (mul_le_mul_of_nonneg_left (width_le_unit_at hν h) (by positivity))
   have ha := (div_le_iff₀' hp).mp (ho.lower y hy)
   have hg := twoPoint_nonneg hν (far (2^j)-y)
   refine (ho.one y hy (i-d) (by omega) v hv).trans ?_
@@ -94,5 +94,20 @@ theorem exchange (hν : IsFreeBoundaryState betaChi ν) {a b D : ℝ} (ha : 0 �
     exact add_le_add le_rfl (mul_le_mul_of_nonneg_right he (H_nonneg hν x y u))
   rw [excess, ResidencePower.fourPoint_kernel hν]
   linarith only [h, mul_le_mul_of_nonneg_left hb ha]
+
+theorem background (hν : IsFreeBoundaryState betaChi ν) (hK : 1 ≤ K)
+    (ho : Triple.Outer ν j K) (hu : Triple.Remote j u) (hy : Triple.Remote j y)
+    (huv : ((2^i:ℕ):ℝ) ≤ dist v u)
+    (hg : K^2 * (3 * factor + 1) * A ν (2^i) ≤ twoPoint ν (v-y)) :
+    twoPoint ν (far (2^j)-y) * (2 * twoPoint ν (v-u) + A ν (2^i)) ≤
+      fourPoint ν (far (2^j)) v y u :=
+  background_at Slope.base hν hK ho.at_base hu hy huv hg
+
+theorem error (hν : IsFreeBoundaryState betaChi ν) (hK : 1 ≤ K)
+    (ho : Triple.Outer ν j K) (h : Good ν C i j) (hij : i+2 ≤ j) (hd : d ≤ i)
+    (hy : Triple.Remote j y) (hv : (2:ℝ)^(i-d) ≤ dist v y) :
+    H ν y (far (2^j)) v ≤ twoPoint ν (far (2^j)-y) *
+      ((K^2 * ((2:ℝ)^d)^(7/4:ℝ) * C) * unit ν (2^i) (2^j)) :=
+  error_at Slope.base hν hK ho.at_base h.at_base hij hd hy hv
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Fusion.Estimate.Patch

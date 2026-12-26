@@ -22,7 +22,7 @@ variable {ν : State} {S : LatticeFamily} {z : UnitFn} {μ : FieldLaw 2} {Δ : �
     {L : Filter Stage} {P N : Stage → List Dose} {X Y : List (Point 2)}
     {c ε η : ℝ}
 
-theorem Estimate.transfer (he : Estimate U ν z X Y c ε) (h : Sample ν S z μ Δ U)
+theorem Estimate.transfer_on (he : Estimate U ν z X Y c ε) (h : Snapshot ν S z μ U)
     (hP : Packet L P X) (hN : Packet L N Y) (hl : L ≤ fine U) (hd : X.Disjoint Y)
     (hε : 0 ≤ ε) (hη : 0 < η) :
     ∀ᶠ a in L, |Cloud.value ν z P N a - c| ≤ ε + η := by
@@ -33,9 +33,9 @@ theorem Estimate.transfer (he : Estimate U ν z X Y c ε) (h : Sample ν S z μ 
   obtain ⟨A,hA,hb⟩ := ht.bounded
   let k := X.length
   let l := Y.length
-  let C := (k.factorial : ℝ) * (8 * Ring.factor Δ ρ)^k + |c|
+  obtain ⟨M,hM,hsite⟩ := Cloud.site_dist_bound_on h.toSeparatedBound hρ
+  let C := (k.factorial : ℝ) * M^k + |c|
   have hC : 0 ≤ C := by
-    have := Ring.factor_pos Δ hρ
     unfold C
     positivity
   have hh : 0 < η/2 := by positivity
@@ -45,11 +45,11 @@ theorem Estimate.transfer (he : Estimate U ν z X Y c ε) (h : Sample ν S z μ 
       |site ν z a.2 p q - list U ν z (p.map (point a.2)) (q.map (point a.2))| ≤ η/2 := by
     rw [fine,eventually_curry_iff]
     filter_upwards [self_mem_nhdsWithin] with t hpos
-    exact uniform h k l hA (sq_pos_of_pos hpos) hh
+    exact uniform_on h k l hA (sq_pos_of_pos hpos) hh
   filter_upwards [hP.length,hN.length,hP.prob,hN.prob,hP.located r hr,hN.located r hr,
     ht.small,hgap,hb,hu.filter_mono hl,(Cloud.small_error C k l hh).filter_mono hf,
     Cloud.width_pos.filter_mono hf,
-    (Cloud.mesh_limit.mono_left hf).eventually (Cloud.site_dist_bound h.toRegular h.grid hρ)]
+    (Cloud.mesh_limit.mono_left hf).eventually hsite]
     with a hk hl' hp hn hx hy hs hg hb hu hcost hw hd
   rw [Cloud.value,Cloud.table_sample]
   refine (Cloud.sample_pair_close_near hp hn (by positivity : 0 ≤ 125 * a.1^3) hs
@@ -74,13 +74,24 @@ theorem Estimate.transfer (he : Estimate U ν z X Y c ε) (h : Sample ν S z μ 
   · rw [List.length_append,hk,hl']
     exact (add_le_add le_rfl hcost).trans_eq (by ring)
 
-theorem Readout.tendsto (he : Readout U ν z X Y c) (h : Sample ν S z μ Δ U)
+theorem Readout.tendsto_on (he : Readout U ν z X Y c) (h : Snapshot ν S z μ U)
     (hP : Packet L P X) (hN : Packet L N Y) (hl : L ≤ fine U) (hd : X.Disjoint Y) :
     Tendsto (Cloud.value ν z P N) L (𝓝 c) := by
   refine Metric.tendsto_nhds.mpr fun ε hε => ?_
   have ht : 0 < ε/3 := by positivity
-  filter_upwards [(he _ ht).transfer h hP hN hl hd ht.le ht] with a ha
+  filter_upwards [(he _ ht).transfer_on h hP hN hl hd ht.le ht] with a ha
   rw [Real.dist_eq]
   exact ha.trans_lt (by linarith)
+
+theorem Estimate.transfer (he : Estimate U ν z X Y c ε) (h : Sample ν S z μ Δ U)
+    (hP : Packet L P X) (hN : Packet L N Y) (hl : L ≤ fine U) (hd : X.Disjoint Y)
+    (hε : 0 ≤ ε) (hη : 0 < η) :
+    ∀ᶠ a in L, |Cloud.value ν z P N a - c| ≤ ε + η :=
+  Estimate.transfer_on he h.snapshot hP hN hl hd hε hη
+
+theorem Readout.tendsto (he : Readout U ν z X Y c) (h : Sample ν S z μ Δ U)
+    (hP : Packet L P X) (hN : Packet L N Y) (hl : L ≤ fine U) (hd : X.Disjoint Y) :
+    Tendsto (Cloud.value ν z P N) L (𝓝 c) :=
+  Readout.tendsto_on he h.snapshot hP hN hl hd
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit

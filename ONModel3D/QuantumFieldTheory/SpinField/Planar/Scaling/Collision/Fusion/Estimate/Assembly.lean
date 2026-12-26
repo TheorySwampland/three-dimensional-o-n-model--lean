@@ -28,15 +28,15 @@ private theorem absorb {c δ I T F s D m : ℝ} (hc : 0 < c) (hI : 0 < I) (hT : 
 
 variable {ν : State}
 
-theorem of_estimates (hν : IsFreeBoundaryState betaChi ν) (hp : PatchBound ν)
-    (ht : TripleBound ν) (he : Exposure ν) (hr : Reflection ν) : TwoScale ν := by
+theorem of_estimates_at (ρ : Slope) (hν : IsFreeBoundaryState betaChi ν) (hp : PatchBoundAt ρ ν)
+    (ht : TripleBoundAt ρ ν) (he : ExposureAt ρ ν) (hr : Reflection ν) : TwoScaleAt ρ ν := by
   intro C hC
   obtain ⟨δ,c,D,hδ,hc,hD,hp⟩ := hp C hC
   obtain ⟨K,hK,ht⟩ := ht C hC δ hδ
   have hb : 0 < B ν 1 := Qualification.amplitude_pos hν _
   have hC' := zero_lt_one.trans_le hC
   have hL : 0 < δ*c/4 := by positivity
-  obtain ⟨F,hF,hf⟩ := first_bound hK (div_pos hb hC') hL
+  obtain ⟨F,hF,hf⟩ := first_bound_at ρ hK (div_pos hb hC') hL
   refine ⟨(δ * (δ*c/4) / (F/δ+D))^2,by positivity,?_⟩
   filter_upwards [hp,ht] with i hi hi'
   intro j hij h w hw
@@ -63,17 +63,37 @@ theorem of_estimates (hν : IsFreeBoundaryState betaChi ν) (hp : PatchBound ν)
     field_simp
   rw [heq] at hy
   have ht' := hi' j hij h
-  let L := K * T * (((2:ℝ)^i)^(7/4:ℝ) * I)^3
+  let L := K * T * (((2:ℝ)^i)^(ρ.val:ℝ) * I)^3
   obtain ⟨Ω,inst,μ,fin,W,hm,h₄,h₅⟩ :=
     he x u v Y (2^i) L (by unfold L; positivity)
       (ht' u v Y ha) (ht' v u Y ha.swap) (c * (I*T) / 2) (by positivity)
-  have hl : B ν 1 / C ≤ ((2^i:ℕ):ℝ)^(7/4:ℝ) * I := by
-    simpa only [Nat.cast_pow,Nat.cast_two] using unit_floor hν hC h
-  have h₆ : NearLeg.MarkedLaw μ W Y 3 (2^i) (7/4)
-      (max (K*T*(((2^i:ℕ):ℝ)^(7/4:ℝ)*I)^3) (H ν x u v)) := by
+  have hl : B ν 1 / C ≤ ((2^i:ℕ):ℝ)^(ρ.val:ℝ) * I := by
+    simpa only [Nat.cast_pow,Nat.cast_two] using unit_floor_at hν hC h
+  have h₆ : NearLeg.MarkedLaw μ W Y 3 (2^i) (ρ.val)
+      (max (K*T*(((2^i:ℕ):ℝ)^(ρ.val:ℝ)*I)^3) (H ν x u v)) := by
     rw [Nat.cast_pow,Nat.cast_two]
     exact h₅
   exact absorb hc hI hT (by simpa only [Nat.cast_pow,Nat.cast_two] using hY)
     hy h₄ (hf h₀ ha.near hT hI hl hm h₆)
+
+theorem of_estimates (hν : IsFreeBoundaryState betaChi ν) (hp : PatchBound ν)
+    (ht : TripleBound ν) (he : Exposure ν) (hr : Reflection ν) : TwoScale ν := by
+  have hpat : PatchBoundAt Slope.base ν := by
+    intro C hC
+    obtain ⟨δ,c,D,hδ,hc,hD,h⟩ := hp C hC
+    refine ⟨δ,c,D,hδ,hc,hD,?_⟩
+    filter_upwards [h] with i hi j hij hg
+    exact hi j hij hg.original
+  have htri : TripleBoundAt Slope.base ν := by
+    intro C hC δ hδ
+    obtain ⟨K,hK,h⟩ := ht C hC δ hδ
+    refine ⟨K,hK,?_⟩
+    filter_upwards [h] with i hi j hij hg u v Y ha
+    exact hi j hij hg.original u v Y ha
+  intro C hC
+  obtain ⟨c,hc,h⟩ := of_estimates_at Slope.base hν hpat htri he hr C hC
+  refine ⟨c,hc,?_⟩
+  filter_upwards [h] with i hi j hij hg
+  exact hi j hij hg.at_base
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Fusion.Estimate

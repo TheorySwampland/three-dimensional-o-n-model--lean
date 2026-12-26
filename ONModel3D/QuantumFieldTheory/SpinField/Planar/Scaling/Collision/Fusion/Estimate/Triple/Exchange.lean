@@ -95,10 +95,10 @@ private theorem total (hν : IsFreeBoundaryState betaChi ν)
   field_simp
   ring
 
-theorem exchange (hν : IsFreeBoundaryState betaChi ν) (K : ℝ) (hK : 1 ≤ K) :
+theorem exchange_at (ρ : Slope) (hν : IsFreeBoundaryState betaChi ν) (K : ℝ) (hK : 1 ≤ K) :
     ∃ E : ℝ, 0 < E ∧ ∀ {j k M : ℕ} {u v y z w : Site} {m : ℝ}
-      (g : Layout j M (2^k) u v y z w), Outer ν j K → k ≤ j → 0 < m →
-      NearLeg.width ν (7/4) k ≤ m →
+      (g : Layout j M (2^k) u v y z w), OuterAt ρ ν j K → k ≤ j → 0 < m →
+      NearLeg.width ν ρ.val k ≤ m →
       B ν (2^j) * Threshold.axial ν (2^k) ≤ A ν (2^j) * m →
       2 * K^2 * Threshold.axial ν (M * 2^k) ≤ Threshold.axial ν (2^k) →
       NearLeg.Label.Estimate ν g.location.domain
@@ -112,9 +112,21 @@ theorem exchange (hν : IsFreeBoundaryState betaChi ν) (K : ℝ) (hK : 1 ≤ K)
   have ha := A_pos hν (by positivity : 0 < (2:ℕ)^j)
   have hb := Qualification.amplitude_pos hν (2^j)
   have hs := Threshold.axial_pos hν (2^k)
-  have hinfo := g.rightData hν ho hK hk hw
+  have hinfo := g.rightData_at ρ hν ho hK hk hw
   exact total hν hp ha hb hs hm hC hD hd (background_lower hν g hp ha hinfo hdrop)
     (hleft (mul_pos hp ha).le g.nodup g.avoid g.location he)
     (hright ha hb hs hm hinfo)
+
+theorem exchange (hν : IsFreeBoundaryState betaChi ν) (K : ℝ) (hK : 1 ≤ K) :
+    ∃ E : ℝ, 0 < E ∧ ∀ {j k M : ℕ} {u v y z w : Site} {m : ℝ}
+      (g : Layout j M (2^k) u v y z w), Outer ν j K → k ≤ j → 0 < m →
+      NearLeg.width ν (7/4) k ≤ m →
+      B ν (2^j) * Threshold.axial ν (2^k) ≤ A ν (2^j) * m →
+      2 * K^2 * Threshold.axial ν (M * 2^k) ≤ Threshold.axial ν (2^k) →
+      NearLeg.Label.Estimate ν g.location.domain
+        (fee ν (2^k) (far (2^j)) (K * A ν (2^j))) (rate ν (2^k)) m 3 →
+      triple ν (far (2^j)) u v y z w ≤ E * (A ν (2^j) * B ν (2^j)) * m^3 := by
+  obtain ⟨E,hE,h⟩ := exchange_at Slope.base hν K hK
+  exact ⟨E,hE,fun g ho => h g ho.at_base⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Fusion.Estimate.Triple

@@ -74,6 +74,41 @@ def PatchBound (ν : State) : Prop :=
             excess ν (far (2^j)) u v y +
               D * unit ν (2^i) (2^j) * H ν (far (2^j)) y u
 
+def ChargesAt (ρ : Slope) (ν : State) (x u v : Site) (Y : Finset Site) (r : ℕ) (L : ℝ) : Prop :=
+  ∀ l : ℕ, 1 ≤ l → l ≤ r →
+    ∀ y ∈ Y, ∀ z ∈ Y, ∀ w ∈ Y, (l : ℝ) ≤ dist y z → (l : ℝ) ≤ dist y w →
+    (l : ℝ) ≤ dist z w → triple ν x u v y z w ≤ L * ((l:ℝ)^(-(ρ.val:ℝ)))^3
+
+/-- A law recording the three near visits after weighting by the far mark.
+The approximation error is only used in passing to the free state. -/
+def ExposureAt (ρ : Slope) (ν : State) : Prop :=
+  ∀ (x u v : Site) (Y : Finset Site) (r : ℕ) (L : ℝ), 0 ≤ L →
+    ChargesAt ρ ν x u v Y r L → ChargesAt ρ ν x v u Y r L →
+    ∀ ε : ℝ, 0 < ε → ∃ (Ω : Type) (_ : MeasurableSpace Ω)
+      (μ : Measure Ω) (_ : IsFiniteMeasure μ) (w : Site → Ω → ℝ),
+      μ.real Set.univ ≤ H ν x u v ∧
+      (∀ y ∈ Y, excess ν x u v y ≤ (∫ s, w y s ∂μ) + ε) ∧
+      NearLeg.MarkedLaw μ w Y 3 r (ρ.val) (max L (H ν x u v))
+
+def TripleBoundAt (ρ : Slope) (ν : State) : Prop :=
+  ∀ C : ℝ, 1 ≤ C → ∀ δ : ℝ, 0 < δ → ∃ D : ℝ, 0 < D ∧ ∀ᶠ i : ℕ in atTop,
+    ∀ j : ℕ, i+2 ≤ j → GoodAt ρ ν C i j → ∀ u v Y, Apart (2^i) δ u v Y →
+      ChargesAt ρ ν (far (2^j)) u v Y (2^i)
+        (D * (A ν (2^j) * B ν (2^j)) * (((2:ℝ)^i)^(ρ.val:ℝ) * unit ν (2^i) (2^j))^3)
+
+/-- Three boxes of comparable volume and a positive background for every
+triple, keeping the two ordinary labels in the exchange error. -/
+def PatchBoundAt (ρ : Slope) (ν : State) : Prop :=
+  ∀ C : ℝ, 1 ≤ C → ∃ δ c D : ℝ, 0 < δ ∧ 0 < c ∧ 0 < D ∧ ∀ᶠ i : ℕ in atTop,
+    ∀ j : ℕ, i+2 ≤ j → GoodAt ρ ν C i j →
+      ∃ U V Y : Finset Site,
+        δ * ((2:ℝ)^i)^3 ≤ U.card ∧ δ * ((2:ℝ)^i)^3 ≤ V.card ∧
+        δ * ((2:ℝ)^i)^3 ≤ Y.card ∧
+        ∀ u ∈ U, ∀ v ∈ V, Apart (2^i) δ u v Y ∧
+          ∀ y ∈ Y, c * (A ν (2^i) * B ν (2^j)^2) ≤
+            excess ν (far (2^j)) u v y +
+              D * unit ν (2^i) (2^j) * H ν (far (2^j)) y u
+
 /-- Reflection Cauchy–Schwarz on the same two-component window. -/
 def Reflection (ν : State) : Prop :=
   ∀ r R : ℕ, 0 < r → 4*r ≤ R → ∀ w, Window r w →

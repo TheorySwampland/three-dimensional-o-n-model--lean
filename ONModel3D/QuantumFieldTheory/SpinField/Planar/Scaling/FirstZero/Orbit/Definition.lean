@@ -3,6 +3,7 @@ module
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Heat
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Return.Shift.Space
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Split.Definition
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Distance
 public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Harmonic.Magnetic.Mesh
 
 /-! Samples in a single common two-point unit. Only the grid covariance
@@ -39,6 +40,22 @@ variable {ν : State} {S : LatticeFamily} {z : UnitFn} {μ : FieldLaw 2}
 theorem Sample.tendsto (h : Sample ν S z μ Δ U) (f g : List RealTest) :
     Tendsto (fun j => moment (lawAt ν S z j) f g) (U.val : Filter ℕ) (𝓝 (moment μ f g)) :=
   tendsto_moment h.limit f g
+
+/-- One tail of magnetic words. The unit is only required to give
+uniform bounds away from the diagonal. -/
+structure Snapshot (ν : State) (S : LatticeFamily) (z : UnitFn) (μ : FieldLaw 2)
+    (U : Tail) : Prop extends SeparatedBound ν z where
+  raw : IsRawField S
+  limit : HasFieldLimit (U.val : Filter ℕ) (lawAt ν S z) μ
+  reconstructs : ∃ (M : MomentFamily 2) (W : JointDistribution 2 (Fin 2)), Reconstructs μ M W
+  regular : RegularLaw μ
+
+theorem Snapshot.tendsto (h : Snapshot ν S z μ U) (f g : List RealTest) :
+    Tendsto (fun j => moment (lawAt ν S z j) f g) (U.val : Filter ℕ) (𝓝 (moment μ f g)) :=
+  tendsto_moment h.limit f g
+
+theorem Sample.snapshot (h : Sample ν S z μ Δ U) : Snapshot ν S z μ U :=
+  ⟨h.toRegular.separated,h.raw,h.limit,h.reconstructs,h.regular⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit
 end

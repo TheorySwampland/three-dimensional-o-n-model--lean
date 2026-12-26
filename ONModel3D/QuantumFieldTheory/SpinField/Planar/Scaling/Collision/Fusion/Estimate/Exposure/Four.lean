@@ -25,12 +25,12 @@ variable {ν : State} {x u v : Site} {S Λ : Finset Site} {r l : ℕ} {L : ℝ}
 
 /-- Keep the far mark on the positive side while permuting only the
 three near labels. The far mark itself has no separation requirement. -/
-private theorem positive (hc : Charges ν x u v S r L)
+private theorem positive {ρ : Slope} (hc : ChargesAt ρ ν x u v S r L)
     (hl : 1 ≤ l) (hr : l ≤ r) {W X Y : List Site}
     (hw : ∀ z ∈ W, z ∈ S) (hd : W.Pairwise fun y z => (l : ℝ) ≤ dist y z)
     (hp : (x :: W).Perm (X ++ Y)) (hX : X.length = 2) (hY : Y.length = 2) (hx : x ∈ X) :
     Dipole.corr ν ((labels X / labels Y)^2 * (evaluation v / evaluation u)) ≤
-      L * ((l : ℝ)^(-(7/4 : ℝ)))^3 := by
+      L * ((l : ℝ)^(-ρ.val))^3 := by
   have h := List.perm_cons_erase hx
   have hlen := h.length_eq
   rw [hX, List.length_cons] at hlen
@@ -48,12 +48,12 @@ private theorem positive (hc : Charges ν x u v S r L)
     (by rw [dist_comm]; exact hz' _ (by simp))
     ((List.pairwise_cons.mp hy').1 _ (by simp)) (hz' _ (by simp))
 
-private theorem balanced (hc : Charges ν x u v S r L) (hc' : Charges ν x v u S r L)
+private theorem balanced {ρ : Slope} (hc : ChargesAt ρ ν x u v S r L) (hc' : ChargesAt ρ ν x v u S r L)
     (hl : 1 ≤ l) (hr : l ≤ r) {W X Y : List Site}
     (hw : ∀ z ∈ W, z ∈ S) (hd : W.Pairwise fun y z => (l : ℝ) ≤ dist y z)
     (hp : (x :: W).Perm (X ++ Y)) (hX : X.length = 2) (hY : Y.length = 2) :
     Dipole.corr ν ((labels X / labels Y)^2 * (evaluation v / evaluation u)) ≤
-      L * ((l : ℝ)^(-(7/4 : ℝ)))^3 := by
+      L * ((l : ℝ)^(-ρ.val))^3 := by
   rcases List.mem_append.mp (hp.mem_iff.mp List.mem_cons_self) with hx | hx
   · exact positive hc hl hr hw hd hp hX hY hx
   rw [← Dipole.corr_inv, mul_inv, ← inv_pow, inv_div, inv_div]
@@ -91,20 +91,20 @@ local notation "G" => freeGraph betaChi_pos.le Λ
 
 /-- Pass from the finite bridge to the charge bounds in the fixed free
 state before estimating any occupation probabilities. -/
-theorem four (hν : IsFreeBoundaryState betaChi ν) (a b d : ↥Λ)
-    (hL : 0 ≤ L) (hc : Charges ν d.val a.val b.val S r L)
-    (hc' : Charges ν d.val b.val a.val S r L) (hl : 1 ≤ l) (hr : l ≤ r)
+theorem four_at (ρ : Slope) (hν : IsFreeBoundaryState betaChi ν) (a b d : ↥Λ)
+    (hL : 0 ≤ L) (hc : ChargesAt ρ ν d.val a.val b.val S r L)
+    (hc' : ChargesAt ρ ν d.val b.val a.val S r L) (hl : 1 ≤ l) (hr : l ≤ r)
     (t : Fin 3 → ↥Λ) (ht : ∀ i, (t i).val ∈ S)
     (hd : Pairwise fun i j => (l : ℝ) ≤ dist (t i).val (t j).val) :
     (∫ s, time d s * ∏ i, time (t i) s ∂Occupation.law G a b) ≤
-      L * ((l : ℝ)^(-(7/4 : ℝ)))^3 := by
+      L * ((l : ℝ)^(-ρ.val))^3 := by
   have hw (i) (hi : i ∈ List.ofFn (fun j => (t j).val)) : i ∈ S := by
     obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hi
     exact ht j
   have hp : (List.ofFn (fun j => (t j).val)).Pairwise fun y z => (l : ℝ) ≤ dist y z :=
     List.pairwise_ofFn.mpr fun _ _ hij => hd hij.ne
   suffices (∫ s, ((d :: List.ofFn t).map fun i => time i s).prod ∂Occupation.law G a b) ≤
-      L * ((l : ℝ)^(-(7/4 : ℝ)))^3 by
+      L * ((l : ℝ)^(-ρ.val))^3 by
     simpa only [List.map_cons, List.prod_cons, List.map_ofFn, List.prod_ofFn,
       Function.comp_apply] using this
   refine fourth G a b _ (by simp) (by positivity) fun X Y h hX hY => (full hν _).trans ?_
@@ -113,6 +113,15 @@ theorem four (hν : IsFreeBoundaryState betaChi ν) (a b d : ↥Λ)
   have hv := h.map Subtype.val
   rw [List.map_cons, List.map_ofFn, List.map_append] at hv
   exact balanced hc hc' hl hr hw hp hv (by rwa [List.length_map]) (by rwa [List.length_map])
+
+theorem four (hν : IsFreeBoundaryState betaChi ν) (a b d : ↥Λ)
+    (hL : 0 ≤ L) (hc : Charges ν d.val a.val b.val S r L)
+    (hc' : Charges ν d.val b.val a.val S r L) (hl : 1 ≤ l) (hr : l ≤ r)
+    (t : Fin 3 → ↥Λ) (ht : ∀ i, (t i).val ∈ S)
+    (hd : Pairwise fun i j => (l : ℝ) ≤ dist (t i).val (t j).val) :
+    (∫ s, time d s * ∏ i, time (t i) s ∂Occupation.law G a b) ≤
+      L * ((l : ℝ)^(-(7/4 : ℝ)))^3 :=
+  four_at Slope.base hν a b d hL hc hc' hl hr t ht hd
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Fusion.Estimate.Exposure
 end

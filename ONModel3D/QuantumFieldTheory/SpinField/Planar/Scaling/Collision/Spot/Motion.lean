@@ -22,11 +22,11 @@ private theorem cut (ν : State) (z : UnitFn) (q : ι → Label) (v : ℕ)
         (Sum.elim (fun i => x i) (fun i => x i)) := by
   rw [read, value, value, Word.use_cut ν _ q P x, Fintype.card_congr (Equiv.sumCompl P)]
 
-theorem motion (h : Regular ν z Δ) (hq : Simple q) : Motion (read ν z q) := by
+theorem motion_on (h : SeparatedBound ν z) (hq : Simple q) : Motion (read ν z q) := by
   intro α f v hv X hi p P _ u hc
   obtain ⟨t, ht, _, hg, hcut⟩ := Spatial.choose hi hc
-  obtain ⟨A, hA, ha⟩ := separated (ι := {i // P i} ⊕ {i // P i}) h ht
-  obtain ⟨B, hB, hb⟩ := separated (ι := {i // ¬ P i} ⊕ {i // ¬ P i}) h ht
+  obtain ⟨A, hA, ha⟩ := separated_on (ι := {i // P i} ⊕ {i // P i}) h ht
+  obtain ⟨B, hB, hb⟩ := separated_on (ι := {i // ¬ P i} ⊕ {i // ¬ P i}) h ht
   have hq₁ := hq.comp (fun i : {i // P i} => i.val)
   have hq₂ := (hq.comp (fun i : {i // ¬ P i} => i.val)).flip
   refine ⟨2 * Real.sqrt (A * B) / t, by positivity, ?_⟩
@@ -65,5 +65,8 @@ theorem motion (h : Regular ν z Δ) (hq : Simple q) : Motion (read ν z q) := b
     (fun w hw => (hb _ (hq₂.sum hq₂.flip) w hw).2) m).trans_eq ?_
   unfold k
   ring
+
+theorem motion (h : Regular ν z Δ) (hq : Simple q) : Motion (read ν z q) :=
+  motion_on h.separated hq
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Spot

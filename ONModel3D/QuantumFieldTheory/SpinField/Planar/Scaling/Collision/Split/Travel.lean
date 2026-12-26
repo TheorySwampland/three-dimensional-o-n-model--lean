@@ -1,10 +1,10 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Split.Travel.Definition
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Distance
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Split.Travel.Geometry
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Split.Travel.Step
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Cell
-import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Envelope
 import ONModel3D.QuantumFieldTheory.SpinField.Critical.ReadingRadius
 import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Bridge.Chain.Lattice.Translate
 
@@ -72,13 +72,11 @@ end Travel
 
 open Travel
 
-theorem travel (h : Regular ν z Δ) : Travel ν z := by
+theorem travel_on (h : SeparatedBound ν z) : Travel ν z := by
   intro k x y hxy
   let δ := dist x y / 66
   have hδ : 0 < δ := div_pos (dist_pos.mpr hxy) (by norm_num)
-  obtain ⟨C,hC,he⟩ := h.lattice_bound (p := 2) (by linarith only [h.upper])
-  let M := C * (1 + δ ^ (-(2:ℝ)))
-  have hM : 0 < M := by unfold M; positivity
+  obtain ⟨M,hM,he⟩ := h.apart δ hδ
   let D := (k.factorial:ℝ) * M^k
   have hD : 0 < D := mul_pos (Nat.cast_pos.mpr (Nat.factorial_pos _)) (pow_pos hM _)
   refine ⟨δ,10 * D / δ,hδ,by positivity,?_⟩
@@ -91,8 +89,7 @@ theorem travel (h : Regular ν z Δ) : Travel ν z := by
     rw [← sub_lt_iff_lt_add,lt_div_iff₀' a.property] at ht
     linarith only [ha,ht]
   have hsub (w : Site) (hw : (b:ℝ) ≤ ‖w‖) : (z a).val ^ 2 * twoPoint ν w ≤ M := by
-    refine (hC' w).trans (mul_le_mul_of_nonneg_left (add_le_add le_rfl
-      (Real.rpow_le_rpow_of_nonpos hδ ?_ (by norm_num))) hC.le)
+    apply hC' w
     exact hb.trans (mul_le_mul_of_nonneg_left (hw.trans (le_add_of_nonneg_right zero_le_one))
       a.property.le)
   intro u v hu hv w hw
@@ -102,5 +99,8 @@ theorem travel (h : Regular ν z Δ) : Travel ν z := by
     (gap ha hb' (x := x) (y := y) (by unfold δ; linarith))
     (fun i => near ha hb (hu i)) (fun i => near ha hb (hv i))
     (le_of_mul_le_mul_left (hw.trans hb) a.property)).trans (cost hD.le hδ hb)
+
+theorem travel (h : Regular ν z Δ) : Travel ν z :=
+  travel_on h.separated
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Split

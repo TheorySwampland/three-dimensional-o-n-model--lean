@@ -27,6 +27,23 @@ structure Outer (ν : State) (j : ℕ) (K : ℝ) : Prop where
   one : ∀ y, Remote j y → ∀ k : ℕ, k ≤ j → ∀ p : Site, (2:ℝ)^k ≤ dist p y →
     H ν y (far (2^j)) p ≤ K * A ν (2^j) * NearLeg.width ν (7/4) k
 
+structure OuterAt (ρ : Slope) (ν : State) (j : ℕ) (K : ℝ) : Prop where
+  lower : ∀ y, Remote j y → A ν (2^j) / K ≤ twoPoint ν (far (2^j) - y)
+  upper : ∀ y, Remote j y → twoPoint ν (far (2^j) - y) ≤ K * A ν (2^j)
+  charge : ∀ y, Remote j y → Charge.kernel ν (far (2^j) - y) ≤ K * B ν (2^j)^2
+  both : ∀ y z, Remote j y → Remote j z →
+    H ν (far (2^j)) y z ≤ K * A ν (2^j) * B ν (2^j)
+  one : ∀ y, Remote j y → ∀ k : ℕ, k ≤ j → ∀ p : Site, (2:ℝ)^k ≤ dist p y →
+    H ν y (far (2^j)) p ≤ K * A ν (2^j) * NearLeg.width ν (ρ.val) k
+
+theorem Outer.at_base {ν : State} {j : ℕ} {K : ℝ} (h : Outer ν j K) :
+    OuterAt Slope.base ν j K :=
+  ⟨h.lower,h.upper,h.charge,h.both,h.one⟩
+
+theorem OuterAt.original {ν : State} {j : ℕ} {K : ℝ} (h : OuterAt Slope.base ν j K) :
+    Outer ν j K :=
+  ⟨h.lower,h.upper,h.charge,h.both,h.one⟩
+
 def word (x u v y z w : Site) :=
   ((evaluation x * evaluation z) / (evaluation y * evaluation w)) ^ 2 *
     (evaluation v / evaluation u)

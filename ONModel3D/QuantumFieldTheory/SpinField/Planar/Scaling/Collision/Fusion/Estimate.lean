@@ -16,6 +16,11 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collisi
 
 open NonGaussian
 
+theorem twoScale_at (ρ : Slope) {ν : State} (hν : IsFreeBoundaryState betaChi ν) :
+    TwoScaleAt ρ ν :=
+  Estimate.of_estimates_at ρ hν (Estimate.patchBound_at ρ hν) (Estimate.tripleBound_at ρ hν)
+    (Estimate.exposure_at ρ hν) (Estimate.reflection hν)
+
 theorem twoScale {ν : State} (hν : IsFreeBoundaryState betaChi ν) : TwoScale ν :=
   Estimate.of_estimates hν (Estimate.patchBound hν) (Estimate.tripleBound hν)
     (Estimate.exposure hν) (Estimate.reflection hν)

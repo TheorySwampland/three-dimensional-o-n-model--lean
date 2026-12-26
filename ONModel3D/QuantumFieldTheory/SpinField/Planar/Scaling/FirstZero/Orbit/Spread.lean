@@ -3,9 +3,10 @@ module
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.Reading
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit.Translation
 
-/-! All samples obey the same local bound for moving an entire cluster
-of equal signs. The displacement is fixed while the two bump widths
-tend to zero. The axial modulus then follows from rotation invariance. -/
+/-! A bound away from the diagonal gives one local Lipschitz constant
+for all snapshots of the same lattice unit. The displacement stays
+fixed while the two bump widths tend to zero. Rotation invariance then
+gives the axial modulus. -/
 
 public section
 namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit
@@ -20,11 +21,11 @@ open scoped Topology
 
 variable {ν : State} {z : UnitFn} {Δ : ℝ} {x y : Point 2} {ε : ℝ}
 
-theorem reading_lipschitz (h : Regular ν z Δ) (k : ℕ) (hxy : x ≠ y) :
+theorem reading_lipschitz_on (h : SeparatedBound ν z) (k : ℕ) (hxy : x ≠ y) :
     ∃ δ C : ℝ, 0 < δ ∧ 0 < C ∧ ∀ {S : LatticeFamily} {μ : FieldLaw 2} {U : Tail},
-      Sample ν S z μ Δ U → ∀ {v : Point 2}, dist v y < δ →
+      Snapshot ν S z μ U → ∀ {v : Point 2}, dist v y < δ →
         dist (reading μ k x v) (reading μ k x y) ≤ C * dist v y := by
-  obtain ⟨r,C,hr,hC,ht⟩ := uniform_translation h k y x hxy.symm
+  obtain ⟨r,C,hr,hC,ht⟩ := uniform_translation_on h k y x hxy.symm
   refine ⟨min r (dist x y), C, lt_min hr (dist_pos.mpr hxy), hC, ?_⟩
   intro S μ U hs v hv
   obtain ⟨hvr,hvd⟩ := lt_min_iff.mp hv
@@ -47,28 +48,51 @@ theorem reading_lipschitz (h : Regular ν z Δ) (k : ℕ) (hxy : x ≠ y) :
   exact ht hs _ _ ((bump_at y j).mono hj) ((bump_at x j).mono hj) _
     ⟨Magnetic.mesh m, Spatial.index m u, rfl⟩ hm'
 
+theorem reading_continuous_on (h : SeparatedBound ν z) (k : ℕ) {x y : Point 2} (hxy : x ≠ y)
+    {ε : ℝ} (he : 0 < ε) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ {S : LatticeFamily} {μ : FieldLaw 2} {U : Tail},
+      Snapshot ν S z μ U → ∀ {v : Point 2}, dist v y < δ →
+        dist (reading μ k x v) (reading μ k x y) < ε := by
+  obtain ⟨r,C,hr,hC,hb⟩ := reading_lipschitz_on h k hxy
+  refine ⟨min r (ε/C), lt_min hr (div_pos he hC), ?_⟩
+  intro S μ U hs v hv
+  have hd := lt_min_iff.mp hv
+  exact (hb hs hd.1).trans_lt ((lt_div_iff₀' hC).mp hd.2)
+
+theorem reading_radial_on (h : SeparatedBound ν z) (k : ℕ) {x y : Point 2} (hxy : x ≠ y)
+    {ε : ℝ} (he : 0 < ε) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ {S : LatticeFamily} {μ : FieldLaw 2} {U : Tail},
+      Snapshot ν S z μ U → ∀ {t : ℝ}, dist t (radius (x-y)) < δ →
+        dist (reading μ k 0 (t • tip)) (reading μ k x y) < ε := by
+  have ht := smul_ne_zero (radius_pos (sub_ne_zero.mpr hxy)).ne' tip_ne_zero
+  obtain ⟨δ,hδ,hb⟩ := reading_continuous_on h k ht.symm he
+  refine ⟨δ,hδ,?_⟩
+  intro S μ U hs t hclose
+  rw [hs.radial k hxy]
+  refine hb hs ?_
+  rwa [dist_eq_norm, ← sub_smul, norm_smul, tip_norm, mul_one, ← dist_eq_norm]
+
+theorem reading_lipschitz (h : Regular ν z Δ) (k : ℕ) (hxy : x ≠ y) :
+    ∃ δ C : ℝ, 0 < δ ∧ 0 < C ∧ ∀ {S : LatticeFamily} {μ : FieldLaw 2} {U : Tail},
+      Sample ν S z μ Δ U → ∀ {v : Point 2}, dist v y < δ →
+        dist (reading μ k x v) (reading μ k x y) ≤ C * dist v y := by
+  obtain ⟨δ,C,hδ,hC,hb⟩ := reading_lipschitz_on h.separated k hxy
+  exact ⟨δ,C,hδ,hC,fun {_ _ _} hs {_} hv => hb hs.snapshot hv⟩
+
 theorem reading_continuous (h : Regular ν z Δ) (k : ℕ) {x y : Point 2} (hxy : x ≠ y)
     {ε : ℝ} (he : 0 < ε) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ {S : LatticeFamily} {μ : FieldLaw 2} {U : Tail},
       Sample ν S z μ Δ U → ∀ {v : Point 2}, dist v y < δ →
         dist (reading μ k x v) (reading μ k x y) < ε := by
-  obtain ⟨r,C,hr,hC,hb⟩ := reading_lipschitz h k hxy
-  refine ⟨min r (ε/C), lt_min hr (div_pos he hC), ?_⟩
-  intro S μ U hs v hv
-  have hd := lt_min_iff.mp hv
-  exact (hb hs hd.1).trans_lt ((lt_div_iff₀' hC).mp hd.2)
+  obtain ⟨δ,hδ,hb⟩ := reading_continuous_on h.separated k hxy he
+  exact ⟨δ,hδ,fun {_ _ _} hs {_} hv => hb hs.snapshot hv⟩
 
 theorem reading_radial (h : Regular ν z Δ) (k : ℕ) {x y : Point 2} (hxy : x ≠ y)
     {ε : ℝ} (he : 0 < ε) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ {S : LatticeFamily} {μ : FieldLaw 2} {U : Tail},
       Sample ν S z μ Δ U → ∀ {t : ℝ}, dist t (radius (x-y)) < δ →
         dist (reading μ k 0 (t • tip)) (reading μ k x y) < ε := by
-  have ht := smul_ne_zero (radius_pos (sub_ne_zero.mpr hxy)).ne' tip_ne_zero
-  obtain ⟨δ,hδ,hb⟩ := reading_continuous h k ht.symm he
-  refine ⟨δ,hδ,?_⟩
-  intro S μ U hs t hclose
-  rw [hs.radial k hxy]
-  refine hb hs ?_
-  rwa [dist_eq_norm, ← sub_smul, norm_smul, tip_norm, mul_one, ← dist_eq_norm]
+  obtain ⟨δ,hδ,hb⟩ := reading_radial_on h.separated k hxy he
+  exact ⟨δ,hδ,fun {_ _ _} hs {_} hv => hb hs.snapshot hv⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Orbit

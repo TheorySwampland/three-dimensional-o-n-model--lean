@@ -19,14 +19,15 @@ open Critical (slidingConstant pointDecayConstant)
 variable {ν : State} {i j : ℕ} {C : ℝ}
 
 /-- A regular box controls every displacement in a fixed multiple of it. -/
-theorem magnetic_lower (hν : IsFreeBoundaryState betaChi ν) (hC : 1 ≤ C) (L : ℕ) :
-    ∃ K : ℝ, 0 < K ∧ ∀ j, Charge.Regular (boxSum ν) (5/4) C (2^j) →
+theorem magnetic_lower_at (ρ : Slope) (hν : IsFreeBoundaryState betaChi ν) (hC : 1 ≤ C)
+    (L : ℕ) :
+    ∃ K : ℝ, 0 < K ∧ ∀ j, Charge.Regular (boxSum ν) (3-ρ.val) C (2^j) →
       ∀ x ∈ box (L * 2^j), A ν (2^j) ≤ K * twoPoint ν x := by
-  obtain ⟨K,hK,h⟩ := Qualification.axial_of_decay hν (p := 5/4) (by norm_num)
-    (by norm_num) (Real.logb 2 C) (3*L)
+  obtain ⟨K,hK,h⟩ := Qualification.axial_of_decay hν (p := 3-ρ.val)
+    (by linarith only [ρ.property.2]) (by linarith only [ρ.property.1]) (Real.logb 2 C) (3*L)
   refine ⟨K,hK,fun j hj x hx => ?_⟩
   have hg := h j (fun k hk => by
-    have hr : Charge.Regular (boxSum ν) (-(-(5/4))) C (2^j) := by rwa [neg_neg]
+    have hr : Charge.Regular (boxSum ν) (-(-(3-ρ.val))) C (2^j) := by rwa [neg_neg]
     simpa only [neg_mul,sub_eq_add_neg] using
       Long.Range.regular_log (boxSum_pos hν) (zero_lt_one.trans_le hC) hr hk)
   have ha : axial ν (3*L*2^j) ≤ twoPoint ν x :=
@@ -47,11 +48,12 @@ private theorem remote_norm {y : Site} (hy : Remote j y) :
 
 /-- Bounds for the ordinary and charge-two costs of the far mark.
 The one-leg estimate uses the actual cutoff k of the other leg. -/
-theorem outer (hν : IsFreeBoundaryState betaChi ν) (C : ℝ) (hC : 1 ≤ C) :
+theorem outer_at (ρ : Slope) (hν : IsFreeBoundaryState betaChi ν) (C : ℝ) (hC : 1 ≤ C) :
     ∃ K : ℝ, 1 ≤ K ∧ ∀ᶠ i : ℕ in atTop,
-      ∀ j : ℕ, i+2 ≤ j → Good ν C i j → Outer ν j K := by
-  obtain ⟨D,hD,hd⟩ := magnetic_lower hν hC 8
-  obtain ⟨Z,hZ,h⟩ := NearLeg.control hν (ρ := 7/4) (by norm_num) (by norm_num)
+      ∀ j : ℕ, i+2 ≤ j → GoodAt ρ ν C i j → OuterAt ρ ν j K := by
+  obtain ⟨D,hD,hd⟩ := magnetic_lower_at ρ hν hC 8
+  obtain ⟨Z,hZ,h⟩ := NearLeg.control hν (ρ := ρ.val)
+    (zero_le_one.trans ρ.property.1.le) (ρ.property.2.trans (by norm_num))
   obtain ⟨K,hK,h₁,h₂,h₃,h₄⟩ := ((eventually_ge_atTop (1:ℝ)).and
     ((eventually_ge_atTop D).and ((eventually_ge_atTop pointDecayConstant).and
       ((eventually_ge_atTop (Z * slidingConstant * C)).and
@@ -93,5 +95,17 @@ theorem outer (hν : IsFreeBoundaryState betaChi ν) (C : ℝ) (hC : 1 ≤ C) :
       (zero_le_one.trans hZ)).trans ?_
     rw [← mul_assoc]
     exact mul_le_mul_of_nonneg_right h₄ ha
+
+theorem magnetic_lower (hν : IsFreeBoundaryState betaChi ν) (hC : 1 ≤ C) (L : ℕ) :
+    ∃ K : ℝ, 0 < K ∧ ∀ j, Charge.Regular (boxSum ν) (5/4) C (2^j) →
+      ∀ x ∈ box (L * 2^j), A ν (2^j) ≤ K * twoPoint ν x := by
+  have h := magnetic_lower_at Slope.base hν hC L
+  rwa [show 3 - Slope.base.val = 5/4 by norm_num [Slope.base]] at h
+
+theorem outer (hν : IsFreeBoundaryState betaChi ν) (C : ℝ) (hC : 1 ≤ C) :
+    ∃ K : ℝ, 1 ≤ K ∧ ∀ᶠ i : ℕ in atTop,
+      ∀ j : ℕ, i+2 ≤ j → Good ν C i j → Outer ν j K := by
+  obtain ⟨K,hK,h⟩ := outer_at Slope.base hν C hC
+  exact ⟨K,hK,h.mono fun _ hi j hij hg => (hi j hij hg.at_base).original⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Fusion.Estimate.Triple

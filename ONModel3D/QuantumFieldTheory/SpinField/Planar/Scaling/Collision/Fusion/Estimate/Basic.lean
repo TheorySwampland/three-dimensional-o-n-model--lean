@@ -24,16 +24,24 @@ theorem H_nonneg (hν : IsFreeBoundaryState betaChi ν) (x u v : Site) : 0 ≤ H
   rw [StatisticalMechanics.free_unique hν Threshold.free_at_chi]
   exact Bridge.fourPoint_nonneg Threshold.betaChi_pos.le x x u v
 
-theorem width_le_unit (hν : IsFreeBoundaryState betaChi ν) (h : Good ν C i j) :
-    NearLeg.width ν (7/4) i ≤ C * unit ν (2^i) (2^j) := by
+theorem width_le_unit_at {ρ : Slope} (hν : IsFreeBoundaryState betaChi ν) (h : GoodAt ρ ν C i j) :
+    NearLeg.width ν (ρ.val) i ≤ C * unit ν (2^i) (2^j) := by
   rw [unit,← mul_div_assoc,le_div_iff₀' (A_pos hν (by positivity))]
   exact h.ratio
 
-theorem unit_floor (hν : IsFreeBoundaryState betaChi ν) (hC : 1 ≤ C) (h : Good ν C i j) :
-    B ν 1 / C ≤ ((2:ℝ)^i)^(7/4:ℝ) * unit ν (2^i) (2^j) := by
+theorem unit_floor_at {ρ : Slope} (hν : IsFreeBoundaryState betaChi ν) (hC : 1 ≤ C) (h : GoodAt ρ ν C i j) :
+    B ν 1 / C ≤ ((2:ℝ)^i)^(ρ.val:ℝ) * unit ν (2^i) (2^j) := by
   rw [div_le_iff₀' (zero_lt_one.trans_le hC),mul_left_comm]
-  exact (NearLeg.budget_floor ν (7/4) i).trans
-    (mul_le_mul_of_nonneg_left (width_le_unit hν h) (by positivity))
+  exact (NearLeg.budget_floor ν (ρ.val) i).trans
+    (mul_le_mul_of_nonneg_left (width_le_unit_at hν h) (by positivity))
+
+theorem width_le_unit (hν : IsFreeBoundaryState betaChi ν) (h : Good ν C i j) :
+    NearLeg.width ν (7/4) i ≤ C * unit ν (2^i) (2^j) :=
+  width_le_unit_at (ρ := Slope.base) hν h.at_base
+
+theorem unit_floor (hν : IsFreeBoundaryState betaChi ν) (hC : 1 ≤ C) (h : Good ν C i j) :
+    B ν 1 / C ≤ ((2:ℝ)^i)^(7/4:ℝ) * unit ν (2^i) (2^j) :=
+  unit_floor_at (ρ := Slope.base) hν hC h.at_base
 
 theorem Apart.swap {δ : ℝ} {u v : Site} {Y : Finset Site} (h : Apart r δ u v Y) :
     Apart r δ v u Y :=

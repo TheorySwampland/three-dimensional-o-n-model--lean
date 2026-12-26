@@ -21,10 +21,10 @@ open Exposure
 
 variable {ν : State} {Λ Y : Finset Site} {r : ℕ} {L : ℝ}
 
-private theorem marked (hν : IsFreeBoundaryState betaChi ν) (a b d : ↥Λ)
+private theorem marked {ρ : Slope} (hν : IsFreeBoundaryState betaChi ν) (a b d : ↥Λ)
     (j : Site → ↥Λ) (hj : ∀ y ∈ Y, (j y).val = y) (hL : 0 ≤ L)
-    (hc : Charges ν d.val a.val b.val Y r L) (hc' : Charges ν d.val b.val a.val Y r L) :
-    NearLeg.MarkedLaw (tilted a b d) (fun y => time (j y)) Y 3 r (7/4)
+    (hc : ChargesAt ρ ν d.val a.val b.val Y r L) (hc' : ChargesAt ρ ν d.val b.val a.val Y r L) :
+    NearLeg.MarkedLaw (tilted a b d) (fun y => time (j y)) Y 3 r ρ.val
       (max L (H ν d.val a.val b.val)) := by
   refine ⟨fun _ _ => time_measurable _, fun _ _ => time_bound _, ?_, ?_⟩
   · intro y _
@@ -42,13 +42,13 @@ private theorem marked (hν : IsFreeBoundaryState betaChi ν) (a b d : ↥Λ)
       rw [hj _ (ht i), hj _ (ht k)]
       exact hd hik
     rw [integral_tilted]
-    exact (four hν a b d hL hc hc' hl hr (j ∘ t) hm hs).trans
+    exact (four_at ρ hν a b d hL hc hc' hl hr (j ∘ t) hm hs).trans
       (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
 
 /-- Choose one volume large enough for all the lower bounds on Y.
 The mass and separated third moment already satisfy their final upper
 bounds in every such volume. -/
-theorem exposure (hν : IsFreeBoundaryState betaChi ν) : Exposure ν := by
+theorem exposure_at (ρ : Slope) (hν : IsFreeBoundaryState betaChi ν) : ExposureAt ρ ν := by
   intro x u v Y r L hL hc hc' ε hε
   have he : ∀ᶠ Λ : Finset Site in atTop, ∀ y ∈ Y,
       excess ν x u v y ≤ finiteExcess Λ x u v y + ε := by
@@ -69,6 +69,9 @@ theorem exposure (hν : IsFreeBoundaryState betaChi ν) : Exposure ν := by
   have ht := lower a b d (j y)
   rw [hj y hy] at ht
   exact (h y hy).trans (add_le_add_left ht _)
+
+theorem exposure (hν : IsFreeBoundaryState betaChi ν) : Exposure ν :=
+  exposure_at Slope.base hν
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Fusion.Estimate
 end
