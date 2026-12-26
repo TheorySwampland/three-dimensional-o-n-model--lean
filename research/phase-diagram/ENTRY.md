@@ -76,6 +76,8 @@
 
 不要求发散集连通。零场结论不覆盖 $\beta_*$、$\beta_c$，不反推唯一性蕴含磁化率可和。
 
+同组定量加强接在上述五条之后。[`Rate.transverse_mass_rates`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/29b2869f13a55b8b1154b67e27fbde42ad469e25/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/ShortArm/Rate/Challenge.lean)（`29b2869f`）放在 `ShortArm/Rate/`。零场须可和，固定齐次非零场允许任意正温度。全自旋窗口用两份外自旋的最坏全变差，内壁和轴点逐份一致，出盒只取上确界。
+
 ## 一个表面压强判别两个阈值
 
 接在可和温度与非零场的全体 Gibbs 态唯一性之后，目标是 [Susceptibility.Surface.surface_thresholds](https://github.com/ACACIA0047/constructive-qft-comparator/blob/809e95331ec1352a05bf1137904b60798c26712f/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/Surface/Challenge.lean)，版本 `809e9533`，指纹 `1eb03aa7439ab31c`。主要落点为 `ONModel3D/StatisticalMechanics/Susceptibility/Surface/`。沿用[已有输入与题源](input/README.md#surface-pressure)。不改变在途任务。
