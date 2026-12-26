@@ -102,6 +102,14 @@
 * [`Entropy.entropy_split`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/bd8b8ada0d6590bb9c16ade36fe127a632c2a127/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/Rotation/Ordered/Entropy/Challenge.lean)。$N\ge2$，先沿偶边长周期立方盒取体极限，后降场。保留 $N=2$ 退化记录及 $a=0$ 的两项熵，条件磁化只取 $0<a\le1$。
 * [`Yukawa.transverse_yukawa`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/bd8b8ada0d6590bb9c16ade36fe127a632c2a127/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/Rotation/Ordered/Yukawa/Challenge.lean)。$N\ge3$，外场在转角平面中，读数垂直于该平面。先时间后偶横宽。由同一实场导数归一，验收任意方向三维动量与带权端点弱极限。
 
+## 有序增压与有限截面
+
+现有批次顺序不变，以下是 [`06c8cc31` 的补充输入](input/README.md#pressure-and-harmonics)，按原型独立验收。前两项用有序响应组的 `Ordered.Measured`。第三项复用长柱组的内部正交作用，不需要有序点。
+
+* [`Cubic.cubic_lower_bounds`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/06c8cc316e0415b4d5cf0b0326167c51d7567a8e/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/Rotation/Ordered/Cubic/Challenge.lean)，$N\ge3$。同一体刚度、压强及凸共轭，保留三项显式单侧界。主落点 `Susceptibility/Rotation/Ordered/Cubic/`。
+* [`Profile.periodic_pressure`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/06c8cc316e0415b4d5cf0b0326167c51d7567a8e/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/Rotation/Ordered/Profile/Challenge.lean)，$N\ge2$。两种正源有共同物理周期。先沿边长为 $2L$ 倍数的周期盒取体极限，再细化格距。验收非线性变分值和源参数的各固定阶导数。主落点 `Susceptibility/Rotation/Ordered/Profile/`。
+* [`Harmonic.leading_multiplets`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/06c8cc316e0415b4d5cf0b0326167c51d7567a8e/QFTModel/ONModel3D/StatisticalMechanics/Cylinder/Harmonic/Challenge.lean)，$N\ge2$，主落点 `Cylinder/Harmonic/`。单独使用非空有限连通截面，层内各存在的边、层间各键均为正。在对称转移中用真空线，对应可逆转移的常数线。$N\ge5$ 偶部仍须去掉所有内部不变函数。
+
 ## 横向平面谱的最低质量
 
 接在外场转角与压强曲率之后，按[原型](https://github.com/ACACIA0047/constructive-qft-comparator/blob/3561813e34250b074e60cadf05342e51b4fe8740/QFTModel/ONModel3D/StatisticalMechanics/ExternalField/Pole/Challenge.lean#L13-L17)与[输入](input/README.md#transverse-pole)实现 `ExternalField.Pole.transverse_pole`，主要落点为 `ONModel3D/StatisticalMechanics/ExternalField/Pole/`。固定版本 `3561813e`，指纹 `fbce30f6700e6825`。
