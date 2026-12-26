@@ -115,3 +115,9 @@
 ## 共形与有限图版本
 
 [e011d2db](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/e011d2db/research/xy-cft/ENTRY.md) 保留前八批。第九批 `217912dd2f8457bdb6c69d2b89a09a43244dcf6c` 的 `Planar.Stress.conformal_stress_of_four_point`，指纹 `9b43f9a4499073bc`，按每个实分量取单位二点。第十批 `632b2c0ef71ce4bf0558a5f3394cf7a5054312e3` 的 `SignedSource.max_response_eq_cut` 与 `Growth.box_growth_at_every_radius` 分开验收。前者的 $q$ 改变半径平方，$r$ 只缩放外腿。后者使用第四批全方向荷界，要求每个指定半径均成立。第四批前缀最大值命题保持原样。
+
+## 外腿与降阶系数
+
+* [Ring/Front](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Ring/Front/) 提供磁场单位下的逐环替换、任意子族的统一上界以及正图的一至三标估计。远负腿逐腿保留各自的半径因子。二标中扣除的边仍为原格二点，整个估计一起换单位。
+* [Descent](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Descent/) 完成[三条边的实根论证](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/85128b98c0129445d27bc7ac69549bc22b41f781/research/ising-to-o-n/work/xy-cft/kelvin/descent.md)。从有界次数表的半平面不等式逐个加入四个指数源，确定支撑及导数，保留重根、零多项式和特化降次。短边二阶取等时得到等重根，再用平移倒序后的根平方和界证明逐列刚性。`Model.factor` 给出全部系数，`Model.square` 给出预言降阶余量的反射平方为零。这里仍须对实际平均极限表建立有限最高荷、二阶取等和中性分解。
+* 上述条件推论已联合核验，仅用标准三公理，无题面声明导入。
