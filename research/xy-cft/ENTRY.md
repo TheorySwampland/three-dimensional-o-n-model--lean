@@ -27,7 +27,7 @@
 
 ## 逐点估计与角流
 
-两条[独立补充题](input/README.md#逐点估计与角流)沿用已有定义和次序，在前述各批之后单独验收。`Growth.pointwise_two_point_lower_bound` 适用于 $\beta_\chi$ 自由态的每个格点，与第十批共用有限图极值论证。`Current.current_lower_bound_of_full_limit` 只要求某正单位下磁场有非零全弱极限。格点的两向角流下界不需要预先构造连续流。主要落点分别是第十批的 `Growth/` 与 `ONModel3D/QuantumFieldTheory/SpinField/Planar/Current/`。
+两条[独立补充题](input/README.md#逐点估计与角流)沿用已有定义和次序，在前述各批之后单独验收。`Growth.pointwise_two_point_lower_bound` 取 `2c8560ef` 的严格幂次版，适用于 $\beta_\chi$ 自由态的每个格点，与第十批共用有限图极值论证。`Current.current_lower_bound_of_full_limit` 只要求某正单位下磁场有非零全弱极限。格点的两向角流下界不需要预先构造连续流。主要落点分别是第十批的 `Growth/` 与 `ONModel3D/QuantumFieldTheory/SpinField/Planar/Current/`。
 
 ## 接续
 
