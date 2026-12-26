@@ -53,6 +53,14 @@
 
 [固定格步题面](https://github.com/ACACIA0047/constructive-qft-comparator/blob/d866bd00be78b712e1d720880a60a9087f89270a/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Fixed/Challenge.lean#L17-L31)与[输入](input/README.md#固定格步应力)接在原格反演检验之后。复用第九批的磁场律、剪切系数和归一化，主要落点为 `ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Fixed/`。本题额外假设全格距共形磁场、标准柱曲率界和一次双壳匹配。固定与可变宽度共用同一份分离核及单应力 Ward 泛函。原第九批只取一条子列，仍按其原假设独立验收。
 
+## 局域绝对磁化
+
+[三条声明](https://github.com/ACACIA0047/constructive-qft-comparator/blob/b2b0a3859fd13b52f3bc41a3b1c02c816f6fe2ce/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Inversion/Absolute/Challenge.lean)及[输入](input/README.md#局域绝对磁化)接在固定格步之后，主要落点 `ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Inversion/Absolute/`。共用同一自由态的磁化读数，按顺序分开验收。
+
+1. `full_limit_iff_absolute_ratios` 在任意一个开球上固定参考窗。判定非零全格距极限存在，不要求反演。
+2. `conformal_limit_iff_absolute_comparison` 在反演不变球内用同一个稠密窗表比较绝对矩。两个极限独立，候选维数是输入。
+3. `conformal_subsequence_of_imbalance` 在同一构形上作符号比较，一列前缀适用于固定锐角锥内所有双窗。要求全体经验极限支撑上的共形维数相同，另有一条非高斯共形子列。此条不要求全列极限。
+
 ## 接续
 
 前三批的主要落点为仓根 Lake 工程的 `ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/`，命名空间 `QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling`。先接局部紧性、方差换元和聚点判据。共用定义取题面仓的对应文件，按工程布局映射导入，不导入待证声明。源版本与入口见[输入](input/README.md)。进度、已证范围和缺口留在本单元的 `work/STATE.md`。
