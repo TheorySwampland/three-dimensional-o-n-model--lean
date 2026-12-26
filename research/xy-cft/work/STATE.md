@@ -368,3 +368,7 @@
 ## 两团的逐点上界
 
 [Split.upper](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Split/Upper.lean) 用同一组常数覆盖远端重合、单端点裂和两端不同宽度的点裂。两端点裂给出 $d_r d_s U\le C b_R^2$。在 $d_R/d_r$ 小的分支，用同一中间壳中的两访消去和同号三角控制两端。另一分支逐腿使用普通二点与单端读数的上界。[Split.mono](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Split/Monotone.lean) 给出二进尺度 $i\le j$ 时 $d_{2^j}\le C d_{2^i}$。两项及其上游均通过原生严格构建，公理核验通过。下界只要求正窗平均，目前在处理指定负腿的标记。
+
+## 指定负腿的访问
+
+[Mark.exposure](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Mark/Result.lean) 在同一个有限自由盒内，用两种带标签的连接之和表示真实四点。先读通往指定负腿的路径，另一条路径按所余半径的实际二点函数加权。二者交换次序后，用三次标记的奇次时间矩控制任意三个分离读数，重合的两条正腿仍保留两种接法。只在有限多个一阶读数的下界里使用自由极限。[Mark.reverse](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Mark/Exchange.lean) 交换一枚远腿后保留每个被标记点的二荷费用。两条均已严格构建并核对三公理，剩下估计近区的三标记荷表，再逐团求和。
