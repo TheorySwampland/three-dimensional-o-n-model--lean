@@ -25,6 +25,10 @@
 10. **有号源与所有半径的盒和。** 题面版本 `632b2c0ef71ce4bf0558a5f3394cf7a5054312e3`。见[有限图与立方盒](input/README.md#有限图与立方盒)。`StatisticalMechanics.SignedSource.max_response_eq_cut` 给任意有限无自环铁磁 XY 图的有号源最大响应。`Planar.IntegerCharge.Growth.box_growth_at_every_radius` 给 $\beta_\chi$ 全格自由态的 $X_R\ge cR^{3/2+\tau}$，所有正整数 $R$ 共用 $0<\tau<1/2$ 和 $c>0$。两条分别验收。无需假定任何连续极限或两个阈值相等。
 11. **电荷凸性与径向谱隙。** 题面版本 `fb324277147d41b99a6683ec177ed509e777db99`，`IntegerCharge.Radial.charge_convexity_and_gap`。给定[一条共形子列](input/README.md#径向荷谱)，在同一磁词空间中给出 $0\le L_{k-1}+L_{k+1}-2L_k\le M_k-L_k\le1$，严格凸处有单重标量基态。无需证明这类子列存在，不以径向谱离散或应力非零为前提。
 
+## 逐点估计与角流
+
+两条[独立补充题](input/README.md#逐点估计与角流)沿用已有定义和次序，在前述各批之后单独验收。`Growth.pointwise_two_point_lower_bound` 适用于 $\beta_\chi$ 自由态的每个格点，与第十批共用有限图极值论证。`Current.current_lower_bound_of_full_limit` 只要求某正单位下磁场有非零全弱极限。格点的两向角流下界不需要预先构造连续流。主要落点分别是第十批的 `Growth/` 与 `ONModel3D/QuantumFieldTheory/SpinField/Planar/Current/`。
+
 ## 接续
 
 前三批的主要落点为仓根 Lake 工程的 `ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/`，命名空间 `QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling`。先接局部紧性、方差换元和聚点判据。共用定义取题面仓的对应文件，按工程布局映射导入，不导入待证声明。源版本与入口见[输入](input/README.md)。进度、已证范围和缺口留在本单元的 `work/STATE.md`。
