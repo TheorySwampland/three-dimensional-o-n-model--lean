@@ -1,6 +1,6 @@
 # XY 全格距判据
 
-前四批七项已通过题面端原生验收。[第五批二荷指数](#第五批交付)已完成解答仓核验。下一项接强融合。
+前五批八项已通过题面端原生验收。当前处理[第六批强融合](#第六批强融合)。
 
 ## 固定版本
 
@@ -387,4 +387,10 @@
 
 [Result](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Result.lean) 已完成题面 `f7f5209a` 的 `charge_two_exponent`。[Sample](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Sample/Result.lean) 在两个不同中心分别选正窗，各自允许两枚独立光滑测试。固定间隔的全列比较补全全半径纪录，随后对任意两个独立宽度求界。[Limit](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Limit.lean) 在同一个复场单位下给出一个正的 $α$，同时控制轴向荷比、二荷二点和连续场四点，保留 $2Δ+α≤3/2$。
 
-已核对原声明逐字相同、完整原型调用、三公理及含私有导入的 5809 个本仓模块。其中 118 个属于本批目录，无缺项、无题面导入，原生检查未见未注册空洞。登记指纹 `f8dcf6d2b0ab1a4b`，解答仓读数 `aec761f4683fcc3b`，沿用第四批已核实定义相等的 `phase` 和 `axis`。将题面这两条、荷型、增长量和指数定义另置命名空间，三组结论均可用 `rfl` 对齐，完整题面可直接应用本定理。待题面端复核。
+已核对原声明逐字相同、完整原型调用、三公理及含私有导入的 5809 个本仓模块。其中 118 个属于本批目录，无缺项、无题面导入，原生检查未见未注册空洞。登记指纹 `f8dcf6d2b0ab1a4b`，解答仓读数 `aec761f4683fcc3b`，沿用第四批已核实定义相等的 `phase` 和 `axis`。将题面这两条、荷型、增长量和指数定义另置命名空间，三组结论均可用 `rfl` 对齐，完整题面可直接应用本定理。题面端在 `b12f8da5` 原生验收 `a2206ca7`，确认差异仅为两条定义共用的三项 `NeZero` 辅助证明。
+
+## 第六批强融合
+
+冻结题面 `e1120feec9837953f75eba710233bc4132486449`，`Exponent.Fusion.charge_two_fusion`，指纹 `4e9001c508993db1`。数学来源为 `20ad64bd74ce468d408790c0d181a636ea198ae7` 的 `pole/asymptotic.md`、`pole/strong.md` 和 `several.md` 及其引用。共用第五批的复磁单位、场律和 $α$，保留 $D_2=3/2$ 的可能性。
+
+[Pointwise](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Pointwise/Read.lean) 把第二批的格点极限与重构核的实分量展开相认。普通自旋部分已证任意符号的分离矩、解析性、变换律和[反射正性](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Pointwise/Positive.lean)。[Construction.isFusion](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Construction.lean) 已将其余题面归约到同一自旋读数上的独立点裂极限、反射范数一致正下界、解析性和各阶中心导数收敛。[Strong](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Basic/Strong.lean) 在两组位移的联合极限里先固定一侧，恢复距离平方中的两个交叉项。[Covariance](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Basic/Covariance.lean) 用时间 $1/2$ 处单个词的反射范数固定正系数。上述归约已严格构建和核对三公理。尚未完成点裂极限本身，先处理四点的全尺度上界和中介内积。
