@@ -97,7 +97,7 @@ variable {b b' : ℕ}
 
 /-- The contraction of a low table with a noise matrix is a term. The low table is square summable
 or has small fourth sums over the fixed division. -/
-theorem drift_term_whole {A : ℝ} (hA : 1 ≤ A) (b : ℕ) [NeZero b] : ∃ D, 0 < D ∧
+theorem drift_term_on {A : ℝ} (hA : 1 ≤ A) (b : ℕ) [NeZero b] : ∃ D, 0 < D ∧
     ∀ {Ω V O C : Type} [Fintype Ω] [Fintype V] [DecidableEq V] [Fintype O] [DecidableEq O] [Fintype C]
       [DecidableEq C] {T : Schatten.Tree Ω} {K : ℕ} {Λ : Scale V} {n r₀ m : ℕ} {G : ℕ → ℕ}
       {fixed : ∀ M, ℕ → Fin (G M)} {θ E γ : ℝ}, Λ.A = A → Ranks Λ b n r₀ m → 0 ≤ θ → θ ≤ 1 →
@@ -106,14 +106,14 @@ theorem drift_term_whole {A : ℝ} (hA : 1 ≤ A) (b : ℕ) [NeZero b] : ∃ D, 
         {α η : Ω → ℝ}, Adapted T K time X → Adapted T K (fun p : O × Old V n => time p.1) H →
         (∀ ω, norm 4 (X ω) ≤ α ω) → (∀ ω, norm 4 (H ω) ≤ η ω) →
         (∀ ω, Level fun o y c => H ω (o,y) c) →
-        (∀ ω, NewGain Λ r₀ m 4 (X ω) (α ω) E ∨ FlowGain Λ r₀ m (H ω) (η ω) (2*E)) →
+        (∀ ω, NewGain Λ r₀ m 4 (X ω) (α ω) E ∨ FlowOn Λ r₀ m (H ω) (η ω) (2*E)) →
         ((∀ ω, norm 2 (X ω) ≤ α ω) ∨ ∀ ω M, 0 < M → ∑ t, norm 4 (within time
           (part K (fixed M) t) (X ω)) ^ 4 ≤ (α ω * (M:ℝ)^(-(γ/2))) ^ 4) →
         ∃ S : Term T K (Full V b n) C fixed θ (D * ((Λ.v^b)⁻¹ * √((r₀:ℝ)^b))) γ,
           (∀ ω, S.size ω (range K) ≤ S.full ω) ∧
           (∀ j ω, S.drift j ω = Matrix.of fun z i => insertion Λ P (driftStep time (X ω) (H ω) j) z i) ∧
             ∀ ω, S.full ω = α ω * η ω := by
-  obtain ⟨D,hD,h⟩ := drift_segment hA b
+  obtain ⟨D,hD,h⟩ := drift_segment_on hA b
   refine ⟨D,hD,fun {Ω V O C} _ _ _ _ _ _ _ {T K Λ n r₀ m G fixed θ E γ} hΛ hr hθ hθ1 hE hγ P _ time
     {X H α η} hX hH hα hη hs hg hx => ?_⟩
   have h1 (ω : Ω) (J : Finset ℕ) (hJ : ∀ j ∈ J, j < K) := by
@@ -132,6 +132,30 @@ theorem drift_term_whole {A : ℝ} (hA : 1 ≤ A) (b : ℕ) [NeZero b] : ∃ D, 
   · exact ⟨fixedTerm hα0 hx (fun j ω => Matrix.of fun z i =>
       insertion Λ P (driftStep time (X ω) (H ω) j) z i) (fun ω => α ω * η ω)
         (fun ω => mul_le_mul_of_nonneg_left (hη ω) (hα0 ω)) h1,h2,fun _ _ => rfl,fun _ => rfl⟩
+
+
+/-- The contraction of a low table with a noise matrix is a term. The low table is square summable
+or has small fourth sums over the fixed division. -/
+theorem drift_term_whole {A : ℝ} (hA : 1 ≤ A) (b : ℕ) [NeZero b] : ∃ D, 0 < D ∧
+    ∀ {Ω V O C : Type} [Fintype Ω] [Fintype V] [DecidableEq V] [Fintype O] [DecidableEq O] [Fintype C]
+      [DecidableEq C] {T : Schatten.Tree Ω} {K : ℕ} {Λ : Scale V} {n r₀ m : ℕ} {G : ℕ → ℕ}
+      {fixed : ∀ M, ℕ → Fin (G M)} {θ E γ : ℝ}, Λ.A = A → Ranks Λ b n r₀ m → 0 ≤ θ → θ ≤ 1 →
+      ((b:ℝ)+3)/2 ≤ θ * E → γ ≤ 1/3 → ∀ (P : ∀ k, Pick b k → Prop) [∀ k, DecidablePred (P k)]
+        (time : O → ℕ) {X : Ω → Matrix O (Fin b → V) ℝ} {H : Ω → Matrix (O × Old V n) C ℝ}
+        {α η : Ω → ℝ}, Adapted T K time X → Adapted T K (fun p : O × Old V n => time p.1) H →
+        (∀ ω, norm 4 (X ω) ≤ α ω) → (∀ ω, norm 4 (H ω) ≤ η ω) →
+        (∀ ω, Level fun o y c => H ω (o,y) c) →
+        (∀ ω, NewGain Λ r₀ m 4 (X ω) (α ω) E ∨ FlowGain Λ r₀ m (H ω) (η ω) (2*E)) →
+        ((∀ ω, norm 2 (X ω) ≤ α ω) ∨ ∀ ω M, 0 < M → ∑ t, norm 4 (within time
+          (part K (fixed M) t) (X ω)) ^ 4 ≤ (α ω * (M:ℝ)^(-(γ/2))) ^ 4) →
+        ∃ S : Term T K (Full V b n) C fixed θ (D * ((Λ.v^b)⁻¹ * √((r₀:ℝ)^b))) γ,
+          (∀ ω, S.size ω (range K) ≤ S.full ω) ∧
+          (∀ j ω, S.drift j ω = Matrix.of fun z i => insertion Λ P (driftStep time (X ω) (H ω) j) z i) ∧
+            ∀ ω, S.full ω = α ω * η ω := by
+  obtain ⟨D,hD,h⟩ := drift_term_on hA b
+  refine ⟨D,hD,fun {Ω V O C} _ _ _ _ _ _ _ {T K Λ n r₀ m G fixed θ E γ} hΛ hr hθ hθ1 hE hγ P _ time
+    {X H α η} hX hH hα hη hs hg hx => h hΛ hr hθ hθ1 hE hγ P time hX hH hα hη hs ?_ hx⟩
+  exact fun ω => (hg ω).imp_right fun h₁ => ⟨h₁.1,fun i hi s t _ => h₁.2 i hi s t⟩
 
 /-- The contraction of a low table with a noise matrix is a term. The low table is square summable
 or has small fourth sums over the fixed division. -/

@@ -1,6 +1,7 @@
 module
 
 public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Ladder.Insert.Segment
+public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Ladder.Insert.Active
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Tactic.Linarith
 
@@ -81,13 +82,13 @@ theorem splits_of_insertion {T : ℕ} (Λ : Scale V) (P : ∀ k, Pick b k → Pr
 
 /-- The contraction of a low table with a noise matrix on a segment. The gain is on the low table
 or on the noise matrix, for the whole time. -/
-theorem drift_segment {A : ℝ} (hA : 1 ≤ A) (b : ℕ) [NeZero b] : ∃ D, 0 < D ∧
+theorem drift_segment_on {A : ℝ} (hA : 1 ≤ A) (b : ℕ) [NeZero b] : ∃ D, 0 < D ∧
     ∀ {V O C : Type} [Fintype V] [DecidableEq V] [Fintype O] [DecidableEq O] [Fintype C]
       [DecidableEq C] {Λ : Scale V} {n r₀ m T : ℕ}, Λ.A = A → Ranks Λ b n r₀ m →
       ∀ (P : ∀ k, Pick b k → Prop) [∀ k, DecidablePred (P k)] (time : O → ℕ)
         {K : Matrix O (Fin b → V) ℝ} {H : Matrix (O × Old V n) C ℝ} {α η θ E : ℝ}, norm 4 K ≤ α →
           norm 4 H ≤ η → Level (fun o y c => H (o,y) c) → 0 ≤ θ → θ ≤ 1 → ((b:ℝ)+3)/2 ≤ θ * E →
-          (NewGain Λ r₀ m 4 K α E ∨ FlowGain Λ r₀ m H η (2*E)) →
+          (NewGain Λ r₀ m 4 K α E ∨ FlowOn Λ r₀ m H η (2*E)) →
           ∀ J : Finset ℕ, (∀ j ∈ J, j < T) →
             Row.Splits T (fun j => Matrix.of fun z i => insertion Λ P (driftStep time K H j) z i)
               (· ∈ J) (D * ((Λ.v^b)⁻¹ * √((r₀:ℝ)^b) * ((norm 4 (within time J K) *
@@ -130,7 +131,7 @@ theorem drift_segment {A : ℝ} (hA : 1 ≤ A) (b : ℕ) [NeZero b] : ∃ D, 0 <
         refine (prefixCosting C).mono ?_ (cost_drift Λ h5)
         calc _ ≤ α * decay r₀ i E * η := mul_le_mul_of_nonneg_left hH' (mul_nonneg hα hd)
           _ = _ := by ring
-      · have h3 (t : Fin (Λ.T / width Λ (r₀*2^i) + 4)) :
+      · have h3 (t : Fin (Λ.T / width Λ (r₀*2^i) + 4)) (ht : Active Λ (width Λ (r₀*2^i)) t) :
             norm 4 (rowPart (fun p : O × Old V n => oldLabel Λ (width Λ (r₀*2^i)) s p.2) t H') ≤
               η * decay r₀ i (2*E) := by
           have h4 : rowPart (fun p : O × Old V n => oldLabel Λ (width Λ (r₀*2^i)) s p.2) t H' =
@@ -140,9 +141,8 @@ theorem drift_segment {A : ℝ} (hA : 1 ≤ A) (b : ℕ) [NeZero b] : ∃ D, 0 <
             simp only [rowPart_apply, H', within, of_apply]
             split_ifs <;> rfl
           rw [h4]
-          exact (norm_within_le _ J _).trans (hg.2 i hi s t)
-        have h5 := contract_mix K' H' (newLabel Λ (width Λ (r₀*2^i)) a δ)
-          (oldLabel Λ (width Λ (r₀*2^i)) s) time h3
+          exact (norm_within_le _ J _).trans (hg.2 i hi s t ht)
+        have h5 := contract_active Λ _ a s δ time K' H' (mul_nonneg hη (decay_nonneg _ _ _)) h3
         refine (prefixCosting C).mono ?_ (cost_drift Λ h5)
         have h6 : √(norm 4 H' * (η * decay r₀ i (2*E))) ≤ η * decay r₀ i E := by
           refine Real.sqrt_le_iff.mpr ⟨mul_nonneg hη hd, ?_⟩
@@ -159,6 +159,24 @@ theorem drift_segment {A : ℝ} (hA : 1 ≤ A) (b : ℕ) [NeZero b] : ∃ D, 0 <
     exact (prefix_step time J fun o => K o q.2.1 * H (o,⟨q.1,q.2.2⟩) i).1 h0
   · simp only [driftStep, driftTable, e1]
     exact (prefix_step time J fun o => K o q.2.1 * H (o,⟨q.1,q.2.2⟩) i).2 j hj
+
+/-- The contraction of a low table with a noise matrix on a segment. The gain is on the low table
+or on the noise matrix, for the whole time. -/
+theorem drift_segment {A : ℝ} (hA : 1 ≤ A) (b : ℕ) [NeZero b] : ∃ D, 0 < D ∧
+    ∀ {V O C : Type} [Fintype V] [DecidableEq V] [Fintype O] [DecidableEq O] [Fintype C]
+      [DecidableEq C] {Λ : Scale V} {n r₀ m T : ℕ}, Λ.A = A → Ranks Λ b n r₀ m →
+      ∀ (P : ∀ k, Pick b k → Prop) [∀ k, DecidablePred (P k)] (time : O → ℕ)
+        {K : Matrix O (Fin b → V) ℝ} {H : Matrix (O × Old V n) C ℝ} {α η θ E : ℝ}, norm 4 K ≤ α →
+          norm 4 H ≤ η → Level (fun o y c => H (o,y) c) → 0 ≤ θ → θ ≤ 1 → ((b:ℝ)+3)/2 ≤ θ * E →
+          (NewGain Λ r₀ m 4 K α E ∨ FlowGain Λ r₀ m H η (2*E)) →
+          ∀ J : Finset ℕ, (∀ j ∈ J, j < T) →
+            Row.Splits T (fun j => Matrix.of fun z i => insertion Λ P (driftStep time K H j) z i)
+              (· ∈ J) (D * ((Λ.v^b)⁻¹ * √((r₀:ℝ)^b) * ((norm 4 (within time J K) *
+                norm 4 (within (fun p : O × Old V n => time p.1) J H))^(1-θ) * (α * η)^θ))) := by
+  obtain ⟨D,hD,h⟩ := drift_segment_on hA b
+  refine ⟨D,hD,fun {V O C} _ _ _ _ _ _ {Λ n r₀ m T} hΛ hr P _ time {K H α η θ E} hK hH hs hθ hθ1 hE hg =>
+    h hΛ hr P time hK hH hs hθ hθ1 hE ?_⟩
+  exact hg.imp_right fun h₁ => ⟨h₁.1,fun i hi s t _ => h₁.2 i hi s t⟩
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Ladder.Insert
 end
