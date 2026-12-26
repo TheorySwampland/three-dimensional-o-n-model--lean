@@ -1,6 +1,6 @@
 # XY 全格距判据
 
-前四批七项已通过题面端原生验收。当前处理[第五批二荷指数](#第五批二荷指数)。
+前四批七项已通过题面端原生验收。[第五批二荷指数](#第五批交付)已完成解答仓核验。下一项接强融合。
 
 ## 固定版本
 
@@ -382,3 +382,9 @@
 [Box.lower](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Box/Result.lean) 先在一团求和并保留另一团的真实对角读数，再交换两团，累加先前的单团下界。只在两个内半径要求同一组纪录常数，外半径无须二荷纪录。误差先按对角常数选定，半径与宽度比均可变。
 
 [Gap.select](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Gap/Record.lean) 在 $13/8$ 倾斜下从轴向下界得到任意长的某个固定间隔，具有无穷多同距纪录对。[Gap.complete](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Gap/Block.lean) 已将 $7/4$ 倾斜下全半径的纪录界归约到该固定间隔的全列读数。这里直接用三访后保留的远端费用，毋须先推广粗下界。两项和双盒估计均通过严格构建与三公理核验。剩余工作是以同一采样读数给出固定间隔的比较与两个独立宽度的连续场界。
+
+## 第五批交付
+
+[Result](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Result.lean) 已完成题面 `f7f5209a` 的 `charge_two_exponent`。[Sample](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Sample/Result.lean) 在两个不同中心分别选正窗，各自允许两枚独立光滑测试。固定间隔的全列比较补全全半径纪录，随后对任意两个独立宽度求界。[Limit](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Limit.lean) 在同一个复场单位下给出一个正的 $α$，同时控制轴向荷比、二荷二点和连续场四点，保留 $2Δ+α≤3/2$。
+
+已核对原声明逐字相同、完整原型调用、三公理及含私有导入的 5809 个本仓模块。其中 118 个属于本批目录，无缺项、无题面导入，原生检查未见未注册空洞。登记指纹 `f8dcf6d2b0ab1a4b`，解答仓读数 `aec761f4683fcc3b`，沿用第四批已核实定义相等的 `phase` 和 `axis`。将题面这两条、荷型、增长量和指数定义另置命名空间，三组结论均可用 `rfl` 对齐，完整题面可直接应用本定理。待题面端复核。
