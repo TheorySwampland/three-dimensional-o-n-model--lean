@@ -40,3 +40,19 @@
 ## 后续批次
 
 [90618b12](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/90618b12/research/xy-cft/ENTRY.md) 已登记后续目标。下一批按 `dc36b749ea1d82faea51a668cc2bc03a4c791b17` 处理 `Collision.strict_dimension_and_collisions`，复场二点系数取一。随后按 `e93dd8278ab4c193a3861261213a2a5a84f57612` 处理 `FirstZero` 两条判据，各实分量二点系数取一。
+
+## 复场单位与严格端点
+
+后续三批取 [a38d08a6](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/a38d08a6/research/xy-cft/ENTRY.md) 的次序和[输入](../input/README.md)。第二批冻结在 `dc36b749ea1d82faea51a668cc2bc03a4c791b17`。沿用 [85128b98 的严格端点](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/85128b98c0129445d27bc7ac69549bc22b41f781/research/ising-to-o-n/work/xy-cft/endpoint/strict.md)。以下覆盖均为原生 Lean 定理。
+
+* [Collision/Unit.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Unit.lean) 的 `exists_unit` 在原题假设下给出同一个正单位、全律及全混合矩极限、非退化性、非高斯边缘和伸缩律，指数暂为 $1/2<\Delta\le3/4$。振动估计将移动格点的二点确定为连续场窄窗读数。欧氏运动和伸缩律使其正比于幂核，小格距可积上界排除接触项。用复场协方差系数的正平方根重新定标，得到 `UnitCovariance` 以及任意分离位置的 `GridLimit`。
+* [Collision/Strict.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Strict.lean) 的 `Input.consequences` 已把严格指数、原格分片核局部平方收敛和全阶同号点裂归约到同一场的 `DoubleCollision`。这里只需每端两条同窗磁腿，两端收缩速度独立。`Higher` 用正系数和逐腿移除处理任意窗组。`Integral` 在严格指数下取 $2\Delta<p<3/2$，包括不同位置落在同一格胞的情形。
+* `Fusion` 在假设等号 $\Delta=3/4$ 时，由普通二点正则变化和下节的 `prefixGrowth_of_power` 得到二荷倾斜纪录。用固定三盒、两列交换、按远点停留时间加权的开迹和反射 Cauchy 不等式，证明 [fusion.md](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/85128b98c0129445d27bc7ac69549bc22b41f781/research/ising-to-o-n/work/xy-cft/endpoint/fusion.md) 所需的两尺度下界。因此双碰撞消失即排除等号。此处没有引用第四批尚待证明的二荷幂降。
+* 尚需证明 `DoubleCollision`。从 [Collision/Window.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Window.lean) 的定义及 `Collision/Strict.lean` 接续。当前条件归约及单位取法均已核对完整类型与三公理，含私有导入的闭包无 `Challenge`。此处尚未交付第二批的完整声明。
+
+## 有限格点估计
+
+第四批冻结在 `303f77d0765103047949a6f852407107f8819ab6`。[9f3d9d77](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/commit/9f3d9d77af67375e5bc06074e6ad1e245d6dab2c) 已在 [IntegerCharge/Growth](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Growth/) 证明有限折叠估计及增长归约。
+
+* `Stop` 先将两套镜面参数的失效分为浅层与深层。浅层保留镜像差。深层按首次到访前的双荷递推估计重复到访，用标记点半径固定为一、其余半径继续衰减的比较函数控制总次数。再用横向反射和逐层求和。与临界轴值下界合并，得 `finite_stopping`。
+* `Growth.secondAmplitude_eq`，把第二谐波振幅接到 `Qualification.amplitude`。`prefixGrowth_of_power` 只取同一临界自由态和二荷幂降。以 $\delta$ 和一的较小者为幂降指数，选 $l=\lceil R^{1-\delta/4}\rceil$，小半径另用平凡下界处理。`bubbleGrowth` 使用 $H_R^2\le27\,\mathcal B_R$，泡图在给定的 $R$ 求和。尚缺无条件 `PowerBound`，未反向使用依赖增长纪录的 `drift/cone.md`。

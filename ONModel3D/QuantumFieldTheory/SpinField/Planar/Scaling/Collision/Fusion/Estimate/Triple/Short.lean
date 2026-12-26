@@ -1,0 +1,85 @@
+module
+
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Fusion.Estimate.Triple.Definition
+import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Charge
+import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Dipole.Exchange.Result
+import Mathlib.Tactic.Abel
+
+/-! The short-distance case of large-charge/gaussmark.md (5). Remove
+the other positive labels first. The last two negative partners are
+then paired with the intact far double. All lists allow repetitions. -/
+
+public section
+namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Fusion.Estimate.Triple
+
+open NonGaussian Bridge.Arm
+open StatisticalMechanics.PhaseDiagram.XY (evaluation)
+
+variable {ν : State} {d D : ℝ}
+
+private theorem reserve (hν : IsFreeBoundaryState betaChi ν) (x : Site)
+    (P N : List Site) (hl : N.length = P.length + 2) (hd : 0 ≤ d) (hD : 0 ≤ D)
+    (hg : ∀ p ∈ P, ∀ t ∈ N, twoPoint ν (p-t) ≤ d)
+    (hh : ∀ t ∈ N, ∀ q ∈ N, H ν x t q ≤ D) :
+    (siteMoment ν (P ++ [x,x]) N).re ≤ (N.length.factorial : ℝ) * D * d ^ P.length := by
+  induction P generalizing N with
+  | nil =>
+    obtain ⟨a,b,rfl⟩ := List.length_eq_two.mp hl
+    have h := hh a (by simp) b (by simp)
+    simp only [List.nil_append,siteMoment_re,labels_cons,labels_nil,mul_one]
+    norm_num [Nat.factorial]
+    exact h.trans (by linarith only [hD])
+  | cons p P ih =>
+    rw [List.cons_append]
+    refine (siteMoment_remove hν p (P ++ [x,x]) N).trans ?_
+    have hn : N.length = (P.length + 2) + 1 := by rw [List.length_cons] at hl; omega
+    let C := d * (((P.length+2).factorial : ℝ) * D * d ^ P.length)
+    refine le_trans (legSum_mono (L := N) (g := fun _ => C) ?_) ?_
+    · intro t ht
+      have hlen : (N.erase t).length = P.length + 2 := by
+        rw [List.length_erase_of_mem ht,hn,Nat.add_sub_cancel]
+      have hsub : N.erase t ⊆ N := List.erase_subset
+      have h := ih (N.erase t) hlen
+        (fun q hq s hs => hg q (List.mem_cons_of_mem _ hq) s (hsub hs))
+        (fun q hq s hs => hh q (hsub hq) s (hsub hs))
+      rw [hlen] at h
+      exact mul_le_mul (hg p List.mem_cons_self t ht) h (siteMoment_nonneg hν _ _) hd
+    · rw [legSum_const,hn,Nat.factorial_succ,Nat.cast_mul,List.length_cons,pow_succ]
+      unfold C
+      exact le_of_eq (by ring)
+
+/-- Reserve both copies of x, with ordinary pair costs for all other
+positive labels. There is no assumption on distances or coincidences. -/
+theorem partner (hν : IsFreeBoundaryState betaChi ν) (x : Site)
+    (P N : List Site) (hl : N.length = P.length + 2) (hd : 0 ≤ d) (hD : 0 ≤ D)
+    (hg : ∀ p ∈ P, ∀ t ∈ N, twoPoint ν (p-t) ≤ d)
+    (hh : ∀ t ∈ N, ∀ q ∈ N, H ν x t q ≤ D) :
+    Dipole.corr ν (evaluation x ^ 2 * labels P / labels N) ≤
+      (N.length.factorial : ℝ) * D * d ^ P.length := by
+  have h := reserve hν x P N hl hd hD hg hh
+  have he : labels (P ++ [x,x]) = evaluation x ^ 2 * labels P := by
+    simp only [labels,List.map_append,List.prod_append,List.map_cons,List.map_nil,
+      List.prod_cons,List.prod_nil,mul_one,sq]
+    exact mul_comm _ _
+  rw [siteMoment_re,he] at h
+  exact h
+
+theorem short (hν : IsFreeBoundaryState betaChi ν) : Short ν := by
+  refine ⟨120, by norm_num, ?_⟩
+  intro x u v y z w D hD hh
+  have hs : [w,w,y,y,u] ⊆ [w,y,u] := by simp
+  have h := partner hν x [z,z,v] [w,w,y,y,u] rfl zero_le_one hD
+    (fun p _ t _ => (Dipole.corr_dipole hν p t) ▸ Dipole.corr_le_one ν _)
+    (fun t ht q hq => hh t (hs ht) q (hs hq))
+  have he : word x u v y z w = evaluation x ^ 2 * labels [z,z,v] / labels [w,w,y,y,u] := by
+    simp only [word,labels_cons,labels_nil,mul_one]
+    apply Additive.ofMul.injective
+    simp only [ofMul_div,ofMul_mul,ofMul_pow]
+    abel
+  change Dipole.corr ν (word x u v y z w) ≤ _
+  rw [he]
+  rw [show ([w,w,y,y,u].length.factorial : ℝ) = 120 by norm_num [Nat.factorial],
+    one_pow,mul_one] at h
+  exact h
+
+end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Fusion.Estimate.Triple
