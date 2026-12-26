@@ -74,3 +74,9 @@
 ## 后续题面版本
 
 按 [caa02457 的任务入口](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/caa02457/research/xy-cft/ENTRY.md) 和[输入](../input/README.md)保留前四批次序。第五批取 `f7f5209a29900641709cecced7c4045ea35e466d` 的 `Planar.IntegerCharge.Exponent.charge_two_exponent`，指纹 `f8dcf6d2b0ab1a4b`。仅假设原题全弱极限，原格两式共享同一个指数，连续场两端的宽度独立。沿用已映射的定义路径。
+
+## 复本与单环
+
+* [Replica/Response.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Replica/Response.lean) 的 `Response.signed` 已实现 [7bef3252 删路估计](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/7bef3252/research/ising-to-o-n/work/xy-cft/endpoint/finite.md)和 [a83d08c2 一阶尾界](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/a83d08c2/research/ising-to-o-n/work/xy-cft/endpoint/perturb.md)所需的有限图比较。用圆盘微分递推先消去负色外腿，控制原有符号的单标与全正剂量下的二标近对、三标分离余项。二标保留扣除短边平方的 Gram 组合。另有折叠正性、实际两层图读数及其第一次竖步链上解。
+* [Group/Pair.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Group/Pair.lean) 的 `Pair.bound` 按[保留真实配对](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/85128b98c0129445d27bc7ac69549bc22b41f781/research/ising-to-o-n/work/xy-cft/stress/ring.md)估计加一组标签前后的误差。主项保留原真空及恰一枚共同标记。误差的每一项至少抽取两枚不同标记，允许两枚落在同一点。已形式化整个标签组的翻转比较。
+* [Replica/Series.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Replica/Series.lean) 的 `counted_two_mix` 可对任意两组带符号剂量逐项展开，保持第二层反号。翻转时的独立余组由 [Replica/Star.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Replica/Star.lean) 的三层有限图实现。`Star.mass_star` 给出三层真空比值的两层上界，`Star.chain_le` 允许两组竖边支撑交叠。仍需将带标记余项求和并控制各尺度，尚未得出多环转移。
