@@ -50,6 +50,13 @@
 
 按[研究交接](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/4730c9da867f2fa579a5f2f355c0e5ea5bbbfadd/research/ising-to-o-n/work/non-gaussianity/HANDOFF.md#L9-L22)区分 $\beta_*$ 和 $\beta_c$。不要求证明阈值重合、临界指数存在或三分量以上的非高斯性。逐项按完整量词、实际声明来源和标准公理核验，保留原有定理。
 
+## 磁化率发散集合上的估计
+
+这两条[后续题面](https://github.com/ACACIA0047/constructive-qft-comparator/blob/d7900fd1958b3d4e070c0109214d3c14e6edbad5/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/Challenge.lean)与上面的严格幂次分开验收。原有任务顺序不变。两条均取 $N\ge2$，覆盖磁化率发散的全部正逆温度，不要求发散集合连通。[输入与归一化](input/README.md#divergent-susceptibility)固定了题源。主要落点为 `ONModel3D/StatisticalMechanics/Susceptibility/`。
+
+1. `axial_product_lower_bound`。在任意平移不变 Gibbs 态的全点积二点函数不可和时，证明所有充分大的整数半径满足 $R G(R e_i)X_R\ge c\log R$，三条轴共用常数。
+2. `pressure_energy_summability`。先取无限时间，再放大周期截面，给出化学势增压 $g$ 与其凸共轭 $e$。在正逆温度紧集内，发散集合上两列非负项的全部部分和共用一个上界。先核对有限图定义和既有归一化。
+
 ## 证明复用
 
 先对照[覆盖范围](work/COVERAGE.md)、[已有论证](input/README.md#research-arguments)和本次目标的完整量词。已有候选证明时，优先把它写成 Lean，按需核对当前步骤的前提。可直接调整局部证明。只有新路线明显能立即闭合且优势很大时，才改走新路线。若确实缺少实质数学论证，写清所缺的命题和引用位置，交给研究端，同时继续能独立推进的部分。
