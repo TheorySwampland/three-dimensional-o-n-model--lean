@@ -44,7 +44,7 @@ structure Budget (ν : State) (z : UnitFn) (Δ : ℝ) where
 variable {ν : State} {z : UnitFn} {Δ : ℝ}
 
 structure Safe (A : Band) (r : ℝ) (D : Zone) : Prop where
-  size : r ≤ A.ρ
+  apart : ∀ x ∈ A.set, ∀ y ∈ D.region, r/4 ≤ dist x y
   band : ∀ x ∈ D.region, r/2 ≤ x 0 ∧ x 0 ≤ 1-r/2
   away : ∀ x ∈ A.set, ∀ y ∈ D.region, A.ρ/2 ≤ dist x y
 

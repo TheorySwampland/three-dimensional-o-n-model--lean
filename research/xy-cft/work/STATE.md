@@ -196,3 +196,18 @@
 [Degree.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Degree.lean) 先在左端用正负两向总剂量，将折叠正性化为同层和异层抽样的比较。再使外侧两组点分别趋于原点和单位时间点，保留所有分配的二项重数。由 $a=2s^2$ 和 $0\le s<1$ 得到 [有限最高荷判据](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/85128b98c0129445d27bc7ac69549bc22b41f781/research/ising-to-o-n/work/xy-cft/endpoint/degree.md)。`Input.finite_degree` 证明存在正整数 $d$，$k\le d$ 时 $b_k>0$，$k>d$ 时 $b_k=0$。
 
 联合原生检查通过，只有标准三公理，不含题面声明。还需在 $d\ge2$ 下完成两端互补转移、宏观小剂量的响应控制和远端正奇项矛盾。严格端点题尚未完成。
+
+## 互补转移和严格正项
+
+* [Coupled.joint](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Coupled.lean) 在每次取平均时同时保留有号读数及其全正比较。两种剂量共用同一批真实壳，真空因子相同。两端先后转移，后一步可依赖前一步选到的壳。已将单端递推写作双符号递推的特例。外部带宽与已有壳半径可以独立，保留负腿和各壳的实际间隔。
+* [Peak.Strong.lower](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Peak.lean) 在假设 $d\ge2$ 下证明，存在两个固定互离闭窗，远端充分远后，每对窗内点的反向项减去同向项都至少为一。用三标签最高荷表的整除关系和消边界给出严格正项，移动标记也成立。此项无积分或局部平方前提。
+* 受影响的模块及 `Input.finite_degree` 重新构建通过。联合检查仍为标准三公理，未导入题面声明。还需将带宏观剂量的折叠正性和开迹响应估计接入两端转移，将严格正项同远端消失结论相抵。
+
+## 接续的补充题
+
+[52b547de](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/52b547de/research/xy-cft/ENTRY.md) 的补充题 4 至 7 沿原顺序登记。
+
+* `686ba151` 的 `IntegerCharge.Exponent.charge_two_susceptibility`，指纹 `d8f258bad89a5930`。二荷盒和为含原点的 $\sum K$。
+* `aa4d7635` 的 `IntegerCharge.Radial.strict_charge_convexity`，指纹 `3d6f385057e5bcbb`。同一共形子列和 $B>0$，分别接入内部流系数为正和为零的分支。
+* `aa4d7635` 的 `Current.spin_one_of_bounded_twist`，指纹 `da3ce63cf96f7c95`。使用实分量单位、四点输入和标准柱界。
+* `a6d55ac6` 的 `Current.current_band_of_spin_growth`，指纹 `daf8f1b9cc312ace`。常数与起始半径在选择逆温之前确定。

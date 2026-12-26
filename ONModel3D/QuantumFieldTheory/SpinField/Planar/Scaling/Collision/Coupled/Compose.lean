@@ -1,0 +1,68 @@
+module
+
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Coupled.Bound
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Coupled.Euler
+
+/-! First choose the layers at the tip. Inside each of the resulting
+stacks choose the layers at the origin. The same finite average is
+used for the signed word and its positive comparison word. -/
+
+public section
+namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Coupled
+
+open Filter
+open Cloud (Stage cluster)
+open Collision.Ring (Stack)
+open Collision.Evolution (Budget Band Ensemble Fits size Rates xRate yRate)
+open scoped Topology
+
+variable {ν : State} {z : UnitFn} {X : LatticeFamily} {μ : FieldLaw 2} {b : ℕ → ℝ}
+    {Δ : ℝ} {Q : Budget ν z Δ} {A : Band} {S : Stack} {k d : ℕ} {v w : ℝ × ℝ}
+    {V W : Bool → ℝ × ℝ} {E H L M C α γ β : ℝ}
+
+theorem compose {Y : Ensemble} {D : Stack → Ensemble}
+    (hy : Result Q A S Y true k (2+d) w W H L)
+    (hx : ∀ R ∈ Y.support, Result Q A R (D R) false 0 (k+k+2+d) v V E M)
+    (hc : ∀ p, size (V p) ≤ C) :
+    Joint Q A S (Cloud.act D Y) k d v w V W (2*size w*E + 2*C*|H|) where
+  prob := hy.prob.act fun R hr => (hx R hr).prob
+  fit R hr := by
+    obtain ⟨R',hR',hR⟩ := Cloud.mem_act hr
+    exact (hx R' hR').fit R hR
+  bound p := by
+    filter_upwards [hy.right (V p) p,(eventually_all_finset Y.support).mpr fun R hr =>
+      (hx R hr).left w p] with a ha hb P N hp hn
+    have h₁ := hy.prob.bound (f := fun R => both p (D R) ν z k v w a P N)
+      (g := fun R => pair ν z (useStack p R) k (V p) w a P N)
+      (fun R hR => hb R hR hp hn)
+    have h₂ := ha hp hn
+    rw [both,Cloud.sum_act]
+    refine (abs_sub_le _ _ _).trans (add_le_add h₁ (h₂.trans ?_))
+    exact (mul_le_mul_of_nonneg_left (le_abs_self H)
+      (mul_nonneg zero_le_two (Evolution.size_nonneg _))).trans
+        (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hc p) zero_le_two) (abs_nonneg _))
+
+theorem joint_euler (hs : Fits Q A S) (h : Input ν X z μ Δ) (hu : UnitCovariance μ Δ)
+    (hb : CollisionLaw μ Δ b) (hx : Rates ν z Δ b false 0 α γ)
+    (hy : Rates ν z Δ b true k α β) (d : ℕ) (v w : ℝ × ℝ) (T : ℝ)
+    (ht : Q.M * |T| + Q.M * |T| + S.total Q.M ≤ Q.T) :
+    ∃ err : ℕ → ℝ, Tendsto err atTop (𝓝 0) ∧
+    ∀ᶠ n in atTop, ∃ D : Ensemble, Joint Q A S D k d v w
+      (fun p => Terminal.Matrix.euler 2 α (time p T) v n)
+      (fun p => Terminal.Matrix.euler α 2 (time p (-T)) w n) (err n) := by
+  obtain ⟨ex,hex,h₁⟩ := Coupled.euler h hu hb hx Q A (k+k+2+d) v T
+  obtain ⟨ey,hey,h₂⟩ := Coupled.euler h hu hb hy Q A (2+d) w (-T)
+  let C := Real.exp (2*|T|)*size v
+  refine ⟨fun n => 2*size w*ex n + 2*C*|ey n|,?_,?_⟩
+  · simpa only [abs_zero,mul_zero,add_zero] using
+      (hex.const_mul (2*size w)).add (hey.abs.const_mul (2*C))
+  filter_upwards [h₁,h₂] with n hl hr
+  have hm := mul_nonneg Q.capacity.1.le (abs_nonneg T)
+  obtain ⟨Y,hY⟩ := hr S hs (by rw [abs_neg];linarith only [hm,ht])
+  have he (R) (hR : R ∈ Y.support) := hl R (hY.fit R hR) (by
+    rw [hY.spent R hR,abs_neg,← add_assoc]
+    exact ht)
+  choose! D hD using he
+  exact ⟨Cloud.act D Y,compose hY hD (fun p => size_euler_le hx T v p n)⟩
+
+end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Collision.Coupled

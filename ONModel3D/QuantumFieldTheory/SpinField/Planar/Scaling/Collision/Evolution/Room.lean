@@ -60,8 +60,8 @@ theorem Room.away (hc : Room A S c) (hs : Fits Q A S) (hx : x ∈ A.set ∨ dist
     (j : Fin S.length) (y : Point 2) (hy : y ∈ (S.zone j).region) :
     max c (S.radius j / 4) ≤ dist x y := by
   rcases hx with hx | hx
-  · refine le_trans ?_ ((hs.safe j).away x hx y hy)
-    apply max_le <;> linarith only [hc.width, A.pos, (hs.safe j).size]
+  · exact max_le ((show c ≤ A.ρ/2 by linarith only [hc.width,A.pos]).trans
+      ((hs.safe j).away x hx y hy)) ((hs.safe j).apart x hx y hy)
   refine le_trans ?_ (le_dist_of_near hx ((hs.safe j).band y hy))
   apply max_le <;> linarith only [hc.inner j, hc.pos]
 

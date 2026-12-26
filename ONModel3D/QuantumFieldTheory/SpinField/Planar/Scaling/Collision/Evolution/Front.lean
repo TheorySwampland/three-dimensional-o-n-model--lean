@@ -65,8 +65,7 @@ theorem front (hs : Fits Q A S) (hc : Room A S c) {e : Bool} {r t : ℝ}
     rcases List.mem_append.mp hi with hi | hi
     · exact endpoint_front hs hc hr hrc t (.inl (hU i hi)) j y hy
     rcases hf.left i hi with hb | he
-    · have hd := (hp.safe j).away _ hb y hy
-      linarith only [hd, (hp.safe j).size, A.pos]
+    · exact (hp.safe j).apart _ hb y hy
     exact endpoint_front hs hc hr hrc t (e := e) (.inr he) j y hy
   right i hi j y hy := by
     have hd := (hp.safe j).away _ (hf.right i hi) y hy
