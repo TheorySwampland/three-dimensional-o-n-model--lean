@@ -59,6 +59,8 @@
 3. `field_stiffness_lower_bound`。在[新版本](https://github.com/ACACIA0047/constructive-qft-comparator/blob/fd7c94095bdfe7dd17932d291e017d3c8d2db0ed/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/Challenge.lean)上接正场刚度。$N\ge3$ 时取 $0<h\le1$，在每个正逆温度紧集与发散集合的交上统一证明 $\rho(h)\ge c\sqrt h$。$N=2$ 时取 $\gamma<1/2$，在整个发散集合用同一 $c,\gamma,h_0>0$ 证明 $0<h\le h_0$ 时 $\rho(h)\ge ch^\gamma$。使用正场平移不变 Gibbs 态和横向空间二阶矩。
 4. `pressure_energy_powers`。采用[对数修正版](https://github.com/ACACIA0047/constructive-qft-comparator/blob/54bf7118cb76c07767a9ada456e698078f1c3ab7/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/Challenge.lean#L46-L57)。对 $N\ge2$，在每个正逆温度紧集与发散集合的交上统一给出 $g(\mu)\ge c|\mu|^3/\log^2(1/|\mu|)$ 和 $e(v)\le C|v|^{3/2}\log(1/|v|)$，包括统一的小参数半径。
 
+接完四项后，先做[临界自由盒的四平面特例](../critical-state/ENTRY.md#四张正交平面)，再沿用长柱、表面压强、外场转角与横向首质量的顺序。
+
 ## 有序长柱的横向振子谱
 
 [独立题面](https://github.com/ACACIA0047/constructive-qft-comparator/blob/a3f09eb772adb682d96ac4463ac87a7f48166b0d/QFTModel/ONModel3D/StatisticalMechanics/Cylinder/Challenge.lean) `Cylinder.oscillator_spectrum`，版本 `a3f09eb7`。按[题源和计数约定](input/README.md#ordered-cylinder)取固定 $N\ge2$、固定正逆温度和 $m_*>0$。先取无穷柱长，再沿全部偶宽 $L$ 放大周期正方形截面。每个表示、动量和窗口共用同一真空归一化和体刚度。主要落点为 `ONModel3D/StatisticalMechanics/Cylinder/`。排在发散集合的估计之后，不改变在途任务。

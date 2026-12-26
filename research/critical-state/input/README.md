@@ -26,7 +26,22 @@ theorem exists_unique_critical_free_state_of_five_planes (N : ℕ+) (hN : 10 ≤
     ∃! ν : ProbabilityMeasure (SpinConfiguration N), IsFreeBoundaryState (criticalBeta N) ν
 ```
 
-Both conclusions concern the ordinary free cube at the fixed origin. The first takes zero spontaneous magnetization as its temperature condition. The second uses its established vanishing at `criticalBeta N`. Neither conclusion requires equality with the susceptibility threshold. [Both proof terms](../../../ONModel3D/StatisticalMechanics/FixedCenter/Five/Result.lean#L16-L24) were checked at `7de486df`. They cover every $N\ge10$. The fixed-center question remains open for $5\le N\le9$.
+Both conclusions concern the ordinary free cube at the fixed origin. The first takes zero spontaneous magnetization as its temperature condition. The second uses its established vanishing at `criticalBeta N`. Neither conclusion requires equality with the susceptibility threshold. [Both proof terms](../../../ONModel3D/StatisticalMechanics/FixedCenter/Five/Result.lean#L16-L24) were checked at `7de486df`. They cover every $N\ge10$. The next candidate argument treats $N=8,9$.
+
+## Four orthogonal planes
+
+The [four-plane estimate](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/22718a69922430bf665ac1f8c201b8911949693b/research/phase-diagram/work/centerstep/move.md#L3-L14) adds $N=8,9$ at every zero of spontaneous magnetization. Use [G47–G59](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/22718a69922430bf665ac1f8c201b8911949693b/research/phase-diagram/RESULT.md#L424-L436), including [the log-power exponent](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/22718a69922430bf665ac1f8c201b8911949693b/research/phase-diagram/work/centerstep/move.md#L5-L14). The primary outputs are the two statements below in `QFTModel.ONModel3D.StatisticalMechanics.FixedCenter` with `MeasureTheory` and `PhaseDiagram` open. Retain the original cube, fixed origin and full sequence of integer radii.
+
+```lean
+theorem free_of_zero_of_four_planes {N : ℕ+} {β : ℝ} (hN : 8 ≤ N.val) (hβ : 0 < β)
+    (hz : spontaneousMagnetization N β = 0) :
+    IsFreeBoundaryState β (isotropicState N β)
+
+theorem exists_unique_critical_free_state_of_four_planes (N : ℕ+) (hN : 8 ≤ N.val) :
+    ∃! ν : ProbabilityMeasure (SpinConfiguration N), IsFreeBoundaryState (criticalBeta N) ν
+```
+
+The candidate argument also covers centered rectangular boxes of bounded aspect ratio. The two targets concern cubes. The range $5\le N\le7$ and the comparison of arbitrary Gibbs states remain separate questions.
 
 ## Reference
 
