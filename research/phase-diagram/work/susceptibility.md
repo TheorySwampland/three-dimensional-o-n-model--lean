@@ -25,4 +25,28 @@
 * `Seed` 用零场不可和与 `Exit.cut`，对 $R=2^r$ 选一块携带电荷的奇边长小盒。在每边长为 $4R$ 的区域内只需一对端点，期望的下界是 $c R^{-4}$。`Chess` 以三组键中点反射铺满二幂环面，端点随小盒一起反射。`Leg` 将梯度换到场腿并保留一对异号项，`Disjoint` 对不相交区域做条件角配分乘积。棋盘比较在真实自旋的零场律上进行。
 * `Cycle` 以二步迹误差把正场立方盒与上述截面极限联系起来。`Pressure.tile` 得到 $(4R)^3 g(\mu)\ge |\mu|R-C(1+\log R)$，常数在正紧区间与发散集的交上一致。`Dual.uniform` 从同一不等式直接选择两种二进宽度，给出两项对数估计和公比 $2^{-1/8}$ 的几何级数上界。
 
-**第二条已证**。提交 `c4442292`，导入 [Summability](../../../ONModel3D/StatisticalMechanics/Susceptibility/Summability.lean)，使用 `pressure_energy_summability`。按 `d7900fd1` 原类型另作实例核验。该批 76 个模块、369 个公开声明经原生增量及公理检查，只有三项标准公理。第四条的共用估计为 `Pressure.estimates`，按题面顺序在正场刚度之后接最终声明。
+**第二条已证**。提交 `c4442292`，导入 [Summability](../../../ONModel3D/StatisticalMechanics/Susceptibility/Summability.lean)，使用 `pressure_energy_summability`。按 `d7900fd1` 原类型另作实例核验。该批 76 个模块、369 个公开声明经原生增量及公理检查，只有三项标准公理。两条均由 `Pressure.estimates` 导出。
+
+## 正场刚度
+
+**第三条已证**。提交 `3b0b569d`，导入 [Stiffness](../../../ONModel3D/StatisticalMechanics/Susceptibility/Stiffness.lean)，使用 `field_stiffness_lower_bound`。任意正场平移不变 Gibbs 态均能用 `Orthogonal.transfer` 旋转到坐标轴读数。该引理同时证明横向矩可和，且题面 $h^2/6$ 乘欧氏二阶矩恰等于 $h^2/2$ 乘单轴二阶矩。
+
+* $N\ge3$ 按 `512ab839` 的 `response/scale.md`。在正场单轴横向核 $T$ 上，`Riccati.lower` 给 $h\sum\sqrt T\ge1/4$。它先在有限图控制同号二阶亏损除以场强平方的导数，再用零场发散。以 $M=\sum |x|_\infty^2 T(x)$ 记径向矩，`Width.upper` 从单步下界、切面递推和四次矩得到 $\sum\sqrt T\le C M^{2/3}$。因此 $h^2M\ge c\sqrt h$，取 $0<h\le1$。常数在给定正紧逆温区间上一致。
+* $N=2$ 按 `a5df0edf` 的 `secondaxis/window.md`。`Ray` 在有限图比较相位代价，`Velocity` 用单点速度和局部锥形速度给出两种窗口估计。`Compare.planar` 在固定场强用实周期距离作为共同相位表，先作有限图比较再取极限，从而以固定因子把 $\beta_\chi$ 处的刚度下界传至整个发散集。
+* `Power.strict` 只需 $X_R\ge c_A R^A$ 对任意 $1<A<3/2$ 及所有正整数半径成立。因已有上幂 $B<2$，可选 $A$ 使 $A(1+2/B)>3$。`Moment.lower` 是这里使用的全半径下界。它没有给出研究稿中严格大于 $3/2$ 的下幂。
+
+### 全半径下界中的对数损失
+
+按 `xy-cft/growth.md`、`kelvin/bond.md`、`kelvin/weighted.md`、`axis/mask.md`。`Bond.split` 以有号二次型的极大值选取一组分区。删链的严格对角损失和有号四点界使有效边两端的预测同号，四点界直接复用 `Decay.Graph.deficit_nonneg`。将有限图两侧的耦合恢复后，`Bond.dominate` 送自由盒到全格。
+
+为保留任意小的指数损失，浅层可以舍去幂改进。对每一面取两份折叠测试，用第一条普通路径和固定的两个端点 $0,3Re_1$。`Plate` 在各面附近用负源权重 $1/(R^2(1+d))$，$d$ 为点到面的距离。总权重为 $O(1+\log R)$。深处直接用未删图的界。令 $a=X_R/R^3$，$t=X_R/R^{3/2}$，`Mask.envelope` 得
+$$
+G(3Re_1)\le C\bigl(a t(1+\log R)+a^2 X_R\bigr).
+$$
+$t>1$ 时直接控制 $1/X_R$，其余半径从上式估计倒数之差。`Accumulate.lower` 沿二进半径向无穷求和。
+
+## 核验
+
+**第四条已证**。提交 `ec73f6dd`，导入 [Powers](../../../ONModel3D/StatisticalMechanics/Susceptibility/Powers.lean)，使用 `pressure_energy_powers`。按 `54bf7118` 保留小参数半径和常数的一致性。与第二条取同一个 $g$ 和同一个 $e$。
+
+四条按各自题面另作类型实例，并在同一个原生 Lean 环境联合导入。共 397 个模块、2213 个公开声明。两次依赖时序检查均无待更新的下游，最终证明项均只用三项标准公理。

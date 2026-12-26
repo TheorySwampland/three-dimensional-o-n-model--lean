@@ -53,3 +53,7 @@ theorem phase_diagram (N : ℕ+) :
 * [FiveLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/OrderedPhase/FiveLimit.lean) 的 `goldstone_limit_of_five_le` 由 `ca6f948` 的 `work/longitudinal-zero/short.md`、`3c22d53` 的 `proof.md` 第 (5)–(9) 式及 `sparse.md` 第 (1) 式得到。[ContinuousLimit](../../../ONModel3D/QuantumFieldTheory/SpinField/OrderedPhase/ContinuousLimit.lean) 的 `goldstone_iff_longitudinal_of_two_le` 对任意 $N\ge2$ 把原题等价为纵向消失。$N=2,3,4$ 沿 `f0303c7` 的 `work/continuity/small.md` 第二节，已由 [Radial/Axis](../../../ONModel3D/QuantumFieldTheory/SpinField/OrderedPhase/Radial/Axis.lean) 将径向正关联、四次球谐和单键两侧扰动合并为纵向消失，见[纵向振幅](STATE.md#纵向振幅)。`835cad9` 的有限窗推广只供复用。
 * [单分量相图与有序场](STATE.md#单分量相图与有序场) 采用自有稿 `f109ce4`、`32514dd`。由正边界与自由态逐键同能得到任意单分量平移遍历态达到最大磁化长度。正磁化时再由二值图证明截断二点绝对可和，接 `goldstone_one_of_summable`。本地提交 `b4b9e01` 的 `goldstone_limit` 已由只读 `statement` 核对题面指纹 `dda18b745da43515`。
 * 临界态和有序场继续使用同一证明仓。临界自旋场原题已由独立工作区在 `c1512a07` 收口。底层抽样、混合矩及相关估计可直接复用。
+
+## 后续二点与磁化率
+
+[二点衰减](decay.md)已按阈值处的两条原型完成。[磁化率发散集合](susceptibility.md)已证明轴值与盒和乘积下界、压强和对偶能量的部分和界、正场刚度下界及统一对数界。发散集合的估计均保留正逆温度的原量词，未用一般分量数上的区间性。
