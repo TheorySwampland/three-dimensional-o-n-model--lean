@@ -48,7 +48,7 @@ theorem tame_jump (hV : V.Valid) (ω : Tape T R) (i : Slot T R) :
     Tame (V.jumpCost ω i) :=
   (hV.bill ω i).indicator (hV.measurable ω i)
 
-variable {D : Data (Vertex T) C}
+variable [DecidableEq C] {D : Data (Vertex T) C}
 
 theorem tame_mean (hV : V.Valid) (hD : D.Valid) (ω : Tape T R) (i : Slot T R) :
     Tame (V.meanCost ω D i) :=
