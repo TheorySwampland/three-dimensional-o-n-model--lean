@@ -31,26 +31,26 @@ theorem pairSum_within (Λ : Scale V) (time : O → ℕ) (J : Finset ℕ) (w : �
   exact norm_within_le time J _
 
 /-- The product of two low tables with the current tables on a segment, for any ordering
-of the new slots. -/
-theorem twin_segment_perm {A : ℝ} (hA : 1 ≤ A) (b b' : ℕ) [NeZero b] [NeZero (b+b')] : ∃ D, 0 < D ∧
+of the new slots and any upper bound on the split cost. -/
+theorem twin_segment_any {A : ℝ} (hA : 1 ≤ A) (b b' : ℕ) [NeZero b] [NeZero (b+b')] : ∃ D, 0 < D ∧
     ∀ {V O C : Type} [Fintype V] [DecidableEq V] [Fintype O] [DecidableEq O] [Fintype C]
       [DecidableEq C] {Λ : Scale V} {n r₀ m T : ℕ}, Λ.A = A → Ranks Λ (b+b') n r₀ m →
       ∀ (π : Equiv.Perm (Fin (b+b'))) (P : ∀ k, Pick (b+b') k → Prop) [∀ k, DecidablePred (P k)] (time : O → ℕ)
         {K : Matrix O (Fin b → V) ℝ} {L : Matrix O (Fin b' → V) ℝ}
-        {G : O → Matrix (Old V n) C ℝ} {α β B₀ θ E : ℝ}, norm 4 K ≤ α → norm 4 L ≤ β → 0 ≤ B₀ →
-          (∀ o, norm 4 (G o) ≤ B₀) → Level (fun o => G o) → 0 ≤ θ → θ ≤ 1 →
+        {G : O → Matrix (Old V n) C ℝ} {α β B₀ θ E : ℝ}, norm 4 K ≤ α → norm 4 L ≤ β →
+          Level (fun o => G o) → 0 ≤ θ → θ ≤ 1 →
           (((b+b' : ℕ):ℝ)+3)/2 ≤ θ * E →
           ∀ (B : ∀ i, Fin 2 → Fin (Λ.T / width Λ (r₀*2^i) + 4) → ℝ),
           (∀ i < m, ∀ s o t, norm 4 (rowPart (oldLabel Λ (width Λ (r₀*2^i)) s) t (G o)) ≤ B i s t) →
           (∀ i < m, ∀ s a δ, pairSum Λ (width Λ (r₀*2^i)) K a δ (B i s) ≤ α * B₀ * decay r₀ i E) →
           (∀ i < m, ∀ s a δ, pairSum Λ (width Λ (r₀*2^i)) L a δ (B i s) ≤ β * B₀ * decay r₀ i E) →
-          ∀ J : Finset ℕ, (∀ j ∈ J, j < T) →
+          ∀ J : Finset ℕ, (∀ j ∈ J, j < T) → ∀ {x : ℝ}, 0 ≤ x → x ≤ α * β * B₀ →
+            (prefixCosting C).le (twinTable time (within time J K) (within time J L) G) x →
             Row.Splits T (fun j => Matrix.of fun z i => insertion Λ P (arrange π (twinStep time K L G j)) z i)
-              (· ∈ J) (D * ((Λ.v^(b+b'))⁻¹ * √((r₀:ℝ)^(b+b')) * ((norm 4 (within time J K) *
-                norm 4 (within time J L) * B₀)^(1-θ) * (α * β * B₀)^θ))) := by
+              (· ∈ J) (D * ((Λ.v^(b+b'))⁻¹ * √((r₀:ℝ)^(b+b')) * (x^(1-θ) * (α * β * B₀)^θ))) := by
   obtain ⟨D,hD,h⟩ := insertion_mix hA (b+b')
-  refine ⟨D,hD,fun {V O C} _ _ _ _ _ _ {Λ n r₀ m T} hΛ hr π P _ time {K L G α β B₀ θ E} hK hL hB0 hG hs
-    hθ hθ1 hE B hB g1 g2 J hJ => ?_⟩
+  refine ⟨D,hD,fun {V O C} _ _ _ _ _ _ {Λ n r₀ m T} hΛ hr π P _ time {K L G α β B₀ θ E} hK hL hs
+    hθ hθ1 hE B hB g1 g2 J hJ {x} hx hxf h1 => ?_⟩
   have hα := (norm_nonneg 4 K).trans hK
   have hβ := (norm_nonneg 4 L).trans hL
   set K' := within time J K
@@ -60,11 +60,7 @@ theorem twin_segment_perm {A : ℝ} (hA : 1 ≤ A) (b b' : ℕ) [NeZero b] [NeZe
   have hev : Even (twinTable time K' L' G) := fun k x y c i => by
     simp only [twinTable]
     exact sum_congr rfl fun o _ => congrArg (_ * ·) (hs o k y c i.2)
-  have h1 : (prefixCosting C).le (twinTable time K' L' G) (norm 4 K' * norm 4 L' * B₀) :=
-    (prefixCosting C).mono (le_of_eq (by ring)) (cost_twin_free time K' L' G hB0 hG)
-  have h2 := h (Λ := Λ) (prefixCosting C) hΛ hr P (hev.arrange π) (f := α * β * B₀)
-    (mul_nonneg (mul_nonneg (norm_nonneg 4 _) (norm_nonneg 4 _)) hB0)
-    (mul_le_mul_of_nonneg_right (mul_le_mul hK' hL' (norm_nonneg 4 _) hα) hB0) hθ hθ1 hE (cost_arrange π h1)
+  have h2 := h (Λ := Λ) (prefixCosting C) hΛ hr P (hev.arrange π) hx hxf hθ hθ1 hE (cost_arrange π h1)
     fun i hi a s δ => by
       refine cost_blocks_arrange _ _ _ _ _ π fun a => ?_
       refine Fin.addCases (fun a => ?_) (fun a => ?_) a
@@ -89,6 +85,36 @@ theorem twin_segment_perm {A : ℝ} (hA : 1 ≤ A) (b b' : ℕ) [NeZero b] [NeZe
   · simp only [arrange, Function.comp_apply, twinStep, twinTable, e1]
     exact (prefix_step time J fun o => K o (fun a => q.2.1 (π (Fin.castAdd b' a))) *
       L o (fun a => q.2.1 (π (Fin.natAdd b a))) * G o ⟨q.1,q.2.2⟩ i).2 j hj
+
+
+/-- The product of two low tables with the current tables on a segment, for any ordering
+of the new slots. -/
+theorem twin_segment_perm {A : ℝ} (hA : 1 ≤ A) (b b' : ℕ) [NeZero b] [NeZero (b+b')] : ∃ D, 0 < D ∧
+    ∀ {V O C : Type} [Fintype V] [DecidableEq V] [Fintype O] [DecidableEq O] [Fintype C]
+      [DecidableEq C] {Λ : Scale V} {n r₀ m T : ℕ}, Λ.A = A → Ranks Λ (b+b') n r₀ m →
+      ∀ (π : Equiv.Perm (Fin (b+b'))) (P : ∀ k, Pick (b+b') k → Prop) [∀ k, DecidablePred (P k)] (time : O → ℕ)
+        {K : Matrix O (Fin b → V) ℝ} {L : Matrix O (Fin b' → V) ℝ}
+        {G : O → Matrix (Old V n) C ℝ} {α β B₀ θ E : ℝ}, norm 4 K ≤ α → norm 4 L ≤ β → 0 ≤ B₀ →
+          (∀ o, norm 4 (G o) ≤ B₀) → Level (fun o => G o) → 0 ≤ θ → θ ≤ 1 →
+          (((b+b' : ℕ):ℝ)+3)/2 ≤ θ * E →
+          ∀ (B : ∀ i, Fin 2 → Fin (Λ.T / width Λ (r₀*2^i) + 4) → ℝ),
+          (∀ i < m, ∀ s o t, norm 4 (rowPart (oldLabel Λ (width Λ (r₀*2^i)) s) t (G o)) ≤ B i s t) →
+          (∀ i < m, ∀ s a δ, pairSum Λ (width Λ (r₀*2^i)) K a δ (B i s) ≤ α * B₀ * decay r₀ i E) →
+          (∀ i < m, ∀ s a δ, pairSum Λ (width Λ (r₀*2^i)) L a δ (B i s) ≤ β * B₀ * decay r₀ i E) →
+          ∀ J : Finset ℕ, (∀ j ∈ J, j < T) →
+            Row.Splits T (fun j => Matrix.of fun z i => insertion Λ P (arrange π (twinStep time K L G j)) z i)
+              (· ∈ J) (D * ((Λ.v^(b+b'))⁻¹ * √((r₀:ℝ)^(b+b')) * ((norm 4 (within time J K) *
+                norm 4 (within time J L) * B₀)^(1-θ) * (α * β * B₀)^θ))) := by
+  obtain ⟨D,hD,h⟩ := twin_segment_any hA b b'
+  refine ⟨D,hD,fun {V O C} _ _ _ _ _ _ {Λ n r₀ m T} hΛ hr π P _ time {K L G α β B₀ θ E} hK hL hB0 hG hs
+    hθ hθ1 hE B hB g1 g2 J hJ => ?_⟩
+  have hK' := (norm_within_le time J K).trans hK
+  have hL' := (norm_within_le time J L).trans hL
+  refine h hΛ hr π P time hK hL hs hθ hθ1 hE B hB g1 g2 J hJ
+    (mul_nonneg (mul_nonneg (norm_nonneg 4 _) (norm_nonneg 4 _)) hB0)
+    (mul_le_mul_of_nonneg_right (mul_le_mul hK' hL' (norm_nonneg 4 _) ((norm_nonneg _ _).trans hK)) hB0) ?_
+  exact (prefixCosting C).mono (le_of_eq (by ring))
+    (cost_twin_free time (within time J K) (within time J L) G hB0 hG)
 
 /-- The product of two low tables with the current tables on a segment. -/
 theorem twin_segment {A : ℝ} (hA : 1 ≤ A) (b b' : ℕ) [NeZero b] [NeZero (b+b')] : ∃ D, 0 < D ∧
