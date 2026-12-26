@@ -286,3 +286,13 @@
 原生严格构建、冻结类型与证明项核验通过。指纹 `05b644601afc2c07`，含私有导入的 5082 个工程模块齐全，其中本项 359 个模块，无 `Challenge` 和未注册证明洞，仅 `propext`、`Classical.choice`、`Quot.sound`。未运行 Comparator。此处没有证明原格反演测试实际成立。下一项接第四批 `Growth.charge_two_power_bound`。
 
 后续以 [767fd645](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/767fd645/research/xy-cft/ENTRY.md) 为准。第八批先取 [5c383cf3](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/5c383cf3/research/ising-to-o-n/work/xy-cft/endpoint/coincidence.md) 的全极限二荷严格上界，解决 `Strict.local_square_of_full_limit` 后复用。局域绝对磁化后的全整数荷、真实角流及单盒固定格步应力共用 `Planar.Definition.Recovery`，不加正剪切假设。
+
+题面端 `303b0f03` 已核验第三批第二条。题面 `c66d0ec3601611f0` 和解答 `05b644601afc2c07` 的指纹差异来自 `changedLaw` 分文件后重新生成的两个辅助证明，Lean 内核已确认定义等价，保留当前装配。
+
+## 二荷历史与短段
+
+* [History.Ratio](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Growth/History/Ratio.lean) 用无限臂三角式和两个最大点证明[任意过去尺度的单向比较](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/65249a60/research/ising-to-o-n/work/xy-cft/drift/ratio.md)。以 $L_j$ 表示两个平滑单位之比的二进对数在过去的最大值。提高平滑指数使 $L_j$ 不减，因此任一固定指数下的线性增长就给出全部整数半径的二荷幂降。超一次普通纪录满足[二荷正规性](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/38567c96/research/ising-to-o-n/work/xy-cft/winding/record.md)，不需要四阶消失。
+* [History.Slow](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Growth/History/Slow.lean) 若 $L_j-L_i\le\tau(j-i)$ 对全部 $i\le j$ 成立，在普通斜率 $5/6$ 的纪录也可以控制二荷的完整历史。违反该条件的指标数乘 $\tau$ 至多为这一前缀的总增量。
+* [Slice](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Growth/Slice.lean) 复用短段试验。在两种定向的四腿上先用双复本乘积下界和求和 Cauchy 不等式，再以环内消去估计换回同点读数。短段界只需这一处的慢增条件及实际纪录，去掉全格的四阶消失前提。以上模块原生构建与公理核验通过。
+
+尚缺长段在局部四阶消失下的估计、非纯幂复返表与二荷下界的矛盾。下一步将已有长段证明中的全局条件限于给定的尺度列，保留原定理并核验受影响模块。与相图端、题面端已协调。后续真二荷盒和另见 [a5f5e4ca](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/a5f5e4ca/research/ising-to-o-n/work/xy-cft/endpoint/power.md)，仍按原顺序处理。
