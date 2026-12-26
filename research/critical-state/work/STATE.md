@@ -187,8 +187,10 @@ $$
 
 ## 接续
 
+五平面新稿覆盖 $N=10,11$ 的固定中心，形式化进度见[五个正交平面](five.md)。$5\le N\le9$ 仍缺数学论证。
+
 $N\ge852$ 的自由盒固定原点已证，见 [Result](../../../ONModel3D/StatisticalMechanics/FixedCenter/Large/Result.lean) 的 `exists_unique_critical_free_state_of_large`，论证与模块见 [大分量数的固定中心](large.md)。$N\ge12$ 由 [Result](../../../ONModel3D/StatisticalMechanics/FixedCenter/Moderate/Result.lean) 的 `free_of_zero_of_moderate`（任意 $\beta>0$、$m_*(\beta)=0$）和 `exists_unique_critical_free_state_of_moderate` 覆盖，论证与模块见 [至少十二个分量的固定中心](moderate.md)。下文关于自由盒固定原点在 $N\ge5$ 的缺口现只涉及 $5\le N\le11$。
 
 本单元只负责把已有数学证明译成 Lean、补充标准引理和原生核验。未解的数学问题交由研究端处理，按本机自有稿件的提交、路径、段落与适用范围接收新论证。证明中不得假定待证结论，保持题面和来源隔离。
 
-对 $N\ge2$，研究稿中的分类针对平移不变 Gibbs 态。六面估计已将临界唯一性扩展到具有任意两条独立格周期的 Gibbs 态。零场深内点比较覆盖 $N=2,3,4$，稀疏记录与平面交换覆盖 $N\ge12$。$5\le N\le11$ 的自由盒固定原点识别和 $N\ge2$ 的任意临界 Gibbs 态唯一性仍缺数学论证。单分量的正边界序不能直接用于一般球面自旋。单面判据尚缺 $5\le N\le11$ 的平面收敛。自由柱自有稿 `229f800` 的 `work/ising-ii/prism/bridge.md` 第 (1) 式仍需指定中心熵差趋零，`sampling.md` 末节仍需上述压强割线的界。
+对 $N\ge2$，研究稿中的分类针对平移不变 Gibbs 态。六面估计已将临界唯一性扩展到具有任意两条独立格周期的 Gibbs 态。零场深内点比较覆盖 $N=2,3,4$，稀疏记录与平面交换覆盖 $N\ge12$。$N\ge2$ 的任意临界 Gibbs 态唯一性仍缺数学论证。单分量的正边界序不能直接用于一般球面自旋。单面判据尚缺 $5\le N\le11$ 的平面收敛。自由柱自有稿 `229f800` 的 `work/ising-ii/prism/bridge.md` 第 (1) 式仍需指定中心熵差趋零，`sampling.md` 末节仍需上述压强割线的界。
