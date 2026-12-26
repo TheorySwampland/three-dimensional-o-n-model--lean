@@ -78,6 +78,8 @@
 
 同组定量加强接在上述五条之后。[`Rate.transverse_mass_rates`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/29b2869f13a55b8b1154b67e27fbde42ad469e25/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/ShortArm/Rate/Challenge.lean)（`29b2869f`）放在 `ShortArm/Rate/`。零场须可和，固定齐次非零场允许任意正温度。全自旋窗口用两份外自旋的最坏全变差，内壁和轴点逐份一致，出盒只取上确界。
 
+[`Uniform.linear_screening_rate`](https://github.com/ACACIA0047/constructive-qft-comparator/blob/e30a5ddb5e6558eef555d049cebe60544cd6c137/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/ShortArm/Uniform/Challenge.lean)（`e30a5ddb`）在本组同一场表上给出更短的尺度。独立验收，落点 `ShortArm/Uniform/`。$0<h\le1$ 且 $R\ge D h^{-1}\log(2/h)$ 时，两项共同上界为 $C e^{-chR}$。只约束盒内场。此版本可共用 `profile_screening` 的实际开边和窗口构造，须保留原全部半径命题。
+
 ## 一个表面压强判别两个阈值
 
 接在可和温度与非零场的全体 Gibbs 态唯一性之后，目标是 [Susceptibility.Surface.surface_thresholds](https://github.com/ACACIA0047/constructive-qft-comparator/blob/809e95331ec1352a05bf1137904b60798c26712f/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/Surface/Challenge.lean)，版本 `809e9533`，指纹 `1eb03aa7439ab31c`。主要落点为 `ONModel3D/StatisticalMechanics/Susceptibility/Surface/`。沿用[已有输入与题源](input/README.md#surface-pressure)。不改变在途任务。
@@ -90,6 +92,8 @@
 
 1. `finite_angle_bounds` 对所有 $N\ge2$ 的有限铁磁图取任意实角表，允许一处多个场项以及任意垂直于所选平面的实背景场。实角、虚角的四个界都要使用原图对齐后的同一横向核。
 2. `pressure_curvature` 对每个 $\beta,h>0$，沿 $i$ 施场、在 $i,j$ 平面引入化学势。先送时间长度到无穷，再送偶横宽到无穷。全部 $\mu$ 共用同一正场自由极限和同一压强函数。曲率在固定正场处读取，不取撤场极限。
+
+同组随后接[有序紧区间的两条题面](https://github.com/ACACIA0047/constructive-qft-comparator/blob/e30a5ddb5e6558eef555d049cebe60544cd6c137/QFTModel/ONModel3D/StatisticalMechanics/Susceptibility/Rotation/Ordered/Challenge.lean)，版本 `e30a5ddb`，主目录 `Rotation/Ordered/`。`ordered_response` 覆盖每个 $N\ge2$，含 $N\ge3$ 的严格三次下界。`planar_expansion` 只取 XY，保留 $|\mu|\le K\sqrt h$ 整条带和 $h=0+$ 右导数。沿用[本组外场和旋转约定](input/README.md#field-rotation)，联合增压统一减去零场零偏移值。
 
 ## 横向平面谱的最低质量
 
