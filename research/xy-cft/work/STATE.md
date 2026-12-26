@@ -174,3 +174,11 @@
 [Point/Isolate.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Point/Isolate.lean) 通过反射平方差控制一团点裂在任意外侧分裂上的振幅，可逐团消去取法依赖。[Point/Slab.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Point/Slab.lean) 由此处理两端同号团和带内任意互异标签。允许两端各自有任意重数。
 
 [Pole/Moving](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Pole/Moving/) 把单腿和三腿投影推广到近腿与外腿同时移动的乘积滤子。近腿位于原点穿孔邻域，三腿外词的移动点取在两端之间。联合原生检查仅标准三公理，未导入题面声明。
+
+## 短窗强降荷
+
+[Lower.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Lower.lean) 建立任意固定正时刻反射面的单层平方差极限。采用趋零的二进半径和原格均匀方窗，逐点除以复二点核。二进选择使反射中心在充分细的网格上精确对齐，未限制原问题的格距。
+
+* 先在固定半径下细化网格并点裂，再取内外半径的迭代极限。[Comparison](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Lower/Comparison.lean) 对固定外环的整个紧支撑一致比较。有限半径平均的非对角项共用一个短腿系数，余下对角项由反射两表的配对界控制。
+* 无最高荷假设时，一荷、二荷的强降荷系数分别为 $1$ 与 $a$，其中 $0\le a<2$。给定有限最高荷 $d\ge2$ 后，$a=2(1-1/d)$。此时[同号次数上限](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Lower/Cap.lean)对每个固定有限窗成立。取正反两表共同聚点，得 $i\le d$ 时强降荷系数 $i(d+1-i)/d$。
+* 全部受影响文件按导入顺序原生增量构建通过，联合检查仅标准三公理，未导入题面声明。下一步在两复本共用同一竖边的格点读数上实现转移，以证明最高荷存在。
