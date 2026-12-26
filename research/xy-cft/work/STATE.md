@@ -166,5 +166,11 @@
 [8a64a0e6](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/8a64a0e6/research/xy-cft/ENTRY.md) 在原两项补充题后依次接下列题面。第九批共用定义移至 `Planar/Definition/Four.lean`，原声明指纹不变。
 
 * `47f887a9898f64212292826c9b78b7dcb6005e8d` 的 `Current.current_lower_density`，指纹 `6d87fb8defe1cadb`。二进前缀下密度严格超过 $3/4$，升级至全距离时才用半盒比条件。
-* `24a2334e51f1ff5c7ce378fb973b0f8b60029ced` 的 `IntegerCharge.Radial.charge_ground_law`，指纹 `da4a8f4e71b5f2b8`。区分无剪切前提的投影秩上界、$B>0$ 时的基态跃迁与再加全极限时的荷二孤立。
+* [24975803](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/24975803/research/xy-cft/ENTRY.md) 将荷谱底题更新为 `928c825c5743904fbcef77d487fe02e1c25b03d7` 的 `IntegerCharge.Radial.charge_ground_law`，指纹 `3b866c178855b07b`。一般情形为谱底投影秩上界。荷二谱隙的三项充分条件取析取，分别为 $B>0$、非零全格距弱极限、非高斯且前三荷取到谱底并有两个非零相邻磁跃迁。保留格点 $D_2=3/2$ 的可能。
 * 同一 `47f887a9` 的 `Current.spectral_edge_of_bounded_twist` 与 `Current.current_bounds_of_bounded_twist`，指纹分别为 `44cd0c28b2219bdc`、`4adc033eab704298`。两项均以标准柱界为前提。
+
+## 可分离的同号团
+
+[Point/Isolate.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Point/Isolate.lean) 通过反射平方差控制一团点裂在任意外侧分裂上的振幅，可逐团消去取法依赖。[Point/Slab.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Point/Slab.lean) 由此处理两端同号团和带内任意互异标签。允许两端各自有任意重数。
+
+[Pole/Moving](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Pole/Moving/) 把单腿和三腿投影推广到近腿与外腿同时移动的乘积滤子。近腿位于原点穿孔邻域，三腿外词的移动点取在两端之间。联合原生检查仅标准三公理，未导入题面声明。

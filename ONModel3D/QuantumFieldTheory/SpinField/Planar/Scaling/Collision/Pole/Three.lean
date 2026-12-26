@@ -26,7 +26,7 @@ private theorem three_admits (ha : a ≠ 0) (hy : y ≠ 0) (hne : a ≠ y) :
   exact ⟨B, ht.1.le, hB, le_rfl, by simp, le_rfl, by simp [ht.2.1], by simp [ht.2.2.1],
     by simp [hd]⟩
 
-private theorem response_three (h : Regular ν z Δ) (hg : GridLimit ν z (powerKernel Δ))
+theorem response_three (h : Regular ν z Δ) (hg : GridLimit ν z (powerKernel Δ))
     (hne : a ≠ y) {B : ℝ} (hB : 0 < B) (P N : List (Point 2)) :
     (8 * factor Δ B ^ 2) * Odd.response ν z Δ B P N [a] [y,y] =
       2 * joint ν z P (N ++ [y]) * joint ν z [a] [y] + joint ν z (P ++ [a]) (N ++ [y,y]) := by
