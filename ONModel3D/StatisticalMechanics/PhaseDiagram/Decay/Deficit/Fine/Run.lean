@@ -32,19 +32,19 @@ structure Run (W : Choice ι Ω μ) (s₀ : State ι) (H : ℕ → Finset ι) (A
 variable [Fintype ι] [IsProbabilityMeasure μ] {W : Choice ι Ω μ} {s₀ : State ι}
   {H : ℕ → Finset ι} {A : ℕ → ℝ} {a : ι → ℝ} {t : ℕ} {E X : ℝ}
 
-theorem Run.advance (r : W.Run s₀ H A a) (ht : t < W.base.last) (he : 0 ≤ E) (hx : 0 ≤ X)
+theorem Run.advance_test (r : W.Run s₀ H A a) {Z : Ω → ℝ} (hZ : W.Probes Z) (ht : t < W.base.last) (he : 0 ≤ E) (hx : 0 ≤ X)
     (herr : ∀ s, Reach W.base.frame 0 W.base.last s₀ t s →
       W.cost (H t) (A t) (t+1) (W.base.weight s) ≤ E)
     (next : ∀ s D, Reach W.base.frame 0 W.base.last s₀ (t+1) s →
       W.Ready (H (t+1)) (A (t+1)) (t+1) 0 0 s D →
-        |W.total (H (t+1)) s D| ≤ branch s * X)
+        |W.assess Z (H (t+1)) s D| ≤ branch s * X)
     (s : State ι) (D : Dress ι Ω Unit) (hs : Reach W.base.frame 0 W.base.last s₀ t s)
     (V : W.Ready (H t) (A t) t 0 0 s D) :
-    |W.total (H t) s D| ≤ branch s * (X + 2 * W.base.label * E) := by
+    |W.assess Z (H t) s D| ≤ branch s * (X + 2 * W.base.label * E) := by
   have ha := r.nonneg t ht.le
   suffices h : ∀ m : ℕ, ∀ s D, Reach W.base.frame 0 W.base.last s₀ t s →
       W.Ready (H t) (A t) (t+1) 2 2 s D → order s ≤ m →
-      |W.total (H t) s D| ≤ branch s * (X + (m + W.base.label) * E) by
+      |W.assess Z (H t) s D| ≤ branch s * (X + (m + W.base.label) * E) by
     have hm : order s ≤ W.base.label :=
       (sum_le_sum fun C _ => Nat.sub_le _ _).trans V.card
     simpa only [two_mul] using h _ _ _ hs (V.next r.good) hm
@@ -63,11 +63,11 @@ theorem Run.advance (r : W.Run s₀ H A a) (ht : t < W.base.last) (he : 0 ≤ E)
         rw [Nat.cast_sub hm', Nat.cast_one]
         ring
       rw [e]
-      exact V.branch_le r.good ha ht (r.close _ _ hu ht _ _ _ c) c (herr _ hu) hy
+      exact V.branch_test r.good hZ ha ht (r.close _ _ hu ht _ _ _ c) c (herr _ hu) hy
         fun u' D' hs' ho' V' => ih (m-1) (by omega) _ _ (.step hu ht hs') V' (by omega)
     push Not at hc
     have hj := r.join t ht
-    obtain ⟨D',V',hD⟩ := V.layer r.good ha (Nat.succ_pos t) ht (r.free _ _ hu ht) sdiff_subset a hj
+    obtain ⟨D',V',hD⟩ := V.layer_test r.good hZ ha (Nat.succ_pos t) ht (r.free _ _ hu ht) sdiff_subset a hj
       (r.open_slot _ _ hu ht)
     have hsub : H t \ (H t \ H (t+1)) = H (t+1) := by
       ext i
@@ -80,6 +80,17 @@ theorem Run.advance (r : W.Run s₀ H A a) (ht : t < W.base.last) (he : 0 ≤ E)
     refine absorb (branch_pos u) (by positivity) (hD.trans ?_) hn
     exact mul_le_mul (by simp) (herr _ hu)
       (cost_nonneg r.good ha (Tower.weight_pos (r.good ∅) u).le) (by positivity)
+
+theorem Run.advance (r : W.Run s₀ H A a) (ht : t < W.base.last) (he : 0 ≤ E) (hx : 0 ≤ X)
+    (herr : ∀ s, Reach W.base.frame 0 W.base.last s₀ t s →
+      W.cost (H t) (A t) (t+1) (W.base.weight s) ≤ E)
+    (next : ∀ s D, Reach W.base.frame 0 W.base.last s₀ (t+1) s →
+      W.Ready (H (t+1)) (A (t+1)) (t+1) 0 0 s D →
+        |W.total (H (t+1)) s D| ≤ branch s * X)
+    (s : State ι) (D : Dress ι Ω Unit) (hs : Reach W.base.frame 0 W.base.last s₀ t s)
+    (V : W.Ready (H t) (A t) t 0 0 s D) :
+    |W.total (H t) s D| ≤ branch s * (X + 2 * W.base.label * E) :=
+  r.advance_test (own r.good) ht he hx herr next s D hs V
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Fine.Choice
 end
