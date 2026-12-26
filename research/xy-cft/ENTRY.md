@@ -31,11 +31,15 @@
 
 ## 谱底与角流的补充题
 
-接在已有两条补充题之后，按[输入与假设](input/README.md#谱底与角流的补充题)逐条验收。沿用原 `Current/` 与 `IntegerCharge/Radial/`，不改在途声明。
+接在已有两条补充题之后，按[输入与假设](input/README.md#谱底与角流的补充题)逐条验收。沿用原 `Current/`、`IntegerCharge/Exponent/` 与 `IntegerCharge/Radial/`，不改在途声明。
 
 1. `Current.current_lower_density`。在 $\beta_\chi$ 的全格自由态，原点二进前缀下密度严格超过 $3/4$，同时给出全部带内整数距离的两向角流下界和盒和增长。只有升级到全距离时加半盒比条件。
 2. `IntegerCharge.Radial.charge_ground_law`。接第十一批同一共形子列和径向空间。一般情形谱底投影秩至多一。$B>0$ 时各荷有基态且相邻磁跃迁非零。荷二谱隙有三条独立充分条件，分别为 $B>0$、非零全格距弱极限、非高斯且前三个正荷取到谱底并有两个非零相邻跃迁。
 3. `Current.spectral_edge_of_bounded_twist` 与 `Current.current_bounds_of_bounded_twist` 用同一个临界标准柱界。两条分别给出全部聚点的谱底和原格全距离估计。假设中的柱界本身仍待证明。
+4. `IntegerCharge.Exponent.charge_two_susceptibility`。在 $\beta_\chi$ 自由态，原格二荷盒和 $Y_T$ 对全部充分大半径至少为 $\exp(c(\log T)^{1/3})$。此题与第五批共用二荷二点定义，无全极限前提。
+5. `IntegerCharge.Radial.strict_charge_convexity`。同一条共形磁场子列，剪切系数 $B>0$ 就给全荷严格凸性和各扇区基态之上的谱隙。两种内部流情形都要覆盖，无需柱曲率界。
+6. `Current.spin_one_of_bounded_twist`。第九批的四点输入和标准柱界给同一四点函数的自旋一系数 $B_J>0$。独立验收。
+7. `Current.current_band_of_spin_growth`。在 $0<\beta\le\beta_\chi$，一次磁盒和增长或轴值与盒平均可比，就在相应距离区间同时给出两种角流下界。常数及起始半径先于逆温选取。
 
 ## 接续
 
