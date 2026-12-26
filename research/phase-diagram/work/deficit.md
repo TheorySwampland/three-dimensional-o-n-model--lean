@@ -148,6 +148,13 @@ theorem fine_zero (j ≥ 2) : ‖H_D K j‖_op ≤ (C*j)^(C*j) * ∏ i ∈ D, (d
 
 只留这四种情形，不证原页对 $j,n$ 同时一致的强式。
 
+无报告的一项已由 [`Fine.zero`](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Decay/Deficit/Fine/Zero.lean) 证明，保留 `FineZero` 的量词，$c=1/32000000$，只需 $k\ge1$。这部分只用消常数，故可略过高阶插值。
+
+1. `Stencil.action` 把核作用写成固定偶位移的混合差分。对角原子单独计费，逐槽的系数上界总和至多 $1+27\max(1,b)$。
+2. `exists_end` 按最宽格胞逐个展开，停下时，剩余各槽的 $100d_i$ 小于当前直径，已展开各槽的 $102d_i$ 不小于当前直径。此后才分二进档。
+3. 在直径档内，九个投影都隔开的槽按各自尺度收回，见 `kernel_point`。其余小槽取一个未隔开的投影和伙伴，固定两端的位移选项。`cut_rate` 取一个有向割，割上独立约束获得至少四分之一的对数增益。`price_trade` 从位置秩积分中留出 $1/20000$ 的指数余量。`box_sum` 合计每槽的平方增益为 $(d_i/L)^{1/16000000}$。
+4. `Data.block` 固定一侧的首槽格盒，以平方和计一块。`Data.absolute` 借相邻格盒的有界重数对另一侧一致求和，留下可求和的 $2^{-k/2}$，其中 $L=R/2^k$。
+
 ## 七、镜像矩（Mirror）
 
 完整论证见 [deficit-mirror.md](deficit-mirror.md)。原页的负幂依赖平移校正 $J$：没有它，高斯模型中三枚以上的分量是 $O(1)$。

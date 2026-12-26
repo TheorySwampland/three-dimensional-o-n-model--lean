@@ -271,7 +271,9 @@ $P$ 与尺度无关，所以不取柱宽的弱极限，也不取凸组合。$te^
 
 **引理六。** $\limsup_R\int T_i[t^p]\,d\Lambda\le B^{p+1}(p!)^2$，$B$ 与 $i,p$ 无关。
 
-此段单独取题源 `405f1a36` 的[单圈柱矩 (8)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/405f1a362f493dcb05c03aadbcff82ee1097ef49/research/ising-to-o-n/work/non-gaussianity/nullcone/weight.md#单圈的柱矩)及[逐图估计 (3)–(9)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/405f1a362f493dcb05c03aadbcff82ee1097ef49/research/ising-to-o-n/work/non-gaussianity/nullcone/diagram.md#实根的平方和)。保持柱宽、$p$ 和辅助腿数 $d$ 固定，在互异位置先取格距极限，再送 $d\to\infty$。同向的 $d$ 枚可选磁腿取变量 $-\mathrm i z/d$。匹配递推给出添一枚编号的比值及其变化量，从而 $(c_1/c_0)^2-2c_2/c_0=O(nm)$。用 $2l+1$ 点插值回到零，每种有向循环次序的密度至多是其牛顿边积的 $C^{p+1}p!$ 倍。积掉对侧一枚，再从叶端积链，最后合计 $(p+1)!$ 种次序。已经固定出入腿编号，无须再逐点计交换。此段为候选论证。
+此段单独取题源 `405f1a36` 的[单圈柱矩 (8)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/405f1a362f493dcb05c03aadbcff82ee1097ef49/research/ising-to-o-n/work/non-gaussianity/nullcone/weight.md#单圈的柱矩)及[逐图估计 (3)–(9)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/405f1a362f493dcb05c03aadbcff82ee1097ef49/research/ising-to-o-n/work/non-gaussianity/nullcone/diagram.md#实根的平方和)。保持柱宽、$p$ 和辅助腿数 $d$ 固定，在互异位置先取格距极限，再送 $d\to\infty$。同向的 $d$ 枚可选磁腿取变量 $-\mathrm i z/d$。匹配递推给出添一枚编号的比值及其变化量，从而 $(c_1/c_0)^2-2c_2/c_0=O(nm)$。用 $2l+1$ 点插值回到零，每种有向循环次序的密度至多是其牛顿边积的 $C^{p+1}p!$ 倍。积掉对侧一枚，再从叶端积链，最后合计 $(p+1)!$ 种次序。已经固定出入腿编号，无须再逐点计交换。
+
+Lean 的逐序结果为 [`Duration.cell_factorial`](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Decay/Duration/Diagram/Result.lean)，已经核对声明与标准公理。其输入有 `Chain.IsFree`、`Low`、`Chain.Pinch` 和 `Chain.Positive`，输出为有共同常数 $C$ 的 $H(p+2)\le C^{p+1}p!$，对指定置换的格胞质量成立。[`Selector.Fat.growth`](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/Decay/Selector/Fat/Moment.lean) 对满足圈律条件的 `Soup` 使用这一估计，得到引理六的 $B^{p+1}(p!)^2$。
 
 ### 组装
 

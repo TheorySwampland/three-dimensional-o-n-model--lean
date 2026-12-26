@@ -24,10 +24,11 @@
 
 ### 在途证明
 
-* 选择器的二次型下界见 `Chain.reserve`，轴向下界和一般上界见 `Chain.pinch`。正性只用于无迹标记，`Selector.Fat.colour_ne_zero` 验证实际用词。单圈高次矩改用 `405f1a36` 的[柱矩 (8)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/405f1a362f493dcb05c03aadbcff82ee1097ef49/research/ising-to-o-n/work/non-gaussianity/nullcone/weight.md#单圈的柱矩)，待译。
+* 选择器的二次型下界见 `Chain.reserve`，轴向下界和一般上界见 `Chain.pinch`。正性只用于无迹标记，`Selector.Fat.colour_ne_zero` 验证实际用词。`Chain.low` 已给出单点混色词估计。
 * 四阶亏损沿用 `Layers.apart` 和 `Layers.side_small`，分别对应二进深度和格胞边长的上界。格胞、行核与消矩见 `Deficit/Mirror` 及 `Deficit/Fine/Offset`。薄层应用按 `slow/fine.md` (1) 与 `slow/stratum.md` (2) 取 $d_i\le W(R/W)^{-\epsilon}$。原 `FineLow` 缺少此限制，不能直接从这两式引用，未将它作为已证结论。
-* `Selector.Hit.hit` 及 `Selector.Hit.tube` 已证，系数为 $N/2$。`Selector.Fat.growth` 从逐序估计推出柱矩增长，`Selector.Law.Circles.mass_le` 合并正性与倒数权试验。尚需逐序阶乘估计和实际圈律，并从二次型取等读出选择器的三项。
-* `Deficit.Fine.record_bound` 给出逐槽有号差分的合并界。镜像矩已归结为固定层的连通分量估计 `Mirror.ComponentEstimate`。递进的两条低阶回复已分出静态相位和余项，存活步方程见 `Deficit/Ladder/Pair/Result`，还要接费用界和共同停止。
+* `Selector.Hit.hit` 及 `Selector.Hit.tube` 已证，系数为 $N/2$。按题源 `405f1a36` 修订的 `Duration.cell_factorial` 给出逐序阶乘估计，`Selector.Fat.growth` 合计循环次序，`Selector.Law.Circles.mass_le` 合并正性与倒数权试验。`Selector.Kernel.exhausted_of_generated` 已把核取等归结为圈律及命中估计。尚需实现圈律，证明 `Chain.Colour` 并读出选择器的三项。
+* `Deficit.Fine.zero` 已给出无报告累积量的高频算子界，尚需有真面的条件估计。镜像矩正在接固定层的 `Mirror.ComponentEstimate`，单个分拆的混合范数见 `Mirror.Block.Input.term_sum`。
+* `Deficit.Joint.column_change` 保留参数次序，将 `ColumnChange` 归结为 `TerminalStart`、`Joint.Screened` 和 `Joint.Uniform`。筛选与共同上界须使用同一族试验，按阶有多项式个数。递进的存活步方程见 `Deficit/Ladder/Pair/Result`，费用界与内部停止条件仍在接入。
 
 ## XY 的论证
 
