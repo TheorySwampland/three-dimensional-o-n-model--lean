@@ -1,5 +1,7 @@
 # Phase diagram and ordered phases
 
+**Scope.** The four targets in the [current assignment](../ENTRY.md#任务) determine the proof obligations. Earlier versions, optional problems and intermediate bounds below document the sources. Their original ordering does not create additional assignments.
+
 Both targets use the definitions from statement revision `d3cdaee229583306ac75e770a8e69e985bf5b0c7`. Only the local import prefix changes from `QFTModel.ONModel3D` to `ONModel3D`. The declarations keep their original namespaces.
 
 ## Phase diagram

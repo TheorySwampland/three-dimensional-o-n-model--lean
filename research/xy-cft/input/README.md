@@ -1,5 +1,7 @@
 # 数学来源
 
+**使用范围。** [当前四条目标](../ENTRY.md#交付顺序)决定验收范围。以下固定题源还保留已完成各批、备选问题和证明步骤。旧版的批次序号只用于查证原声明及依赖，不产生额外交付。
+
 三维 XY 的研究稿固定在 [ddcdecfa](https://github.com/TheorySwampland/three-dimensional-o-n-model/tree/ddcdecfaf71cca2b2dc1d7171638d3cada91c177/research/ising-to-o-n/work/xy-cft)。以下取各页和它们实际引用的材料。
 
 * [归一化、可数聚点与竞争单位](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/ddcdecfaf71cca2b2dc1d7171638d3cada91c177/research/ising-to-o-n/work/xy-cft/normalization.md#L3-L46)
