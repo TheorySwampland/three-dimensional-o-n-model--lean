@@ -233,3 +233,9 @@
 * [Variation.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Variation.lean) 在开域内保留正余量并精确换格距。仅由局部首根收敛，已证探针单位的全格距幂比和 $1/2<\Delta\le3/4$，未假设任一聚点的高阶矩满足伸缩律。上述结论原生增量构建及三公理检查通过。逆向还需热核探针定二点、共同首参数恢复完整场律。第二条待接球内反演。
 
 后续依 [9f95f180](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/9f95f180/research/xy-cft/ENTRY.md) 保持原序。二荷盒和优先证 `48ed67f3` 的 $\exp(c\sqrt{\log T})$ 强式。原补充题之后接 `e321c906` 的 `Inversion.conformal_limit_iff_response`、`conformal_subsequence_of_reversal`、`conformal_limit_iff_reversal`。两层正耦合、连续二进前缀和全倍增表各自独立，整表相对熵只用作充分条件。
+
+## 共同纯幂二点
+
+[Heat.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Heat.lean) 已由 `LocalConvergence` 推出 `grid_of_local`。沿每一列收敛的磁矩以原格振荡界取得分离二点读数，由可积上界同时识别全部涂抹二点。旋转和平移用各自的重构。高斯探针经配方后给径向核的全部热核读数，以多项式一致逼近证明分离核唯一。再对原格换元，即得全格距幂核和同一常数定标。`covariance_of_mesh` 给这一单位所有聚点的复二点系数一，包含对角控制。三项核心结论及其公理已通过原生检查。
+
+仍需从首参数共同恢复高阶磁矩。与探索端对过的可用简化是同号平方点裂消失时，单槽点窗生成函数对增量仿射。可在局部重数极小的主窗上比较零图。这里尚未把第二批以 `HasFullLimit` 为前提的点裂结论用于任何未证全极限的场。
