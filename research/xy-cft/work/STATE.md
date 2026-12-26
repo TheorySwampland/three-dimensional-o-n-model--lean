@@ -145,3 +145,7 @@
 ## 独立补充题
 
 [154959b8](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/154959b8/research/xy-cft/ENTRY.md) 追加 `2c8560efbf4f1990a26badee48603f61baf19811` 的 `Growth.pointwise_two_point_lower_bound`，指纹 `d81e259fc09dc3b6`，取逐点 $-3/2+δ$ 的严格版。角流为 `3035f6f2078027d36f8d0bda87d5351c4cc5c155` 的 `Current.current_lower_bound_of_full_limit`，保留法向负号、切向正号。两项均在原十一批之后。
+
+## 保留外侧指数的分组
+
+[Gate](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Replica/Gate.lean) 从原图的整组翻转出发，标记内侧负腿与外腿或竖边的连接。连接落在竖边时在另一层留下一条腿。先求和再取自由极限，允许剩余剂量变号。[Ring/Passage.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Ring/Passage.lean) 的 `Plan.neutral` 保留中性组的实际原格读数，`Plan.excess` 处理内侧负荷较多的分配。每次跨组都把一条腿的内侧单位换成外侧单位，其余远腿不丢失距离因子。联合核验仅标准三公理，无题面声明导入。接下来用这些估计在两种复本分配之间传递单腿。
