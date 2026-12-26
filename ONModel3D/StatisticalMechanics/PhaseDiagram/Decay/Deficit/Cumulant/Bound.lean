@@ -28,6 +28,22 @@ def Fit (μ : Measure Ω) (D : ℕ) (G : Option ι → Ω → ℝ) (H : ι → �
   (∀ k, Tame (G k)) ∧ ∫ ω, G none ω ^ 2 ∂μ ≤ 1 ∧
     ∀ i, some i ∈ C → 0 < H i ∧ Size μ D (H i) (G (some i))
 
+/-- The part of the moment bound needed from an external test. The number of
+other variables is bounded by the size of the index type. -/
+def Pairs (μ : Measure Ω) (ι : Type) (D : ℕ) (Z : Ω → ℝ) : Prop :=
+  ∀ (s : Finset (Option ι)) (F : Option ι → Ω → ℝ) (A : Option ι → ℝ), 2 * #s ≤ D →
+    (∀ i ∈ s, Tame (F i)) → (∀ i ∈ s, 0 < A i) → (∀ i ∈ s, Size μ D (A i) (F i)) →
+      ∫ ω, |Z ω| * ∏ i ∈ s, |F i ω| ∂μ ≤ ∏ i ∈ s, A i
+
+/-- The label moment bounds with an arbitrary external test. -/
+def Tested (μ : Measure Ω) (D : ℕ) (G : Option ι → Ω → ℝ) (H : ι → ℝ) (C : Finset (Option ι)) : Prop :=
+  (∀ k, Tame (G k)) ∧ Pairs μ ι D (G none) ∧
+    ∀ i, some i ∈ C → 0 < H i ∧ Size μ D (H i) (G (some i))
+
+theorem Tested.subset (h : Tested μ D G H C) {A : Finset (Option ι)} (hA : A ⊆ C) :
+    Tested μ D G H A :=
+  ⟨h.1, h.2.1, fun i hi => h.2.2 i (hA hi)⟩
+
 theorem mass_pos (h : ∀ i, some i ∈ C → 0 < H i) : 0 < mass H C := prod_pos fun k hk => by
   cases k with
   | none => exact one_pos
@@ -64,7 +80,16 @@ theorem mass_insert {i : ι} (hi : some i ∉ C) : mass H (insert (some i) C) = 
 
 variable [IsProbabilityMeasure μ]
 
-theorem Fit.mean (h : Fit μ D G H C) (hD : 2 * #C ≤ D) :
+omit [DecidableEq ι] in
+theorem pairs_of_square {Z : Ω → ℝ} (hz : Tame Z) (hs : ∫ ω, Z ω ^ 2 ∂μ ≤ 1) :
+    Pairs μ ι D Z :=
+  fun s _ _ hd hf ha hm => mean_prod_extra s hd hf ha hm hz hs
+
+omit [DecidableEq ι] in
+theorem Fit.tested (h : Fit μ D G H C) : Tested μ D G H C :=
+  ⟨h.1,pairs_of_square (h.1 none) h.2.1,h.2.2⟩
+
+theorem Tested.mean (h : Tested μ D G H C) (hD : 2 * #C ≤ D) :
     ∫ ω, ∏ k ∈ C, |G k ω| ∂μ ≤ mass H C := by
   have hs (B : Finset (Option ι)) (hB : B ⊆ C) (hn : none ∉ B) :
       (∀ k ∈ B, 0 < k.elim 1 H) ∧ ∀ k ∈ B, Size μ D (k.elim 1 H) (G k) := by
@@ -74,23 +99,30 @@ theorem Fit.mean (h : Fit μ D G H C) (hD : 2 * #C ≤ D) :
   by_cases hn : none ∈ C
   · have hc := card_erase_add_one hn
     obtain ⟨h1, h2⟩ := hs _ (erase_subset none C) (notMem_erase _ _)
-    have := mean_prod_extra (μ := μ) (C.erase none) (by omega) (fun k _ => h.1 k) h1 h2 (h.1 none) h.2.1
+    have := h.2.1 (C.erase none) G _ (by omega) (fun k _ => h.1 k) h1 h2
     simp only [fun ω => mul_prod_erase C (fun k => |G k ω|) hn] at this
     refine this.trans_eq ?_
     rw [mass, ← mul_prod_erase C (fun k => k.elim 1 H) hn, Option.elim_none, one_mul]
   · obtain ⟨h1, h2⟩ := hs C subset_rfl hn
     exact mean_prod C (by omega) (fun k _ => h.1 k) h1 h2
 
-theorem Fit.abs_product_le (h : Fit μ D G H C) (hD : 2 * #C ≤ D) : |product μ G C| ≤ mass H C := by
+theorem Fit.mean (h : Fit μ D G H C) (hD : 2 * #C ≤ D) :
+    ∫ ω, ∏ k ∈ C, |G k ω| ∂μ ≤ mass H C :=
+  h.tested.mean hD
+
+theorem Tested.abs_product_le (h : Tested μ D G H C) (hD : 2 * #C ≤ D) : |product μ G C| ≤ mass H C := by
   refine le_trans ?_ (h.mean hD)
   simp only [← abs_prod]
   exact abs_integral_le_integral_abs
 
+theorem Fit.abs_product_le (h : Fit μ D G H C) (hD : 2 * #C ≤ D) : |product μ G C| ≤ mass H C :=
+  h.tested.abs_product_le hD
+
 /-- One more factor with its own size. -/
-theorem Fit.mean_insert (h : Fit μ D G H C) {i : ι} (hi : some i ∉ C) (hD : 2 * (#C + 1) ≤ D)
+theorem Tested.mean_insert (h : Tested μ D G H C) {i : ι} (hi : some i ∉ C) (hD : 2 * (#C + 1) ≤ D)
     {Y : Ω → ℝ} (hY : Tame Y) {a : ℝ} (ha : 0 < a) (hs : Size μ D a Y) :
     ∫ ω, |Y ω| * ∏ k ∈ C, |G k ω| ∂μ ≤ a * mass H C := by
-  have hf : Fit μ D (update G (some i) Y) (update H i a) (insert (some i) C) := by
+  have hf : Tested μ D (update G (some i) Y) (update H i a) (insert (some i) C) := by
     refine ⟨fun k => ?_, ?_, fun l hl => ?_⟩
     · by_cases hk : k = some i
       · rw [hk, update_self]; exact hY
@@ -105,6 +137,11 @@ theorem Fit.mean_insert (h : Fit μ D G H C) {i : ι} (hi : some i ∉ C) (hD : 
   refine le_of_eq_of_le (congrArg _ (funext fun ω => ?_)) this
   rw [prod_insert hi, update_self]
   exact congrArg _ (prod_congr rfl fun k hk => by rw [update_of_ne (fun e : k = some i => hi (e ▸ hk))])
+
+theorem Fit.mean_insert (h : Fit μ D G H C) {i : ι} (hi : some i ∉ C) (hD : 2 * (#C + 1) ≤ D)
+    {Y : Ω → ℝ} (hY : Tame Y) {a : ℝ} (ha : 0 < a) (hs : Size μ D a Y) :
+    ∫ ω, |Y ω| * ∏ k ∈ C, |G k ω| ∂μ ≤ a * mass H C :=
+  h.tested.mean_insert hi hD hY ha hs
 
 omit [DecidableEq ι] [IsProbabilityMeasure μ] in
 /-- A cumulant from a common bound for all partitions. -/
@@ -125,7 +162,7 @@ theorem abs_cum_le_of [DecidableEq ι] (hC : C.Nonempty) {X : ℝ}
   exact hX (.indiscrete hC.ne_empty)
 
 /-- Lemma 3.1. -/
-theorem abs_cum_le (h : Fit μ D G H C) (hC : C.Nonempty) (hD : 2 * #C ≤ D) :
+theorem Tested.abs_cum_le (h : Tested μ D G H C) (hC : C.Nonempty) (hD : 2 * #C ≤ D) :
     |cum μ G C| ≤ (#C : ℝ) ^ (2 * #C) * mass H C := by
   refine abs_cum_le_of hC fun π => ?_
   refine (prod_le_prod₀ (fun _ _ => abs_nonneg _) fun A hA => ?_).trans_eq
@@ -133,9 +170,13 @@ theorem abs_cum_le (h : Fit μ D G H C) (hC : C.Nonempty) (hD : 2 * #C ≤ D) :
   have := card_le_card (π.subset hA)
   exact (h.subset (π.subset hA)).abs_product_le (by omega)
 
+theorem abs_cum_le (h : Fit μ D G H C) (hC : C.Nonempty) (hD : 2 * #C ≤ D) :
+    |cum μ G C| ≤ (#C : ℝ) ^ (2 * #C) * mass H C :=
+  h.tested.abs_cum_le hC hD
+
 /-- Lemma 3.1 with a gain in all means which contain one label. -/
-theorem abs_cum_small {i : ι} (hi : some i ∈ C) (hD : 2 * #C ≤ D) {δ : ℝ} (hδ : 0 ≤ δ)
-    (hH : 0 < H i) (h : Fit μ D G H (C.erase (some i)))
+theorem Tested.abs_cum_small {i : ι} (hi : some i ∈ C) (hD : 2 * #C ≤ D) {δ : ℝ} (hδ : 0 ≤ δ)
+    (hH : 0 < H i) (h : Tested μ D G H (C.erase (some i)))
     (hs : ∀ A ⊆ C.erase (some i),
       |∫ ω, G (some i) ω * ∏ k ∈ A, G k ω ∂μ| ≤ δ * (H i * mass H A)) :
     |cum μ G C| ≤ δ * ((#C : ℝ) ^ (2 * #C) * mass H C) := by
@@ -166,6 +207,13 @@ theorem abs_cum_small {i : ι} (hi : some i ∈ C) (hD : 2 * #C ≤ D) {δ : ℝ
     _ = δ * mass H C := by
         rw [mul_assoc, mul_prod_erase _ (mass H) hA]
         exact congrArg _ (prod_part π fun k => k.elim 1 H)
+
+theorem abs_cum_small {i : ι} (hi : some i ∈ C) (hD : 2 * #C ≤ D) {δ : ℝ} (hδ : 0 ≤ δ)
+    (hH : 0 < H i) (h : Fit μ D G H (C.erase (some i)))
+    (hs : ∀ A ⊆ C.erase (some i),
+      |∫ ω, G (some i) ω * ∏ k ∈ A, G k ω ∂μ| ≤ δ * (H i * mass H A)) :
+    |cum μ G C| ≤ δ * ((#C : ℝ) ^ (2 * #C) * mass H C) :=
+  h.tested.abs_cum_small hi hD hδ hH hs
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Cumulant
 end

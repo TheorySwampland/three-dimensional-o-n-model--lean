@@ -57,31 +57,31 @@ theorem Valid.cut_size (V : S.Valid H start A j 2 2 s D) (hS : S.Good) (i : ι) 
     positivity
 
 /-- The cut-off of the two labels of a close pair changes the cumulant of the block little. -/
-theorem Valid.cut_error (V : S.Valid H start A j 2 2 s D) (hS : S.Good)
+theorem Valid.test_cut (V : S.Valid H start A j 2 2 s D) (hS : S.Good) {Z : Ω → ℝ} (hZ : S.Probe Z)
     (c : Close S.frame j s C f g) (u : 𝒰) :
-    |cum μ (S.readings D u) C - cum μ (S.cutPair j s D f g u) C| ≤
+    |cum μ ((S.attach Z).readings D u) C - cum μ ((S.attach Z).cutPair j s D f g u) C| ≤
       12 * S.tail j * (S.unit ^ #C * mass (S.height s D) C) := by
   have ht := S.tail_pos j
   have hm := one_pos.trans_le hS.moments_one
   have hh := V.height_pos hS
   have hl := V.card_le c.mem
   have hn : C.Nonempty := ⟨_, c.left⟩
-  have tf : Tame (S.cutRead j s D f u) := (V.entry f).trim_tame hS u
-  have tg : Tame (S.cutRead j s D g u) := (V.entry g).trim_tame hS u
-  have e1 : cum μ (S.readings D u) C - cum μ (update (S.readings D u) (some f)
-      (S.cutRead j s D f u)) C = cum μ (update (S.readings D u) (some f)
-        fun ω => S.readings D u (some f) ω - S.cutRead j s D f u ω) C := by
-    rw [← cum_update_sub (V.tame hS u) c.left (V.tame hS u _) tf, update_eq_self]
-  set G₁ := update (S.readings D u) (some f) (S.cutRead j s D f u) with hG₁
+  have tf : Tame ((S.attach Z).cutRead j s D f u) := (V.entry f).trim_tame hS u
+  have tg : Tame ((S.attach Z).cutRead j s D g u) := (V.entry g).trim_tame hS u
+  have e1 : cum μ ((S.attach Z).readings D u) C - cum μ (update ((S.attach Z).readings D u) (some f)
+      ((S.attach Z).cutRead j s D f u)) C = cum μ (update ((S.attach Z).readings D u) (some f)
+        fun ω => (S.attach Z).readings D u (some f) ω - (S.attach Z).cutRead j s D f u ω) C := by
+    rw [← cum_update_sub (V.tested_tame hS hZ u) c.left (V.tested_tame hS hZ u _) tf, update_eq_self]
+  set G₁ := update ((S.attach Z).readings D u) (some f) ((S.attach Z).cutRead j s D f u) with hG₁
   have tG₁ : ∀ k, Tame (G₁ k) := fun k => by
     by_cases e : k = some f
     · subst e; rw [hG₁, update_self]; exact tf
-    · rw [hG₁, update_of_ne e]; exact V.tame hS u k
+    · rw [hG₁, update_of_ne e]; exact V.tested_tame hS hZ u k
   have hgf : some g ≠ some f := fun e => c.ne (Option.some.inj e).symm
-  have e2 : cum μ G₁ C - cum μ (S.cutPair j s D f g u) C = cum μ (update G₁ (some g)
-      fun ω => S.readings D u (some g) ω - S.cutRead j s D g u ω) C := by
-    rw [← cum_update_sub tG₁ c.right (V.tame hS u _) tg, cutPair,
-      show S.readings D u (some g) = G₁ (some g) by rw [hG₁, update_of_ne hgf], update_eq_self]
+  have e2 : cum μ G₁ C - cum μ ((S.attach Z).cutPair j s D f g u) C = cum μ (update G₁ (some g)
+      fun ω => (S.attach Z).readings D u (some g) ω - (S.attach Z).cutRead j s D g u ω) C := by
+    rw [← cum_update_sub tG₁ c.right (V.tested_tame hS hZ u _) tg, cutPair,
+      show (S.attach Z).readings D u (some g) = G₁ (some g) by rw [hG₁, update_of_ne hgf], update_eq_self]
   have scale (h : ι → ℝ) (i : ι) (x : ℝ) : (fun k => (S.moments:ℝ) * update h i (x * h i) k) =
       update (fun k => (S.moments:ℝ) * h k) i (S.moments * (x * h i)) := by
     funext k
@@ -93,82 +93,95 @@ theorem Valid.cut_error (V : S.Valid H start A j 2 2 s D) (hS : S.Good)
     by_cases e : k = i
     · subst e; rw [update_self]; exact mul_pos hx (h0 k)
     · rw [update_of_ne e]; exact h0 k
-  have b1 := hS.abs_cum_le (C := C) (pos _ hh f (mul_pos four_pos ht)) (by
+  have b1 := hS.tested_le (C := C) (pos _ hh f (mul_pos four_pos ht)) (by
     rw [scale]
-    exact fit_update (V.fit hS u C) ((V.tame hS u _).sub tf)
+    exact tested_update (V.tested hS hZ u C) ((V.tested_tame hS hZ u (some f)).sub tf)
       (mul_pos hm (mul_pos (mul_pos four_pos ht) (hh f))) (V.cut_size hS f u)) hn hl
-  have f1 : Fit μ S.moments G₁ (fun k => S.moments * update (S.height s D) f
+  have f1 : Tested μ S.moments G₁ (fun k => S.moments * update (S.height s D) f
       (2 * S.height s D f) k) C := by
     rw [scale]
-    refine fit_update (V.fit hS u C) tf (mul_pos hm (mul_pos two_pos (hh f))) ?_
+    refine tested_update (V.tested hS hZ u C) tf (mul_pos hm (mul_pos two_pos (hh f))) ?_
     exact ((V.entry f).trim_moment hS u).size tf (mul_pos two_pos (hh f)).le hS.moments_two
   have hh' := pos _ hh f two_pos
   have hg' : update (S.height s D) f (2 * S.height s D f) g = S.height s D g :=
     update_of_ne c.ne.symm _ _
-  have b2 := hS.abs_cum_le (C := C) (pos _ hh' g (mul_pos four_pos ht)) (by
+  have b2 := hS.tested_le (C := C) (pos _ hh' g (mul_pos four_pos ht)) (by
     rw [scale, hg']
-    exact fit_update f1 ((V.tame hS u _).sub tg)
+    exact tested_update f1 ((V.tested_tame hS hZ u (some g)).sub tg)
       (mul_pos hm (mul_pos (mul_pos four_pos ht) (hh g))) (V.cut_size hS g u)) hn hl
   rw [← e1, mass_scale c.left] at b1
   rw [← e2, mass_scale c.right, mass_scale c.left] at b2
-  have h3 := abs_sub_le (cum μ (S.readings D u) C) (cum μ G₁ C) (cum μ (S.cutPair j s D f g u) C)
+  have h3 := abs_sub_le (cum μ ((S.attach Z).readings D u) C) (cum μ G₁ C) (cum μ ((S.attach Z).cutPair j s D f g u) C)
   calc _ ≤ _ := h3
     _ ≤ _ := add_le_add b1 b2
     _ = _ := by ring
+
+theorem Valid.cut_error (V : S.Valid H start A j 2 2 s D) (hS : S.Good)
+    (c : Close S.frame j s C f g) (u : 𝒰) :
+    |cum μ (S.readings D u) C - cum μ (S.cutPair j s D f g u) C| ≤
+      12 * S.tail j * (S.unit ^ #C * mass (S.height s D) C) :=
+  V.test_cut hS hS.probe c u
 
 omit [Fintype ι] [IsProbabilityMeasure μ] in
 theorem cum_other {G : Option ι → Ω → ℝ} {B : Finset (Option ι)} {i : ι} (h : some i ∉ B)
     (F : Ω → ℝ) : cum μ (update G (some i) F) B = cum μ G B :=
   cum_congr fun k hk => update_of_ne (fun e => h (by rwa [← e])) _ _
 
-theorem Valid.near_last (V : S.Valid H start A j 2 2 s D) (hS : S.Good)
+theorem Valid.test_last (V : S.Valid H start A j 2 2 s D) (hS : S.Good) {Z : Ω → ℝ} (hZ : S.Probe Z)
     (c : Close S.frame j s C f g) (hC : State.rest C f g = ∅) [Fintype 𝒰] (a : 𝒰 → ℝ) :
-    |value μ S.model.move S.extra a s.blocks D -
-      value μ S.model.move S.extra a (s.last j C).blocks (S.lastDress j s D f g)| ≤
+    |value μ (S.attach Z).model.move (S.attach Z).extra a s.blocks D -
+      value μ (S.attach Z).model.move (S.attach Z).extra a (s.last j C).blocks ((S.attach Z).lastDress j s D f g)| ≤
         (∑ u, |a u|) * (12 * S.tail j * (S.unit ^ S.label * (A * S.weight s))) := by
   rw [value, value, ← sum_sub_distrib, sum_mul]
   refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun u _ => ?_)
   rw [← mul_sub, abs_mul]
   refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
-  have h := V.block_error hS u c.mem (by have := S.tail_pos j; positivity) (V.cut_error hS c u)
-  have e : cum μ (S.cutPair j s D f g u) C =
-      ∫ ω, S.cutRead j s D f u ω * S.cutRead j s D g u ω ∂μ := by
+  have h := V.block_test hS hZ u c.mem (by have := S.tail_pos j; positivity) (V.test_cut hS hZ c u)
+  have e : cum μ ((S.attach Z).cutPair j s D f g u) C =
+      ∫ ω, (S.attach Z).cutRead j s D f u ω * (S.attach Z).cutRead j s D g u ω ∂μ := by
     have hC' : C = {some f, some g} := by
       rw [← insert_rest c.left c.right c.ne, hC, LawfulSingleton.insert_empty_eq]
     rw [hC', cum_pair (by simpa using c.ne), cutPair_left c.ne, cutPair_right]
     rw [cutPair_left c.ne]
-    exact mean_centre ((V.tame hS u (some f)).clip _)
+    exact mean_centre ((V.tested_tame hS hZ u (some f)).clip _)
   rw [e, ← mul_assoc] at h
   exact h
 
-theorem Valid.near_more (V : S.Valid H start A j 2 2 s D) (hS : S.Good)
-    (c : Close S.frame j s C f g) (hC : State.rest C f g ≠ ∅) [Fintype 𝒰] (a : 𝒰 → ℝ) :
+theorem Valid.near_last (V : S.Valid H start A j 2 2 s D) (hS : S.Good)
+    (c : Close S.frame j s C f g) (hC : State.rest C f g = ∅) [Fintype 𝒰] (a : 𝒰 → ℝ) :
     |value μ S.model.move S.extra a s.blocks D -
-      (value μ S.model.move S.extra a (s.merge j C f).blocks (S.mergeDress j s D f g) -
+      value μ S.model.move S.extra a (s.last j C).blocks (S.lastDress j s D f g)| ≤
+        (∑ u, |a u|) * (12 * S.tail j * (S.unit ^ S.label * (A * S.weight s))) :=
+  V.test_last hS hS.probe c hC a
+
+theorem Valid.test_more (V : S.Valid H start A j 2 2 s D) (hS : S.Good) {Z : Ω → ℝ} (hZ : S.Probe Z)
+    (c : Close S.frame j s C f g) (hC : State.rest C f g ≠ ∅) [Fintype 𝒰] (a : 𝒰 → ℝ) :
+    |value μ (S.attach Z).model.move (S.attach Z).extra a s.blocks D -
+      (value μ (S.attach Z).model.move (S.attach Z).extra a (s.merge j C f).blocks ((S.attach Z).mergeDress j s D f g) -
         ∑ U ∈ State.parts C f g,
-          value μ S.model.move S.extra a (s.split j C f g U).blocks (S.splitDress j s D f g))| ≤
+          value μ (S.attach Z).model.move (S.attach Z).extra a (s.split j C f g U).blocks ((S.attach Z).splitDress j s D f g))| ≤
         (∑ u, |a u|) * (12 * S.tail j * (S.unit ^ S.label * (A * S.weight s))) := by
   simp only [value]
   rw [sum_comm, ← sum_sub_distrib, ← sum_sub_distrib, sum_mul]
   refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun u _ => ?_)
   rw [← mul_sum, ← mul_sub, ← mul_sub, abs_mul]
   refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
-  have h := V.block_error hS u c.mem (by have := S.tail_pos j; positivity) (V.cut_error hS c u)
+  have h := V.block_test hS hZ u c.mem (by have := S.tail_pos j; positivity) (V.test_cut hS hZ c u)
   refine le_of_eq_of_le (congrArg _ (congrArg _ ?_)) h
-  set P := ∏ B ∈ s.blocks.erase C, cum μ (S.readings D u) B
-  have hG (k : Option ι) : Tame (S.cutPair j s D f g u k) := by
+  set P := ∏ B ∈ s.blocks.erase C, cum μ ((S.attach Z).readings D u) B
+  have hG (k : Option ι) : Tame ((S.attach Z).cutPair j s D f g u k) := by
     unfold cutPair
     by_cases e : k = some g
     · subst e; rw [update_self]; exact (V.entry g).trim_tame hS u
     by_cases e' : k = some f
     · subst e'; rw [update_of_ne e, update_self]; exact (V.entry f).trim_tame hS u
-    · rw [update_of_ne e, update_of_ne e']; exact V.tame hS u k
+    · rw [update_of_ne e, update_of_ne e']; exact V.tested_tame hS hZ u k
   have h1 := cum_merge (μ := μ) hG c.left c.right c.ne hC
-    (by rw [cutPair_left c.ne]; exact mean_centre ((V.tame hS u (some f)).clip _))
-    (by rw [cutPair_right]; exact mean_centre ((V.tame hS u (some g)).clip _))
-  have h2 : ∏ B ∈ (s.merge j C f).blocks, cum μ (S.readings (S.mergeDress j s D f g) u) B =
-      cum μ (update (S.cutPair j s D f g u) (some g) (centre μ fun ω =>
-        S.cutPair j s D f g u (some f) ω * S.cutPair j s D f g u (some g) ω))
+    (by rw [cutPair_left c.ne]; exact mean_centre ((V.tested_tame hS hZ u (some f)).clip _))
+    (by rw [cutPair_right]; exact mean_centre ((V.tested_tame hS hZ u (some g)).clip _))
+  have h2 : ∏ B ∈ (s.merge j C f).blocks, cum μ ((S.attach Z).readings ((S.attach Z).mergeDress j s D f g) u) B =
+      cum μ (update ((S.attach Z).cutPair j s D f g u) (some g) (centre μ fun ω =>
+        (S.attach Z).cutPair j s D f g u (some f) ω * (S.attach Z).cutPair j s D f g u (some g) ω))
           (C.erase (some f)) * P := by
     rw [prod_merge _ V.family c, mergeDress, eval_set]
     congr 1
@@ -179,18 +192,27 @@ theorem Valid.near_more (V : S.Valid H start A j 2 2 s D) (hS : S.Good)
           update_of_ne (mem_erase.1 hk).1]
     · exact prod_congr rfl fun B hB => cum_other (other_block V.family c hB).2 _
   have h3 (U) (hU : U ∈ State.parts C f g) :
-      ∏ B ∈ (s.split j C f g U).blocks, cum μ (S.readings (S.splitDress j s D f g) u) B =
-        cum μ (S.cutPair j s D f g u) (insert (some f) U) *
-          cum μ (S.cutPair j s D f g u) (insert (some g) (State.rest C f g \ U)) * P := by
+      ∏ B ∈ (s.split j C f g U).blocks, cum μ ((S.attach Z).readings ((S.attach Z).splitDress j s D f g) u) B =
+        cum μ ((S.attach Z).cutPair j s D f g u) (insert (some f) U) *
+          cum μ ((S.attach Z).cutPair j s D f g u) (insert (some g) (State.rest C f g \ U)) * P := by
     rw [prod_split _ V.family c hU, readings_split, ← mul_assoc]
     congr 1
     refine prod_congr rfl fun B hB => ?_
     have := other_block V.family c hB
     rw [cutPair, cum_other this.2, cum_other this.1]
-  have k1 : (S.mergeDress j s D f g).coef = D.coef := rfl
-  have k2 : (S.splitDress j s D f g).coef = D.coef := rfl
+  have k1 : ((S.attach Z).mergeDress j s D f g).coef = D.coef := rfl
+  have k2 : ((S.attach Z).splitDress j s D f g).coef = D.coef := rfl
   rw [k1, k2, h2, sum_congr rfl fun U hU => by rw [h3 U hU], ← mul_sum, ← sum_mul, h1]
   ring
+
+theorem Valid.near_more (V : S.Valid H start A j 2 2 s D) (hS : S.Good)
+    (c : Close S.frame j s C f g) (hC : State.rest C f g ≠ ∅) [Fintype 𝒰] (a : 𝒰 → ℝ) :
+    |value μ S.model.move S.extra a s.blocks D -
+      (value μ S.model.move S.extra a (s.merge j C f).blocks (S.mergeDress j s D f g) -
+        ∑ U ∈ State.parts C f g,
+          value μ S.model.move S.extra a (s.split j C f g U).blocks (S.splitDress j s D f g))| ≤
+        (∑ u, |a u|) * (12 * S.tail j * (S.unit ^ S.label * (A * S.weight s))) :=
+  V.test_more hS hS.probe c hC a
 
 end Tower
 

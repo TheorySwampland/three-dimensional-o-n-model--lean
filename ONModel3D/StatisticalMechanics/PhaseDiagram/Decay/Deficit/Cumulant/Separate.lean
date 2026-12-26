@@ -31,18 +31,20 @@ theorem prod_elim_le {C : Finset (Option ι)} {T : ℝ} (hT : 1 ≤ T) {H : ι �
 variable [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {move : Site → Ω → Ω}
 
 /-- Lemma 4. The bounded form of the separation gives the form for exponential moments. -/
-theorem separate (hm : ∀ z, MeasurePreserving (move z) μ μ) {θ : Site →₀ ℝ} {Λ : ℝ}
+theorem separate_test (hm : ∀ z, MeasurePreserving (move z) μ μ) {θ : Site →₀ ℝ} {Λ : ℝ}
     (hΛ : ∑ z ∈ θ.support, |θ z| ≤ Λ) {home : Option ι → MeasurableSpace Ω} {i : ι}
     {C : Finset (Option ι)} (hi : some i ∉ C) {F : Ω → ℝ} {G : Option ι → Ω → ℝ} (hF : Tame F)
     (hFm : Measurable[home (some i)] F) (hG : ∀ k, Tame (G k))
-    (hGm : ∀ k ∈ C, Measurable[home k] (G k)) (hZ : ∫ ω, G none ω ^ 2 ∂μ ≤ 1) {H₀ : ℝ} {H : ι → ℝ}
+    (hGm : ∀ k ∈ C, Measurable[home k] (G k)) {H₀ : ℝ} {H : ι → ℝ}
     (h0 : 0 < H₀) (hH : ∀ k, some k ∈ C → 0 < H k) (mF : Mom μ H₀ F)
     (mG : ∀ k, some k ∈ C → Mom μ (H k) (G (some k))) {D k : ℕ} {τ g : ℝ}
-    (hD : 2 * (#C + 1) ≤ D) (hτ : 1 ≤ τ) (hk : (1 + k) * D * 3 ≤ τ) (hg : 0 < g) (hg1 : g ≤ 1)
+    (hD : 2 * (#C + 1) ≤ D) (hτ : 1 ≤ τ) (hk : (1 + k) * D * 3 ≤ τ) (hg : 0 < g)
+    (hZ : Pairs μ ι D (G none)) {T η : ℝ} (hT1 : 1 ≤ T) (hη : 0 < η) (het : η * T = √g)
+    (htail : ∫ ω, |G none ω - clip T (G none) ω| ∂μ ≤ √g)
     (hsep : ∀ (F' : Ω → ℝ) (A : ℝ), Measurable[home (some i)] F' → (∀ ω, |F' ω| ≤ A) →
       ∀ (G' : Option ι → Ω → ℝ) (B : Option ι → ℝ), (∀ k ∈ C, Measurable[home k] (G' k)) →
         (∀ k ∈ C, 0 ≤ B k) → (∀ k ∈ C, ∀ ω, |G' k ω| ≤ B k) →
-          |∫ ω, (F' ω - avg move θ F' ω) * ∏ k ∈ C, G' k ω ∂μ| ≤ g * (A * ∏ k ∈ C, B k)) :
+          |∫ ω, (F' ω - avg move θ F' ω) * ∏ k ∈ C, G' k ω ∂μ| ≤ η * (A * ∏ k ∈ C, B k)) :
     |∫ ω, (F ω - avg move θ F ω) * ∏ k ∈ C, G k ω ∂μ| ≤
       (1 + Λ) * (4 * D) ^ D * (Real.exp (-k/2) + √g * τ ^ D) * (H₀ * mass H C) := by
   set e := Real.exp (-k/2) with he
@@ -72,13 +74,10 @@ theorem separate (hm : ∀ z, MeasurePreserving (move z) μ μ) {θ : Site →�
     rw [avg_sub] at this
     refine (congrArg (Size μ D _) (funext fun ω => ?_)).mp this
     simp only [Y']; ring
-  have cut := separate_cut hi (hF.sub (hF.avg hmm θ)) tY' hG hZ (by positivity) (by positivity) he0
-    hτ0.le hH mG hD hk he sY sd
+  have cut := separate_cut_test hi (hF.sub (hF.avg hmm θ)) tY' hG (by positivity) (by positivity) he0
+    hτ0.le hH mG hZ hD hk he sY sd
   set G₁ : Option ι → Ω → ℝ := fun k => k.elim (G none) fun l => clip (τ * H l) (G (some l))
-  set T := (√g)⁻¹
-  have hs : 0 < √g := Real.sqrt_pos.2 hg
-  have hT : 0 < T := by positivity
-  have hT1 : 1 ≤ T := (one_le_inv₀ hs).2 (Real.sqrt_le_one.2 hg1)
+  have hT := zero_lt_one.trans_le hT1
   let G₂ : Option ι → Ω → ℝ := fun k => k.elim (clip T (G none)) fun l => clip (τ * H l) (G (some l))
   have t1 (k) : Tame (G₁ k) := by
     cases k with
@@ -105,12 +104,10 @@ theorem separate (hm : ∀ z, MeasurePreserving (move z) μ μ) {θ : Site →�
     · cases k with
       | none => exact hT.le
       | some l => exact (hH' l hk).le
-    · have h1 : g * T = √g := by
-        rw [← div_eq_mul_inv, div_eq_iff hs.ne', Real.mul_self_sqrt hg.le]
-      calc _ ≤ g * (τ * H₀ * (T * mass (fun l => τ * H l) C)) := by
+    · calc _ ≤ η * (τ * H₀ * (T * mass (fun l => τ * H l) C)) := by
             have := prod_elim_le hT1 hH'
             gcongr
-        _ = _ := by rw [← h1]; ring
+        _ = _ := by rw [← het]; ring
   -- the cut of the insertion
   have point (ω : Ω) : |∏ k ∈ C, G₁ k ω - ∏ k ∈ C, G₂ k ω| ≤
       |G none ω - clip T (G none) ω| * mass (fun l => τ * H l) C := by
@@ -146,8 +143,7 @@ theorem separate (hm : ∀ z, MeasurePreserving (move z) μ μ) {θ : Site →�
       rw [← mul_sub, abs_mul]
       exact mul_le_mul (bY' ω) (point ω) (abs_nonneg _) (by positivity)
     · rw [integral_const_mul, integral_mul_const]
-      have := mean_excess_le (hG none) hZ hT
-      rw [inv_inv] at this
+      have := htail
       gcongr
   -- the sum
   have hc : (#C:ℝ) + 1 ≤ D / 2 := by
@@ -184,6 +180,27 @@ theorem separate (hm : ∀ z, MeasurePreserving (move z) μ μ) {θ : Site →�
           √g * (τ * H₀) * mass (fun l => τ * H l) C))
   refine tri.trans ((add_le_add w1 w2).trans_eq ?_)
   ring
+
+theorem separate (hm : ∀ z, MeasurePreserving (move z) μ μ) {θ : Site →₀ ℝ} {Λ : ℝ}
+    (hΛ : ∑ z ∈ θ.support, |θ z| ≤ Λ) {home : Option ι → MeasurableSpace Ω} {i : ι}
+    {C : Finset (Option ι)} (hi : some i ∉ C) {F : Ω → ℝ} {G : Option ι → Ω → ℝ} (hF : Tame F)
+    (hFm : Measurable[home (some i)] F) (hG : ∀ k, Tame (G k))
+    (hGm : ∀ k ∈ C, Measurable[home k] (G k)) (hZ : ∫ ω, G none ω ^ 2 ∂μ ≤ 1) {H₀ : ℝ} {H : ι → ℝ}
+    (h0 : 0 < H₀) (hH : ∀ k, some k ∈ C → 0 < H k) (mF : Mom μ H₀ F)
+    (mG : ∀ k, some k ∈ C → Mom μ (H k) (G (some k))) {D k : ℕ} {τ g : ℝ}
+    (hD : 2 * (#C + 1) ≤ D) (hτ : 1 ≤ τ) (hk : (1 + k) * D * 3 ≤ τ) (hg : 0 < g) (hg1 : g ≤ 1)
+    (hsep : ∀ (F' : Ω → ℝ) (A : ℝ), Measurable[home (some i)] F' → (∀ ω, |F' ω| ≤ A) →
+      ∀ (G' : Option ι → Ω → ℝ) (B : Option ι → ℝ), (∀ k ∈ C, Measurable[home k] (G' k)) →
+        (∀ k ∈ C, 0 ≤ B k) → (∀ k ∈ C, ∀ ω, |G' k ω| ≤ B k) →
+          |∫ ω, (F' ω - avg move θ F' ω) * ∏ k ∈ C, G' k ω ∂μ| ≤ g * (A * ∏ k ∈ C, B k)) :
+    |∫ ω, (F ω - avg move θ F ω) * ∏ k ∈ C, G k ω ∂μ| ≤
+      (1 + Λ) * (4 * D) ^ D * (Real.exp (-k/2) + √g * τ ^ D) * (H₀ * mass H C) := by
+  have hs : 0 < √g := Real.sqrt_pos.2 hg
+  have hT : 1 ≤ (√g)⁻¹ := (one_le_inv₀ hs).2 (Real.sqrt_le_one.2 hg1)
+  refine separate_test hm hΛ hi hF hFm hG hGm h0 hH mF mG hD hτ hk hg
+    (pairs_of_square (hG none) hZ) hT hg ?_ ?_ hsep
+  · rw [← div_eq_mul_inv, div_eq_iff hs.ne', Real.mul_self_sqrt hg.le]
+  simpa using mean_excess_le (hG none) hZ (zero_lt_one.trans_le hT)
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Cumulant
 end

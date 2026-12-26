@@ -68,11 +68,12 @@ theorem mean_excess_le {Z : Ω → ℝ} (hZ : Tame Z) (h : ∫ ω, Z ω ^ 2 ∂�
   exact mul_le_of_le_one_right (by positivity) h
 
 /-- The first cuts of lemma 4: all factors with exponential moments are cut. -/
-theorem separate_cut {i : ι} {C : Finset (Option ι)} (hi : some i ∉ C) {Y Y' : Ω → ℝ}
+theorem separate_cut_test {i : ι} {C : Finset (Option ι)} (hi : some i ∉ C) {Y Y' : Ω → ℝ}
     (hY : Tame Y) (hY' : Tame Y') {G : Option ι → Ω → ℝ} (hG : ∀ k, Tame (G k))
-    (hZ : ∫ ω, G none ω ^ 2 ∂μ ≤ 1) {a b e τ : ℝ} (ha : 0 < a) (hb : 0 < b) (he : 0 < e)
+    {a b e τ : ℝ} (ha : 0 < a) (hb : 0 < b) (he : 0 < e)
     (hτ : 0 ≤ τ) {H : ι → ℝ} (hH : ∀ k, some k ∈ C → 0 < H k)
-    (mG : ∀ k, some k ∈ C → Mom μ (H k) (G (some k))) {D k : ℕ} (hD : 2 * (#C + 1) ≤ D)
+    (mG : ∀ k, some k ∈ C → Mom μ (H k) (G (some k))) {D k : ℕ} (hZ : Pairs μ ι D (G none))
+    (hD : 2 * (#C + 1) ≤ D)
     (hk : (1 + k) * D * 3 ≤ τ) (hex : e = Real.exp (-k/2))
     (sY : Size μ D a Y') (sd : Size μ D b fun ω => Y ω - Y' ω) :
     |(∫ ω, Y ω * ∏ k ∈ C, G k ω ∂μ) - ∫ ω, Y' ω * ∏ k ∈ C,
@@ -87,7 +88,7 @@ theorem separate_cut {i : ι} {C : Finset (Option ι)} (hi : some i ∉ C) {Y Y'
     | none => exact hG none
     | some l => exact (hG _).clip _
   let K : ι → ℝ := fun l => D * H l
-  have fit : Fit μ D G K C := ⟨hG, hZ, fun l hl =>
+  have fit : Tested μ D G K C := ⟨hG, hZ, fun l hl =>
     ⟨mul_pos hD0 (hH l hl), (mG l hl).size (hG _) (hH l hl).le hD2⟩⟩
   have massK : mass K C ≤ D ^ #C * mass H C := mass_scale_le hD1 hH
   have mpos : 0 < mass H C := mass_pos hH
@@ -106,7 +107,7 @@ theorem separate_cut {i : ι} {C : Finset (Option ι)} (hi : some i ∉ C) {Y Y'
     | none => simp [G', -mul_eq_mul_left_iff]; positivity
     | some l =>
       have hl := hH l hk'
-      have fit' : Fit μ D (update G (some l) fun ω => G (some l) ω - G' (some l) ω)
+      have fit' : Tested μ D (update G (some l) fun ω => G (some l) ω - G' (some l) ω)
           (update K l (2 * D * H l * e)) C := by
         refine ⟨fun k => ?_, ?_, fun n hn => ?_⟩
         · by_cases h : k = some l
@@ -150,6 +151,19 @@ theorem separate_cut {i : ι} {C : Finset (Option ι)} (hi : some i ∉ C) {Y Y'
     integral_finsetSum C fun k _ => (t2 k).integrable, add_mul]
   refine add_le_add first ((sum_le_card_nsmul C _ _ other).trans_eq ?_)
   rw [nsmul_eq_mul]; ring
+
+theorem separate_cut {i : ι} {C : Finset (Option ι)} (hi : some i ∉ C) {Y Y' : Ω → ℝ}
+    (hY : Tame Y) (hY' : Tame Y') {G : Option ι → Ω → ℝ} (hG : ∀ k, Tame (G k))
+    (hZ : ∫ ω, G none ω ^ 2 ∂μ ≤ 1) {a b e τ : ℝ} (ha : 0 < a) (hb : 0 < b) (he : 0 < e)
+    (hτ : 0 ≤ τ) {H : ι → ℝ} (hH : ∀ k, some k ∈ C → 0 < H k)
+    (mG : ∀ k, some k ∈ C → Mom μ (H k) (G (some k))) {D k : ℕ} (hD : 2 * (#C + 1) ≤ D)
+    (hk : (1 + k) * D * 3 ≤ τ) (hex : e = Real.exp (-k/2))
+    (sY : Size μ D a Y') (sd : Size μ D b fun ω => Y ω - Y' ω) :
+    |(∫ ω, Y ω * ∏ k ∈ C, G k ω ∂μ) - ∫ ω, Y' ω * ∏ k ∈ C,
+        (k.elim (G none) fun l => clip (τ * H l) (G (some l))) ω ∂μ| ≤
+      (b + #C * (2 * e * a)) * (D ^ #C * mass H C) :=
+  separate_cut_test hi hY hY' hG ha hb he hτ hH mG (pairs_of_square (hG none) hZ)
+    hD hk hex sY sd
 
 end QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Cumulant
 end

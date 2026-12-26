@@ -1,6 +1,6 @@
 module
 
-public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Cumulant.Entry
+public import ONModel3D.StatisticalMechanics.PhaseDiagram.Decay.Deficit.Cumulant.Probe
 
 /-! Bounds for the cumulants of the blocks of a state, and the error of the value when the
 cumulant of one block changes. The number `unit` pays one label. Section 四 of
@@ -35,9 +35,13 @@ theorem card_le_load {m : ι → ℕ} (hm : ∀ i, 1 ≤ m i) : #C ≤ load m C 
 variable [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
 
 omit [IsProbabilityMeasure μ] in
-theorem fit_update {D : ℕ} {G : Option ι → Ω → ℝ} {H : ι → ℝ} {F : Ω → ℝ} {i : ι} {x : ℝ}
-    (hf : Fit μ D G H C) (hF : Tame F) (hx : 0 < x) (hs : Size μ D x F) :
-    Fit μ D (update G (some i) F) (update H i x) C := by
+theorem update_factors {D : ℕ} {G : Option ι → Ω → ℝ} {H : ι → ℝ} {F : Ω → ℝ} {i : ι} {x : ℝ}
+    (P : (Ω → ℝ) → Prop) (hf : (∀ k, Tame (G k)) ∧ P (G none) ∧
+      ∀ j, some j ∈ C → 0 < H j ∧ Size μ D (H j) (G (some j)))
+    (hF : Tame F) (hx : 0 < x) (hs : Size μ D x F) :
+    (∀ k, Tame (update G (some i) F k)) ∧ P (update G (some i) F none) ∧
+      ∀ j, some j ∈ C → 0 < update H i x j ∧
+        Size μ D (update H i x j) (update G (some i) F (some j)) := by
   refine ⟨fun k => ?_, by rw [update_of_ne (by simp)]; exact hf.2.1, fun k hk => ?_⟩
   · by_cases e : k = some i
     · subst e; rwa [update_self]
@@ -45,6 +49,18 @@ theorem fit_update {D : ℕ} {G : Option ι → Ω → ℝ} {H : ι → ℝ} {F 
   · by_cases e : k = i
     · subst e; rw [update_self, update_self]; exact ⟨hx, hs⟩
     · rw [update_of_ne e, update_of_ne (by simpa using e)]; exact hf.2.2 k hk
+
+omit [IsProbabilityMeasure μ] in
+theorem fit_update {D : ℕ} {G : Option ι → Ω → ℝ} {H : ι → ℝ} {F : Ω → ℝ} {i : ι} {x : ℝ}
+    (hf : Fit μ D G H C) (hF : Tame F) (hx : 0 < x) (hs : Size μ D x F) :
+    Fit μ D (update G (some i) F) (update H i x) C :=
+  update_factors (μ := μ) (C := C) (G := G) (H := H) (i := i) (fun Z => ∫ ω, Z ω ^ 2 ∂μ ≤ 1) hf hF hx hs
+
+omit [IsProbabilityMeasure μ] in
+theorem tested_update {D : ℕ} {G : Option ι → Ω → ℝ} {H : ι → ℝ} {F : Ω → ℝ} {i : ι} {x : ℝ}
+    (hf : Tested μ D G H C) (hF : Tame F) (hx : 0 < x) (hs : Size μ D x F) :
+    Tested μ D (update G (some i) F) (update H i x) C :=
+  update_factors (μ := μ) (C := C) (G := G) (H := H) (i := i) (Pairs μ ι D) hf hF hx hs
 
 namespace Tower
 
@@ -81,6 +97,11 @@ theorem Good.price_le (hS : S.Good) (hh : ∀ i, 0 < h i) (hl : #C ≤ S.label) 
     (by positivity)
 
 /-- The bound for a cumulant of functions of the sizes `moments * h`. -/
+theorem Good.tested_le (hS : S.Good) {G : Option ι → Ω → ℝ} (hh : ∀ i, 0 < h i)
+    (hf : Tested μ S.moments G (fun i => S.moments * h i) C) (hC : C.Nonempty) (hl : #C ≤ S.label) :
+    |cum μ G C| ≤ S.unit ^ #C * mass h C :=
+  (hf.abs_cum_le hC (Nat.mul_le_mul_left 2 hl)).trans (hS.price_le hh hl)
+
 theorem Good.abs_cum_le (hS : S.Good) {G : Option ι → Ω → ℝ} (hh : ∀ i, 0 < h i)
     (hf : Fit μ S.moments G (fun i => S.moments * h i) C) (hC : C.Nonempty) (hl : #C ≤ S.label) :
     |cum μ G C| ≤ S.unit ^ #C * mass h C :=
@@ -113,6 +134,20 @@ theorem Valid.size (V : S.Valid H start A j e e' s D) (hS : S.Good) (u : 𝒰) (
     Size μ S.moments (S.moments * S.height s D i) (S.readings D u (some i)) :=
   ((V.entry i).moment u).size (V.tame hS u (some i)) (V.height_pos hS i).le hS.moments_two
 
+omit [IsProbabilityMeasure μ] in
+theorem Valid.tested_tame (V : S.Valid H start A j e e' s D) (hS : S.Good)
+    {Z : Ω → ℝ} (hZ : S.Probe Z) (u : 𝒰) (k : Option ι) :
+    Tame ((S.attach Z).readings D u k) := by
+  cases k with
+  | none => exact hZ.tame
+  | some i => exact V.tame hS u (some i)
+
+theorem Valid.tested (V : S.Valid H start A j e e' s D) (hS : S.Good)
+    {Z : Ω → ℝ} (hZ : S.Probe Z) (u : 𝒰) (C : Finset (Option ι)) :
+    Tested μ S.moments ((S.attach Z).readings D u) (fun i => S.moments * S.height s D i) C :=
+  ⟨V.tested_tame hS hZ u,hZ.pairs,fun i _ =>
+    ⟨mul_pos (one_pos.trans_le hS.moments_one) (V.height_pos hS i), V.size hS u i⟩⟩
+
 theorem Valid.fit (V : S.Valid H start A j e e' s D) (hS : S.Good) (u : 𝒰)
     (C : Finset (Option ι)) :
     Fit μ S.moments (S.readings D u) (fun i => S.moments * S.height s D i) C :=
@@ -130,6 +165,12 @@ theorem Valid.card_le (V : S.Valid H start A j e e' s D) (hC : C ∈ s.blocks) :
 omit [Fintype ι] [IsProbabilityMeasure μ] [DecidableEq ι] in
 theorem nonempty_of_two (hC : 2 ≤ #C) : C.Nonempty := card_pos.1 (by omega)
 
+theorem Valid.tested_le (V : S.Valid H start A j e e' s D) (hS : S.Good) {Z : Ω → ℝ} (hZ : S.Probe Z) (u : 𝒰)
+    (hC : C ∈ s.blocks) :
+    |cum μ ((S.attach Z).readings D u) C| ≤ S.unit ^ #C * mass (S.height s D) C :=
+  hS.tested_le (V.height_pos hS) (V.tested hS hZ u C) (nonempty_of_two (V.family.two C hC))
+    (V.card_le hC)
+
 theorem Valid.abs_cum_le (V : S.Valid H start A j e e' s D) (hS : S.Good) (u : 𝒰)
     (hC : C ∈ s.blocks) :
     |cum μ (S.readings D u) C| ≤ S.unit ^ #C * mass (S.height s D) C :=
@@ -137,24 +178,24 @@ theorem Valid.abs_cum_le (V : S.Valid H start A j e e' s D) (hS : S.Good) (u : �
     (V.card_le hC)
 
 /-- The change of the value when the cumulant of one block changes. -/
-theorem Valid.block_error (V : S.Valid H start A j e e' s D) (hS : S.Good) (u : 𝒰)
+theorem Valid.block_test (V : S.Valid H start A j e e' s D) (hS : S.Good) {Z : Ω → ℝ} (hZ : S.Probe Z) (u : 𝒰)
     (hC : C ∈ s.blocks) {X δ : ℝ} (hδ : 0 ≤ δ)
-    (hX : |cum μ (S.readings D u) C - X| ≤ δ * (S.unit ^ #C * mass (S.height s D) C)) :
-    |D.coef u * ∏ B ∈ s.blocks, cum μ (S.readings D u) B -
-      D.coef u * (X * ∏ B ∈ s.blocks.erase C, cum μ (S.readings D u) B)| ≤
+    (hX : |cum μ ((S.attach Z).readings D u) C - X| ≤ δ * (S.unit ^ #C * mass (S.height s D) C)) :
+    |D.coef u * ∏ B ∈ s.blocks, cum μ ((S.attach Z).readings D u) B -
+      D.coef u * (X * ∏ B ∈ s.blocks.erase C, cum μ ((S.attach Z).readings D u) B)| ≤
         δ * (S.unit ^ S.label * (A * S.weight s)) := by
   have hq := hS.unit_one
   have hq0 := one_pos.trans_le hq
   have hm (B : Finset (Option ι)) : 0 < mass (S.height s D) B :=
     mass_pos fun i _ => V.height_pos hS i
   rw [← mul_prod_erase _ _ hC, ← mul_sub, ← sub_mul, abs_mul, abs_mul, abs_prod]
-  have h1 : ∏ B ∈ s.blocks.erase C, |cum μ (S.readings D u) B| ≤
+  have h1 : ∏ B ∈ s.blocks.erase C, |cum μ ((S.attach Z).readings D u) B| ≤
       ∏ B ∈ s.blocks.erase C, S.unit ^ #B * mass (S.height s D) B :=
-    prod_le_prod₀ (fun _ _ => abs_nonneg _) fun B hB => V.abs_cum_le hS u (mem_erase.1 hB).2
-  have h2 : 0 ≤ ∏ B ∈ s.blocks.erase C, |cum μ (S.readings D u) B| :=
+    prod_le_prod₀ (fun _ _ => abs_nonneg _) fun B hB => V.tested_le hS hZ u (mem_erase.1 hB).2
+  have h2 : 0 ≤ ∏ B ∈ s.blocks.erase C, |cum μ ((S.attach Z).readings D u) B| :=
     prod_nonneg fun _ _ => abs_nonneg _
-  calc |D.coef u| * (|cum μ (S.readings D u) C - X| *
-        ∏ B ∈ s.blocks.erase C, |cum μ (S.readings D u) B|) ≤
+  calc |D.coef u| * (|cum μ ((S.attach Z).readings D u) C - X| *
+        ∏ B ∈ s.blocks.erase C, |cum μ ((S.attach Z).readings D u) B|) ≤
       |D.coef u| * (δ * (S.unit ^ #C * mass (S.height s D) C) *
         ∏ B ∈ s.blocks.erase C, S.unit ^ #B * mass (S.height s D) B) :=
         mul_le_mul_of_nonneg_left (mul_le_mul hX h1 h2
@@ -169,9 +210,17 @@ theorem Valid.block_error (V : S.Valid H start A j e e' s D) (hS : S.Good) (u : 
           (V.budget u) ?_ (pow_pos hq0 _).le) hδ
         exact mul_nonneg (abs_nonneg _) (prod_nonneg fun B _ => (hm B).le)
 
+theorem Valid.block_error (V : S.Valid H start A j e e' s D) (hS : S.Good) (u : 𝒰)
+    (hC : C ∈ s.blocks) {X δ : ℝ} (hδ : 0 ≤ δ)
+    (hX : |cum μ (S.readings D u) C - X| ≤ δ * (S.unit ^ #C * mass (S.height s D) C)) :
+    |D.coef u * ∏ B ∈ s.blocks, cum μ (S.readings D u) B -
+      D.coef u * (X * ∏ B ∈ s.blocks.erase C, cum μ (S.readings D u) B)| ≤
+        δ * (S.unit ^ S.label * (A * S.weight s)) :=
+  V.block_test hS hS.probe u hC hδ hX
+
 /-- The bound for the value of a state. -/
-theorem Valid.abs_value_le (V : S.Valid H start A j e e' s D) (hS : S.Good) [Fintype 𝒰]
-    (a : 𝒰 → ℝ) : |value μ S.model.move S.extra a s.blocks D| ≤
+theorem Valid.test_value (V : S.Valid H start A j e e' s D) (hS : S.Good) {Z : Ω → ℝ} (hZ : S.Probe Z) [Fintype 𝒰]
+    (a : 𝒰 → ℝ) : |value μ S.model.move Z a s.blocks D| ≤
       (∑ u, |a u|) * (S.unit ^ S.label * (A * S.weight s)) := by
   have hq := hS.unit_one
   rw [value, sum_mul]
@@ -180,15 +229,20 @@ theorem Valid.abs_value_le (V : S.Valid H start A j e e' s D) (hS : S.Good) [Fin
   refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
   have hm (B : Finset (Option ι)) : 0 < mass (S.height s D) B :=
     mass_pos fun i _ => V.height_pos hS i
-  calc |D.coef u| * ∏ C ∈ s.blocks, |cum μ (S.readings D u) C| ≤
+  calc |D.coef u| * ∏ C ∈ s.blocks, |cum μ ((S.attach Z).readings D u) C| ≤
       |D.coef u| * ∏ C ∈ s.blocks, S.unit ^ #C * mass (S.height s D) C :=
         mul_le_mul_of_nonneg_left (prod_le_prod₀ (fun _ _ => abs_nonneg _)
-          fun C hC => V.abs_cum_le hS u hC) (abs_nonneg _)
+          fun C hC => V.tested_le hS hZ u hC) (abs_nonneg _)
     _ = S.unit ^ (∑ C ∈ s.blocks, #C) *
         (|D.coef u| * ∏ C ∈ s.blocks, mass (S.height s D) C) := by
         rw [prod_mul_distrib, prod_pow_eq_pow_sum]; ring
     _ ≤ _ := mul_le_mul (pow_le_pow_right₀ hq V.card_sum) (V.budget u)
         (mul_nonneg (abs_nonneg _) (prod_nonneg fun B _ => (hm B).le)) (by positivity)
+
+theorem Valid.abs_value_le (V : S.Valid H start A j e e' s D) (hS : S.Good) [Fintype 𝒰]
+    (a : 𝒰 → ℝ) : |value μ S.model.move S.extra a s.blocks D| ≤
+      (∑ u, |a u|) * (S.unit ^ S.label * (A * S.weight s)) :=
+  V.test_value hS hS.probe a
 
 end Tower
 
