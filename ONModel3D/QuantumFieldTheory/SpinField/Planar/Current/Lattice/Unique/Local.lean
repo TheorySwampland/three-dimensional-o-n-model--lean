@@ -54,15 +54,22 @@ theorem place_twice (Δ : ℝ) (a : Block) (r t : Spacing) (x : Point 2) :
     simpa only [Function.comp_apply, smul_zero, zero_add] using placeTest_comp Δ r t 0 x f
   simp only [Block.place, Block.map, ← Function.comp_assoc, he]
 
+/-- A finite combination of products placed at one center. -/
+@[expose] def packet (hm : HasProducts μ) (Δ : ℝ) {N : ℕ} (b : Fin N → Block) (c : Fin N → ℝ)
+    (r : Spacing) (x : Point 2) : Space μ :=
+  ∑ i, c i • raw hm ((b i).place Δ r x)
+
 /-- One constant serves all centers, all radii and all contractions. -/
 theorem exists_local (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (h : IsConformalScalingLimit ν S z μ M W K Δ) (ht : BoundedTwist) (hm : HasProducts μ)
     (hv : Mode (magneticExtension K) Δ d v) (hp : 0 ≤ p) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (x : Point 2) (r t : Spacing), t.val ≤ 1 →
-      ∃ P : localSpace μ x (width r t).val, ‖P‖ ≤ C * t.val ^ (-d) ∧
+    ∃ (N : ℕ) (b : Fin N → Block) (c : Fin N → ℝ) (C : ℝ), 0 < C ∧ (∀ i, (b i).compact) ∧
+      ∀ (x : Point 2) (r t : Spacing), t.val ≤ 1 →
+        packet hm Δ b c (width r t) x ∈ localSpace μ x (width r t).val ∧
+        ‖packet hm Δ b c (width r t) x‖ ≤ C ∧
         ∀ F : outerSpace hm Δ x r,
-          |⟪(P : Space μ),(F : Space μ)⟫ - ⟪v,image K hm Δ x r F⟫| ≤
-            C * t.val ^ (p - d) * ‖F‖ := by
+          |t.val ^ (-d) * ⟪packet hm Δ b c (width r t) x,(F : Space μ)⟫ -
+            ⟪v,image K hm Δ x r F⟫| ≤ C * t.val ^ (p - d) * ‖F‖ := by
   have hc := magneticExtension_conformal hν hS h
   have hb := boundedOrbit hν hS h (fun n l x _ => congrFun (magneticExtension_spin K n l) x) hc
   obtain ⟨N, a, c, hw⟩ := representative hc
@@ -70,7 +77,8 @@ theorem exists_local (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
   let w := ∑ i, c i • (a i).vector (magneticExtension K) Δ
   let A : ℝ := ∑ i, |c i| * ‖raw hm (a i).block‖
   have hA : 0 ≤ A := Finset.sum_nonneg fun _ _ => mul_nonneg (abs_nonneg _) (norm_nonneg _)
-  refine ⟨A + ‖w - v‖ + 1, by positivity, fun x r t ht' => ?_⟩
+  refine ⟨N, fun i => (a i).block, c, A + ‖w - v‖ + 1, by positivity, fun i => (a i).compact,
+    fun x r t ht' => ?_⟩
   have ht₀ : 0 < t.val := t.property
   have hvalid (i) : ((a i).block.place Δ t 0).valid :=
     (Table.ofWords_valid a c).origin Δ ht' i
@@ -80,10 +88,8 @@ theorem exists_local (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     rw [total hν hS h hm x (width r t)]
     exact Submodule.le_topologicalClosure _ (Submodule.subset_span
       ⟨⟨(a i).block, Window.interior_of_valid (a i).valid⟩, rfl⟩)
-  refine ⟨⟨t.val ^ (-d) • Q, Submodule.smul_mem _ _ hQ⟩, ?_, fun F => ?_⟩
-  · change ‖t.val ^ (-d) • Q‖ ≤ _
-    rw [norm_smul, Real.norm_of_nonneg (Real.rpow_nonneg ht₀.le _), mul_comm]
-    refine mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg ht₀.le _)
+  refine ⟨hQ, ?_, fun F => ?_⟩
+  · change ‖Q‖ ≤ _
     refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun i _ => ?_).trans
       (show A ≤ _ by linarith only [norm_nonneg (w - v)]))
     rw [norm_smul, Real.norm_eq_abs, place_norm hm h.covariance (a i).compact]
@@ -105,8 +111,8 @@ theorem exists_local (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
       ⟪t.val ^ (-d) • flow (magneticExtension K) Δ t.val w - v,image K hm Δ x r F⟫ := by
     rw [real_inner_smul_left, ← hQ', inner_image hν hS h hm x r Q' F, hflow, inner_sub_left,
       real_inner_smul_left]
-  change |⟪(t.val ^ (-d) • Q : Space μ),(F : Space μ)⟫ - _| ≤ _
-  rw [he]
+  change |t.val ^ (-d) * ⟪Q,(F : Space μ)⟫ - _| ≤ _
+  rw [← real_inner_smul_left, he]
   refine (abs_real_inner_le_norm _ _).trans ?_
   have herr := Stress.Multiple.Expansion.Window.error hc hb ⟨ht₀, ht'⟩ hp hv hw
   have hpow : 0 ≤ t.val ^ (p - d) := Real.rpow_nonneg ht₀.le _
