@@ -7,15 +7,15 @@ public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Lattice.Sect
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Lattice.Sector.Field.Sign
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Lattice.Sector.Field.Current
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Lattice.Sector.Pair.Result
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Lattice.Sector.Pair.Bond
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Lattice.Sector.Moment.Gain
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Lattice.Sector.Source.Nonzero
 
 /-!
 # The functional of an extremal sequence is a source
 
-All fields except the differences of a bond and the Ward identity are
-filled here. These two enter as premises with the exact text of the
-structure.
+All fields except the Ward identity are filled here. It enters as a
+premise with the exact text of the structure.
 
 -/
 
@@ -45,15 +45,6 @@ variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {S : LatticeFamily}
   {W : JointDistribution 2 (Fin 2)} {K : Kernel 2} {Δ : ℝ} {a b : ℕ}
   {η : ℝ} {r h : ℕ → ℕ} {A : ℕ → ℝ}
 
-/-- Differences of any order in the position of one bond, for one functional. -/
-def BondDifference (D : Functional.Word → ℝ) (g : ℝ) : Prop :=
-  ∀ P, Functional.Magnetic P → Functional.Separated P → Even (Multiset.card P) → ∀ k : ℕ,
-    ∃ C d₀ : ℝ, 0 < C ∧ 1 ≤ d₀ ∧ ∀ (i : Fin 3) (z x h : Point 2) (R d : ℝ), d₀ ≤ d →
-      ‖z‖ ≤ R → ‖x‖ ≤ R → d ≤ dist z x → 2 * k * ‖h‖ ≤ d →
-        |Functional.difference k h
-          (fun z => D (Functional.bondAt i z + Functional.shift x P)) z| ≤
-            C * R ^ 2 * (max 1 ‖h‖ / d) ^ k * d ^ (-(2 + g))
-
 /-- The Ward identity on a large box, for one functional. -/
 def WardBound (D : Functional.Word → ℝ) : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ (p : Point 2) (H : ℝ) (N : ℕ), 0 < p 0 → 2 * p 0 ≤ H →
@@ -75,7 +66,6 @@ theorem bounded_bond (hν : IsFreeBoundaryState betaChi ν) (ht : BoundedTwist) 
 /-- The powers of the two decays are fixed by the state, not by the sequence. -/
 theorem Extremal.source (he : Extremal ν a b η r h A) (hν : IsFreeBoundaryState betaChi ν)
     (hS : IsRawField S) (hl : IsConformalScalingLimit ν S z μ F W K Δ) (ht : BoundedTwist)
-    (hd : ∀ g C, 1 < g → 0 < C → Gains ν g C → BondDifference (functional ν z a b r h) g)
     (hw : WardBound (functional ν z a b r h)) :
     ∃ g q : ℝ, Functional.Source (means ν z) (functional ν z a b r h) g q := by
   have hp := bounded_bond hν ht
@@ -93,7 +83,7 @@ theorem Extremal.source (he : Extremal ν a b η r h A) (hν : IsFreeBoundarySta
     continuous := fun n l => he.continuous hν hS hl ht hp (.inl ∘ l)
     three := he.three hν hS hl ht hp hG hg hC hc
     two := he.two hν hS hl ht hp hG hg hC
-    bond_difference := hd g C hg hC hG
+    bond_difference := he.bond_difference hν hS hl ht hp hG hg hC hc
     spin_difference := he.spin_difference hν ht (by linarith only [hθ]) hD₀ hD
     positive := fun u v hu hv huv => Field.positive he hν hm hu hv huv
     current := hc
