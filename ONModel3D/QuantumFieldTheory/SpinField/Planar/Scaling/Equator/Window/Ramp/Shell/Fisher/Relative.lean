@@ -89,7 +89,7 @@ theorem output (hs : ∀ i, Continuous (S i)) :
     (Heat.density_pos μ.toMeasure hm zero_lt_one _).ne')
 
 omit [TopologicalSpace Ω] [CompactSpace Ω] [OpensMeasurableSpace Ω] in
-theorem factor {Z : Ω → E} (hz : Measurable Z)
+theorem factor_reading {Z : Ω → E} (hz : Measurable Z)
     {W : E → K → ℝ} (hw : Measurable W) (he : ∀ x, signal S x = W (Z x)) :
     reading μ S = Heat.observed (μ.toMeasure.map Z) W 1 := by
 
@@ -103,7 +103,7 @@ omit [TopologicalSpace Ω] [CompactSpace Ω] [OpensMeasurableSpace Ω] in
 theorem through {Z : Ω → E} (hz : Measurable Z)
     {W : E → K → ℝ} (hw : Measurable W) (he : ∀ x, signal S x = W (Z x)) :
     klDiv (reading ρ S) (reading μ S) ≤ klDiv (ρ.toMeasure.map Z) (μ.toMeasure.map Z) := by
-  rw [factor ρ hz hw he, factor μ hz hw he, Heat.observed, Heat.observed]
+  rw [factor_reading ρ hz hw he, factor_reading μ hz hw he, Heat.observed, Heat.observed]
   apply (klDiv_map_le _ _ (Heat.measurable_read hw 1)).trans
   rw [← Measure.compProd_const, ← Measure.compProd_const, klDiv_compProd_left]
 
