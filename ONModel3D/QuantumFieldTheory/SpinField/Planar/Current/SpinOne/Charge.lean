@@ -37,20 +37,6 @@ def density (G : Mixed) (l : Fin n → Label) (x : Config 2 n) (c : Point 2) (r 
 def ballFlux (G : Mixed) (l : Fin n → Label) (x : Config 2 n) (c : Point 2) (r : ℝ) : ℝ :=
   -(3 / r) * ∫ q in {q | radius q < r}, density G l x c r q
 
-/-- The sphere is nondegenerate and avoids all insertions. -/
-structure Avoids (x : Config 2 n) (c : Point 2) (r : ℝ) : Prop where
-  positive : 0 < r
-  off : ∀ k, radius (x k - c) ≠ r
-
-theorem Avoids.gap (h : Avoids x c r) :
-    ∃ w, 0 < w ∧ w < r ∧ ∀ k, w < |radius (x k - c) - r| := by
-  have he : ∀ᶠ w : ℝ in 𝓝[>] 0, w < r ∧ ∀ k, w < |radius (x k - c) - r| :=
-    eventually_nhdsWithin_of_eventually_nhds ((eventually_lt_nhds h.positive).and
-      (eventually_all.mpr fun k => eventually_lt_nhds
-        (abs_pos.mpr (sub_ne_zero.mpr (h.off k)))))
-  obtain ⟨w, hw, h₀⟩ := (he.and self_mem_nhdsWithin).exists
-  exact ⟨w, h₀, hw.1, hw.2⟩
-
 theorem word_continuousOn (hg : ∀ n l, ContDiffOn ℝ ∞ (G n l) {x | Function.Injective x})
     (hx : Function.Injective x) (hw : ∀ k, w < |radius (x k - c) - r|)
     (a : Label) (l : Fin n → Label) :

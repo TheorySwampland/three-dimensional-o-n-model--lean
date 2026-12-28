@@ -19,7 +19,21 @@ open QFTInfra.Foundation Filter Stress.Geometry
 open Current.Insertion (slope capSlope)
 open scoped Topology ContDiff
 
-variable {c : Point 2} {r w : ℝ}
+variable {n : ℕ} {x : Config 2 n} {c : Point 2} {r w : ℝ}
+
+/-- The sphere is nondegenerate and avoids all insertions. -/
+structure Avoids (x : Config 2 n) (c : Point 2) (r : ℝ) : Prop where
+  positive : 0 < r
+  off : ∀ k, radius (x k - c) ≠ r
+
+theorem Avoids.gap (h : Avoids x c r) :
+    ∃ w, 0 < w ∧ w < r ∧ ∀ k, w < |radius (x k - c) - r| := by
+  have he : ∀ᶠ w : ℝ in 𝓝[>] 0, w < r ∧ ∀ k, w < |radius (x k - c) - r| :=
+    eventually_nhdsWithin_of_eventually_nhds ((eventually_lt_nhds h.positive).and
+      (eventually_all.mpr fun k => eventually_lt_nhds
+        (abs_pos.mpr (sub_ne_zero.mpr (h.off k)))))
+  obtain ⟨w, hw, h₀⟩ := (he.and self_mem_nhdsWithin).exists
+  exact ⟨w, h₀, hw.1, hw.2⟩
 
 /-- The radial angle of a cap. -/
 def capAngle (θ : ℝ → ℝ) (c : Point 2) (p : Point 2) : ℝ := θ (radius (p - c) ^ 2)
