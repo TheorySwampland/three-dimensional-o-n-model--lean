@@ -26,7 +26,7 @@ def residual (Δ B : ℝ) (z : Spacing → Spacing) (D : Calibration)
     (p : Part) (Y : ℕ → Observable) (r : ℕ → ℝ) (n : ℕ) : Observable :=
   responseTemplate Y n - r n • base Δ B z D p
 
-private theorem residual_identity (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
+theorem residual_identity (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (hD : ∀ n, 0 < D.factor p n) {n : ℕ} (hn : 0 < n)
     {F : ℕ → Observable} {r : ℕ → ℝ}
     (hR : IntegrableProbe p (residual Δ B z D p F r n)) (u : Test) :
