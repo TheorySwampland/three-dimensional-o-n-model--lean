@@ -79,10 +79,19 @@ theorem coefficient (h : Realizes ν S p u Q) (hν : IsFreeBoundaryState betaChi
   rw [R.line r.property,amplitude r.property] at ht
   exact ht.eventually_le_const (lt_add_one _)
 
-theorem family [l.NeBot] {h : Realizes ν S p u Q} (hm : Annulus.Fixed h j f l M Δ)
+/-- The charged characteristic functions are read on the given
+realization. After each fixed dilation their limiting law is the
+same on the unit annulus. -/
+def Covariant (h : Realizes ν S p u Q) (j : ι → ℕ) (f : ι → Pair)
+    (l : Filter ι) (M : FieldLaw 2) (Δ : ℝ) : Prop :=
+  ∀ (r : Spacing) (g : Annulus r.val),
+    Tendsto (fun i => ∫ σ, (f i).source σ • Window.exponential g.val
+      (Window.normalized h (j i) σ) ∂Exclusion.Wall.vacuum) l
+      (𝓝 (∫ ω, Window.exponential g.val ω ∂(M.map (Annulus.rescale r Δ)).toMeasure))
+
+theorem Covariant.family {h : Realizes ν S p u Q} (hm : Covariant h j f l M Δ)
     (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S) (hp : p ≠ 0)
-    (hj : Tendsto j l atTop) (hw : Current.BoundedTwist)
-    (hb : SourceBounds l (u ∘ j) f d A) (hq : Scales Q Δ) (hd : Bond.Detected Q Δ e)
+    (hj : Tendsto j l atTop) (hq : Scales Q Δ) (hd : Bond.Detected Q Δ e)
     (hs : (Q.toMeasure.map (Annulus.read 1)).MutuallySingular
       (M.toMeasure.map (Annulus.read 1))) :
     Nonempty (Family l (u ∘ j) f Index) := by
@@ -96,17 +105,8 @@ theorem family [l.NeBot] {h : Realizes ν S p u Q} (hm : Annulus.Fixed h j f l M
       ((M.map (Annulus.rescale r Δ)).map (window r Δ).observe).toMeasure
     rw [hl,observe_law]
     exact (Annulus.singular_iff Q M).mp hs
-  have hc (r : Spacing) (g : SpinTest 2)
-      (hg : ∀ x, g x ≠ 0 → r.val / 2 ≤ ‖x‖ ∧ ‖x‖ ≤ 2 * r.val) :
-      Tendsto (fun i => ∫ σ, (f i).source σ • Window.exponential g
-        (Window.normalized h (j i) σ) ∂Exclusion.Wall.vacuum) l
-        (𝓝 (∫ ω, Window.exponential g ω ∂(M.map (Annulus.rescale r Δ)).toMeasure)) := by
-    have ha := hb.positive
-    obtain ⟨C,hC,hcut⟩ := single_eventual ℝ (N := u ∘ j) (P := f) (s := r.val) hw
-      ⟨A^2 * (128 : ℝ)^d,by positivity,collar hb (h.strict.tendsto_atTop.comp hj) r.property⟩
-    exact (hm.measured r ⟨g,hg⟩).exponential hν hS hp r.property hj hC.le hcut
   let R (r : Spacing) := (window r Δ).of_field h hν hS hp r.property hj
-    (M.map (Annulus.rescale r Δ)) (hsing r) (hc r)
+    (M.map (Annulus.rescale r Δ)) (hsing r) (fun g hg => hm r ⟨g,hg⟩)
   refine ⟨⟨R,fun r => (hl r).trans (hl _).symm,
     fun r => (observe_law M r Δ).trans (observe_law M _ Δ).symm,?_⟩⟩
   intro a
@@ -119,6 +119,25 @@ theorem family [l.NeBot] {h : Realizes ν S p u Q} (hm : Annulus.Fixed h j f l M
   rw [← mul_assoc,abs_mul]
   exact mul_le_mul hi (SchwartzMap.norm_le_seminorm ℝ a.2.val _)
     (abs_nonneg _) ((abs_nonneg _).trans hi)
+
+theorem of_fixed [l.NeBot] {h : Realizes ν S p u Q} (hm : Annulus.Fixed h j f l M Δ)
+    (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S) (hp : p ≠ 0)
+    (hj : Tendsto j l atTop) (hw : Current.BoundedTwist)
+    (hb : SourceBounds l (u ∘ j) f d A) : Covariant h j f l M Δ := by
+  intro r g
+  have ha := hb.positive
+  obtain ⟨C,hC,hcut⟩ := single_eventual ℝ (N := u ∘ j) (P := f) (s := r.val) hw
+    ⟨A^2 * (128 : ℝ)^d,by positivity,collar hb (h.strict.tendsto_atTop.comp hj) r.property⟩
+  exact (hm.measured r g).exponential hν hS hp r.property hj hC.le hcut
+
+theorem family [l.NeBot] {h : Realizes ν S p u Q} (hm : Annulus.Fixed h j f l M Δ)
+    (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S) (hp : p ≠ 0)
+    (hj : Tendsto j l atTop) (hw : Current.BoundedTwist)
+    (hb : SourceBounds l (u ∘ j) f d A) (hq : Scales Q Δ) (hd : Bond.Detected Q Δ e)
+    (hs : (Q.toMeasure.map (Annulus.read 1)).MutuallySingular
+      (M.toMeasure.map (Annulus.read 1))) :
+    Nonempty (Family l (u ∘ j) f Index) :=
+  (of_fixed hm hν hS hp hj hw hb).family hν hS hp hj hq hd hs
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Dose.Uniform
 end
