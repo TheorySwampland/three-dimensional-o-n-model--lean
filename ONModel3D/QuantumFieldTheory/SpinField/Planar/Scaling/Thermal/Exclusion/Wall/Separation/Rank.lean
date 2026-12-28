@@ -16,14 +16,14 @@ open scoped Topology Classical
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {S : LatticeFamily} {p : RealTest}
   {u : ℕ → ℕ} {Q : FieldLaw 2} {ι : Type*} {l : Filter ι} {j : ι → ℕ} {t : ℝ}
   {h : Realizes ν S p u Q}
-  {I : Type*} {g : I → Annulus t} {B D L : ι → Set Site}
+  {I : Type*} {g : Sheet h l j t I} {B D L : ι → Set Site}
   {ρ η ζ : ι → Measure Spin} {X Y m n : ι → Reading} {a b : ℝ}
 
 def DensityOn (D : Set Site) (ρ η : Measure Spin) (T : Reading) : Prop :=
   Integrable T ρ ∧ ∀ Z : Reading, Valid Z → DependsOn Z D →
     (∫ σ, Z σ ∂η) = ∫ σ, T σ * Z σ ∂ρ
 
-def LowRank (h : Realizes ν S p u Q) (l : Filter ι) (j : ι → ℕ) (g : I → Annulus t)
+def LowRank (h : Realizes ν S p u Q) (l : Filter ι) (j : ι → ℕ) (g : Sheet h l j t I)
     (L B D : ι → Set Site) (ρ η : ι → Measure Spin) : Prop :=
   ∀ ε > (0:ℝ), ∃ (r : ℕ) (c : ℝ), 0 < c ∧ ∃ X Y : Fin r → ι → Reading,
     (∀ k, (∀ i, Valid (X k i)) ∧ (∀ i, Valid (Y k i)) ∧
@@ -44,11 +44,11 @@ private theorem finite_integral {μ : Measure Spin} [IsFiniteMeasure μ]
   rw [integral_const_mul,integral_finsetSum _ (fun k _ => ((hf k).mul hz).int μ)]
 
 theorem LowRank.density [∀ i, IsProbabilityMeasure (ρ i)]
-    (hu : LowRank h l j g L B D ρ η) (hS : IsRawField S) (hs : Supported h l j L g)
+    (hu : LowRank h l j g L B D ρ η) (hS : IsRawField S) (hs : g.On L)
     (hl : ∀ᶠ i in l, L i ⊆ D i) (hb : ∀ᶠ i in l, B i ⊆ D i)
     (hd : Dominates l L (fun _ => vacuum) ρ) :
     StepDensity h l j g B D ρ η := by
-  have hg : Supported h l j D g :=
+  have hg : g.On D :=
     fun k => ((hs k).and hl).mono fun _ hi => hi.1.mono hi.2
   refine StepDensity.limit fun ε hε => ?_
   obtain ⟨r,c,hc,X,Y,hxy,he⟩ := hu _ hε

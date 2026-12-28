@@ -17,7 +17,7 @@ open scoped Topology Classical
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {S : LatticeFamily} {p : RealTest}
   {u : ℕ → ℕ} {Q : FieldLaw 2} {ι : Type*} {l : Filter ι} {j : ι → ℕ} {t : ℝ}
   {h : Realizes ν S p u Q}
-  {I : Type*} {g : I → Annulus t} {B D L : ι → Set Site}
+  {I : Type*} {g : Sheet h l j t I} {B D L : ι → Set Site}
   {ρ η ζ : ι → Measure Spin} {X Y m n : ι → Reading} {a b : ℝ}
 
 private theorem drop_le {μ : Measure Spin} [IsFiniteMeasure μ]

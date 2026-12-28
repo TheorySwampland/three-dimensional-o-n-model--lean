@@ -17,7 +17,7 @@ open scoped Topology Classical
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {S : LatticeFamily} {p : RealTest}
   {u : ℕ → ℕ} {Q : FieldLaw 2} {ι : Type*} {l : Filter ι} {j : ι → ℕ} {t : ℝ}
   {H R : ι → Set Site} {h : Realizes ν S p u Q}
-  {I Ω : Type*} [MeasurableSpace Ω] {g : I → Annulus t} {B D : ι → Set Site}
+  {I Ω : Type*} [MeasurableSpace Ω] {g : Sheet h l j t I} {B D : ι → Set Site}
   {ρ η : ι → Measure Spin} {M N : Measure Ω} {x : Ω → I → ℝ}
   {α : Type} [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α]
   {q : ι → Spin → α} {F : α → Decision I} {Y : α → Ω → ℝ}
@@ -30,9 +30,9 @@ theorem CellLimit.mixture (w : ProbabilityMeasure Γ) (hS : IsRawField S)
     (hv : ∀ k, CellLimit h l j g (fun i => (V i k).toMeasure) (A k).toMeasure x q Y) :
     CellLimit h l j g (fun i => mix w (V i)) (barycenter w A) x q Y := by
   intro a F
-  let Z := fun i => {σ | q i σ = a}.indicator ((F.pull g).lattice h (j i))
+  let Z := fun i => {σ | q i σ = a}.indicator (g.score F i)
   have he (i) : MeasurableSet {σ | q i σ = a} := hq i (measurableSet_singleton a)
-  have hz (i) : Valid (Z i) := (lattice_valid h hS (F.pull g) _).mask (he i)
+  have hz (i) : Valid (Z i) := (g.valid hS F i).mask (he i)
   have hm : Measurable (fun ω => F.read (x ω) * Y a ω) :=
     (F.measurable.comp hx).mul (hy.1 a)
   have hb (ω) : F.read (x ω) * Y a ω ∈ Set.Icc (0:ℝ) 1 := by
@@ -43,7 +43,7 @@ theorem CellLimit.mixture (w : ProbabilityMeasure Γ) (hS : IsRawField S)
     (hv k a F).congr fun i => (integral_indicator (he i)).symm
   exact (barycenter_limit w hz hm hb ht).congr fun i => integral_indicator (he i)
 
-def Shared (h : Realizes ν S p u Q) (l : Filter ι) (j : ι → ℕ) (g : I → Annulus t)
+def Shared (h : Realizes ν S p u Q) (l : Filter ι) (j : ι → ℕ) (g : Sheet h l j t I)
     (B : ι → Set Site) (ρ : ι → Measure Spin) (V : ι → Γ → ProbabilityMeasure Spin)
     (M : Measure Ω) (A : Γ → ProbabilityMeasure Ω) (x : Ω → I → ℝ) : Prop :=
   ∀ (α : Type) [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α]

@@ -17,7 +17,7 @@ open scoped Topology Classical
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {S : LatticeFamily} {p : RealTest}
   {u : ℕ → ℕ} {Q : FieldLaw 2} {ι : Type*} {l : Filter ι} {j : ι → ℕ} {t : ℝ}
   {h : Realizes ν S p u Q}
-  {I : Type*} {g : I → Annulus t} {B D L : ι → Set Site}
+  {I : Type*} {g : Sheet h l j t I} {B D L : ι → Set Site}
   {ρ η ζ : ι → Measure Spin} {X Y m n : ι → Reading} {a b : ℝ}
 
 variable {μ : Measure Spin} {U Z : Reading}
@@ -50,7 +50,7 @@ theorem test_loss {T : Reading} (hu : Integrable U μ) (hz : Integrable Z μ) (h
 
 theorem Approximable.density [∀ i, IsFiniteMeasure (ρ i)]
     (hm : Approximable h l j g B ρ X) (hS : IsRawField S) (hx : ∀ i, Valid (X i))
-    (hs : Supported h l j D g) (hb : ∀ᶠ i in l, B i ⊆ D i) :
+    (hs : g.On D) (hb : ∀ᶠ i in l, B i ⊆ D i) :
     StepDensity h l j g B D ρ (fun i => loaded (ρ i) (X i)) := by
   intro ε hε
   obtain ⟨m,hm,he⟩ := hm _ hε

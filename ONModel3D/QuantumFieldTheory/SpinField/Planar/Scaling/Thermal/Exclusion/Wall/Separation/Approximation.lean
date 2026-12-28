@@ -18,30 +18,30 @@ open scoped Topology Classical
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {S : LatticeFamily} {p : RealTest}
   {u : ℕ → ℕ} {Q : FieldLaw 2} {ι : Type*} {l : Filter ι} {j : ι → ℕ} {t : ℝ}
   {h : Realizes ν S p u Q}
-  {I : Type*} {g : I → Annulus t} {B D L : ι → Set Site}
+  {I : Type*} {g : Sheet h l j t I} {B D L : ι → Set Site}
   {ρ η ζ : ι → Measure Spin} {X Y m n : ι → Reading} {a b : ℝ}
 
-def Approximable (h : Realizes ν S p u Q) (l : Filter ι) (j : ι → ℕ) (g : I → Annulus t)
+def Approximable (h : Realizes ν S p u Q) (l : Filter ι) (j : ι → ℕ) (g : Sheet h l j t I)
     (B : ι → Set Site) (ρ : ι → Measure Spin) (X : ι → Reading) : Prop :=
   ∀ ε > (0:ℝ), ∃ m, Piecewise h l j g B m ∧ ∀ᶠ i in l, loss (ρ i) (X i) (m i) < ε
 
-def MagneticFactor (h : Realizes ν S p u Q) (l : Filter ι) (j : ι → ℕ) (g : I → Annulus t)
+def MagneticFactor (h : Realizes ν S p u Q) (l : Filter ι) (j : ι → ℕ) (g : Sheet h l j t I)
     (X : ι → Reading) : Prop :=
-  ∀ ε > (0:ℝ), ∃ F : Decision I, ∀ᶠ i in l, loss vacuum (X i) ((F.pull g).lattice h (j i)) < ε
+  ∀ ε > (0:ℝ), ∃ F : Decision I, ∀ᶠ i in l, loss vacuum (X i) (g.score F i) < ε
 
 theorem MagneticFactor.approximable (hm : MagneticFactor h l j g X) (hS : IsRawField S)
     (hx : ∀ i, Valid (X i)) (hd : ∀ᶠ i in l, DependsOn (X i) (L i))
-    (hs : Supported h l j L g) (ht : Dominates l L (fun _ => vacuum) ρ) :
+    (hs : g.On L) (ht : Dominates l L (fun _ => vacuum) ρ) :
     Approximable h l j g B ρ X := by
   intro ε hε
   obtain ⟨δ,hδ,he⟩ := ht _ hε
   obtain ⟨F,hf⟩ := hm _ hδ
-  have hp : Piecewise h l j g B (fun i => (F.pull g).lattice h (j i)) :=
+  have hp : Piecewise h l j g B (fun i => g.score F i) :=
     .mk (fun _ _ => ()) (fun _ => F) (fun _ => measurable_const)
       (.of_forall fun _ _ _ _ => rfl)
   refine ⟨_,hp,?_⟩
   filter_upwards [he,hf,hd,hs.decision F] with i hi hi' hu hv
-  exact hi _ ((hx i).gap (lattice_valid h hS _ _)) (gap_on hu hv) hi'
+  exact hi _ ((hx i).gap (g.valid hS F i)) (gap_on hu hv) hi'
 
 variable [∀ i, IsProbabilityMeasure (ρ i)]
 

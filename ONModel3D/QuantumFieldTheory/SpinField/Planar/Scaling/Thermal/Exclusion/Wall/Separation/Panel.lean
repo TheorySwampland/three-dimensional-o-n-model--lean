@@ -17,23 +17,23 @@ open scoped Topology Classical
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {S : LatticeFamily} {p : RealTest}
   {u : ℕ → ℕ} {Q : FieldLaw 2} {ι : Type*} {l : Filter ι} {j : ι → ℕ} {t : ℝ}
   {H R : ι → Set Site} {h : Realizes ν S p u Q}
-  {I Ω : Type*} [MeasurableSpace Ω] {g : I → Annulus t} {B D : ι → Set Site}
+  {I Ω : Type*} [MeasurableSpace Ω] {g : Sheet h l j t I} {B D : ι → Set Site}
   {ρ η : ι → Measure Spin} {M N : Measure Ω} {x : Ω → I → ℝ}
   {α : Type} [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α]
   {q : ι → Spin → α} {F : α → Decision I} {Y : α → Ω → ℝ}
 
-def CellLimit (h : Realizes ν S p u Q) (l : Filter ι) (j : ι → ℕ) (g : I → Annulus t)
+def CellLimit (h : Realizes ν S p u Q) (l : Filter ι) (j : ι → ℕ) (g : Sheet h l j t I)
     (ρ : ι → Measure Spin) (M : Measure Ω) (x : Ω → I → ℝ)
     (q : ι → Spin → α) (Y : α → Ω → ℝ) : Prop :=
   ∀ (a : α) (F : Decision I),
-    Tendsto (fun i => ∫ σ in {σ | q i σ = a}, (F.pull g).lattice h (j i) σ ∂ρ i) l
+    Tendsto (fun i => ∫ σ in {σ | q i σ = a}, g.score F i σ ∂ρ i) l
       (𝓝 (∫ ω, F.read (x ω) * Y a ω ∂M))
 
 def Allocation (Y : α → Ω → ℝ) : Prop :=
   (∀ a, Measurable (Y a)) ∧ (∀ a ω, Y a ω ∈ Set.Icc (0:ℝ) 1) ∧
     ∀ ω, ∑ a, Y a ω ≤ 1
 
-def Panel (h : Realizes ν S p u Q) (l : Filter ι) (j : ι → ℕ) (g : I → Annulus t)
+def Panel (h : Realizes ν S p u Q) (l : Filter ι) (j : ι → ℕ) (g : Sheet h l j t I)
     (B : ι → Set Site) (ρ η : ι → Measure Spin) (M N : Measure Ω) (x : Ω → I → ℝ) : Prop :=
   ∀ (α : Type) [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α]
     (q : ι → Spin → α), (∀ i, Measurable (q i)) → (∀ᶠ i in l, DependsOn (q i) (B i)) →

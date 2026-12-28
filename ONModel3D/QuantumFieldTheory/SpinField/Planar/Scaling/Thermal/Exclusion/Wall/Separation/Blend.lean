@@ -16,7 +16,7 @@ open scoped Topology Classical
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {S : LatticeFamily} {p : RealTest}
   {u : ℕ → ℕ} {Q : FieldLaw 2} {ι : Type*} {l : Filter ι} {j : ι → ℕ} {t : ℝ}
   {h : Realizes ν S p u Q}
-  {I : Type*} {g : I → Annulus t} {B D L : ι → Set Site}
+  {I : Type*} {g : Sheet h l j t I} {B D L : ι → Set Site}
   {ρ η ζ : ι → Measure Spin} {X Y m n : ι → Reading} {a b : ℝ}
 
 private def combine (F G : Decision I) (f : ℝ → ℝ → ℝ)
@@ -61,7 +61,7 @@ theorem Piecewise.combine (hm : Piecewise h l j g B m) (hn : Piecewise h l j g B
           fun i σ => f (switched h j g q F i σ) (switched h j g r G i σ) := by
         funext i σ
         exact read_combine (F (q i σ)) (G (r i σ)) f hf hb
-          (fun k => Window.normalized h (j i) σ (g k).val)
+          (g.data i σ)
       rwa [ht] at hp
 
 theorem Piecewise.blend (hm : Piecewise h l j g B m) (hn : Piecewise h l j g B n)

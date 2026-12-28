@@ -16,13 +16,13 @@ open scoped Topology Classical
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {S : LatticeFamily} {p : RealTest}
   {u : ℕ → ℕ} {Q : FieldLaw 2} {ι : Type*} {l : Filter ι} {j : ι → ℕ} {t : ℝ}
   {H R : ι → Set Site} {h : Realizes ν S p u Q}
-  {I Ω : Type*} [MeasurableSpace Ω] {g : I → Annulus t} {B D : ι → Set Site}
+  {I Ω : Type*} [MeasurableSpace Ω] {g : Sheet h l j t I} {B D : ι → Set Site}
   {ρ η : ι → Measure Spin} {M N : Measure Ω} {x : Ω → I → ℝ}
   {α : Type} [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α]
   {q : ι → Spin → α} {F : α → Decision I} {Y : α → Ω → ℝ}
   {m : ι → Reading}
 
-inductive Piecewise (h : Realizes ν S p u Q) (l : Filter ι) (j : ι → ℕ) (g : I → Annulus t)
+inductive Piecewise (h : Realizes ν S p u Q) (l : Filter ι) (j : ι → ℕ) (g : Sheet h l j t I)
     (B : ι → Set Site) : (ι → Reading) → Prop
   | mk {α : Type} [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α]
     (q : ι → Spin → α) (F : α → Decision I)
@@ -35,7 +35,7 @@ theorem Piecewise.valid (hm : Piecewise h l j g B m) (hS : IsRawField S) (i : ι
   | mk q F hq hb => exact switched_valid h hS hq i
 
 theorem Piecewise.on_table (hm : Piecewise h l j g B m)
-    (hg : Supported h l j D g) (hs : ∀ᶠ i in l, B i ⊆ D i) :
+    (hg : g.On D) (hs : ∀ᶠ i in l, B i ⊆ D i) :
     ∀ᶠ i in l, DependsOn (m i) (D i) := by
   cases hm with
   | mk q F hq hb => exact switched_on hg ((hb.and hs).mono fun _ hi => hi.1.mono hi.2)
@@ -51,7 +51,7 @@ theorem Piecewise.short (hm : Piecewise h l j g B m) {c : ℝ} (hc : 0 < c) :
         fun z => shortfall_bound hc.le ((F a).range z).1⟩
     exact Piecewise.mk q T hq hb
 
-def StepDensity (h : Realizes ν S p u Q) (l : Filter ι) (j : ι → ℕ) (g : I → Annulus t)
+def StepDensity (h : Realizes ν S p u Q) (l : Filter ι) (j : ι → ℕ) (g : Sheet h l j t I)
     (B D : ι → Set Site) (ρ η : ι → Measure Spin) : Prop :=
   ∀ δ > (0:ℝ), ∃ C > (0:ℝ), ∃ m, Piecewise h l j g B m ∧ Approximates l D ρ η m C δ
 
