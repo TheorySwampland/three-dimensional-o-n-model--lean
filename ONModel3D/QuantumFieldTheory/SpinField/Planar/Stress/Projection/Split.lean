@@ -1,6 +1,7 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Geometry.Face
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Geometry.Polarized
 
 /-!
 # Induction on the number of stress insertions
@@ -110,7 +111,7 @@ theorem symmetricPart_symm (A : Tensor) : (symmetricPart A).IsSymm := by
   simp only [Matrix.IsSymm, symmetricPart, Matrix.transpose_smul, Matrix.transpose_add,
     Matrix.transpose_transpose, add_comm]
 
-theorem head_symmetric {G : ScalarStressKernel 2 (Fin 2)} (hg : G.IsConservedTraceless)
+theorem head_symmetric_of_polarized {G : ScalarStressKernel 2 (Fin 2)} (hg : IsPolarized G)
     (hx : Function.Injective (Fin.cons x y)) (l : Fin n → Fin 2 ⊕ Tensor) (A : Tensor) :
     G (n + 1) (Fin.cons (.inr (symmetricPart A)) l) (Fin.cons x y) =
       G (n + 1) (Fin.cons (.inr A) l) (Fin.cons x y) := by
@@ -122,6 +123,12 @@ theorem head_symmetric {G : ScalarStressKernel 2 (Fin 2)} (hg : G.IsConservedTra
   change F (symmetricPart A) = F A
   rw [symmetricPart, hf.map_smul, hf.map_add, he, smul_eq_mul]
   ring
+
+theorem head_symmetric {G : ScalarStressKernel 2 (Fin 2)} (hg : G.IsConservedTraceless)
+    (hx : Function.Injective (Fin.cons x y)) (l : Fin n → Fin 2 ⊕ Tensor) (A : Tensor) :
+    G (n + 1) (Fin.cons (.inr (symmetricPart A)) l) (Fin.cons x y) =
+      G (n + 1) (Fin.cons (.inr A) l) (Fin.cons x y) :=
+  head_symmetric_of_polarized (isPolarized_of_conserved hg) hx l A
 
 theorem tendsto_head {G : ScalarStressKernel 2 (Fin 2)} {Δ B : ℝ}
     (hg : G.IsConservedTraceless) (hs : HasPointSplitting G Δ B)
