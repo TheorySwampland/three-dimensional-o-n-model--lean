@@ -27,7 +27,7 @@ def special (x : Config 2 n) (i : Fin 3) : Config 2 n :=
 def angular (x : Config 2 n) (i j : Fin 3) : Config 2 n :=
   fun k => x k j • axis i - x k i • axis j
 
-def coefficient (x : Config 2 n) (i : Fin 3) : ℝ := 2 * Δ * ∑ k, x k i
+def specialCoefficient (x : Config 2 n) (i : Fin 3) : ℝ := 2 * Δ * ∑ k, x k i
 
 variable (l : Fin n → Fin 2) (x : Config 2 n)
 
@@ -35,7 +35,7 @@ def P (i : Fin 3) : Space G Δ :=
   fderiv ℝ (state G Δ l) x (translation n i)
 
 def K (i : Fin 3) : Space G Δ :=
-  fderiv ℝ (state G Δ l) x (special x i) + coefficient Δ x i • state G Δ l x
+  fderiv ℝ (state G Δ l) x (special x i) + specialCoefficient Δ x i • state G Δ l x
 
 def M (i j : Fin 3) : Space G Δ :=
   fderiv ℝ (state G Δ l) x (angular x i j)
