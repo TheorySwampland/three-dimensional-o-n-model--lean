@@ -2,7 +2,7 @@
 
 [形式化路线图](../formalization.md) · [应力记录](stress.md) · [定义](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Current/Definition)
 
-固定同一个 `IsConformalScalingLimit ν S z μ M W K Δ`。目标是四条声明：`Continuum.exists_conformal_current`、`Lattice.exists_lattice_current`、`Lattice.exists_critical_xy_current`、`Lattice.PointSplitting.current_point_splitting`，题面类型指纹依次为 `e78228cb5cac94a8`、`8b0d552982c9a5e8`、`ff90953e1a2999d7`、`9f8865821b8caca4`。**四条都已有条件总装，结论与题面一致，仍带下列前提。** 数学依据是题源 `d07ea4c` 的 `xy-stress/{noether,splitting,insertion}.md` 及其引用。
+固定同一个 `IsConformalScalingLimit ν S z μ M W K Δ`。目标是四条声明：`Continuum.exists_conformal_current`、`Lattice.exists_lattice_current`、`Lattice.exists_critical_xy_current`、`Lattice.PointSplitting.current_point_splitting`，题面类型指纹依次为 `e78228cb5cac94a8`、`8b0d552982c9a5e8`、`ff90953e1a2999d7`、`9f8865821b8caca4`。**本页的证明已全部完成。四条都有条件总装，结论与题面一致，只余下列上游前提。** 数学依据是题源 `d07ea4c` 的 `xy-stress/{noether,splitting,insertion}.md` 及其引用。
 
 模块在 [Planar/Current](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Current) 下。其中 `Field`、`Twist` 两个目录属于柱扭转曲率上界，不在本页。
 
@@ -12,7 +12,6 @@
 | --- | --- | --- |
 | `Displacement.NineStep hν` | 四条 | 上游，未证。由它得 `Recovery.of_nine` 与 `NineStep.singleBox` |
 | 磁极限与竞争极限分类 | 只有 `exists_critical_xy_current` | 上游，未证 |
-| `Sector.OddDetection ν` | 只有 `current_point_splitting` | 本页，只差一条 Ward 界 |
 
 对应的条件定理是 `Continuum.exists_conformal_current_of_nine`、`Lattice.exists_lattice_current_of_nine`、`Lattice.exists_critical_xy_current_of_nine`、`Lattice.PointSplitting.current_point_splitting_of_nine`，只用标准公理。柱扭转曲率上界 `Current.bounded_twist` 已无前提成立。
 
@@ -25,12 +24,14 @@
 * **格点 Ward 恒等式。** `Lattice/Contact` 在无限体积自由态上精确成立，磁窗任意重叠。同处有单流的涂抹极限和强收敛。
 * **不为零。** `Lattice/Identify` 用一只盒、一面镜的恢复证明 $B>0$，并证明键流的极限由能量恰为二的磁向量表示。
 * **逐槽替换。** `Lattice/Replace` 由单枚流的一致推出任意混合关联的一致。
-* **变宽点裂。** `Lattice/PointSplitting` 给互异点的混合极限（任意方向、任意多槽、全部差商）和移动格点对的强收敛，只余 `QuadraticTransfer`。
-
+* **变宽点裂。** `Lattice/PointSplitting` 给互异点的混合极限（任意方向、任意多槽、全部差商）和移动格点对的强收敛，前提为 `SingleBox ν`。
 * **流的唯一性。** 能量二的守恒极向量若在每个磁词上荷为零，则为零（`Lattice/Net/Assemble` 的 `neutral_zero`，前提为 `SingleBox ν`）。沿原稿的薄层论证，改用随机平移的稀疏盒层（`Lattice/Layer`），细缝、粗格附近和端面的估计不再需要。盒内的有界读数由有限份磁量代替（`Lattice/Net`）。由此每个键流极限等于点裂核。
+* **行列式扇区的二次幂**（题源 `xy-cft/oddgain/determinant.md`）。`Lattice/Sector` 的 `quadratic_transfer`：支在一只盒内、带行列式特征且对格点反演为奇的有界读数，预测的一阶矩随半径至少按二次幂衰减，前提为 `SingleBox ν`。两个窗颜色数都为奇的情形（`oddDetection`）沿违反列取极限泛函，由正折叠、镜像重叠和大盒 Ward 恒等式推出它在所有自旋词上为零。全程只用一阶绝对矩，不用题源中的六阶矩。
 
-## 还缺
+能量不超过二的行列式伪标量在轴向键上由对称性排除，在一般方向的格点对上由上一条排除。
 
-**行列式扇区的二次幂**（题源 `xy-cft/oddgain/determinant.md`），在 `Lattice/Sector`。`quadraticTransfer` 把变宽点裂所需的一步归结为 `OddDetection`，即两个窗的颜色数都为奇时，单镜范数按二次幂衰减且系数可任意小。反设下由违反列造出的极限泛函已满足抽象结构 `Functional.Source` 的全部性质，只差大盒上的 Ward 恒等式（`Sector/Ward`）。抽象论证 `Functional.vanishes_of_limit` 与最后的矛盾 `oddDetection_of_source` 都已证。
+## 接入上游后的步骤
 
-能量不超过二的行列式伪标量在轴向键上由对称性排除，在一般方向的格点对上只能由这一步排除。
+1. 得到 `NineStep hν` 后，前三个 `_of_nine` 定理中的给定磁极限版本和变宽点裂直接去掉该前提，改用题面名称 `exists_conformal_current`、`exists_lattice_current`、`current_point_splitting`。
+2. 再得到同一组见证上的磁极限与竞争极限分类（`Lattice.HasMagneticLimit`）后，`exists_critical_xy_current` 随之成立。
+3. 按题面的完整类型核对四条声明，检查证明项、导入闭包和公理依赖。
