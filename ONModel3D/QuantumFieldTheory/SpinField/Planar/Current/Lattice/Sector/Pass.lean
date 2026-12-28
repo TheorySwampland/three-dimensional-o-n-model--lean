@@ -137,13 +137,13 @@ theorem functional_add (ν : ProbabilityMeasure (SpinConfiguration 2)) (z : Spac
   unfold functional reading
   simp only [Multiset.map_add, Multiset.prod_add]
 
-theorem reading_spin (z : Spacing → Spacing) (r : ℕ → ℕ) (i : Fin 2) (p : Point 2) (j : ℕ) :
+theorem placed_spin (z : Spacing → Spacing) (r : ℕ → ℕ) (i : Fin 2) (p : Point 2) (j : ℕ) :
     reading z (r j) (Functional.spinAt i p) = placed r p (fun j => slot z (r j) (.inl i)) j := by
   unfold reading Functional.spinAt
   rw [Multiset.map_singleton, Multiset.prod_singleton]
   rfl
 
-theorem reading_bond (z : Spacing → Spacing) (r : ℕ → ℕ) (i : Fin 3) (p : Point 2) (j : ℕ) :
+theorem placed_bond (z : Spacing → Spacing) (r : ℕ → ℕ) (i : Fin 3) (p : Point 2) (j : ℕ) :
     reading z (r j) (Functional.bondAt i p) = placed r p (fun j => slot z (r j) (.inr i)) j := by
   unfold reading Functional.bondAt
   rw [Multiset.map_singleton, Multiset.prod_singleton]
