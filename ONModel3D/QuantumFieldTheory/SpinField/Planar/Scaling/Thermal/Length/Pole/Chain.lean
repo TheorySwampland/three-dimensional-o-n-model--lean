@@ -14,7 +14,6 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal
 open Filter StatisticalMechanics PhaseDiagram NonGaussian
 open Critical.Drop (axial)
 open Thermal.Ring
-open Stress.Fixed.Construction.WallGate (ExteriorPin)
 
 def loss (C : ℝ) : ℝ := patches 40 ^ 2 * C
 
@@ -24,7 +23,7 @@ theorem loss_pos {C : ℝ} (hC : 0 < C) : 0 < loss C := by
 
 variable {s N k : ℕ} {c : Site} {x : ↥(box N)} {β C z : ℝ}
 
-theorem propagate (hpin : ExteriorPin C) (hC : 0 ≤ C) (hβ : β ∈ Set.Ioc 0 betaChi)
+theorem propagate (hpin : Normalized β s C) (hC : 0 ≤ C) (hβ : β ∈ Set.Ioc 0 betaChi)
     (hs : 1 ≤ s) (hz : 0 ≤ z) (hu : ∃ᶠ r in atTop, twoEnds hβ.1.le s r ≤ z)
     (h : Reach s N k c x.val) :
     Patch.τ (Bridge.freeGraph hβ.1.le (box N)) (block s N c) {x} ≤ (loss C * z)^k := by
@@ -37,7 +36,7 @@ theorem propagate (hpin : ExteriorPin C) (hC : 0 ≤ C) (hβ : β ∈ Set.Ioc 0 
       (fun j => ih (h.step j))).trans_eq ?_
     rw [loss, ← mul_assoc (patches 40 ^ 2) C z]
 
-theorem axial_upper (hpin : ExteriorPin C) (hC : 0 ≤ C) (hβ : β ∈ Set.Ioc 0 betaChi)
+theorem axial_upper (hpin : Normalized β s C) (hC : 0 ≤ C) (hβ : β ∈ Set.Ioc 0 betaChi)
     (hs : 1 ≤ s) (hz : 0 ≤ z) (hu : ∃ᶠ r in atTop, twoEnds hβ.1.le s r ≤ z) (k : ℕ) :
     axial (XY.freeState β) ((k+1)*(40*s)) ≤ (loss C * z)^k := by
   let L := (k+1)*(40*s)
@@ -69,7 +68,7 @@ theorem axial_upper (hpin : ExteriorPin C) (hC : 0 ≤ C) (hβ : β ∈ Set.Ioc 
 
 /-- Any recurring cap on the wired two-box reading must pay the
 full axial propagation factor, with a loss independent of s and β. -/
-theorem necessary (hpin : ExteriorPin C) (hC : 0 < C) (hβ : β ∈ Set.Ioc 0 betaChi)
+theorem necessary (hpin : Normalized β s C) (hC : 0 < C) (hβ : β ∈ Set.Ioc 0 betaChi)
     (hs : 1 ≤ s) (hz : 0 < z) (hu : ∃ᶠ r in atTop, twoEnds hβ.1.le s r ≤ z) :
     Real.exp (-(40 * (s:ℝ)) * m β) ≤ loss C * z := by
   have h := rate_bound hβ (mul_pos (loss_pos hC) hz) (by omega : 1 ≤ 40*s)
