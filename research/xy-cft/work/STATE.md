@@ -25,7 +25,9 @@
 [单盒恢复定义](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Definition/Recovery.lean)（`bd5f8867`）只调整了题面的导入路径。[探针](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Probe.lean)和[生成定理](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Generate.lean)（`85eae451`）已从任意极限律构造单一可数磁探针表，所有阈值避开相应读数的原子。盒内每个光滑磁读数都是该表的可测函数。[反射残差](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Cell.lean)（`c6b7a376`）已由原格盒内条件期望与磁位表预测之间的 $L^1$ 误差控制，保留零测格胞。[磁盒恢复](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Result.lean)（`291e8a3e`）由任意非零磁弱极限和三矩形估计推出。先取格距极限，后增加分箱位数。对每档的所有可测、取值在 $[0,1]$ 的局部读数用相同的格距门槛。
 
 * [任意形状的真角乘积支配](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Window/Ramp/Budget/Density.lean)（`5120281f`）在有限自由盒和全格共用同一常数。有限盒须容纳两侧记录的邻域。若小侧在半径 $4r$ 内且间距至少 $hr$，$0<h≤1$，对数费用至多 $C h^{-3}$。近处用有限能量，远处在间隙中部删边，小侧覆盖原记录，另一侧覆盖切口。[含旧白表的事件界](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Window/Ramp/Budget/Centered.lean)（`c9945a4a`）允许例外事件依赖整个试验。两端相隔至少 $3hr$，小侧在半径 $2r$ 内时，给定中带对数似然的正部积分界 $F\sqrt{P(E)}$，得到条件信息密度正部在 $E$ 上的积分至多 $(C h^{-3}+12+F)\sqrt{P(E)}$。
-* [九矩形预测](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Projection/Gain/Plan.lean)（`8b53b293`）给出[应力外壳预测](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Dyadic/Displacement/Report/Single.lean)，只用柱界与格点抽样方案。`Recovery.of_nine` 在同一磁极限上同时适用。还须按 [Plans](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Window/Ramp/Budget/Design.lean) 验证窗口选择、普通路回避和实际替换费用。应力的其余条件见[应力记录](stress.md)。
+* [两色保护](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Window/Bridge/Protection/Colour.lean)（`0ba0699b`）对所有有限体积和减弱的半径表给出共用的环宽，两色均无穿越的配置权重至少为配分函数的一半。[短时估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Window/Bridge.lean)（`e8d64bee4`）已直接用于原格抽样。
+* [高斯副本](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Window/Ramp/Budget/Trial/Replica.lean)（`ecfc2fdef`）以多份独立双位报告逼近每个白标签。固定阶矩先按实际自旋复本换序，公平位消去一次项，二次项给出高斯指数矩。旧磁窗可同时保留，减去同一个常数后的偶次矩界也保留原常数。
+* [九矩形预测](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Window/Ramp/Shell/Endpoint.lean)（`2c0a61a5a`）只待完成同一网格上的全格替换估计。`Recovery.of_nine` 在同一磁极限上同时适用。连续和格点应力还需[壳层平均](stress.md#壳层观测)。
 
 ### 逐聚点共形与热环
 
@@ -33,6 +35,8 @@
 * [热谱的有限读数](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Reheat/Reconstruction/Moment/Physical.lean)（`e262d0be`）给出 `Input.of_probes`，仍须证明物理探针的谱比较与红外重构。热环排除还需要原格磁盘实现、分支比较和反射投影恢复。此处未假定唯一性、完整共形极限或已定标的应力。
 
 ### 能量三的局部检验
+
+[对称磁层](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Uniqueness/Rank/Radial/Symmetric.lean)（`78e8a2433`）给出实际磁径向空间中内部 $O(2)$ 与立方群同时不变的能量三重数。在热键恢复 `Bond.Recovers` 和已证的标准柱界下，重数在开稠密集上局部恒定。各聚点可分别选取径向分解。[两个轴向读数](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Uniqueness/Rank/Radial/Kernel/Normalize.lean)控制磁单位和维数，[磁词配对](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Uniqueness/Rank/Radial/Gram.lean)给出所有整数热步的连续矩阵元。[内部不变性检验](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Uniqueness/Rank/Radial/Spin/Detection.lean)用向量自身的颜色系数构造测试，再作[立方群平均](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Uniqueness/Rank/Radial/Cube/Average.lean)。此处没有将后裔从能量三的子空间中删去。
 
 [单点性](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Uniqueness/Cubic.lean)（`aed206c3`）和[共形与常数定标的联合结论](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/ConformalFieldTheory/Cubic.lean)（`7aa8f4a2`）已通过严格构建和三公理检查。这里的 `CubicInput` 允许任选聚点集中的一个非空开集。只在其中磁重数局部恒定的点上检验底能恰好为三的非磁荷。选择定理给出全部非零实探针的单点性。联合结论还使用同一组见证上的 `StressReadings`。
 
