@@ -85,13 +85,13 @@ def Shield (ν : ProbabilityMeasure (SpinConfiguration 2)) : Prop :=
     ∃ Y : Ramp.Panel, Y.Fits (band r) M ∧
       (Layer.info r (2*r) ν).toReal ≤ (panelCost ν r Y).toReal + ε
 
-theorem shield (hν : IsFreeBoundaryState betaChi ν) (hr : Layer.Ramp ν)
+theorem shield_of_strip (hν : IsFreeBoundaryState betaChi ν) (hr : Layer.StripBudget ν)
     (hi : Iteration ν) : Shield ν := by
   intro ε hε
   have hp := half_pos hε
   obtain ⟨d,hd⟩ := hi
   obtain ⟨R,hR⟩ := eventually_atTop.mp hd
-  obtain ⟨C,hC,hb⟩ := hr.bound hν
+  obtain ⟨C,hC,hb⟩ := Layer.bound hν hr
   obtain ⟨δ,hδ,hu,ho⟩ := choose_offset hC hp
   obtain ⟨M,hM,hm⟩ := choose_rate d δ hp
   refine ⟨M,hM,?_⟩
@@ -115,6 +115,10 @@ theorem shield (hν : IsFreeBoundaryState betaChi ν) (hr : Layer.Ramp ν)
     (hb' _ (offset_pos δ r) ho'.1)
   rw [ENNReal.toReal_add hn' ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal (by positivity)] at hc'
   exact ⟨Y,hY',by linarith only [ha,hc',ho'.2]⟩
+
+theorem shield (hν : IsFreeBoundaryState betaChi ν) (hr : Layer.Ramp ν)
+    (hi : Iteration ν) : Shield ν :=
+  shield_of_strip hν (hr.strip hν) hi
 
 theorem Shield.predict (h : Shield ν) (hν : IsFreeBoundaryState betaChi ν) :
     White.Predict ν := by
