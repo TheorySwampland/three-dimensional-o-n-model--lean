@@ -50,9 +50,12 @@ theorem latticeBand_of_exterior (hν : IsFreeBoundaryState betaChi ν) (hS : IsR
 
 /-- Restore all contacts and all width schedules using one magnetic field,
 one mixed kernel, and one insertion functional. -/
-theorem contact_of_center (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
+theorem contact_of_insertion (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (h : IsConformalScalingLimit ν S z μ M J K Δ)
-    (hc : IsConformalStressTensor μ K Δ B G T) (hD : Calibrated ν Δ B z D)
+    (hG : ∀ m (l : Fin m → Fin 2) (x : Config 2 m), Function.Injective x →
+      G m (.inl ∘ l) x = K m l x)
+    (hg : G.IsConformal (fun _ => Δ)) (hp : HasPointSplitting G Δ B)
+    (hi : IsStressInsertion G Δ B T) (hD : Calibrated ν Δ B z D)
     (hsep : ∀ a, Vanishing a → Separated ν Δ B z D (correlations G) a)
     (hs : ∀ (n : ℕ) (f : Fin n → SpinTest 2), (∀ i, HasCompactSupport ⇑(f i)) →
       ∀ A, IsWindow A → SplitTail G Δ B f A (centerMask n))
@@ -64,12 +67,27 @@ theorem contact_of_center (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawFiel
     (ha : Vanishing a) : Contact ν S Δ B z D T a := by
   refine contact_of_basic hS hD ?_ ha
   intro b hb w hw hbasic n f hf A hA
-  have hband := latticeBand_of_exterior hν hS h (hsep _ hb) hc.magnetization hb
+  have hband := latticeBand_of_exterior hν hS h (hsep _ hb) hG hb
     (he b hb w hw hbasic n) hf hA
-  have hpair := Insertion.splitBand hν hS h hc.magnetization hc.conformal hc.splitting hf hA
-  exact tendsto_smeared_of_band hS hb (hsep _ hb) (fun _ => hw) hc.conformal
-    hc.insertion hc.splitting (hc.splitting.bound hc.conformal) hf hA (hs n f hf A hA) hpair
+  have hpair := Insertion.splitBand hν hS h hG hg hp hf hA
+  exact tendsto_smeared_of_band hS hb (hsep _ hb) (fun _ => hw) hg
+    hi hp (hp.bound hg) hf hA (hs n f hf A hA) hpair
     (hl b hb w hw hbasic n f hf A hA) hband
+
+theorem contact_of_center (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
+    (h : IsConformalScalingLimit ν S z μ M J K Δ)
+    (hc : IsConformalStressTensor μ K Δ B G T) (hD : Calibrated ν Δ B z D)
+    (hsep : ∀ a, Vanishing a → Separated ν Δ B z D (correlations G) a)
+    (hs : ∀ (n : ℕ) (f : Fin n → SpinTest 2), (∀ i, HasCompactSupport ⇑(f i)) →
+      ∀ A, IsWindow A → SplitTail G Δ B f A (centerMask n))
+    (he : ∀ a, Vanishing a → ∀ w, Fits D a w → BasicWidth w →
+      ∀ n, ContactGrid.ExteriorComparison ν Δ B z D a (fun _ => w) n)
+    (hl : ∀ a, Vanishing a → ∀ w, Fits D a w → BasicWidth w →
+      ∀ (n : ℕ) (f : Fin n → SpinTest 2), (∀ i, HasCompactSupport ⇑(f i)) →
+        ∀ A, IsWindow A → LatticeTail ν Δ B z D a (fun _ => w) f A (centerMask n))
+    (ha : Vanishing a) : Contact ν S Δ B z D T a :=
+  contact_of_insertion hν hS h hc.magnetization hc.conformal hc.splitting hc.insertion hD
+    hsep hs he hl ha
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Fixed.Construction
 end
