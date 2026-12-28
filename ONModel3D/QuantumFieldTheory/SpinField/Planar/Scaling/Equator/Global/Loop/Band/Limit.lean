@@ -40,12 +40,12 @@ theorem add_vacuum (hw : Weight η) (q : ℝ) (hu : Integrable (latitude η (U T
 
 variable (a : Measurement S r I)
 
-theorem limit (hs : StripEntropy S M) (ha : a.Budget A) (hq : Averaged I a.reading q)
+theorem of_vacuum (hs : StripEntropy S M)
+    (h₁ : Tendsto (fun n => ∫ z, a.vacuum η n z) atTop (𝓝 (2*q)))
     (hw : Weight η) (hp : tsupport η ⊆ patch) (hi : MapsTo radius (tsupport η) I)
-    (hnn : 0 ≤ η) (hu : Integrable (latitude η (U T))) (hv : Variation η U τ T) :
+    (hu : Integrable (latitude η (U T))) (hv : Variation η U τ T) :
     Tendsto (fun n => ∫ z, circle (coarse a η U τ) (entry a η τ) T n z) atTop
       (𝓝 (∫ z, latitude η (fun s => q + U T s) z)) := by
-  have h₁ := a.vacuum_limit hs ha hq hw hp hi hnn
   have h₂ := ((hv.2.comp twice).const_mul (2:ℝ)).sub (hv.2.comp arc_tendsto)
   have hh := (h₁.add_const (∫ z, latitude η (U T) z)).sub h₂
   rw [mul_zero,sub_zero,sub_zero,← add_vacuum hw q hu] at hh
@@ -60,6 +60,13 @@ theorem limit (hs : StripEntropy S M) (ha : a.Budget A) (hq : Averaged I a.readi
   rw [← integral_add hg hu, ← integral_const_mul, ← integral_sub (he.const_mul _) hf,
     ← integral_sub hsum hdiff]
   exact integral_congr_ae (.of_forall fun z => (identity a η U τ T z hn).symm)
+
+theorem limit (hs : StripEntropy S M) (ha : a.Budget A) (hq : Averaged I a.reading q)
+    (hw : Weight η) (hp : tsupport η ⊆ patch) (hi : MapsTo radius (tsupport η) I)
+    (hnn : 0 ≤ η) (hu : Integrable (latitude η (U T))) (hv : Variation η U τ T) :
+    Tendsto (fun n => ∫ z, circle (coarse a η U τ) (entry a η τ) T n z) atTop
+      (𝓝 (∫ z, latitude η (fun s => q + U T s) z)) :=
+  of_vacuum a hs (a.vacuum_limit hs ha hq hw hp hi hnn) hw hp hi hu hv
 
 theorem latitude_limit (hs : StripEntropy S M) (ha : a.Budget A) (hq : Averaged I a.reading q)
     (hw : Weight η) (hp : tsupport η ⊆ patch) (hi : MapsTo radius (tsupport η) I)
