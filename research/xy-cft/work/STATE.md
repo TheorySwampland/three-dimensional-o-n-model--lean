@@ -22,6 +22,8 @@
 
 ### 单盒恢复与应力接续
 
+[二荷接线](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Window/Ramp/Budget/Trial/Wired/Pair.lean)（`b5db18a11`）及[临界态分隔](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Window/Ramp/Shell/Result.lean)（`2d731daf5`）已核编。给定磁场极限，`Recovery.of_nine` 可取 `Shell.nine_free hν`。沿非零磁聚点，[有限磁表](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Strong/Estimate.lean)已给镜盒条件均值的均方逼近。多盒预测、逐聚点角势、热标和真实选择坐标仍待完成。三项应力证明的公开仓结果与待核指纹见[应力记录](stress.md#核验进度)。下文保留阶段记录。
+
 [单盒恢复定义](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Definition/Recovery.lean)（`bd5f8867`）只调整了题面的导入路径。[探针](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Probe.lean)和[生成定理](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Generate.lean)（`85eae451`）已从任意极限律构造单一可数磁探针表，所有阈值避开相应读数的原子。盒内每个光滑磁读数都是该表的可测函数。[反射残差](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Cell.lean)（`c6b7a376`）已由原格盒内条件期望与磁位表预测之间的 $L^1$ 误差控制，保留零测格胞。[磁盒恢复](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Result.lean)（`291e8a3e`）由任意非零磁弱极限和三矩形估计推出。先取格距极限，后增加分箱位数。对每档的所有可测、取值在 $[0,1]$ 的局部读数用相同的格距门槛。
 
 * [任意形状的真角乘积支配](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Window/Ramp/Budget/Density.lean)（`5120281f`）在有限自由盒和全格共用同一常数。有限盒须容纳两侧记录的邻域。若小侧在半径 $4r$ 内且间距至少 $hr$，$0<h≤1$，对数费用至多 $C h^{-3}$。近处用有限能量，远处在间隙中部删边，小侧覆盖原记录，另一侧覆盖切口。[含旧白表的事件界](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Window/Ramp/Budget/Centered.lean)（`c9945a4a`）允许例外事件依赖整个试验。两端相隔至少 $3hr$，小侧在半径 $2r$ 内时，给定中带对数似然的正部积分界 $F\sqrt{P(E)}$，得到条件信息密度正部在 $E$ 上的积分至多 $(C h^{-3}+12+F)\sqrt{P(E)}$。
