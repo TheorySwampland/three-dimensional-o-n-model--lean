@@ -6,6 +6,8 @@
 
 ## 连续插入
 
+[连续张量](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Continuum/Result.lean)中的 `tensor_of_nonzero_shear` 在题面之外只用两项输入。第一项是标准柱的扭转曲率上界 `Current.BoundedTwist`。第二项是四点剪切平方在 $0<h<1$ 上的下确界非零。结论包含所有阶的混合核、单插入的重叠窗极限和完整 Ward 等式。这个构造无需先选定格点模板。
+
 [组装](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Continuum/Assembly.lean)中的 `tensor_of_splitting` 用同一份磁核延拓、混合核共形性、点裂、单插入和 Ward 等式。由此推出题面的全部定标。
 
 * [三点](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Geometry/ThreePoint.lean)用局部伸缩与实分量单位协方差，定出每对实磁腿的系数。对同色是 $-3\Delta/(8\pi)$，异色为零。
@@ -19,6 +21,9 @@
 * [径向剪切](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Shear/Bound.lean)直接从给定的场、自由态及原磁格点输入证明 `Shear.square_tendsto`。$B$ 是 $K_4$ 剪切平方在 $0<h<1$ 上的下确界。用磁点词的 [Hilbert 空间实现](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Insertion/Radial/Space.lean)、[角向估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Shear/Angle/Local.lean)和[径向能量积分](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Shear/Energy.lean)控制非负平方。这里没有先设 $B>0$。
 * [高阶角向分量](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Inversion/Result.lean)的消失和[单枚应力的一致点裂](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Shear/Uniform.lean)在相同输入下成立。[两类反足归一化](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Fixed/Construction/Start/Normalization.lean)只另用 $B\ne0$。权重和方向取自冻结题面，格点剪切的非对角元为 $1/2$。
 * [单个张量位置](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Gap/Magnetic.lean)的测试值用纯磁核定义。用于[三次比较](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Gap/Standard.lean)的 `Single` 条件不涉及带多个张量位置的核。[原始测试](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Gap/Bare.lean)令六向点裂前因子为一，避免在证明非零前用 $B$ 作除数。
+* [多重点裂](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Multiple/Limit.lean)允许每个张量位置分别选用正宽度，并在互离紧集上对全部位置导数取极限。[再裂一对](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Multiple/Kernel/Split.lean)时，先令旁观对宽度趋零，再送新宽度趋零。[混合核](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Multiple/Kernel.lean)的共形性和点裂对任意参数 $B$ 成立。只有恢复 Ward 的绝对定标才用到四点剪切非零。
+* [接触极限](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Ward/Contact.lean)直接从给定磁场的中心尾界恢复规范插入。`ward_of_shear_limit` 只要求混合核延拓了磁核、满足共形与点裂，且分裂系数用到的 $B$ 正好是非零剪切极限。
+* [双窗探测](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Shear/Net/Result.lean)用局部磁观测量的分层支撑、对称性和范数估计给出 $|D|\le L\sqrt B$。对于非零平移响应 $D$，可由此排除 $B=0$。[格点网格](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Shear/Net/Assembly.lean)把这个任务归约到局部配对极限、响应估计和跨尺度衰减。三项估计尚未全部闭合。
 
 ## 固定模板
 
