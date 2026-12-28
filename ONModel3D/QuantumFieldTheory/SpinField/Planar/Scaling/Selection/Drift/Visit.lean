@@ -54,10 +54,10 @@ theorem of_sequences {l : Filter ℕ} [l.IsCountablyGenerated]
     exact he.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_right hn (sq_nonneg _)))
   exact herr.curry.exists
 
-/-- Visits are indexed by the initial time of the step. In particular
-the observed state at the next time does not have to approach the chart. -/
+/-- Only the filter of visiting indices needs a countable basis. The
+state at the next time is unrestricted. -/
 theorem of_visits {X : Type*} [TopologicalSpace X] {Y : ℕ → X} {Q : X}
-    [(𝓝 Q).IsCountablyGenerated]
+    [(atTop ⊓ comap Y (𝓝 Q) : Filter ℕ).IsCountablyGenerated]
     (h : ∀ σ : ℕ → ℕ, Tendsto σ atTop atTop → Tendsto (Y ∘ σ) atTop (𝓝 Q) →
       ∃ c > (0 : ℝ), ∃ b : ℝ, Drift (map σ atTop) x w ε f c b) :
     ∃ c > (0 : ℝ), ∃ b ≥ (0 : ℝ), Drift (atTop ⊓ comap Y (𝓝 Q)) x w ε f c b := by
