@@ -21,6 +21,10 @@ variable {Ξ : Type*} [MeasurableSpace Ξ] {π : Measure Ξ} [IsProbabilityMeasu
 def mass (r : ℕ) (X : Ξ → Site → Observable) (p : Ξ × SpinConfiguration 2) : ℝ :=
   ∑ u ∈ box r, |X p.1 u p.2|
 
+def PlanBound.Invariant (π : Measure Ξ) (r : ℕ) (X : Ξ → Site → Observable) : Prop :=
+  ∀ u ∈ box r, ∀ᵐ ξ ∂π, ∀ O : SpinSpace 2 ≃ₗᵢ[ℝ] SpinSpace 2,
+    ∀ σ τ : SpinConfiguration 2, (∀ x, (τ x).val = O (σ x).val) → X ξ u τ = X ξ u σ
+
 /-- Hypotheses at the origin of the marked plan, before multiplying by
 the intensity. A single measure-preserving map reflects all the labels. -/
 structure PlanBound (π : Measure Ξ) (ν : Grid.Law) (r : ℕ) (X : Ξ → Site → Observable)
@@ -31,8 +35,6 @@ structure PlanBound (π : Measure Ξ) (ν : Grid.Law) (r : ℕ) (X : Ξ → Site
   state : ∀ u ∈ box r, MemLp (fun p : Ξ × SpinConfiguration 2 => X p.1 u p.2) 2
     (π.prod ν.toMeasure)
   support : ∀ u ∈ box r, ∀ ξ, DependsOn (X ξ u) (box r : Set Site)
-  invariant : ∀ u ∈ box r, ∀ᵐ ξ ∂π, ∀ O : SpinSpace 2 ≃ₗᵢ[ℝ] SpinSpace 2,
-    ∀ σ τ : SpinConfiguration 2, (∀ x, (τ x).val = O (σ x).val) → X ξ u τ = X ξ u σ
   centered : ∀ u ∈ box r, ∀ᵐ ξ ∂π, (∫ σ, X ξ u σ ∂ν.toMeasure) = 0
   reflect : ∃ θ : Ξ → Ξ, MeasurePreserving θ π π ∧ ∀ u ∈ box r, ∀ᵐ ξ ∂π, ∀ σ,
     X ξ (-u) (σ ∘ Neg.neg) = X (θ ξ) u σ

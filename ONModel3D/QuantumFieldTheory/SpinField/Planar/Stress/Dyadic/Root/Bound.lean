@@ -49,14 +49,15 @@ theorem PlanBound.first_estimate (h : PlanBound π ν r X H) (hρ : 0 ≤ ρ) (j
   exact mul_le_mul_of_nonneg_left
     (ht.trans (mul_le_mul_of_nonneg_left h.sixth_le (Nat.cast_nonneg _))) hρ
 
-theorem PlanBound.restore_bound (h : PlanBound π ν r X H) (hρ : 0 ≤ ρ) :
+theorem PlanBound.restore_bound (h : PlanBound π ν r X H) (hρ : 0 ≤ ρ)
+    (hinv : PlanBound.Invariant π r X) :
     ArrayBound ν r (restore π ρ X) (ρ * H) := by
   refine ⟨mul_nonneg hρ h.nonneg,fun _ hu => h.inBox ρ hu,?_,fun _ hu => h.mean_zero ρ hu,
     fun _ hu => h.flip ρ hu,fun _ hu => h.integrable_restore ρ hu,h.mass_restore hρ,
     fun i => (h.first_estimate hρ i).1,fun i => (h.first_estimate hρ i).2⟩
   intro u hu O σ τ he
   exact congrArg (fun t : ℝ => ρ • t)
-    (integral_congr_ae ((h.invariant u hu).mono fun _ hξ => hξ O σ τ he))
+    (integral_congr_ae ((hinv u hu).mono fun _ hξ => hξ O σ τ he))
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Fixed.Construction.Mesh.Root
 end
