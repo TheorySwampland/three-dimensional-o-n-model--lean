@@ -1,7 +1,7 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.ConformalFieldTheory.Ward.Order
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.ConformalFieldTheory.Ward.RealTime
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.ConformalFieldTheory.Ward.Diamond
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Kernel.Similar
 
 /-!
@@ -51,5 +51,18 @@ mixed Wightman distribution is made. -/
 theorem of_realTime (h : ∀ n, 4 ≤ n → Even n → ∀ l, RealTime Δ (W n l)) :
     Conformal K Δ :=
   of_germ hr hk ha hs ho fun n hn he l => (h n hn he l).germ hr.2.2.1 hk
+
+/-- A spacetime neighborhood of the origin suffices for each real-time word.
+Compact supports can overlap, and the neighborhood can vary with the word. -/
+theorem of_localRealTime (h : ∀ n, 4 ≤ n → Even n → ∀ l, LocalRealTime Δ (W n l)) :
+    Conformal K Δ :=
+  of_realTime hr hk ha hs ho fun n hn he l => (h n hn he l).global hr.2.2.1 hk (similar hr hk hs)
+
+/-- Even the translation term of the unit diamond generator can be left
+in the local identity. Two dilations of each word eliminate it. -/
+theorem of_unitDiamond (h : ∀ n, 4 ≤ n → Even n → ∀ l, UnitDiamond Δ (W n l)) :
+    Conformal K Δ :=
+  of_localRealTime hr hk ha hs ho fun n hn he l =>
+    (h n hn he l).localRealTime hr.2.2.1 hk (similar hr hk hs)
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.ConformalFieldTheory.Ward
