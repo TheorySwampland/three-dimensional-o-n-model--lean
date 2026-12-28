@@ -44,18 +44,19 @@ private theorem wick_le [LinearOrder ι] {C : ι → ι → ℝ} {B : ℝ} (hB :
       (h _ j (Finset.mem_erase.mp hj).1.symm) (ih _ (erase_pair_ssubset hi j))
       (pairSum_nonneg hC _) hB
 
-/-- A separated point estimate from the pairing inequality with finitely
-supported single-site coefficients. -/
-theorem reading_le [LinearOrder ι] {b t C : ℝ} (hb : b ∈ Set.Ioc 0 betaChi)
-    (ht : 0 ≤ t) (hC : 0 ≤ C) (l : ι → Fin 2) (x : ι → Site)
-    (h : ∀ i j, i ≠ j → t^2 * spinTwoPoint (XY.freeState b) (x j - x i) ≤ C) :
-    reading (XY.freeState b) t l x ≤ pairSum (fun _ _ : ι => C) Finset.univ := by
+/-- Unequal multipliers attached to the individual legs. This form
+can charge a singularity to both endpoints of the Wick pair. -/
+theorem weighted_le [LinearOrder ι] {b C : ℝ} (hb : b ∈ Set.Ioc 0 betaChi)
+    (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (hC : 0 ≤ C) (l : ι → Fin 2) (x : ι → Site)
+    (h : ∀ i j, i ≠ j → w i * w j * spinTwoPoint (XY.freeState b) (x j - x i) ≤ C) :
+    (∫ σ, ∏ i, w i * (σ (x i)).val (l i) ∂(XY.freeState b).toMeasure) ≤
+      pairSum (fun _ _ : ι => C) Finset.univ := by
   have hi := Mesh.planar_input hb.1 (hb.2.trans NonGaussian.Threshold.betaChi_le_critical)
   let T := Finset.univ.image x
-  let c (i : ι) (y : Site) := if y = x i then t else (0 : ℝ)
-  have hc (i) (y) (_ : y ∈ T) : 0 ≤ c i y := by unfold c; split <;> positivity
+  let c (i : ι) (y : Site) := if y = x i then w i else (0 : ℝ)
+  have hc (i) (y) (_ : y ∈ T) : 0 ≤ c i y := by unfold c; split; exact hw i; exact le_rfl
   have he (i : ι) (σ : SpinConfiguration 2) (j : Fin (2 : ℕ+)) :
-      weightedSpin T (c i) σ j = t * (σ (x i)).val j := by
+      weightedSpin T (c i) σ j = w i * (σ (x i)).val j := by
     have hx : x i ∈ T := Finset.mem_image_of_mem x (Finset.mem_univ i)
     simp [weightedSpin_apply, c, ite_mul, hx]
   let D := sameColor l (weightedPair (XY.freeState b) T c)
@@ -67,7 +68,7 @@ theorem reading_le [LinearOrder ι] {b t C : ℝ} (hb : b ∈ Set.Ioc 0 betaChi)
   have hd (i j : ι) (hij : i ≠ j) : D i j ≤ C := by
     unfold D sameColor
     split
-    · simp only [weightedPair, he, mul_mul_mul_comm t _ t _, ← sq, integral_const_mul,
+    · simp only [weightedPair, he, mul_mul_mul_comm (w i) _ (w j) _, integral_const_mul,
         hi.symmetric.coordinate_pair hi.reflected.stationary]
       norm_num
       nlinarith only [h i j hij, hC]
@@ -77,6 +78,15 @@ theorem reading_le [LinearOrder ι] {b t C : ℝ} (hb : b ∈ Set.Ioc 0 betaChi)
   refine le_trans (le_of_eq ?_) (hw.trans (wick_le hC hn hd _))
   exact integral_congr_ae (Eventually.of_forall fun σ =>
     Finset.prod_congr rfl fun i _ => (he i σ (l i)).symm)
+
+/-- A separated point estimate from the pairing inequality with finitely
+supported single-site coefficients. -/
+theorem reading_le [LinearOrder ι] {b t C : ℝ} (hb : b ∈ Set.Ioc 0 betaChi)
+    (ht : 0 ≤ t) (hC : 0 ≤ C) (l : ι → Fin 2) (x : ι → Site)
+    (h : ∀ i j, i ≠ j → t^2 * spinTwoPoint (XY.freeState b) (x j - x i) ≤ C) :
+    reading (XY.freeState b) t l x ≤ pairSum (fun _ _ : ι => C) Finset.univ := by
+  exact weighted_le hb (fun _ => t) (fun _ => ht) hC l x
+    (fun i j hij => by simpa only [sq] using h i j hij)
 
 /-- The critical two-point upper bound pays for every temperature in
 the band. The cardinality is fixed, while the component colors and the
