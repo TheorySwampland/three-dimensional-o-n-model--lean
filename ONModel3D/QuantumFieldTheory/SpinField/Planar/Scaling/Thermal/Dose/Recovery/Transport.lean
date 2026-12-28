@@ -22,12 +22,12 @@ variable {ν : Collision.State} {S : LatticeFamily} {p : RealTest} {hS : IsRawFi
 open Stress.Fixed
 open Bond.Stationary (Trial)
 
-theorem Reference.transport (ha : Reference ν S p)
+theorem of_eliminates (ha : Budget.Eliminates ν)
     (hν : IsFreeBoundaryState betaChi ν) (hp : p ≠ 0) (hb : Bond.Recovers ν hS p) :
     ∃ (k : ℕ) (C : ℝ), 0 < C ∧ Transport.Flow ν k C := by
   have ht := Current.bounded_twist
   obtain ⟨k,A,hA,h⟩ := Budget.transfer hν hS hp (hb.onClusters hν hp) (fun _ he => he.2)
-    ht (ha.eliminates hν hp hb)
+    ht ha
   obtain ⟨L,hL,_,_,hK,hM,hr⟩ := Length.Remote.peaks ht
   obtain ⟨k',B,_,h'⟩ := hr.vector hν ht hK.le hM (by omega)
   refine ⟨max 1 (max k k'),max A B,hA.trans_le (le_max_left ..),?_,?_⟩
@@ -43,6 +43,11 @@ theorem Reference.transport (ha : Reference ν S p)
       (mul_le_mul_of_nonneg_right (le_max_right ..)
         (div_nonneg (Transport.magnet_pos hν (hl'.trans_le hm)).le
           (Transport.magnet_pos hν hl').le)) (prediction_nonneg ..))
+
+theorem Reference.transport (ha : Reference ν S p)
+    (hν : IsFreeBoundaryState betaChi ν) (hp : p ≠ 0) (hb : Bond.Recovers ν hS p) :
+    ∃ (k : ℕ) (C : ℝ), 0 < C ∧ Transport.Flow ν k C :=
+  of_eliminates (ha.eliminates hν hp hb) hν hp hb
 
 theorem unified (hν : IsFreeBoundaryState betaChi ν) (hp : p ≠ 0)
     (hw : Equator.Rigid.Measured ν S p)
