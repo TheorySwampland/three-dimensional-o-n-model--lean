@@ -7,7 +7,7 @@ import Mathlib.Tactic.Linarith
 number of probes. The accuracy of the spatial discretization may
 then depend on this number. -/
 
-public section
+@[expose] public section
 namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Recovery.Layer.Match.Normalize
 
 open MeasureTheory
