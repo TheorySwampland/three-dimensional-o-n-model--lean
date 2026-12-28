@@ -50,10 +50,11 @@ variable {R : ℕ → ℕ+}
 
 /-- A divergent sequence of cubic maxima has zero magnetic component
 after division by its last-wall predictions. -/
-theorem bounded_maxima (hf : Family ν Δ B z G c n R)
+theorem bounded_maxima_of_continuous (hf : Family ν Δ B z G c n R)
     (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (h : IsConformalScalingLimit ν S z μ M W K Δ)
-    (hg : G.IsConformal (fun _ => Δ)) (hcl : ClosedAt ν (magneticTests z) c 3)
+    (hg : ∀ {m : ℕ} (l : Fin m → Fin 2) {y : Config 2 m},
+      Function.Injective (withCenter y) → ContinuousAt (target G c l) y) (hcl : ClosedAt ν (magneticTests z) c 3)
     (hm : ∀ j k, 16 * (R j).val ≤ k → k ≤ n j →
       cube Δ B z c (R j) k ≤ cube Δ B z c (R j) (n j)) :
     ¬ Tendsto (fun j => cube Δ B z c (R j) (n j)) atTop atTop := by
@@ -62,7 +63,7 @@ theorem bounded_maxima (hf : Family ν Δ B z G c n R)
   have hp : ∀ᶠ j in atTop, 0 < w j := hu.eventually (eventually_gt_atTop 0)
   let Y := hf.localTrial.scale (fun j => (w j)⁻¹)
   have hv : Y.Presents ν z G 0 := by
-    simpa only [zero_mul] using! hf.presents.scale hg hu.inv_tendsto_atTop
+    simpa only [zero_mul] using! hf.presents.scale_of_continuous hg hu.inv_tendsto_atTop
   have he (j k : ℕ) (hj : 0 < w j) :
       prediction (Y.X j) k = (w j)⁻¹ *
         ((n j : ℝ) ^ 3 * prediction (template Δ B z (R j) (polarization c)) k) := by
@@ -82,18 +83,28 @@ theorem bounded_maxima (hf : Family ν Δ B z G c n R)
     (he j (n j) hj).trans (inv_mul_cancel₀ hj.ne')
   exact hj'.ne hone
 
+theorem bounded_maxima (hf : Family ν Δ B z G c n R)
+    (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
+    (h : IsConformalScalingLimit ν S z μ M W K Δ)
+    (hg : G.IsConformal (fun _ => Δ)) (hcl : ClosedAt ν (magneticTests z) c 3)
+    (hm : ∀ j k, 16 * (R j).val ≤ k → k ≤ n j →
+      cube Δ B z c (R j) k ≤ cube Δ B z c (R j) (n j)) :
+    ¬ Tendsto (fun j => cube Δ B z c (R j) (n j)) atTop atTop :=
+  hf.bounded_maxima_of_continuous hν hS h (fun {_} l {_} hy => target_continuousAt hg c l hy)
+    hcl hm
+
 end Family
 
 private theorem high_wall (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (h : IsConformalScalingLimit ν S z μ M W K Δ)
-    (hT : IsConformalStressTensor μ K Δ B G T)
+    (hT : Single K Δ B G)
     (hc : PredictionComparison IsBoundedObservable) (hi : Shell.Initial Δ B z c)
     (hbad : ¬ BoundedCubes Δ B z c) (j : ℕ) :
     ∃ (R : ℕ+) (n : ℕ), (j + 1) * (16 * R.val) ≤ n ∧
       Approximates ν z G c 1 j n (trial Δ B z c (mesh n) R) (1 / ((j : ℝ) + 1)) ∧
       (j : ℝ) + 1 < cube Δ B z c R n ∧
       ∀ k, 16 * R.val ≤ k → k ≤ n → cube Δ B z c R k ≤ cube Δ B z c R n := by
-  obtain ⟨L, hL, hwin⟩ := trial_window hν hS h hT c j
+  obtain ⟨L, hL, hwin⟩ := trial_window_of_single hν hS h hT c j
     (show 0 < 1 / ((j : ℝ) + 1) by positivity)
   let D := max L (j + 1)
   obtain ⟨A, hA, hseg⟩ := hi.interval (ε := 0) le_rfl hc
@@ -117,17 +128,24 @@ private theorem high_wall (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawFiel
 
 /-- First-wall control and magnetic null closure already give a single
 cubic bound on all finite template intervals. -/
-theorem boundedCubes_of_closure (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
+theorem boundedCubes_of_single (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (h : IsConformalScalingLimit ν S z μ M W K Δ)
-    (hT : IsConformalStressTensor μ K Δ B G T)
+    (hT : Single K Δ B G)
     (hc : PredictionComparison IsBoundedObservable) (hi : Shell.Initial Δ B z c)
     (hcl : ClosedAt ν (magneticTests z) c 3) : BoundedCubes Δ B z c := by
   by_contra hbad
   choose R n hn he hu hm using high_wall hν hS h hT hc hi hbad
   have hf : Family ν Δ B z G c n R := ⟨hn, he⟩
-  exact hf.bounded_maxima hν hS h hT.conformal hcl hm
+  exact hf.bounded_maxima_of_continuous hν hS h (hT.continuous c) hcl hm
     (tendsto_atTop_mono (fun j => (lt_add_one _).le.trans (hu j).le)
       tendsto_natCast_atTop_atTop)
+
+theorem boundedCubes_of_closure (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
+    (h : IsConformalScalingLimit ν S z μ M W K Δ)
+    (hT : IsConformalStressTensor μ K Δ B G T)
+    (hc : PredictionComparison IsBoundedObservable) (hi : Shell.Initial Δ B z c)
+    (hcl : ClosedAt ν (magneticTests z) c 3) : BoundedCubes Δ B z c :=
+  boundedCubes_of_single hν hS h (Single.of_tensor h hT) hc hi hcl
 
 
 end Gap

@@ -93,6 +93,12 @@ theorem split_uniform (hg : G.IsConformal (fun _ => Δ)) (hs : HasPointSplitting
   rw [dist_comm, Real.dist_eq] at he
   exact he
 
+theorem Single.of_tensor (h : IsConformalScalingLimit ν S z μ M W K Δ)
+    (hT : IsConformalStressTensor μ K Δ B G T) : Single K Δ B G where
+  magnetization := hT.magnetization
+  continuous c _ l _ hy := target_continuousAt hT.conformal c l hy
+  uniform c _ l J _ hd := split_uniform hT.conformal hT.splitting c l J hd
+  ray c _ ht := moving_normalization hT.threePoint h.normalization (one_half_pos.trans h.lower) c ht
 
 end Gap
 

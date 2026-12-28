@@ -33,7 +33,8 @@ variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {S : LatticeFamily}
 variable {a b A : ℝ} {R : ℕ → ℕ+}
 
 /-- The sequential criterion for a magnetic limit on the bands. -/
-theorem Local.presents_of_tendsto (hg : G.IsConformal (fun _ => Δ))
+theorem Local.presents_of_continuous (hg : ∀ {m : ℕ} (l : Fin m → Fin 2) {y : Config 2 m},
+      Function.Injective (withCenter y) → ContinuousAt (target G c l) y)
     (hp : ∀ φ : ℕ → ℕ, Tendsto φ atTop atTop → ∀ m : ℕ, ∀ l : Fin m → Fin 2,
       ∀ y : Config 2 m, Function.Injective (withCenter y) →
       ∀ x : ℕ → Fin m → Site, Tendsto (fun j => position (mesh (n (φ j))) ∘ x j) atTop (𝓝 y) →
@@ -43,9 +44,17 @@ theorem Local.presents_of_tendsto (hg : G.IsConformal (fun _ => Δ))
   refine (eventually_all_finite (Set.finite_Iic J)).mpr fun m _ =>
     eventually_all.mpr fun l => ?_
   exact compact_approximation (n := n) (f := fun y => a * target G c l y)
-    (fun y hy => (target_continuousAt hg c l (band_distinct hy)).const_mul a)
+    (fun y hy => (hg l (band_distinct hy)).const_mul a)
     (fun y _ => by simpa only [sub_self, abs_zero] using hd)
     (fun φ hφ y hy => hp φ hφ m l y (band_distinct hy))
+
+theorem Local.presents_of_tendsto (hg : G.IsConformal (fun _ => Δ))
+    (hp : ∀ φ : ℕ → ℕ, Tendsto φ atTop atTop → ∀ m : ℕ, ∀ l : Fin m → Fin 2,
+      ∀ y : Config 2 m, Function.Injective (withCenter y) →
+      ∀ x : ℕ → Fin m → Site, Tendsto (fun j => position (mesh (n (φ j))) ∘ x j) atTop (𝓝 y) →
+        Tendsto (fun j => pairing ν (Z.X (φ j)) (spinWord z (mesh (n (φ j))) l (x j)))
+          atTop (𝓝 (a * target G c l y))) : Z.Presents ν z G a :=
+  Local.presents_of_continuous (fun {_} l {_} hy => target_continuousAt hg c l hy) hp
 
 /-- Multiply by a scalar depending on the mesh. -/
 def Local.scale (Z : Local c n) (s : ℕ → ℝ) : Local c n where
@@ -55,12 +64,18 @@ def Local.scale (Z : Local c n) (s : ℕ → ℝ) : Local c n where
   support j := support_smul (Z.support j) _
   shrinks := Z.shrinks
 
-theorem Local.Presents.scale (hp : Z.Presents ν z G a) (hg : G.IsConformal (fun _ => Δ))
+theorem Local.Presents.scale_of_continuous (hp : Z.Presents ν z G a) (hg : ∀ {m : ℕ} (l : Fin m → Fin 2) {y : Config 2 m},
+      Function.Injective (withCenter y) → ContinuousAt (target G c l) y)
     {s : ℕ → ℝ} (hs : Tendsto s atTop (𝓝 b)) :
     (Z.scale s).Presents ν z G (b * a) := by
-  refine Local.presents_of_tendsto hg fun φ hφ _ l y hy x hx => ?_
+  refine Local.presents_of_continuous hg fun φ hφ _ l y hy x hx => ?_
   simp only [Local.scale, pairing_smul, mul_assoc]
-  exact (hs.comp hφ).mul ((hp.along hφ).tendsto l x hy hx (target_continuousAt hg c l hy))
+  exact (hs.comp hφ).mul ((hp.along hφ).tendsto l x hy hx (hg l hy))
+
+theorem Local.Presents.scale (hp : Z.Presents ν z G a) (hg : G.IsConformal (fun _ => Δ))
+    {s : ℕ → ℝ} (hs : Tendsto s atTop (𝓝 b)) :
+    (Z.scale s).Presents ν z G (b * a) :=
+  hp.scale_of_continuous (fun {_} l {_} hy => target_continuousAt hg c l hy) hs
 
 /-- An exact cubic control through the last wall on each mesh suffices
 for a degree-three bound at every fixed physical fraction. -/

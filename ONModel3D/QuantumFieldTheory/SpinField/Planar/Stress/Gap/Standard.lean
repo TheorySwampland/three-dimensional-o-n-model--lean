@@ -35,7 +35,7 @@ variable {A : ℝ}
 
 private theorem eventual_family (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (h : IsConformalScalingLimit ν S z μ M W K Δ)
-    (hT : IsConformalStressTensor μ K Δ B G T)
+    (hT : Single K Δ B G)
     (hc : ∀ H : ℕ, ∀ᶠ R : ℕ+ in atTop, ∀ k : ℕ,
       16 * R.val ≤ k → k ≤ H * (16 * R.val) → cube Δ B z c R k ≤ A) (j : ℕ) :
     ∀ᶠ n : ℕ in atTop, ∃ R : ℕ+, (j + 1) * (16 * R.val) ≤ n ∧
@@ -49,7 +49,7 @@ private theorem eventual_family (hν : IsFreeBoundaryState betaChi ν) (hS : IsR
     exact ht.eventually_lt_const zero_lt_one
   have htp : ∀ᶠ t : ℝ in 𝓝[>] 0, 0 < t := self_mem_nhdsWithin
   obtain ⟨t, ht, hd, ha⟩ := (htp.and (he.and
-    (trial_approximates hν hS h hT c j (show 0 < 1 / ((j : ℝ) + 1) by positivity)))).exists
+    (trial_approximates_of_single hν hS h hT c j (show 0 < 1 / ((j : ℝ) + 1) by positivity)))).exists
   have ht' : 0 < t := ht
   obtain ⟨H, _, hH⟩ := fraction_covers tendsto_id ht'
   have hw := ((tendsto_spread ht').const_mul D).eventually_le_const hd
@@ -75,10 +75,10 @@ theorem diagonal_eventually {P : ℕ → ℕ → Prop} (h : ∀ j : ℕ, ∀ᶠ 
     | zero => exact le_rfl
     | succ j => exact le_max_right _ _
 
-theorem BoundedCubes.standard (hc : BoundedCubes Δ B z c)
+theorem BoundedCubes.standard_of_single (hc : BoundedCubes Δ B z c)
     (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (h : IsConformalScalingLimit ν S z μ M W K Δ)
-    (hT : IsConformalStressTensor μ K Δ B G T) : ∃ A, Standard ν z G c A := by
+    (hT : Single K Δ B G) : ∃ A, Standard ν z G c A := by
   obtain ⟨A, hA, hbound⟩ := hc
   refine ⟨A, fun n hn => ?_⟩
   obtain ⟨φ, hφ, hp⟩ := diagonal_eventually
@@ -93,18 +93,34 @@ theorem BoundedCubes.standard (hc : BoundedCubes Δ B z c)
     rw [hf.prediction_eq]
     exact he j (n (φ j)) ((Nat.le_mul_of_pos_left _ (Nat.succ_pos j)).trans (hR j)) le_rfl
 
+theorem BoundedCubes.standard (hc : BoundedCubes Δ B z c)
+    (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
+    (h : IsConformalScalingLimit ν S z μ M W K Δ)
+    (hT : IsConformalStressTensor μ K Δ B G T) : ∃ A, Standard ν z G c A :=
+  hc.standard_of_single hν hS h (Single.of_tensor h hT)
+
 /-- Both the cost of a representative and the correction to the
 magnetic limit follow from first-wall control and null closure. -/
+theorem identified_of_single (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
+    (h : IsConformalScalingLimit ν S z μ M W K Δ)
+    (hT : Single K Δ B G)
+    (hc : PredictionComparison IsBoundedObservable) (hi : Shell.Initial Δ B z c)
+    (hcl : ClosedAt ν (magneticTests z) c 3)
+    (hv : ∃ p, 3 < p ∧ Visible ν z G c p) :
+    ∃ p A, 3 < p ∧ Identified ν (magneticTests z) Δ c p A := by
+  obtain ⟨p, hp, hvisible⟩ := hv
+  obtain ⟨A, ha⟩ := (boundedCubes_of_single hν hS h hT hc hi hcl).standard_of_single hν hS h hT
+  exact ⟨p, A, hp, hvisible.identified_of_ray ha hν hS h
+    (fun ht => hT.continuous c _ (rayConfig_injective c ht)) (hT.ray c)⟩
+
 theorem identified_of_visible (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (h : IsConformalScalingLimit ν S z μ M W K Δ)
     (hT : IsConformalStressTensor μ K Δ B G T)
     (hc : PredictionComparison IsBoundedObservable) (hi : Shell.Initial Δ B z c)
     (hcl : ClosedAt ν (magneticTests z) c 3)
     (hv : ∃ p, 3 < p ∧ Visible ν z G c p) :
-    ∃ p A, 3 < p ∧ Identified ν (magneticTests z) Δ c p A := by
-  obtain ⟨p, hp, hvisible⟩ := hv
-  obtain ⟨A, ha⟩ := (boundedCubes_of_closure hν hS h hT hc hi hcl).standard hν hS h hT
-  exact ⟨p, A, hp, hvisible.identified ha hν hS h hT⟩
+    ∃ p A, 3 < p ∧ Identified ν (magneticTests z) Δ c p A :=
+  identified_of_single hν hS h (Single.of_tensor h hT) hc hi hcl hv
 
 
 end Gap

@@ -51,10 +51,12 @@ def Standard (ν : ProbabilityMeasure (SpinConfiguration 2)) (z : Spacing → Sp
 theorem Visible.mono (hv : Visible ν z G c p) (hq : q ≤ p) : Visible ν z G c q :=
   fun n hn Z hz => hv n hn Z (hz.mono hq)
 
-theorem Visible.identified (hv : Visible ν z G c p) (hr : Standard ν z G c A)
+theorem Visible.identified_of_ray (hv : Visible ν z G c p) (hr : Standard ν z G c A)
     (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (h : IsConformalScalingLimit ν S z μ M W K Δ)
-    (hT : IsConformalStressTensor μ K Δ B G T) :
+    (hc : ∀ {t : ℝ}, 0 < t → ContinuousAt (target G c ![0, 0]) (rayConfig c t))
+    (hray : ∀ {t : ℝ}, 0 < t → t ^ 3 * probePrefactor Δ c *
+      (target G c ![0, 0] (rayConfig c t) / K 2 ![0, 0] (rayConfig c t)) = -1) :
     Identified ν (magneticTests z) Δ c p A := by
   intro n hn Z hz k _ _ t ht hu
   obtain ⟨φ, hφ, a, ha⟩ := hv n hn Z hz
@@ -64,7 +66,6 @@ theorem Visible.identified (hv : Visible ν z G c p) (hr : Standard ν z G c A)
   have hm := hn.comp hθ.tendsto_atTop
   have hZ : (Z.along hθ.tendsto_atTop).Presents ν z G a := ha.along hψ.tendsto_atTop
   have hs := spinKernelLimit_of_conformal hν hS h 2
-  have hΔ : 0 < Δ := lt_trans (by norm_num) h.lower
   have h₁ : Tendsto (fun j => ((n ∘ θ) j : ℝ) / (n ∘ θ) j) atTop (𝓝 1) := by
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [hm.eventually (eventually_gt_atTop 0)] with j hj
@@ -72,9 +73,21 @@ theorem Visible.identified (hv : Visible ν z G c p) (hr : Standard ν z G c A)
   have hw := hZ.perturb hY (-a)
   rw [mul_one, add_neg_cancel] at hw
   refine ⟨θ, hθ, -a, Y, ?_, ?_, hd, hA, hw.invisible hν hS h hm⟩
-  · exact hZ.read_limit hm hT.conformal hT.threePoint hs h.normalization hΔ zero_lt_one h₁
-  · exact hZ.read_limit (k := k ∘ θ) hm hT.conformal hT.threePoint hs h.normalization hΔ
-      (zero_lt_one.trans_le ht.1) (hu.comp hθ.tendsto_atTop)
+  · exact hZ.read_limit_of_ray hm (hc zero_lt_one) (hray zero_lt_one)
+      hs h.normalization zero_lt_one h₁
+  · have ht' := zero_lt_one.trans_le ht.1
+    exact hZ.read_limit_of_ray (k := k ∘ θ) hm (hc ht') (hray ht')
+      hs h.normalization ht' (hu.comp hθ.tendsto_atTop)
+
+theorem Visible.identified (hv : Visible ν z G c p) (hr : Standard ν z G c A)
+    (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
+    (h : IsConformalScalingLimit ν S z μ M W K Δ)
+    (hT : IsConformalStressTensor μ K Δ B G T) :
+    Identified ν (magneticTests z) Δ c p A :=
+  hv.identified_of_ray hr hν hS h
+    (fun ht => target_continuousAt hT.conformal c _ (rayConfig_injective c ht))
+    (fun ht => moving_normalization hT.threePoint h.normalization
+      (one_half_pos.trans h.lower) c ht)
 
 
 end Gap

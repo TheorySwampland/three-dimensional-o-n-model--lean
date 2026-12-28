@@ -127,6 +127,28 @@ def PacketComparison (ν : ProbabilityMeasure (SpinConfiguration 2)) (z : Spacin
       (u A : Fin n → ℝ), Envelope b R x Y g u A → Beyond r x Y g →
       |packetMoment ν X z b l x Y g| ≤ C * prediction X r * windowCost d u A
 
+/-- Only the lattice costs fix the starting radius. -/
+theorem comparison_uniform (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
+    (h : IsConformalScalingLimit ν S z μ M J K Δ)
+    (hc : ∃ C : ℝ, 0 < C ∧ ∀ᶠ r : ℕ in atTop,
+      Cost betaChi (box (4*r)) (box r) (cubeWall (4*r)) C)
+    (he : ∃ H : ℝ, 0 < H ∧ ∀ᶠ r : ℕ in atTop, ∀ m : ℕ, 8*r ≤ m →
+      Cost betaChi (box m \ box (4*r)) (box m \ box (8*r)) (cubeWall (4*r+1)) H)
+    (n : ℕ) {d : ℝ} (hd : Δ < d) (hd' : d < 1) :
+    ∃ r₀ : ℕ, ∀ R : ℝ, 0 < R → ∃ C : ℝ, 0 < C ∧ ∀ᶠ b : Spacing in atBot,
+      PacketComparison ν z n b R d C r₀ := by
+  obtain ⟨C, hC, hc⟩ := hc
+  obtain ⟨H, hH, he⟩ := he
+  obtain ⟨r₀, hr₀⟩ := eventually_atTop.1 ((eventually_gt_atTop 0).and (hc.and he))
+  refine ⟨r₀, ?_⟩
+  intro R hR
+  obtain ⟨L, hL, hh⟩ := packet_square hν hS h n hd hd' hR
+  refine ⟨C * H * Real.sqrt L, by positivity, ?_⟩
+  filter_upwards [hh] with b hb r hr X hX hs x Y g l u A hy hf
+  obtain ⟨hr', hc', he'⟩ := hr₀ r hr
+  exact exterior_packet hν hr' hC hH hc' he' hL hb hX hs (prediction_nonneg X r)
+    le_rfl hy hf l
+
 theorem packet_comparison (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (h : IsConformalScalingLimit ν S z μ M J K Δ)
     (hc : ∃ C : ℝ, 0 < C ∧ ∀ᶠ r : ℕ in atTop,
@@ -135,15 +157,9 @@ theorem packet_comparison (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawFiel
       Cost betaChi (box m \ box (4*r)) (box m \ box (8*r)) (cubeWall (4*r+1)) H)
     (n : ℕ) (hd : Δ < d) (hd' : d < 1) (hR : 0 < R) :
     ∃ C : ℝ, 0 < C ∧ ∃ r₀ : ℕ, ∀ᶠ b : Spacing in atBot, PacketComparison ν z n b R d C r₀ := by
-  obtain ⟨C, hC, hc⟩ := hc
-  obtain ⟨H, hH, he⟩ := he
-  obtain ⟨r₀, hr₀⟩ := eventually_atTop.1 ((eventually_gt_atTop 0).and (hc.and he))
-  obtain ⟨L, hL, hh⟩ := packet_square hν hS h n hd hd' hR
-  refine ⟨C * H * Real.sqrt L, by positivity, r₀, ?_⟩
-  filter_upwards [hh] with b hb r hr X hX hs x Y g l u A hy hf
-  obtain ⟨hr', hc', he'⟩ := hr₀ r hr
-  exact exterior_packet hν hr' hC hH hc' he' hL hb hX hs (prediction_nonneg X r)
-    le_rfl hy hf l
+  obtain ⟨r₀, hr₀⟩ := comparison_uniform hν hS h hc he n hd hd'
+  obtain ⟨C, hC, hs⟩ := hr₀ R hR
+  exact ⟨C, hC, r₀, hs⟩
 
 end ContactGrid
 

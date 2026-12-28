@@ -120,23 +120,47 @@ theorem Local.read_eq (Z : Local c n) (ν : ProbabilityMeasure (SpinConfiguratio
     ring
   exact he (probePrefactor Δ c) (k j) (n j) _ _
 
+/-- Data used by the local comparison. Only one tensor label, at
+the origin, is ever tested. The two-spin normalization is required
+only on the measuring rays. -/
+structure Single (K : Kernel 2) (Δ B : ℝ) (G : ScalarStressKernel 2 (Fin 2)) : Prop where
+  magnetization : ∀ m (l : Fin m → Fin 2) (x : Config 2 m), Function.Injective x →
+    G m (.inl ∘ l) x = K m l x
+  continuous : ∀ (c : Part) {m : ℕ} (l : Fin m → Fin 2) {y : Config 2 m},
+    Function.Injective (withCenter y) → ContinuousAt (target G c l) y
+  uniform : ∀ (c : Part) {m : ℕ} (l : Fin m → Fin 2) (J : ℕ) {d : ℝ}, 0 < d →
+    ∀ᶠ t : ℝ in 𝓝[>] 0, ∀ y ∈ band m J,
+      |splitStress G Δ B (Real.sqrt 2 * t) (polarization c) 0 (.inl ∘ l) y -
+        target G c l y| < d
+  ray : ∀ (c : Part) {t : ℝ}, 0 < t → t ^ 3 * probePrefactor Δ c *
+    (target G c ![0, 0] (rayConfig c t) / K 2 ![0, 0] (rayConfig c t)) = -1
+
 /-- Any magnetic projection is detected with the same sign at every
 positive limiting ratio. No lower bound is required at a finite radius. -/
-theorem Local.Presents.read_limit (hp : Z.Presents ν z G a) (hn : Tendsto n atTop atTop)
-    (hg : G.IsConformal (fun _ => Δ)) (ht : HasStressThreePoint G Δ)
-    (hs : HasSpinKernelLimit ν z K 2) (hk : UnitTwoPoint K Δ) (hΔ : 0 < Δ)
+theorem Local.Presents.read_limit_of_ray (hp : Z.Presents ν z G a) (hn : Tendsto n atTop atTop)
+    (hc : ContinuousAt (target G c ![0, 0]) (rayConfig c t))
+    (hr : t ^ 3 * probePrefactor Δ c *
+      (target G c ![0, 0] (rayConfig c t) / K 2 ![0, 0] (rayConfig c t)) = -1)
+    (hs : HasSpinKernelLimit ν z K 2) (hk : UnitTwoPoint K Δ)
     (hu : 0 < t) (hv : Tendsto (fun j => (k j : ℝ) / n j) atTop (𝓝 t)) :
     Tendsto (Z.read ν Δ k) atTop (𝓝 (-a)) := by
   have hx := tendsto_raySites hn hv c
   have hi := rayConfig_injective c hu
-  have hc := target_continuousAt hg c ![0, 0] hi
   have hnum := hp.tendsto ![0, 0] _ hi hx hc
   have hden := hs ![0, 0] _ (Fin.cons_injective_iff.mp hi).2 (mesh ∘ n)
     (mesh_vanishing.comp hn) _ hx
   have hd := unitTwoPoint_antipodal_pos (smul_ne_zero hu.ne' (rayPoint_ne_zero c)) hk 0
   have hw := ((hv.pow 3).mul_const (probePrefactor Δ c)).mul (hnum.div hden hd.ne')
-  erw [mul_div_assoc, mul_left_comm _ a, moving_normalization ht hk hΔ c hu, mul_neg_one] at hw
+  erw [mul_div_assoc, mul_left_comm _ a, hr, mul_neg_one] at hw
   exact hw.congr fun j => (Z.read_eq ν z Δ k j).symm
+
+theorem Local.Presents.read_limit (hp : Z.Presents ν z G a) (hn : Tendsto n atTop atTop)
+    (hg : G.IsConformal (fun _ => Δ)) (ht : HasStressThreePoint G Δ)
+    (hs : HasSpinKernelLimit ν z K 2) (hk : UnitTwoPoint K Δ) (hΔ : 0 < Δ)
+    (hu : 0 < t) (hv : Tendsto (fun j => (k j : ℝ) / n j) atTop (𝓝 t)) :
+    Tendsto (Z.read ν Δ k) atTop (𝓝 (-a)) :=
+  hp.read_limit_of_ray hn (target_continuousAt hg c _ (rayConfig_injective c hu))
+    (moving_normalization ht hk hΔ c hu) hs hk hu hv
 
 end Gap
 

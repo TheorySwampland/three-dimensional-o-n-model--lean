@@ -84,9 +84,10 @@ theorem trial_pairing (ν : ProbabilityMeasure (SpinConfiguration 2)) (Δ B : �
   ring
 
 /-- Convergence to the separated two-spin expression. -/
-theorem trial_limit (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
+theorem trial_limit_of_magnetic (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (h : IsConformalScalingLimit ν S z μ M W K Δ)
-    (hT : IsConformalStressTensor μ K Δ B G T)
+    (hm : ∀ m (l : Fin m → Fin 2) (p : Config 2 m), Function.Injective p →
+      G m (.inl ∘ l) p = K m l p)
     (ha : Vanishing a) (hr : Tendsto R atTop atTop) (hp : 0 < t)
     (ht : Tendsto (fun k => (spread (a k) (R k)).val) atTop (𝓝 t))
     (c : Part) (l : Fin m → Fin 2) (hy : ∀ j s, Function.Injective (shifted t y j s))
@@ -115,7 +116,18 @@ theorem trial_limit (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
   congr 1
   refine Finset.sum_congr rfl fun i _ => ?_
   simpa only [Fin.comp_cons] using!
-    hT.magnetization _ (Fin.cons i (Fin.cons i l)) _ (hy j s)
+    hm _ (Fin.cons i (Fin.cons i l)) _ (hy j s)
+
+theorem trial_limit (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
+    (h : IsConformalScalingLimit ν S z μ M W K Δ)
+    (hT : IsConformalStressTensor μ K Δ B G T)
+    (ha : Vanishing a) (hr : Tendsto R atTop atTop) (hp : 0 < t)
+    (ht : Tendsto (fun k => (spread (a k) (R k)).val) atTop (𝓝 t))
+    (c : Part) (l : Fin m → Fin 2) (hy : ∀ j s, Function.Injective (shifted t y j s))
+    (hx : Tendsto (fun k => position (a k) ∘ x k) atTop (𝓝 y)) :
+    Tendsto (fun k => pairing ν (trial Δ B z c (a k) (R k)) (spinWord z (a k) l (x k)))
+      atTop (𝓝 (splitStress G Δ B (Real.sqrt 2 * t) (polarization c) 0 (.inl ∘ l) y)) :=
+  trial_limit_of_magnetic hν hS h hT.magnetization ha hr hp ht c l hy hx
 
 
 end Gap
