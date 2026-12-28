@@ -51,9 +51,9 @@ theorem trial_mean (X : ℝ) (j : Tag) (p : Sample) :
 
 end History
 
-namespace Setting
+namespace Frame
 
-variable (s : Setting ν U J P W L Z D A) (w : Screen U P Z A)
+variable (s : Frame ν U P L Z D A) (w : Screen U P Z A)
 
 theorem inner_out (X : ℝ) (hq : Q ⊆ U \ (L ∪ Z ∪ P)) (hi : Q ⊆ w.V) :
     ∀ᵐ p ∂Magnetic.law ν X A,
@@ -78,6 +78,24 @@ theorem trial_mean (X : ℝ) (hj : j.2.1 ⊆ w.V) (hn : j ∉ A) :
   apply integral_congr_ae
   filter_upwards [he] with z he'
   exact congrArg (fun f : Fin 2 → ℝ => (s.after.prior X p).d z * f i) he'.symm
+
+end Frame
+
+namespace Setting
+
+variable (s : Setting ν U J P W L Z D A) (w : Screen U P Z A)
+
+theorem inner_out (X : ℝ) (hq : Q ⊆ U \ (L ∪ Z ∪ P)) (hi : Q ⊆ w.V) :
+    ∀ᵐ p ∂Magnetic.law ν X A,
+      (s.after.prior X p).out (inner ν X U L Z Q D A p) =
+        nextDensity ν X U (L ∪ P) D A p Q :=
+  s.frame.inner_out w X hq hi
+
+theorem trial_mean (X : ℝ) (hj : j.2.1 ⊆ w.V) (hn : j ∉ A) :
+    ∀ᵐ p ∂Magnetic.law ν X A,
+      (s.after.prior X p).mean (trialResponse ν X U L Z D A j p) =
+        prediction ν X U (L ∪ P) D A p j :=
+  s.frame.trial_mean w X hj hn
 
 end Setting
 

@@ -44,9 +44,9 @@ private theorem divergence_on (h : History ν U L Z D A)
     (funext fun z => h'.prior_on X z p q hs hn hm)
     (funext fun z => h.prior_on X z p q (fun i hi => hs i (mem_union_left _ hi)) hn hm)
 
-namespace Setting
+namespace Frame
 
-variable (s : Setting ν U J P W L Z D A) (w : Screen U P Z A) {Q : Finset Site}
+variable (s : Frame ν U P L Z D A) (w : Screen U P Z A) {Q : Finset Site}
 
 include s
 
@@ -78,6 +78,20 @@ theorem same_density (X : ℝ) (hq : Q ⊆ U \ (L ∪ Z ∪ P)) (hi : Q ⊆ w.V)
   filter_upwards [hp] with z hzero
   exact divergence_zero (Magnetic.nextDensity_continuous ..) (Magnetic.nextDensity_continuous ..)
     (fun _ => Magnetic.nextDensity_pos ..) (fun _ => Magnetic.nextDensity_pos ..) hzero
+
+end Frame
+
+namespace Setting
+
+variable (s : Setting ν U J P W L Z D A) (w : Screen U P Z A) {Q : Finset Site}
+
+include s
+
+theorem same_density (X : ℝ) (hq : Q ⊆ U \ (L ∪ Z ∪ P)) (hi : Q ⊆ w.V) :
+    ∀ᵐ p ∂Magnetic.law ν X A, ∀ᵐ z ∂reference 2 Z,
+      nextDensity ν X U (L ∪ P ∪ Z) D A (fill Z (p,z)) Q =
+        nextDensity ν X U (L ∪ Z) D A (fill Z (p,z)) Q :=
+  s.frame.same_density w X hq hi
 
 end Setting
 

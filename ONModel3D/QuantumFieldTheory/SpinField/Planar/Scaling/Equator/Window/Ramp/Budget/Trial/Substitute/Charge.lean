@@ -23,13 +23,27 @@ variable {ν : Channel.State} {J W P Z U L : Finset Site} {D : Finset White.Tag}
 
 open scoped Real
 
-namespace Setting
+/-- The two posterior histories in a comparison. The old white
+panel may extend outside the windows used by the new experiment. -/
+structure Frame (ν : Channel.State) (U P L Z : Finset Site)
+    (D : Finset White.Tag) (A : Finset Tag) : Prop where
+  region : LayerBridge.Surface.InRegion betaChi U ν
+  target : P ⊆ U
+  before : History ν U L Z D A
+  after : History ν U (L ∪ P) Z D A
 
-variable (s : Setting ν U J P W L Z D A) {E : Set Sample} {C : ℝ}
+theorem Setting.frame (s : Setting ν U J P W L Z D A) : Frame ν U P L Z D A :=
+  ⟨s.region,s.target,s.before,s.after⟩
+
+namespace Frame
+
+variable (s : Frame ν U P L Z D A) {E : Set Sample} {b : ℝ}
 include s
 
+theorem history : L ⊆ U := s.before.inside
+
 /-- Per-history overhead from conditioning on the good subset. -/
-def overhead (r : Setting ν U J P W L Z D A) (E : Set Sample) (X : ℝ) (p : Sample) : ℝ :=
+def overhead (r : Frame ν U P L Z D A) (E : Set Sample) (X : ℝ) (p : Sample) : ℝ :=
   let u := r.after.prior X p
   let v := r.before.prior X p
   let G := good E Z p
@@ -37,12 +51,10 @@ def overhead (r : Setting ν U J P W L Z D A) (E : Set Sample) (X : ℝ) (p : Sa
 
 /-- The bad probabilities, the exceptional information density and
 the flag all use the same true distribution of the original answers. -/
-theorem charge (e : Exclusion L Z D A E) (X : ℝ) (hc : 0 ≤ C)
-    (h : ∀ B : Set Channel.Field, (∫ σ in B, max (increment ν J P W σ) 0
-        ∂ν.toMeasure) ≤ C * √(ν.toMeasure.real B)) :
+theorem charge (e : Exclusion L Z D A E) (X : ℝ)
+    (h : (∫ p in E, gain ν X U L P Z D A p ∂Magnetic.law ν X A) ≤ b) :
     let μ := Magnetic.law ν X A
-    Integrable (s.overhead E X) μ ∧
-      (∫ p, s.overhead E X p ∂μ) ≤ (C + 2) * √(μ.real E) + 5 * μ.real E := by
+    Integrable (s.overhead E X) μ ∧ (∫ p, s.overhead E X p ∂μ) ≤ b + 5 * μ.real E := by
   intro μ
   let u := s.after.prior X
   let v := s.before.prior X
@@ -61,7 +73,26 @@ theorem charge (e : Exclusion L Z D A E) (X : ℝ) (hc : 0 ≤ C)
   rw [integral_add i₆ i₄, integral_add i₅ i₃, integral_const_mul, integral_add i₁ i₂,
     h₁, h₂, h₃]
   unfold μ
-  linarith only [h₄, s.event X hc h E]
+  linarith only [h₄, h]
+
+end Frame
+
+namespace Setting
+
+variable (s : Setting ν U J P W L Z D A) {E : Set Sample} {C : ℝ}
+include s
+
+/-- Per-history overhead from conditioning on the good subset. -/
+def overhead (r : Setting ν U J P W L Z D A) (E : Set Sample) (X : ℝ) (p : Sample) : ℝ :=
+  r.frame.overhead E X p
+
+theorem charge (e : Exclusion L Z D A E) (X : ℝ) (hc : 0 ≤ C)
+    (h : ∀ B : Set Channel.Field, (∫ σ in B, max (increment ν J P W σ) 0
+        ∂ν.toMeasure) ≤ C * √(ν.toMeasure.real B)) :
+    let μ := Magnetic.law ν X A
+    Integrable (s.overhead E X) μ ∧
+      (∫ p, s.overhead E X p ∂μ) ≤ (C + 2) * √(μ.real E) + 5 * μ.real E := by
+  exact s.frame.charge e X (s.event X hc h E)
 
 /-- At sufficiently small bad probability this has exactly the
 square-root form of the true-window budget. -/

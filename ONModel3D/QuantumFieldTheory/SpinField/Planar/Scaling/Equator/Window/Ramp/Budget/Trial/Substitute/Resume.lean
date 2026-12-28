@@ -38,14 +38,45 @@ theorem Comparison.weaken {ι : Type*} [DecidableEq ι] {f : Finset ι → ℝ}
     Comparison f p d x y z a e :=
   le_trans s (add_le_add_right h _)
 
-namespace Setting
+namespace Frame
 
-variable (s : Setting ν U J P W L Z D A) (w : Screen U P Z A) (r : Screen U P Q A)
+variable (s : Frame ν U P L Z D A) (w : Screen U P Z A) (r : Screen U P Q A)
 include s
 
 /-- Substitute at the outer wall, descend from the intermediate wall
 to the current observation, then restore the omitted Gaussian rows.
 The estimate is on the local entropy table used in the stopping plan. -/
+theorem resume (e : Exclusion L Z D A E) (ha : 0 ≤ a) (hb : a ≤ 1)
+    (hq : Q ⊆ U \ (L ∪ Z ∪ P)) (hi : Q ⊆ w.V) (hj : j.2.1 ⊆ w.V) (hn : j ∉ A)
+    (hf : Inside r.V F)
+    (hg : ∀ᵐ p ∂Magnetic.law ν X A, Compares ν X U L Z Q D A j E a p)
+    {d : ℝ} (hcost : Integrable (s.overhead E X) (Magnetic.law ν X A) ∧
+      (∫ p, s.overhead E X p ∂Magnetic.law ν X A) ≤ d)
+    (Y : Panel)
+    (hy : cmi (localH ν X U) (Magnetic.old (truth P))
+      (labels (White.labels L D) A ∪ F) (Magnetic.old Y.read) ≤ b) :
+    Comparison (localH ν X U) (Magnetic.old (truth P))
+      (labels (White.labels L D) A ∪ Magnetic.old Y.read)
+      F (Magnetic.fresh {j}) (Magnetic.old (truth Z)) a
+      (d + b) := by
+  have hd : Disjoint P Q := (subset_sdiff.mp hq).2.symm.mono_left subset_union_right
+  have ht := s.compare w e ha hb hq hi hj hn hg hcost
+  have hu := r.inside s.region s.history s.target s.before.white hd hf ht
+  have hm : Inside U (Magnetic.fresh {j}) :=
+    Magnetic.inside_fresh.mpr fun k hk => by rw [mem_singleton.mp hk]; exact hj.trans w.cover
+  have hv := hu.localize (Magnetic.inside_truth.mpr s.target)
+    (Magnetic.inside_record s.history s.before.white s.before.trial)
+    (fun i hi' => (hf i hi').trans r.cover) hm (Magnetic.inside_truth.mpr w.wall)
+  exact (hv.restore (Magnetic.submodular s.before.window X)
+    (Magnetic.old_disjoint (truth_read P Y)) ha hb).weaken (add_le_add_right hy _)
+
+end Frame
+
+namespace Setting
+
+variable (s : Setting ν U J P W L Z D A) (w : Screen U P Z A) (r : Screen U P Q A)
+include s
+
 theorem resume (e : Exclusion L Z D A E) (ha : 0 ≤ a) (hb : a ≤ 1)
     (hq : Q ⊆ U \ (L ∪ Z ∪ P)) (hi : Q ⊆ w.V) (hj : j.2.1 ⊆ w.V) (hn : j ∉ A)
     (hf : Inside r.V F)
@@ -59,17 +90,8 @@ theorem resume (e : Exclusion L Z D A E) (ha : 0 ≤ a) (hb : a ≤ 1)
     Comparison (localH ν X U) (Magnetic.old (truth P))
       (labels (White.labels L D) A ∪ Magnetic.old Y.read)
       F (Magnetic.fresh {j}) (Magnetic.old (truth Z)) a
-      ((C + 3) * √((Magnetic.law ν X A).real E) + b) := by
-  have hd : Disjoint P Q := (subset_sdiff.mp hq).2.symm.mono_left subset_union_right
-  have ht := s.compare w e ha hb hq hi hj hn hg hc h he
-  have hu := r.inside s.region s.history s.target s.before.white hd hf ht
-  have hm : Inside U (Magnetic.fresh {j}) :=
-    Magnetic.inside_fresh.mpr fun k hk => by rw [mem_singleton.mp hk]; exact hj.trans w.cover
-  have hv := hu.localize (Magnetic.inside_truth.mpr s.target)
-    (Magnetic.inside_record s.history s.before.white s.before.trial)
-    (fun i hi' => (hf i hi').trans r.cover) hm (Magnetic.inside_truth.mpr w.wall)
-  exact (hv.restore (Magnetic.submodular s.before.window X)
-    (Magnetic.old_disjoint (truth_read P Y)) ha hb).weaken (add_le_add_right hy _)
+      ((C + 3) * √((Magnetic.law ν X A).real E) + b) :=
+  s.frame.resume w r e ha hb hq hi hj hn hf hg (s.charge_small e X hc h he) Y hy
 
 end Setting
 

@@ -47,9 +47,9 @@ def trialFee (ν : Channel.State) (X : ℝ) (U L P : Finset Site)
     (D : Finset White.Tag) (A : Finset Tag) (j : Tag) (p : Sample) :=
   bitCost (prediction ν X U (L ∪ P) D A p j) (prediction ν X U L D A p j)
 
-namespace Setting
+namespace Frame
 
-variable (s : Setting ν U J P W L Z D A) (w : Screen U P Z A)
+variable (s : Frame ν U P L Z D A) (w : Screen U P Z A)
 
 theorem row (e : Exclusion L Z D A E) (ha : 0 ≤ a) (hb : a ≤ 1)
     (hq : Q ⊆ U \ (L ∪ Z ∪ P)) (hi : Q ⊆ w.V) (hj : j.2.1 ⊆ w.V) (hn : j ∉ A)
@@ -78,6 +78,20 @@ theorem row (e : Exclusion L Z D A E) (ha : 0 ≤ a) (hb : a ≤ 1)
   dsimp only
   simp only [← add_assoc]
   exact hr
+
+end Frame
+
+namespace Setting
+
+variable (s : Setting ν U J P W L Z D A) (w : Screen U P Z A)
+
+theorem row (e : Exclusion L Z D A E) (ha : 0 ≤ a) (hb : a ≤ 1)
+    (hq : Q ⊆ U \ (L ∪ Z ∪ P)) (hi : Q ⊆ w.V) (hj : j.2.1 ⊆ w.V) (hn : j ∉ A)
+    (hg : ∀ᵐ p ∂Magnetic.law ν X A, Compares ν X U L Z Q D A j E a p) :
+    ∀ᵐ p ∂Magnetic.law ν X A, angleFee ν X U L P Q D A p ≤
+      (1 - a) * trialFee ν X U L P D A j p +
+        a * angleFee ν X U L P Z D A p + s.overhead E X p :=
+  s.frame.row w e ha hb hq hi hj hn hg
 
 end Setting
 

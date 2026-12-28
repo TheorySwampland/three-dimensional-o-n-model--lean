@@ -34,9 +34,9 @@ private theorem bit_measurable {f g : Sample → Fin 2 → ℝ}
   refine Finset.measurable_fun_sum _ fun y _ => ?_
   exact (((hl hf y).mul ((hl hf y).log.sub (hl hg y).log)).sub (hl hf y)).add (hl hg y)
 
-namespace Setting
+namespace Frame
 
-variable (s : Setting ν U J P W L Z D A) (w : Screen U P Z A) {j : Tag}
+variable (s : Frame ν U P L Z D A) (w : Screen U P Z A) {j : Tag}
 
 include s
 
@@ -77,6 +77,20 @@ theorem same_prediction (X : ℝ) (hj : j.2.1 ⊆ w.V) (hn : j ∉ A) :
   filter_upwards [hp] with z hzero
   exact bitCost_zero (fun _ => Magnetic.prediction_bound ..)
     (fun _ => Magnetic.prediction_bound ..) hzero
+
+end Frame
+
+namespace Setting
+
+variable (s : Setting ν U J P W L Z D A) (w : Screen U P Z A) {j : Tag}
+
+include s
+
+theorem same_prediction (X : ℝ) (hj : j.2.1 ⊆ w.V) (hn : j ∉ A) :
+    ∀ᵐ p ∂Magnetic.law ν X A, ∀ᵐ z ∂reference 2 Z,
+      prediction ν X U (L ∪ P ∪ Z) D A (fill Z (p,z)) j =
+        prediction ν X U (L ∪ Z) D A (fill Z (p,z)) j :=
+  s.frame.same_prediction w X hj hn
 
 end Setting
 
