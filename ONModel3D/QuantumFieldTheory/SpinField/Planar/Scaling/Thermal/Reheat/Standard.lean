@@ -49,17 +49,20 @@ private theorem range_of_recovery (hν : IsFreeBoundaryState betaChi ν) (hp : p
 
 variable (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (hp : p ≠ 0) (hr : Bond.Recovers ν hS p) (ht : Current.BoundedTwist)
+    (hflow : ∃ (k : ℕ) (C : ℝ), 0 < C ∧ Dose.Transport.Flow ν k C)
     (hf : Dose.Fourth.Physical ν S p)
     (hplane : Plane S e Z B K H E) (ha : AxisReading S (quotient e) Z D A r)
     (hang : AngularTests S (secant (quotient e) Z))
     (hends : EndpointTests ν S p hS) (hlocal : LocalTests hν hS hp hr)
 
-include hν hp hr ht hf hplane ha hang hends hlocal
+include hν hp hr ht hplane ha hang hends hlocal
 
-theorem Input.of_standard : Input ν S p hS := by
+include hflow in
+theorem Input.of_transport : Input ν S p hS := by
+  obtain ⟨_,_,hC,hf'⟩ := hflow
   obtain ⟨l,hl,J,M,hJ,hM,hw⟩ := Length.Remote.peaks ht
   refine of_probes hν hS hp (range_of_recovery hν hp hr) ht
-    (.of_forall fun j => hf.prediction hν hp hr ht j 12 (by decide))
+    (.of_forall fun j => hr.local_prediction hν hp ht hC hf' j 12 (by decide))
     hw hJ.le hM hl hplane ha hang ?_
   intro u Q P h hz hn η F hη hη' hF hg ho
   obtain ⟨hb,hs⟩ := hends u Q P h hz hn η F hη hη' hF hg ho
@@ -67,10 +70,19 @@ theorem Input.of_standard : Input ν S p hS := by
     hr.joint_of_twist hν hp ht h.strict h.critical
   exact ⟨hb,hs,hlocal u Q P h hz Δ d hd hlo hhi hgap hu hscale η ho.strict⟩
 
+include hflow in
 /-- Uniform positivity on the full integer tail, in the physical
 thermal unit and with the same critical field as in the probe tests. -/
-theorem positive_of_standard : Positive betaChi (Unit.T ν) m :=
+theorem positive_of_transport : Positive betaChi (Unit.T ν) m :=
   positive hν hS hp (range_of_recovery hν hp hr)
-    (Input.of_standard hν hS hp hr ht hf hplane ha hang hends hlocal)
+    (Input.of_transport hν hS hp hr ht hflow hplane ha hang hends hlocal)
+
+include hf
+
+theorem Input.of_standard : Input ν S p hS :=
+  of_transport hν hS hp hr ht (hf.transport hν hp hr ht) hplane ha hang hends hlocal
+
+theorem positive_of_standard : Positive betaChi (Unit.T ν) m :=
+  positive_of_transport hν hS hp hr ht (hf.transport hν hp hr ht) hplane ha hang hends hlocal
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Reheat

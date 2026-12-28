@@ -52,12 +52,25 @@ theorem Actual.localTests (h : Actual ν S p) (hν : IsFreeBoundaryState betaChi
 variable {e : FieldLaw 2 → ℝ → ℝ} {Z A D : FieldLaw 2 → ℝ} {B K H E r : ℝ}
     (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (hp : p ≠ 0) (hr : Bond.Recovers ν hS p)
+    (hflow : ∃ (k : ℕ) (C : ℝ), 0 < C ∧ Dose.Transport.Flow ν k C)
     (hf : Dose.Fourth.Physical ν S p)
     (hplane : Plane S e Z B K H E) (ha : AxisReading S (quotient e) Z D A r)
     (hang : AngularTests S (secant (quotient e) Z))
     (hends : EndpointTests ν S p hS) (hlocal : Actual ν S p)
 
-include hν hp hr hf hplane ha hang hends hlocal
+include hν hp hr hplane ha hang hends hlocal
+
+include hflow in
+theorem Input.of_flow : Input ν S p hS :=
+  of_transport hν hS hp hr Current.bounded_twist hflow hplane ha hang hends
+    (hlocal.localTests hν hS hp hr)
+
+include hflow in
+theorem positive_of_flow : Positive betaChi (Unit.T ν) m :=
+  positive_of_transport hν hS hp hr Current.bounded_twist hflow hplane ha hang hends
+    (hlocal.localTests hν hS hp hr)
+
+include hf
 
 theorem Input.of_actual : Input ν S p hS :=
   of_standard hν hS hp hr Current.bounded_twist hf hplane ha hang hends
