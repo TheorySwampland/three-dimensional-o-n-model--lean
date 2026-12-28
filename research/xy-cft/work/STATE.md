@@ -10,6 +10,22 @@
 
 磁场的目标指纹依次为 `60e3d96fe3c3a55b`、`8df736f1f435d1e8`，常数定标总定理为 `9442d81a1e8e0d2a`。这些值用于最终验收。[新旧重构的转换](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Definition/Compatibility.lean)保留同一份联合分布、Hilbert 空间、定义域和真空，逐字段转换 OS 与 Wightman，并以双向定理转换任意竞争单位的分类。原解答中已有的定义沿用原路径。条件定理与目标指纹的核验分开记录。
 
+### 温带纪录与临界柱界
+
+[温带二荷历史](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Length/Marked/Charge.lean)（`676c8c33`）把普通盒和在一个二进半径的 $1<p<2$ 历史上界，转成轴值与盒密度的比较和真二荷平方根的 $-ρ$ 历史界，其中 $4-p<ρ<3$。温度在闭区间 $[β_χ/2,β_χ]$。共享的 [Scope](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Long/Profile/Scope.lean)（`17e00714`）容许任意固定 $0≤p<3$，原非高斯和增长证明仍用 $11/4$，已回查旧结论。
+
+- [成对纪录](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Length/Marked/Series/Loss.lean)（`89e17cee`）在 `Current.BoundedTwist` 下，给定质量窗和末端普通历史，在窗内找到两个普通纪录。两处都有二荷历史，且第二处的二荷平方根与普通二点之比按预定因子下降。允许按两纪录间距指定延迟，二荷包络常数在选择下降因子之前固定。
+- [单根归约](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Length/Remote/Successful.lean)（`f6950698`）仍以标准柱界为前提。除有限覆盖与尺度尺寸外需要 `Histories` 与 `Produces`。合并端的 [Frame](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Length/Remote/Frame.lean)（`43fcda1e`）保留每个非单点纤维和试验窗在某一轴上的分离。
+- 临界方向的[撤场](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Current/Twist/Row/Removal.lean)（`abdcb088`）以长段保留与稀疏性为条件，得到任意小正幂上界。[严格超三半增长](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Current/Twist/Row/Aperture/Record.lean)（`47361e06`）还需单根估计、超一次增长和小亏损区间上的增长。须建立这些前件、真二荷的区间控制及标准柱曲率本身。此方向不使用温带方向的标准柱前提。
+
+### 单盒恢复与应力接续
+
+[单盒恢复定义](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Definition/Recovery.lean)（`bd5f8867`）只调整了题面的导入路径。[探针](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Probe.lean)和[生成定理](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Generate.lean)（`85eae451`）已从任意极限律构造单一可数磁探针表，所有阈值避开相应读数的原子。盒内每个光滑磁读数都是该表的可测函数。还需对原格上所有可测、取值在 $[0,1]$ 的局部读数，一致控制按前 $j$ 位居中后的反射残差。先取格距极限，后让 $j$ 增大。该项和标准柱界由磁场端接续，供流与应力共用。
+
+应力的[条件联合结论](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Fixed/Construction/Result.lean)及[应力记录](stress.md)继续有效。当前可在给定磁极限下从[非零剪切](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Continuum/Result.lean)与标准柱界得到连续应力。原格常数定标仍须在同一磁极限上补齐比较和格胞响应。应力侧的 `Stress.Fixed.Construction.Displacement.Report.SingleBox` 见[局部预测](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Dyadic/Displacement/Report/Single.lean)，供 `Stress/Gap/Low.lean` 的 `vacuum_zero` 使用。它与上段 `Recovery.CubeRecovery` 的量词不同。
+
+本机应力工作树在 `50b80b8c` 后保留了未提交的 `Stress/Projection/Gain/{Nine,Origin}.lean` 和 `Stress/Dyadic/Displacement/Report/White/Predict/{Budget,Origin}.lean`。从 `NineStep.singleBox` 或 `OriginStep.singleBox` 接续时必须证明各自的矩形信息界。已提交的 [strict_regular](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Projection/Gain/Regular.lean) 使用给定共形磁极限，不能替代临界方向无前提的增长证明。应力侧在途文件交接清单单独保留，尚未据此认定原型通过。
+
 ### 能量三的局部检验
 
 [单点性](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Uniqueness/Cubic.lean)（`aed206c3`）和[共形与常数定标的联合结论](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/ConformalFieldTheory/Cubic.lean)（`7aa8f4a2`）已通过严格构建和三公理检查。这里的 `CubicInput` 允许任选聚点集中的一个非空开集。只在其中磁重数局部恒定的点上检验底能恰好为三的非磁荷。选择定理给出全部非零实探针的单点性。联合结论还使用同一组见证上的 `StressReadings`。
