@@ -63,6 +63,17 @@ def response (b : Spacing) (k : ℕ) (W : Part → Width) (l : Fin n → Fin 2)
   ∫ σ, readTensor Δ B z D b k (Insertion.pair t) W (translate x σ) *
     polynomial z b l Y q σ ∂ν.toMeasure
 
+theorem response_eq_sum (b : Spacing) (k : ℕ) (W : Part → Width) (l : Fin n → Fin 2)
+    (t : Fin 3 × Fin 3) (x : Site) (Y : Finset (Fin n → Site)) (q : (Fin n → Site) → ℝ) :
+    response ν Δ B z D b k W l t x Y q =
+      ∑ y ∈ Y, q y * word ν Δ B z D b k (slots W l t) (Fin.cons x y) := by
+  have hi (y) := (mixedWord_integrable ν Δ B z D b k W l t x y).const_mul (q y)
+  simp only [response, polynomial, Finset.mul_sum, mul_left_comm _ (q _),
+    word_cons, mixedWord]
+  unfold mixedWord at hi
+  rw [integral_finsetSum Y (fun y _ => hi y)]
+  simp only [integral_const_mul]
+
 theorem band_center (b : Spacing) (k : ℕ) (W : Part → Width) (f : Fin n → SpinTest 2)
     (A : Point 2 → Tensor) (j r : ℕ) (l : Fin n → Fin 2) (t : Fin 3 × Fin 3)
     (x : Site) (Y : Finset (Fin n → Site)) :
@@ -70,18 +81,9 @@ theorem band_center (b : Spacing) (k : ℕ) (W : Part → Width) (f : Fin n → 
       word ν Δ B z D b k (slots W l t) (Fin.cons x y) =
     b.val ^ 3 * (A (position b x) t.1 t.2 / 2) *
       response ν Δ B z D b k W l t x Y (bandCoefficient b f l j r x) := by
-  let q := bandCoefficient b f l j r x
-  have he : response ν Δ B z D b k W l t x Y q =
-      ∑ y ∈ Y, q y * word ν Δ B z D b k (slots W l t) (Fin.cons x y) := by
-    have hi (y) := (mixedWord_integrable ν Δ B z D b k W l t x y).const_mul (q y)
-    simp only [response, polynomial, Finset.mul_sum, mul_left_comm _ (q _),
-      word_cons, mixedWord]
-    unfold mixedWord at hi
-    rw [integral_finsetSum Y (fun y _ => hi y)]
-    simp only [integral_const_mul]
-  rw [he, Finset.mul_sum]
+  rw [response_eq_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun y _ => ?_
-  simp only [term, testWeight, q, bandCoefficient, Function.comp_apply, Fin.cons_zero,
+  simp only [term, testWeight, bandCoefficient, Function.comp_apply, Fin.cons_zero,
     Fin.cons_succ, Nat.mul_add, Nat.mul_one, pow_add]
   ring
 
