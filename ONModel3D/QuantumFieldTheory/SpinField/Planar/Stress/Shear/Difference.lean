@@ -15,7 +15,7 @@ open scoped Topology ContDiff
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : ℝ → E}
 
-private theorem vanishing_slope (hf : ContDiffAt ℝ ∞ f 0) (hd : HasDerivAt f 0 0) :
+theorem vanishing_slope (hf : ContDiffAt ℝ ∞ f 0) (hd : HasDerivAt f 0 0) :
     ∃ C : ℝ, ∀ᶠ h in 𝓝[>] (0 : ℝ), ‖f h - f 0‖ ≤ C * h ^ 2 := by
   have he := (hf.of_le (m := 2) (by simp)).eventually (by simp)
   obtain ⟨b, hb, hb'⟩ := mem_nhdsGE_iff_exists_Icc_subset.mp
