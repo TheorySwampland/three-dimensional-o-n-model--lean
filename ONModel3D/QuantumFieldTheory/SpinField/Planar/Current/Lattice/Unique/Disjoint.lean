@@ -1,6 +1,7 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Lattice.Unique.Region
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Lattice.Unique.Plateau
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Compact.Partition
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Shear.Net.Window.Join
 
@@ -167,20 +168,6 @@ private theorem nonneg_mem (hm : HasProducts μ) (h : RepresentsCompactMoments �
   refine (closure_mono fun x hx => ?_).trans (hf i).2
   have hle := (w k i).cell_le (hi i) x
   exact fun h0 => hx (le_antisymm (hle.trans_eq h0) ((w k i).nonneg _ x))
-
-/-- A smooth plateau between a compact set and an open set around it. -/
-theorem exists_plateau {A : Set (Point 2)} (hA : IsCompact A) (hU : IsOpen U) (hAU : A ⊆ U) :
-    ∃ g : RealTest, HasCompactSupport ⇑g ∧ tsupport ⇑g ⊆ U ∧ (∀ x, 0 ≤ g x) ∧ (∀ x, g x ≤ 1) ∧
-      ∀ᶠ x in 𝓝ˢ A, g x = 1 := by
-  obtain ⟨t, ht, hAt, htU⟩ := exists_compact_between hA hU hAU
-  obtain ⟨g, hg, hg', hb⟩ := exists_contMDiffMap_one_nhds_of_subset_interior
-    (n := ⊤) (modelWithCornersSelf ℝ (Point 2)) hA.isClosed hAt
-  have hs : tsupport ⇑g ⊆ t := closure_minimal (fun x hx => by
-    by_contra hn
-    exact hx (hg' x hn)) ht.isClosed
-  have hc : HasCompactSupport ⇑g := ht.of_isClosed_subset (isClosed_tsupport _) hs
-  exact ⟨hc.toSchwartzMap g.contMDiff.contDiff, hc, hs.trans htU, fun x => (hb x).1,
-    fun x => (hb x).2, hg⟩
 
 private theorem raw_sub (hm : HasProducts μ) (l : Fin n → Fin 2) (f : Fin n → RealTest) (i : Fin n)
     {g k : RealTest} (h : f i = g - k) :
