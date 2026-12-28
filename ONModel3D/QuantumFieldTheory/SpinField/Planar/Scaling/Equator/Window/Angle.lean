@@ -69,16 +69,17 @@ theorem Direction.move {d : ℝ} (h : Direction F c d s x)
   rw [he, map_sub, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
   linarith only [mul_le_mul_of_nonneg_left h.lower hD, mul_le_mul_of_nonneg_right hc h.angular]
 
-private theorem band_step {d t : ℝ}
-    (h : ∀ r : ℝ, t ≤ r → ∀ y ∈ Icc (x - 16) x, Direction F c d r y)
-    (ht : t ≤ s) (hD : 0 ≤ D) (hc : 16 ≤ D * c) :
+/-- The two comparisons use only the rectangle swept by this step. -/
+theorem band_step {d : ℝ}
+    (h : ∀ r ∈ Icc s (s + D), ∀ y ∈ Icc (x - 16) x, Direction F c d r y)
+    (hD : 0 ≤ D) (hc : 16 ≤ D * c) :
     F (s, x - 16) ≤ F (s, x) ∧ F (s, x) ≤ F (s + D, x - 16) + D * d := by
   constructor
   · have hle : x - 16 ≤ x := by linarith
     have hs : Slope (fun y => F (s, y)) (x - 16) x 0 := by
       apply slope_of_deriv
       intro y hy
-      have hd := h s ht y hy
+      have hd := h s (left_mem_Icc.mpr (le_add_of_nonneg_right hD)) y hy
       refine ⟨_, hd.diff.hasFDerivAt.comp_hasDerivAt y
         ((hasDerivAt_const y s).prodMk (hasDerivAt_id' y)), ?_⟩
       simpa only [neg_zero] using hd.angular
@@ -88,7 +89,9 @@ private theorem band_step {d t : ℝ}
     have hs : Slope (F ∘ path) 0 1 (D * d) := by
       apply slope_of_deriv
       intro v hv
-      have hd := h (s + D * v) (ht.trans (le_add_of_nonneg_right (mul_nonneg hD hv.1)))
+      have hd := h (s + D * v)
+        ⟨le_add_of_nonneg_right (mul_nonneg hD hv.1),
+          add_le_add le_rfl (mul_le_of_le_one_right hD hv.2)⟩
         (x - 16 * v) ⟨by linarith only [hv.2], by linarith only [hv.1]⟩
       have hp : HasDerivAt path (D, -16) v := by
         simpa only [path, mul_one] using
@@ -111,7 +114,7 @@ theorem Angle.compare (h : Angle F z c T e) (he : Summable e) (hD : 0 ≤ D)
     rw [aperture_succ] at hi
     unfold table
     rw [aperture_succ]
-    exact band_step hi hs hD hc
+    exact band_step (fun r hr => hi r (hs.trans hr.1)) hD hc
   · filter_upwards [h.control] with i hi u v hu _hv
     apply slope_of_deriv
     intro t ht

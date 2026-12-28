@@ -1,7 +1,7 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Reheat
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Length.Result
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Length.Arrival
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Heat.Assembly
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Infrared.Twist
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Infrared.Spectrum
@@ -68,7 +68,6 @@ structure Input (ν : ProbabilityMeasure (SpinConfiguration 2)) (S : LatticeFami
   meeting : Nonempty (Length.Meeting 1)
   comparison : ∃ M : ℝ, 0 ≤ M ∧ Length.Comparison 1 M
   returns : Length.NoPlateau
-  gap : Length.WindowGap 1
   response : ∀ (u : ℕ → ℕ) (Q P : FieldLaw 2) (h : HeatedLimit ν S p (Unit.T ν) 1 u Q P),
     Tendsto (fun i => rate betaChi (Unit.T ν) m (u i) 1) atTop (𝓝 0) →
     IsNondegenerate P → ∀ η, Orbit P (profile P) η →
@@ -78,6 +77,15 @@ variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {S : LatticeFamily}
   {p : RealTest} {T : ℕ → ℝ} {q : ℝ} {u : ℕ → ℕ} {Q P : FieldLaw 2}
 
 variable {G : ℝ → ℝ} {η : ℝ}
+
+/-- Both uniform powers in the length window. The same critical
+twist bound also controls the arm and the heated pinning cost. -/
+theorem Input.growth {hS : IsRawField S} (h : Input ν S p hS) :
+    ∃ η > (0 : ℝ), ∃ c > (0 : ℝ), ∃ C > (0 : ℝ), Growth η c C := by
+  obtain ⟨hw⟩ := h.wire
+  obtain ⟨hm⟩ := h.meeting
+  obtain ⟨M, hM, hcomp⟩ := h.comparison
+  exact Length.growth_of_twist hw hm hM hcomp h.returns h.twist
 
 /-- Exclusion on a single orbit. The common exponent gap is tested
 on the dyadic sequence chosen by the infrared estimate. -/
@@ -110,11 +118,7 @@ theorem positive (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S) (hp 
   by_contra hneg
   have hT := Unit.tendsto_T hν hS hp hs
   obtain ⟨u, Q, P, h, hz⟩ := exists_heated_of_not_positive hν hS hp hT hneg
-  obtain ⟨hw'⟩ := hw.wire
-  obtain ⟨hm⟩ := hw.meeting
-  obtain ⟨M, hM, hcomp⟩ := hw.comparison
-  obtain ⟨η, hη, c, hc, C, hC, hg⟩ :=
-    Length.growth_of_gap hw' hm hM hcomp hw.returns hw.gap
+  obtain ⟨η, hη, c, hc, C, hC, hg⟩ := hw.growth
   obtain ⟨hn, ho⟩ := actual hν hS hp hs hw.twist hw.forest zero_le_one h hz hg hη hc hC
   exact exclude_orbit hS h hT hw.twist ho (hw.response u Q P h hz hn η ho)
 
