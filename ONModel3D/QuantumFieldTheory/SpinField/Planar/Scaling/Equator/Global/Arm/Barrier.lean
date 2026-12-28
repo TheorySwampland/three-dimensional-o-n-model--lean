@@ -26,7 +26,7 @@ variable {S : Finset Sweep.Site → ℝ} {Λ : ℕ → Finset Sweep.Site}
 
 def Coarse (S : Finset Sweep.Site → ℝ) : Prop :=
   ∃ l e B : ℝ, 0 < e ∧ e ≤ 1 ∧ e ≤ l ∧
-    ∀ᶠ r : ℝ in atTop, ∀ p ≥ (4:ℝ), ∀ w > (0:ℝ),
+    ∀ᶠ r : ℝ in atTop, ∀ p ≥ (4:ℝ), ∀ w ≥ (1:ℝ),
       contact S r (p^2*r) (w*r) ≤ Slot.trial S r (p^2) w l e + B
 
 theorem trial_bound (hs : StripEntropy S b) (h : Box S Λ R)
@@ -46,10 +46,10 @@ theorem Coarse.sublinear (hh : Coarse S) (hs : StripEntropy S b) (h : Box S Λ R
   filter_upwards [tendsto_exp_atTop.eventually hb,
     (tendsto_exp_atTop.const_mul_atTop he).eventually_ge_atTop d₀] with t ht hd p hp
   apply le_of_tendsto (long_limit hs (sq_nonneg p) t)
-  filter_upwards [eventually_gt_atTop (0:ℝ)] with w hw'
+  filter_upwards [eventually_ge_atTop (1:ℝ)] with w hw'
   rw [joint, mul_comm (exp t) (p^2),mul_comm (exp t) w]
   have hz := (ht p hp w hw').trans (add_le_add
-    (trial_bound hs h hw hc hp he he' hl (exp_pos t) hd hw'.le) le_rfl)
+    (trial_bound hs h hw hc hp he he' hl (exp_pos t) hd (zero_le_one.trans hw')) le_rfl)
   refine hz.trans ?_
   have hp' : 1 ≤ p := by linarith only [hp]
   have hc' := mul_le_mul_of_nonneg_left hp' hc
