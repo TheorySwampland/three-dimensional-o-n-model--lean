@@ -73,6 +73,28 @@ theorem measurement_limit (h₂ : HasSpinKernelLimit ν z K 2)
 
 /-- First let the stencil radius grow at fixed scale ratio. The second limit
 then removes the physical splitting. The threshold for R can depend on m. -/
+theorem measurement_start_of_response (h₂ : HasSpinKernelLimit ν z K 2)
+    (h₄ : HasSpinKernelLimit ν z K 4)
+    (hm : ∀ (l : Fin 4 → Fin 2) (x : Config 2 4), Function.Injective x →
+      G 4 (.inl ∘ l) x = K 4 l x)
+    (hK : UnitTwoPoint K Δ)
+    (hz : ∀ t : Spacing, Tendsto (fun R : ℕ+ =>
+      t.val ^ (-2 * Δ) * ((z (inverseWidth R)).val / (z (ratioMesh t R)).val) ^ 2)
+      atTop (𝓝 1))
+    (c : Part) (hr : Tendsto (response G K Δ B c) (𝓝[>] 0) (𝓝 1)) (d : ℝ) (hd' : 0 < d) :
+    ∀ᶠ m : ℕ+ in atTop, ∀ᶠ R : ℕ+ in atTop,
+      |antipodal ν Δ c (template Δ B z R (polarization c)) (m.val * R.val) - 1| ≤ d := by
+  have hsmall := (tendsto_nhdsWithin_iff.mp width_limit).1.eventually_lt_const
+    (Geometry.radius_pos (rayPoint_ne_zero c))
+  have hresp := hr.comp width_limit
+  filter_upwards [hsmall, Metric.tendsto_nhds.mp hresp _ (half_pos hd')] with m hm' hclose
+  have hinner := measurement_limit h₂ h₄ hm hK B m c hm' (hz (inverseWidth m))
+  filter_upwards [Metric.tendsto_nhds.mp hinner _ (half_pos hd')] with R hR
+  rw [← Real.dist_eq]
+  exact ((dist_triangle _ (response G K Δ B c (Real.sqrt 2 * (inverseWidth m).val)) _).trans_lt
+    ((add_lt_add hR hclose).trans_eq (add_halves d))).le
+/-- The continuum point splitting and the Ward normalization imply the
+response hypothesis used in the two sequential measurements. -/
 theorem measurement_start (h₂ : HasSpinKernelLimit ν z K 2)
     (h₄ : HasSpinKernelLimit ν z K 4)
     (hm : ∀ (l : Fin 4 → Fin 2) (x : Config 2 4), Function.Injective x →
@@ -84,16 +106,8 @@ theorem measurement_start (h₂ : HasSpinKernelLimit ν z K 2)
       atTop (𝓝 1))
     (c : Part) (d : ℝ) (hd' : 0 < d) :
     ∀ᶠ m : ℕ+ in atTop, ∀ᶠ R : ℕ+ in atTop,
-      |antipodal ν Δ c (template Δ B z R (polarization c)) (m.val * R.val) - 1| ≤ d := by
-  have hsmall := (tendsto_nhdsWithin_iff.mp width_limit).1.eventually_lt_const
-    (Geometry.radius_pos (rayPoint_ne_zero c))
-  have hresp := (response_limit hs ht hK hd c).comp width_limit
-  filter_upwards [hsmall, Metric.tendsto_nhds.mp hresp _ (half_pos hd')] with m hm' hclose
-  have hinner := measurement_limit h₂ h₄ hm hK B m c hm' (hz (inverseWidth m))
-  filter_upwards [Metric.tendsto_nhds.mp hinner _ (half_pos hd')] with R hR
-  rw [← Real.dist_eq]
-  exact ((dist_triangle _ (response G K Δ B c (Real.sqrt 2 * (inverseWidth m).val)) _).trans_lt
-    ((add_lt_add hR hclose).trans_eq (add_halves d))).le
+      |antipodal ν Δ c (template Δ B z R (polarization c)) (m.val * R.val) - 1| ≤ d :=
+  measurement_start_of_response h₂ h₄ hm hK hz c (response_limit hs ht hK hd c) d hd'
 
 end Start
 
