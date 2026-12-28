@@ -1,7 +1,7 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Smear
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Integrated
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Strip
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Calibration
 
 /-! Angular modular bounds, the intrinsic axis spectrum and the axis
