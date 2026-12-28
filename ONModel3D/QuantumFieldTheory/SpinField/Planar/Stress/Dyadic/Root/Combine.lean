@@ -24,6 +24,7 @@ theorem combine {Ξ Ξ' : Type*} [MeasurableSpace Ξ] [MeasurableSpace Ξ']
     {ρ ρ' : ℝ} {X : Ξ → Site → Observable} {X' : Ξ' → Site → Observable}
     (hr : 0 < r) (hρ : 0 ≤ ρ) (hρ' : 0 ≤ ρ')
     (h : PlanBound π ν r X H) (h' : PlanBound π' ν r X' H')
+    (hi : PlanBound.Invariant π r X) (hi' : PlanBound.Invariant π' r X')
     (hu : T - A = shiftSum r (restore π ρ X))
     (hv : T - A' = shiftSum r (restore π' ρ' X'))
     (hz : Z = E + (A' - A)) (he : InBox ν r E)
@@ -33,7 +34,7 @@ theorem combine {Ξ Ξ' : Type*} [MeasurableSpace Ξ] [MeasurableSpace Ξ']
     (hb : 3 * (ρ * H + ρ' * H') ≤ J) :
     let W := restore π ρ X - restore π' ρ' X'
     Rerooted ν r Z E W B ∧ RootMoments ν r W J := by
-  have hw := (h.restore_bound hρ).sub (h'.restore_bound hρ')
+  have hw := (h.restore_bound hρ hi).sub (h'.restore_bound hρ' hi')
   refine ⟨⟨?_, he, hw.localize, ?_⟩, hw.moments hr hb⟩
   · rw [hz, shiftSum_sub, ← hu, ← hv]
     abel
