@@ -19,7 +19,9 @@ open Weak.Lower (portion portion_pos)
 
 variable {c ξ : ℝ} {l L B D M : ℕ}
 
-theorem gaps_of_delays (hn : ¬ ∃ K R : ℝ, 0 < K ∧ 0 ≤ R ∧ Peaks K R l)
+theorem gaps_after {C : ℝ} (hC : 1 ≤ C)
+    (hv : ∀ A ≥ (0:ℝ), ∃ K ≥ A, ∃ (β : Band) (i : ℕ),
+      A < quotient β (2^i) ∧ Violation β K C l i)
     (hc : 0 < c) (hξ : 0 < ξ) (H : ℕ → ℝ) (hH : ∀ k, 0 < H k)
     (hu : ξ * (127:ℝ)^3 ≤ portion B/8) (hcov : Cover D) (hD : 1 ≤ D) (hl : D+3 ≤ l)
     (hL : 6 ≤ L) (hl' : l < L) (a : Scale L B M)
@@ -27,16 +29,15 @@ theorem gaps_of_delays (hn : ¬ ∃ K R : ℝ, 0 < K ∧ 0 ≤ R ∧ Peaks K R l
       12 * axial (XY.freeState β) (L*t) ≤ c/2 * level β t ^ 2)
     (hy : ∀ β ∈ Set.Ioc 0 betaChi, ∀ i : ℕ, Peak β i → ∀ t : ℕ, 1 ≤ t → M*t ≤ 2^i →
       2 * ((L:ℝ)+3)^2 * slidingConstant * X β t ≤ portion B/8 * X β (2^i)) :
-    ∃ C ≥ (1:ℝ), ∃ d : ℕ → ℕ, ∀ T ≥ (0:ℝ), ∀ b : ℕ, ∃ K ≥ T, ∃ (β : Band) (n : ℕ),
+    ∃ d : ℕ → ℕ, ∀ T ≥ (0:ℝ), ∀ b : ℕ, ∃ K ≥ T, ∃ (β : Band) (n : ℕ),
       b ≤ n ∧ T < quotient β (2^n) ∧ Violation β K C l n ∧
       ∃ᶠ N in atTop, ¬ Uniform (in_band β.property).1.le K N l (2^n) ∧
         (∀ j < n, Uniform (in_band β.property).1.le (C*K) N l (2^j)) ∧
         ∀ k ≤ b, ∀ j, j+d k ≤ n → n ≤ j+b → Inner β c (2^j) →
           ¬ PairLabel β ξ (H k) N (2^n) (2^j) l L B := by
-  obtain ⟨C,hC,hv⟩ := violations (by omega : 4 ≤ l) hn
   have hB := portion_pos (show 1 ≤ B from (by decide : 1 ≤ 6).trans a.six)
   choose d hd he' using fun k => delay hB (factor c) ξ (H k) C L (max M (width L))
-  refine ⟨C,hC,d,fun T hT b => ?_⟩
+  refine ⟨d,fun T hT b => ?_⟩
   choose R hRp hR using fun k => he' k b
   have hsmall : ∀ᶠ Y in atTop, ∀ k ≤ b, R k ≤ Y :=
     (eventually_all_finite (Set.finite_Iic b)).mpr fun k _ => eventually_ge_atTop (R k)
@@ -65,5 +66,22 @@ theorem gaps_of_delays (hn : ¬ ∃ K R : ℝ, 0 < K ∧ 0 ≤ R ∧ Peaks K R l
     (he β _ ht) (hH k) (mul_nonneg (zero_le_one.trans hC) hK') hξ hu
     (hy β (in_band β.property) n h.peak _ ht hmt) hlabel).mono
       (hR k K ((hk k hm).trans hK) n j hj hij)
+
+theorem gaps_of_delays (hn : ¬ ∃ K R : ℝ, 0 < K ∧ 0 ≤ R ∧ Peaks K R l)
+    (hc : 0 < c) (hξ : 0 < ξ) (H : ℕ → ℝ) (hH : ∀ k, 0 < H k)
+    (hu : ξ * (127:ℝ)^3 ≤ portion B/8) (hcov : Cover D) (hD : 1 ≤ D) (hl : D+3 ≤ l)
+    (hL : 6 ≤ L) (hl' : l < L) (a : Scale L B M)
+    (he : ∀ β : Band, ∀ t : ℕ, 1 ≤ t →
+      12 * axial (XY.freeState β) (L*t) ≤ c/2 * level β t ^ 2)
+    (hy : ∀ β ∈ Set.Ioc 0 betaChi, ∀ i : ℕ, Peak β i → ∀ t : ℕ, 1 ≤ t → M*t ≤ 2^i →
+      2 * ((L:ℝ)+3)^2 * slidingConstant * X β t ≤ portion B/8 * X β (2^i)) :
+    ∃ C ≥ (1:ℝ), ∃ d : ℕ → ℕ, ∀ T ≥ (0:ℝ), ∀ b : ℕ, ∃ K ≥ T, ∃ (β : Band) (n : ℕ),
+      b ≤ n ∧ T < quotient β (2^n) ∧ Violation β K C l n ∧
+      ∃ᶠ N in atTop, ¬ Uniform (in_band β.property).1.le K N l (2^n) ∧
+        (∀ j < n, Uniform (in_band β.property).1.le (C*K) N l (2^j)) ∧
+        ∀ k ≤ b, ∀ j, j+d k ≤ n → n ≤ j+b → Inner β c (2^j) →
+          ¬ PairLabel β ξ (H k) N (2^n) (2^j) l L B := by
+  obtain ⟨C,hC,hv⟩ := violations (by omega : 4 ≤ l) hn
+  exact ⟨C,hC,gaps_after hC hv hc hξ H hH hu hcov hD hl hL hl' a he hy⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Length.Remote
