@@ -67,7 +67,7 @@ private theorem strength_power (hq : 0 ≤ q) (Δ B : ℝ) (hh : 0 < h) :
     ENNReal.mul_rpow_of_nonneg _ _ hq, ENNReal.ofReal_rpow_of_nonneg hp hq,
     ← Real.rpow_mul hh.le, mul_comm (2 * Δ - 2) q]
 
-private theorem slot_integral {b : ℝ} {A D : ℝ≥0∞} {u w : Point 2} (i : Fin n)
+theorem slot_integral {b : ℝ} {A D : ℝ≥0∞} {u w : Point 2} (i : Fin n)
     (hL : volume L ≠ ⊤)
     (h₁ : RowBound (endWeight b u w) (pole b) (fun _ => 0) (volume.restrict L) A)
     (h₂ : RowBound (endWeight b u w) (pole b) (fun _ => 0)
