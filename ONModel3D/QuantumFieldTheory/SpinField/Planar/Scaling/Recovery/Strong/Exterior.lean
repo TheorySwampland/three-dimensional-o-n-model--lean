@@ -33,4 +33,26 @@ theorem Cylinder.memLp_comp (h : Cylinder U Y) {Ξ : Type*} [MeasurableSpace Ξ]
   exact MemLp.of_bound (h.continuous.measurable.comp hF).aestronglyMeasurable C
     (.of_forall fun _ => hC _)
 
+/-- The scalar function need only take values in the unit interval on
+windows actually realized by fields. Repeated labels need no extension
+of that condition away from their diagonal. -/
+theorem of_unit {I : Type} [Fintype I] (f : I → SpinTest 2)
+    (hc : ∀ i, HasCompactSupport ⇑(f i)) (hs : ∀ i, tsupport ⇑(f i) ⊆ U)
+    (P : (I → ℝ) → ℝ) (hP : Continuous P) (h : ∀ ω : Field 2,
+      P (fun i => ω (f i)) ∈ Set.Icc (0:ℝ) 1) :
+    Cylinder U (fun ω => P (fun i => ω (f i))) := by
+  let F (i : I) : Magnetic.Window U := ⟨f i,hc i,hs i⟩
+  let Q (y : I → ℝ) := max (0:ℝ) (min (P y) 1)
+  have hQ : Continuous Q := continuous_const.max (hP.min continuous_const)
+  have hb (y) : ‖Q y‖ ≤ 1 := by
+    rw [Real.norm_eq_abs,abs_of_nonneg (show 0 ≤ Q y from le_max_left ..)]
+    exact max_le zero_le_one (min_le_right ..)
+  have he : (fun ω : Field 2 => P (fun i => ω (f i))) =
+      (fun ω : Field 2 => Q (fun i => ω (F i).val)) := by
+    funext ω
+    change _ = max (0:ℝ) (min (P (fun i => ω (f i))) 1)
+    rw [min_eq_left (h ω).2, max_eq_right (h ω).1]
+  rw [he]
+  exact of_finite F Q hQ hb
+
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Recovery.Strong.Exterior
