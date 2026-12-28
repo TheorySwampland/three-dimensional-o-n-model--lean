@@ -1,6 +1,7 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Ward.Bound
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Ward.Flux
 
 /-! The full single-insertion Ward identity from mutually separated magnetic
 windows and a local estimate. Every parameter is taken from the specified
@@ -34,6 +35,17 @@ theorem ward_of_contact_bound (h : IsConformalScalingLimit ν S z μ M W K Δ)
     (hsmall : WardSmallInsertion Δ T) : Ward μ Δ T :=
   ward_of_separated_of_small (wardMoments_of_limit h.convergence) h.moments h.covariance
     (by linarith [h.upper]) hT hsep hsmall
+
+/-- A flux formula at magnetic points, the signed tail of point splitting on
+strain tests, and the two-window estimate give the full distributional identity. -/
+theorem ward_of_boundary_limit (h : IsConformalScalingLimit ν S z μ M W K Δ)
+    (hg : G.IsConformal (fun _ => Δ)) (hp : HasPointSplitting G Δ B)
+    (hb : HasSplitBound G Δ B) (ht : IsStressInsertion G Δ B T)
+    (he : WardFlux.HasStrainTail G Δ B) (hq : WardFlux.HasBoundaryLimit G K Δ)
+    (hs : WardSmallInsertion Δ T) : Ward μ Δ T := by
+  have ha : WardFlux.MagneticSmooth K := fun n l x hx => (h.analytic n l x hx).contDiffAt
+  exact ward_of_contact_bound h ht (WardFlux.separated (wardMoments_of_limit h.convergence)
+    h.moments ha hg hp hb ht he hq) hs
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress
 end
