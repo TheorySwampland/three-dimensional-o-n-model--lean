@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | `Current.BoundedTwist` | 四条 | 上游，未证 |
 | `Recovery.CubeRecovery ν S z μ` | 流不为零，键流落在能量二的磁空间 | 上游，未证 |
-| `Report.SingleBox ν` | 混合关联中逐槽替换，变宽点裂 | 上游，未证 |
+| `Report.SingleBox ν` | 混合关联中逐槽替换，变宽点裂 | 上游，与上一项同由 `Displacement.NineStep hν` 推出（`Recovery.of_nine`、`NineStep.singleBox`），后者未证 |
 | 磁极限与竞争极限分类 | 只有 `exists_critical_xy_current` | 上游，未证 |
 | `Replace.SingleAgrees` | 连续流、格点流、总题 | 本页，进行中 |
 | `QuadraticTransfer` | 变宽点裂 | 本页，进行中 |
