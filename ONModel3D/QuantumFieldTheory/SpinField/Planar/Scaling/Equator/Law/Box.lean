@@ -30,7 +30,7 @@ private theorem calibration (hν : IsFreeBoundaryState betaChi ν)
       ring
     _ = _ := by rw [h, one_mul]
 
-private theorem comparison (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
+theorem reciprocal_comparison (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (hp : p ≠ 0) :
     ∃ L U : ℝ, 0 < L ∧ 0 < U ∧ ∀ (n : ℕ → ℕ) (hn : ∀ j, 0 < n j),
       Tendsto n atTop atTop → ∀ᶠ j in atTop,
@@ -76,7 +76,7 @@ theorem fixed_box_sample (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField
       ∃ᶠ n : ℕ in atTop,
         (k : ℝ) ^ (3 - 2 * dimension p μ) ≤ C * (boxSum ν (k*n) / boxSum ν n) ∧
         boxSum ν (k*n) / boxSum ν n ≤ C * (k : ℝ) ^ (3 - 2 * dimension p μ) := by
-  obtain ⟨L, U, hL, hU, hc⟩ := comparison hν hS hp
+  obtain ⟨L, U, hL, hU, hc⟩ := reciprocal_comparison hν hS hp
   refine ⟨2 * U / L, by positivity, fun μ hμ k hk => ?_⟩
   obtain ⟨n, hn, ht, hl⟩ := reciprocal_cluster hν hS hp hμ.1
   have hv := reciprocal_ratio hν hS hp hμ hn ht hl hk

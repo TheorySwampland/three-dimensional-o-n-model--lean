@@ -27,9 +27,9 @@ theorem probe_increment (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField 
     Increment (clusterLaws ν S p) (timeAct p) m δ where
   invariant := fun _ hP => timeAct_mem hν hS hp hP
   nonneg := hd
-  lower := fun _ hP => lowerSemicontinuousOn_univ_iff.mp
+  lower := fun _ hP t ht => (lowerSemicontinuousOn_univ_iff.mp
     (hl.comp (continuous_timeAct hν hS hp hP).continuousOn
-      (fun t _ => timeAct_mem hν hS hp hP t))
+      (fun u _ => timeAct_mem hν hS hp hP u))) t 0 ht
   integrable := hint
   increment := hm
 
