@@ -53,38 +53,38 @@ theorem box_le_box {r n : ℕ} (h : r ≤ n) : box r ⊆ box n := by
   rw [Critical.mem_box_norm] at hx ⊢
   exact hx.trans (Nat.cast_le.mpr h)
 
-theorem wall_disjoint {r : ℕ} (hr : 1 ≤ r) (x : Site) (h : x ∈ cubeWall (4*r)) :
-    x ∉ box r := fun hx => (Finset.mem_sdiff.mp h).2 (box_le_box (by omega : r ≤ 4*r-1) hx)
+theorem wall_disjoint_of_lt {s r : ℕ} (hr : s < r) (x : Site) (h : x ∈ cubeWall r) :
+    x ∉ box s := fun hx => (Finset.mem_sdiff.mp h).2 (box_le_box (by omega : s ≤ r-1) hx)
 
 /-- After pinning the exterior, each site on the wall gets at most six
 bonds of field. Enlarge both fields to a common strength on the full sets. -/
-theorem pinned_le_wall {r : ℕ} (hr : 1 ≤ r) {C : ℝ}
-    (h : UniformCross (box (4*r)) (box r) (cubeWall (4*r)) C)
-    (c : Site) (D S : Finset Site) (hS : ∀ x ∈ S, x - c ∈ box r)
+theorem pinned_le_wall_of_lt {s r : ℕ} (hr : s < r) {C : ℝ}
+    (h : UniformCross (box r) (box s) (cubeWall r) C)
+    (c : Site) (D S : Finset Site) (hS : ∀ x ∈ S, x - c ∈ box s)
     (t : ℝ) (ht : 0 < t) :
-    latticeCross (cube c (4*r)) (boundary D (cube c (4*r))) (supported (cube c (4*r)) S t) ≤ C := by
-  let e := shiftEquiv c (D := cube c (4*r)) (Ω := box (4*r)) (fun _ => mem_cube)
-  let s := t + 6 * betaChi
+    latticeCross (cube c r) (boundary D (cube c r)) (supported (cube c r) S t) ≤ C := by
+  let e := shiftEquiv c (D := cube c r) (Ω := box r) (fun _ => mem_cube)
+  let u := t + 6 * betaChi
   have hβ := betaChi_pos
-  have hs : 0 < s := by unfold s; positivity
-  have hb := h s hs
+  have hs : 0 < u := by unfold u; positivity
+  have hb := h u hs
   rw [latticeCross_swap] at hb
   refine le_trans (latticeCross_mono_embedding e.toEmbedding
     (fun x y => (shift_adjacent x.val y.val c).mp)
     (boundary_nonneg _ _) (supported_nonneg _ _ ht.le)
     (supported_nonneg _ _ hs.le) (supported_nonneg _ _ hs.le)
-    (supported_disjoint s (wall_disjoint hr)) ?_ ?_) hb
+    (supported_disjoint u (wall_disjoint_of_lt hr)) ?_ ?_) hb
   · intro x
-    change boundary D _ x ≤ if x.val - c ∈ cubeWall (4*r) then s else 0
+    change boundary D _ x ≤ if x.val - c ∈ cubeWall r then u else 0
     split
     · exact (boundary_upper D _ x).trans (le_add_of_nonneg_left ht.le)
     · rename_i hwall
-      have hx : x.val - c ∈ box (4*r-1) := by
+      have hx : x.val - c ∈ box (r-1) := by
         by_contra hn
         exact hwall (Finset.mem_sdiff.mpr ⟨mem_cube.mp x.property,hn⟩)
       exact (boundary_interior (by omega) D x hx).le
   · intro x
-    change (if x.val ∈ S then t else 0) ≤ if x.val - c ∈ box r then s else 0
+    change (if x.val ∈ S then t else 0) ≤ if x.val - c ∈ box s then u else 0
     by_cases hx : x.val ∈ S
     · rw [ite_eq_left hx, ite_eq_left (hS x.val hx)]
       exact le_add_of_nonneg_right (by positivity)
@@ -92,16 +92,16 @@ theorem pinned_le_wall {r : ℕ} (hr : 1 ≤ r) {C : ℝ}
       exact ite_nonneg hs.le le_rfl
 
 /-- First complete any missing sites in the cube, then pin its exterior. -/
-theorem uniformCross_exterior {r : ℕ} (hr : 1 ≤ r) {C : ℝ}
-    (h : UniformCross (box (4*r)) (box r) (cubeWall (4*r)) C)
-    (c : Site) (Λ S T : Finset Site) (hS : ∀ x ∈ S, x - c ∈ box r)
-    (hT : ∀ x ∈ T, x - c ∉ box (4*r)) : UniformCross Λ S T C := by
-  let K := cube c (4*r)
+theorem uniformCross_exterior_of_lt {s r : ℕ} (hr : s < r) {C : ℝ}
+    (h : UniformCross (box r) (box s) (cubeWall r) C)
+    (c : Site) (Λ S T : Finset Site) (hS : ∀ x ∈ S, x - c ∈ box s)
+    (hT : ∀ x ∈ T, x - c ∉ box r) : UniformCross Λ S T C := by
+  let K := cube c r
   let D := Λ ∪ K
   have hD : Λ ⊆ D := Finset.subset_union_left
   have hK : K ⊆ D := Finset.subset_union_right
   have hs (x : Site) (hx : x ∈ S) : x ∈ K :=
-    mem_cube.mpr (box_le_box (by omega : r ≤ 4*r) (hS x hx))
+    mem_cube.mpr (box_le_box hr.le (hS x hx))
   have hdist (x : Site) (hx : x ∈ T) : x ∉ S :=
     fun hxs => hT x hx (mem_cube.mp (hs x hxs))
   intro t ht
@@ -110,11 +110,27 @@ theorem uniformCross_exterior {r : ℕ} (hr : 1 ≤ r) {C : ℝ}
   have hb := supported_nonneg D S ht.le
   refine le_trans (latticeCross_mono hD (supported_nonneg _ _ ht.le) (supported_nonneg _ _ ht.le)
     ha hb (supported_disjoint t hdist) (fun _ => le_rfl) (fun _ => le_rfl)) ?_
-  refine le_trans (cross_le_pin hK ha hb ?_ ?_) (pinned_le_wall hr h c D S hS t ht)
+  refine le_trans (cross_le_pin hK ha hb ?_ ?_) (pinned_le_wall_of_lt hr h c D S hS t ht)
   · intro x hx
     exact ite_eq_right (fun hxt => hT x.val hxt (mem_cube.mp hx))
   · intro x hx
     exact ite_eq_right (fun hxs => hx (hs x.val hxs))
+
+theorem wall_disjoint {r : ℕ} (hr : 1 ≤ r) (x : Site) (h : x ∈ cubeWall (4*r)) :
+    x ∉ box r := wall_disjoint_of_lt (by omega) x h
+
+theorem pinned_le_wall {r : ℕ} (hr : 1 ≤ r) {C : ℝ}
+    (h : UniformCross (box (4*r)) (box r) (cubeWall (4*r)) C)
+    (c : Site) (D S : Finset Site) (hS : ∀ x ∈ S, x - c ∈ box r)
+    (t : ℝ) (ht : 0 < t) :
+    latticeCross (cube c (4*r)) (boundary D (cube c (4*r))) (supported (cube c (4*r)) S t) ≤ C :=
+  pinned_le_wall_of_lt (by omega) h c D S hS t ht
+
+theorem uniformCross_exterior {r : ℕ} (hr : 1 ≤ r) {C : ℝ}
+    (h : UniformCross (box (4*r)) (box r) (cubeWall (4*r)) C)
+    (c : Site) (Λ S T : Finset Site) (hS : ∀ x ∈ S, x - c ∈ box r)
+    (hT : ∀ x ∈ T, x - c ∉ box (4*r)) : UniformCross Λ S T C :=
+  uniformCross_exterior_of_lt (by omega) h c Λ S T hS hT
 
 theorem uniformCross_swap {D S T : Finset Site} {C : ℝ} (h : UniformCross D S T C) :
     UniformCross D T S C := by

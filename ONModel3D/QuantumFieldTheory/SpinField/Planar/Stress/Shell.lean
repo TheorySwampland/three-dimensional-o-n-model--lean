@@ -1,8 +1,7 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Shell.Uniform
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Shell.Arm.Stencil
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Dyadic.Compare
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Shell.Twist
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Calibration.Start
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Word.Start
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Calibration.Result
@@ -73,6 +72,14 @@ theorem templateStart_of_cost (hν : IsFreeBoundaryState betaChi ν) (hS : Scali
     (hd : ∀ᶠ r : ℕ in atTop, WallGate.Cost betaChi (box (4 * r)) (box r) (cubeWall (4 * r)) D)
     (hε : 0 ≤ ε) : ∃ C : ℝ, 0 ≤ C ∧ ∀ c, TemplateStart ν Δ B z c ε C :=
   templateStart_both hν hS h ht hs (.of_cube hD hd) (initial_of_cost hν hS h hD hd) hε
+
+/-- The standard curvature bound supplies the initial scale and all
+comparisons between nested free predictions. -/
+theorem templateStart (hν : IsFreeBoundaryState betaChi ν) (hS : Scaling.IsRawField S)
+    (h : IsConformalScalingLimit ν S z μ M W K Δ) (ht : IsConformalStressTensor μ K Δ B G T)
+    (hs : Detects ν) (hc : Current.BoundedTwist) (hε : 0 ≤ ε) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ c, TemplateStart ν Δ B z c ε C :=
+  templateStart_both hν hS h ht hs (predictionComparison hc) (initial hν hS h hc) hε
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Fixed.Shell
 end
