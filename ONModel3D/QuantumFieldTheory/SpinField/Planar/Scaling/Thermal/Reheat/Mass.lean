@@ -6,6 +6,7 @@ public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Heat
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Infrared.Twist
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Infrared.Spectrum
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Positive.Power
+import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Length.Ratio
 
 /-! The unit-dose mass bound from the length window, a finite-dose
 forest, angular rigidity, and two families of dipole tests. Selection
@@ -66,7 +67,6 @@ structure Input (ν : ProbabilityMeasure (SpinConfiguration 2)) (S : LatticeFami
   forest : ∀ᶠ M in atTop, Dose.Forest ν (Unit.T ν) M
   wire : Nonempty Length.Wire.Input
   meeting : Nonempty (Length.Meeting 1)
-  comparison : ∃ M : ℝ, 0 ≤ M ∧ Length.Comparison 1 M
   returns : Length.NoPlateau
   response : ∀ (u : ℕ → ℕ) (Q P : FieldLaw 2) (h : HeatedLimit ν S p (Unit.T ν) 1 u Q P),
     Tendsto (fun i => rate betaChi (Unit.T ν) m (u i) 1) atTop (𝓝 0) →
@@ -77,6 +77,14 @@ variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {S : LatticeFamily}
   {p : RealTest} {T : ℕ → ℝ} {q : ℝ} {u : ℕ → ℕ} {Q P : FieldLaw 2}
 
 variable {G : ℝ → ℝ} {η : ℝ}
+
+/-- The charge ratio is controlled by the same meeting and wiring
+estimates, before the strict exponents have been obtained. -/
+theorem Input.comparison {hS : IsRawField S} (h : Input ν S p hS) :
+    ∃ M : ℝ, 0 ≤ M ∧ Length.Comparison 1 M := by
+  obtain ⟨hw⟩ := h.wire
+  obtain ⟨hm⟩ := h.meeting
+  exact hw.comparison hm
 
 /-- Both uniform powers in the length window. The same critical
 twist bound also controls the arm and the heated pinning cost. -/
