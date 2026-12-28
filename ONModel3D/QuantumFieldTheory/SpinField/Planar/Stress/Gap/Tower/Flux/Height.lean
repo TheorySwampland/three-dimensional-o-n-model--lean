@@ -44,8 +44,13 @@ theorem outer_limit (hn : Tendsto n atTop atTop) (ht : 0 < t) :
   refine ((PointSource.fraction_limit hn ht).const_mul 16).congr' (.of_forall fun j => ?_)
   simp only [outer, Nat.cast_mul, Nat.cast_ofNat, mul_left_comm]
 
-theorem fixed_price (hν : IsFreeBoundaryState betaChi ν) (hw : Current.BoundedTwist)
-    (hn : Tendsto n atTop atTop) (hB : 0 < B) (hi : Initial n G p B) :
+/-- The height estimate uses only boundedness of the row. It applies to
+a flux enclosing one magnetic spin as well as to a scalar probe. -/
+theorem fixed_price_of_bounds (hν : IsFreeBoundaryState betaChi ν) (hw : Current.BoundedTwist)
+    (hn : Tendsto n atTop atTop) (hB : 0 < B)
+    (hi : ∀ᶠ t in 𝓝[>] (0 : ℝ), ∀ᶠ j in atTop,
+      IsBoundedObservable (G t j) ∧ DependsOn (G t j) (box (outer n t j) : Set Site) ∧
+      prediction (G t j) (outer n t j) ≤ B * ((mesh (n j)).val * outer n t j) ^ (-p)) :
     ∃ D R : ℝ, 0 < D ∧ 0 < R ∧ ∀ φ : ℕ → ℕ, Tendsto φ atTop atTop →
       ∀ g : ℝ → ℝ → ℝ, ReadsMirror ν (n ∘ φ) (fun t => G t ∘ φ) g →
       ∀ h : ℝ, 0 < h → h ≤ R → g (h/256) h ≤ D * h ^ (-p) := by
@@ -67,7 +72,7 @@ theorem fixed_price (hν : IsFreeBoundaryState betaChi ν) (hw : Current.Bounded
   filter_upwards [hφ.eventually (hsmall (show h/256 ∈ Set.Ioo 0 R from ⟨ht,by linarith⟩)),
     (large (hn.comp hφ) ht).eventually_gt_atTop 0, (hs.const_mul 8).eventually_lt hj (by linarith)]
     with j hrow hr hsep
-  have hhx := inBox_bounded ν hrow.1.bounded hrow.2.1
+  have hhx := inBox_bounded ν hrow.1 hrow.2.1
   have hl : 8 * outer (n ∘ φ) (h/256) j < ⌊h * (n ∘ φ) j⌋₊ := by
     apply (Nat.cast_lt (α := ℝ)).mp
     apply (mul_lt_mul_iff_right₀ (mesh (n (φ j))).property).mp
@@ -75,6 +80,14 @@ theorem fixed_price (hν : IsFreeBoundaryState betaChi ν) (hw : Current.Bounded
     exact hsep
   exact (hc _ hr _ hhx.measurable hhx.memLp hhx.dependsOn _ hl).trans
     (mul_le_mul_of_nonneg_left hrow.2.2 hC.le)
+
+theorem fixed_price (hν : IsFreeBoundaryState betaChi ν) (hw : Current.BoundedTwist)
+    (hn : Tendsto n atTop atTop) (hB : 0 < B) (hi : Initial n G p B) :
+    ∃ D R : ℝ, 0 < D ∧ 0 < R ∧ ∀ φ : ℕ → ℕ, Tendsto φ atTop atTop →
+      ∀ g : ℝ → ℝ → ℝ, ReadsMirror ν (n ∘ φ) (fun t => G t ∘ φ) g →
+      ∀ h : ℝ, 0 < h → h ≤ R → g (h/256) h ≤ D * h ^ (-p) := by
+  refine fixed_price_of_bounds hν hw hn hB ?_
+  exact hi.mono fun _ ht => ht.mono fun _ hj => ⟨hj.1.bounded,hj.2⟩
 
 theorem ReadsMirror.compact (hg : ReadsMirror ν n G g) (ht : 0 < t)
     (hb : ∀ h : ℝ, 0 < h → h ≤ R → g (h/256) h ≤ D * h ^ (-p))

@@ -46,11 +46,9 @@ theorem outer_price (hn : Tendsto n atTop atTop) (ht : 0 < t) (D s : ℝ) :
 
 /-- No normalization of the stress label is needed here except the degree
 three prediction estimate. The scale and cost are uniform in the shell radius. -/
-theorem initial_of_degree (hw : Current.BoundedTwist) (hn : Tendsto n atTop atTop)
-    (hi : (V i).Singlet) (hd : (V i).Degree p) (hτ : ∀ c, (V (τ c)).Singlet)
-    (hdτ : ∀ c, (V (τ c)).Degree 3) (hA : ContinuousOn A unitShell) (k : ℕ) :
+theorem initial_wall (hw : Current.BoundedTwist) (hn : Tendsto n atTop atTop)
+    (hd : (V i).Degree p) (hdτ : ∀ c, (V (τ c)).Degree 3) (hA : ContinuousOn A unitShell) (k : ℕ) :
     ∃ B : ℝ, 0 < B ∧ ∀ᶠ t in 𝓝[>] (0 : ℝ), ∀ᶠ j in atTop,
-      IsScalarProbe (F V i τ A k t j) ∧
       DependsOn (F V i τ A k t j) (box (outer n t j) : Set Site) ∧
       prediction (F V i τ A k t j) (outer n t j) ≤
         B * ((mesh (n j)).val * outer n t j) ^ (-(p+1-k)) := by
@@ -67,7 +65,7 @@ theorem initial_of_degree (hw : Current.BoundedTwist) (hn : Tendsto n atTop atTo
   have hT := eventually_all.mpr (fun c => (V (τ c)).support_fraction hu)
   filter_upwards [he', hf', hs, hT, covers hn ht', outer_price hn ht' P (p+1-k),
     (fraction_grows hn hu).eventually_ge_atTop 2] with j hj hj' hs hT hcell hpow hr
-  refine ⟨scalar hi hτ _ _ _ _, support ht' hs hT, ?_⟩
+  refine ⟨support ht' hs hT, ?_⟩
   refine le_trans ?_ hpow
   unfold P
   rw [← powers ht']
@@ -79,6 +77,17 @@ theorem initial_of_degree (hw : Current.BoundedTwist) (hn : Tendsto n atTop atTo
     ((V (τ (a,b))).bounded j) hx' hy').trans ?_
   exact mul_le_mul_of_nonneg_left
     (mul_le_mul hj (hj' (a,b)) (prediction_nonneg ..) (by positivity)) (sq_nonneg _)
+
+theorem initial_of_degree (hw : Current.BoundedTwist) (hn : Tendsto n atTop atTop)
+    (hi : (V i).Singlet) (hd : (V i).Degree p) (hτ : ∀ c, (V (τ c)).Singlet)
+    (hdτ : ∀ c, (V (τ c)).Degree 3) (hA : ContinuousOn A unitShell) (k : ℕ) :
+    ∃ B : ℝ, 0 < B ∧ ∀ᶠ t in 𝓝[>] (0 : ℝ), ∀ᶠ j in atTop,
+      IsScalarProbe (F V i τ A k t j) ∧
+      DependsOn (F V i τ A k t j) (box (outer n t j) : Set Site) ∧
+      prediction (F V i τ A k t j) (outer n t j) ≤
+        B * ((mesh (n j)).val * outer n t j) ^ (-(p+1-k)) := by
+  obtain ⟨B,hB,hb⟩ := initial_wall hw hn hd hdτ hA k
+  exact ⟨B,hB,hb.mono fun _ ht => ht.mono fun _ hj => ⟨scalar hi hτ _ _ _ _,hj⟩⟩
 
 open Shell.Visitor (Schedule)
 
