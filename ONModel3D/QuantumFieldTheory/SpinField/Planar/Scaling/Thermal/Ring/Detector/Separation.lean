@@ -1,6 +1,6 @@
 module
 
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Exclusion.Wall.Separation.Test
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Exclusion.Wall.Separation.Phase
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Exclusion.Detection.Original
 
 /-! Passing from the limiting magnetic laws to detections at both marked ends. -/
@@ -20,9 +20,9 @@ variable {ι : Type*} {l : Filter ι} {B K : ℕ} {N : ι → ℕ} {P : ι → W
     {v : Belt Sample B K} {e : Bool}
 
 /-- Each end can use its own collection of real magnetic windows. Only
-their finite-dimensional laws are tested along the given filter. -/
+their finite-dimensional characteristic functions are tested along the given filter. -/
 def Separated (l : Filter ι) (B K : ℕ) (N : ι → ℕ) (P : ι → Wall.Pair) : Prop :=
-  ∀ e, ∃ I : Type, Nonempty (Wall.Separation.Limit l (scale B K e) N P I)
+  ∀ e, ∃ I : Type, Nonempty (Wall.Separation.Phase l (scale B K e) N P I)
 
 /-- Both inequalities use the original source and the original bonds.
 The reset constant is chosen before selecting a window or a leg. -/
@@ -35,6 +35,12 @@ structure ColourBounds (l : Filter ι) (B K : ℕ) (N : ι → ℕ) (P : ι → 
       (scale B K e) (N i) k) ≤ C * vacuum.real (D.high (scale B K e) (N i))
 
 namespace Separated
+
+theorem of_limit (h : ∀ e, ∃ I : Type,
+    Nonempty (Wall.Separation.Limit l (scale B K e) N P I)) : Separated l B K N P := by
+  intro e
+  obtain ⟨I, ⟨H⟩⟩ := h e
+  exact ⟨I, ⟨H.phase⟩⟩
 
 theorem normalize (h : Separated l B K N P) :
     Tendsto (fun i => ∫ σ, (P i).source σ ∂vacuum) l (𝓝 1) := by
