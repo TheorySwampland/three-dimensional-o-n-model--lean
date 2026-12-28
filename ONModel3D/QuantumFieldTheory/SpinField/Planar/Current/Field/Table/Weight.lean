@@ -63,31 +63,42 @@ private theorem initial (a b : Fin 4) (hab : a ≠ b) :
     Multiset.map_zero,add_zero,Multiset.insert_eq_cons,← Multiset.singleton_add]
   rw [add_add_add_comm,add_assoc]
 
+
+theorem weight_bound (m : ℕ) :
+    ∃ L C : ℝ, 1 ≤ L ∧ 0 < C ∧ ∀ h : ℝ, 0 < h → ∀ r : ℕ, ∀ g G B D : ℝ, ∀ p : Label m → Site,
+      Layout h r g G B D L p → ∀ X Y : Finset (Fin m), Disjoint X Y → X.card + Y.card = m →
+      balanced h p (X.val.map fix + X.val.map fix + (∅ : Finset Empty).val.map PhaseDiagram.Decay.Growth.Leg.free)
+        (Y.val.map fix + Y.val.map fix + (∅ : Finset Empty).val.map PhaseDiagram.Decay.Growth.Leg.free) ≤
+        C * (factor (G/g) * B)^m := by
+  obtain ⟨n,hw⟩ := leg_weight.{0,0} m
+  obtain ⟨L,C,_,hC,hb⟩ := hw (coefficient n)
+  refine ⟨max 1 L,C,le_max_left ..,hC,fun h hh r g G B D p s X Y hX hc => ?_⟩
+  have ht := hb (Fin m) Empty _ _ _ _ _ (s.weighted hh n) X Y ∅ ∅ hX
+    (by simp) (by simp [hc])
+  rw [Finset.empty_union,Finset.prod_empty,mul_one] at ht
+  have h₁ (i : Fin m) : D ≤ Real.sqrt (bond h p i) :=
+    Real.le_sqrt_of_sq_le (s.bound (le_max_left ..) i)
+  have h₂ := mul_pos (zero_lt_one.trans_le (factor_one (div_pos s.row.large s.row.small)))
+    s.row.harmonic
+  have hv : (∏ i ∈ (X ∪ Y),
+      factor (G/g) * B * D / Real.sqrt (bond h p i)) ≤ (factor (G/g) * B)^m := by
+    refine (Finset.prod_le_prod₀ (g := fun _ => factor (G/g) * B) (fun i _ => div_nonneg (mul_pos h₂ s.cost).le
+      (Real.sqrt_nonneg _)) (fun i _ => ?_)).trans_eq ?_
+    · exact (div_le_iff₀ (Real.sqrt_pos.mpr (s.positive (le_max_left ..) i))).mpr
+        (mul_le_mul_of_nonneg_left (h₁ i) h₂.le)
+    · rw [Finset.prod_const,Finset.card_union_of_disjoint hX,hc]
+  exact ht.trans (mul_le_mul_of_nonneg_left hv hC.le)
+
 theorem four_bound :
     ∃ L C : ℝ, 1 ≤ L ∧ 0 < C ∧ ∀ h : ℝ, 0 < h → ∀ r : ℕ, ∀ g G B D : ℝ, ∀ p : Label 4 → Site,
       Layout h r g G B D L p →
       Trail.fourCharge h (p (fix 0)) (p (fix 1)) (p (fix 2)) (p (fix 3)) ≤
         C * (factor (G/g) * B)^4 := by
-  obtain ⟨n,hw⟩ := leg_weight.{0,0} 4
-  obtain ⟨L,C,_,hC,hb⟩ := hw (coefficient n)
-  refine ⟨max 1 L,C,le_max_left ..,hC,fun h hh r g G B D p s => ?_⟩
-  have ht := hb (Fin 4) Empty _ _ _ _ _ (s.weighted hh n)
-    {0,2} {1,3} ∅ ∅ (by decide) (by decide) (by decide)
-  rw [initial 0 2 (by decide),initial 1 3 (by decide),Finset.empty_union,Finset.prod_empty,
-    mul_one] at ht
-  have h₁ (i : Fin 4) : D ≤ Real.sqrt (bond h p i) :=
-    Real.le_sqrt_of_sq_le (s.bound (le_max_left ..) i)
-  have h₂ := mul_pos (zero_lt_one.trans_le (factor_one (div_pos s.row.large s.row.small)))
-    s.row.harmonic
-  have hv : (∏ i ∈ ({0,2} ∪ {1,3} : Finset (Fin 4)),
-      factor (G/g) * B * D / Real.sqrt (bond h p i)) ≤ (factor (G/g) * B)^4 := by
-    refine (Finset.prod_le_prod₀ (g := fun _ => factor (G/g) * B) (fun i _ => div_nonneg (mul_pos h₂ s.cost).le
-      (Real.sqrt_nonneg _)) (fun i _ => ?_)).trans_eq ?_
-    · exact (div_le_iff₀ (Real.sqrt_pos.mpr (s.positive (le_max_left ..) i))).mpr
-        (mul_le_mul_of_nonneg_left (h₁ i) h₂.le)
-    · rw [Finset.prod_const,show ({0,2} ∪ {1,3} : Finset (Fin 4)).card = 4 by decide]
-  refine le_trans ?_ (ht.trans (mul_le_mul_of_nonneg_left hv hC.le))
-  simp [balanced,Trail.fourCharge]
+  obtain ⟨L,C,hL,hC,hb⟩ := weight_bound 4
+  refine ⟨L,C,hL,hC,fun h hh r g G B D p s => ?_⟩
+  have ht := hb h hh r g G B D p s {0,2} {1,3} (by decide) (by decide)
+  rw [initial 0 2 (by decide),initial 1 3 (by decide)] at ht
+  simpa [balanced,Trail.fourCharge] using ht
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Field.Table
 end
