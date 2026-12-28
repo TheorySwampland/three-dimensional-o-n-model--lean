@@ -80,10 +80,13 @@ theorem periodic_frame (hP : 2*(N+1) < P.val) (hS : Disjoint S (ball N o)) :
   have h (i : ↥(box N)) : position o (place o i.val) = i.val - 0 := by
     rw [position_place (by omega : 2*N < P.val) o i.property,sub_zero]
   have hroom : ∀ y ∈ box N, (0:Site)+y ∈ box N := by simp
-  refine ⟨fun i _ => h i, fun i _ => h i, ?_, ?_, position_step hP o⟩
+  refine ⟨fun i _ => h i, fun i _ => h i, ?_, ?_, position_step hP o, Remote.Located.injective ?_⟩
   · intro i hi
     rw [Arrival.place_eq hroom _ hi,zero_add,place_position]
   · exact fun i hi hv => Finset.disjoint_left.mp hS hi (mem_iff.mpr hv)
+  intro i j he
+  apply Subtype.ext
+  simpa only [sub_zero] using (h i).symm.trans ((congrArg (position o) he).trans (h j))
 
 theorem periodic_clear (hq : Fresh (ball N o) q) (hP : 2*N < P.val) :
     Linear.Clear (q ∘ fun i : ↥(box N) => place o i.val) 0 N := by

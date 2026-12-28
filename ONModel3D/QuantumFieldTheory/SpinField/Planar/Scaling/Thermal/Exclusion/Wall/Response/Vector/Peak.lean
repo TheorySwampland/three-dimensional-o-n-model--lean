@@ -6,7 +6,7 @@ public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Leng
 
 /-! Each dyadic record needs the uniform field estimate only in
 sufficiently large volumes. The annulus stays fixed while we choose
-one volume handling all the records used at its inner endpoint. -/
+one volume handling every record and every remote patch at once. -/
 
 public section
 namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Exclusion.Wall.Response.Vector
@@ -28,11 +28,12 @@ open Weak (OnPeak sample)
 open Remote (Uniform)
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {K M : ℝ} {L : ℕ}
 
-theorem tested (hL : 1 ≤ L)
+theorem Face.tested {R : ℕ} (hL : 1 ≤ L)
     (hp : ∀ i : ℕ, Weak.Peak betaChi i → M < Weak.quotient betaChi (2^i) →
       ∀ᶠ N in atTop, Uniform betaChi_pos.le K N L (2^i))
-    (hl : 1 ≤ l) (hm : 16*l ≤ m) :
-    ∀ᶠ N : ℕ in atTop, OnPeak (graph m N) (mergedPos l N) (sample N) none
+    (hl : 1 ≤ l) (hr : l ≤ R) :
+    ∀ᶠ N : ℕ in atTop, ∀ j : Face.Index,
+      OnPeak (Face.block (Face.piece R N j)) (mergedPos l N) (sample N) none
       ((left l N).image some) betaChi K M (4*L) l := by
   have he : ∀ᶠ N in atTop, ∀ i ≤ l, Weak.Peak betaChi i →
       M < Weak.quotient betaChi (2^i) → Uniform betaChi_pos.le K N L (2^i) := by
@@ -40,11 +41,11 @@ theorem tested (hL : 1 ≤ L)
     by_cases h : Weak.Peak betaChi i ∧ M < Weak.quotient betaChi (2^i)
     · exact (hp i h.1 h.2).mono fun _ hu _ _ => hu
     exact Eventually.of_forall fun _ ha hb => (h ⟨ha,hb⟩).elim
-  filter_upwards [he,eventually_ge_atTop (44*m)] with N hN hN' i hi h₁ h₂
+  filter_upwards [he,eventually_ge_atTop (66*R)] with N hN hN' j i hi h₁ h₂
   have hu : i ≤ l :=
     (Nat.lt_two_pow_self (n := i)).le.trans ((Nat.le_mul_of_pos_left _
       (show 0 < 4*L by omega)).trans hi)
-  exact exterior_trial (hN i hu h₁ h₂) hl (by rwa [← mul_assoc]) hm hN'
+  exact Face.trial (hN i hu h₁ h₂) hl (by rwa [← mul_assoc]) hr hN' j
 
 theorem uniform_harmonic (hν : IsFreeBoundaryState betaChi ν)
     (ht : Current.BoundedTwist) (hK : 0 ≤ K) (hM : 0 ≤ M) (hL : 1 ≤ L)
@@ -59,17 +60,36 @@ theorem uniform_harmonic (hν : IsFreeBoundaryState betaChi ν)
   have hu : 16 ≤ u := (le_max_right ..).trans (le_max_left ..)
   have hL' : 4*L ≤ u := (le_max_left ..).trans (le_max_left ..)
   have hc : H^2 * slidingConstant ≤ u := hP.le.trans (Nat.cast_le.mpr (le_max_right ..))
-  refine ⟨max 64 (Weak.bound H K M u * 7^3 * H), by positivity, ?_⟩
+  let A := Weak.bound H K M u * 7^3 * H
+  have hA : 0 < A := mul_pos (mul_pos (Weak.bound_pos ..) (by positivity)) hH'
+  refine ⟨max 512 (Ring.patches 65 * (A * 512)), by positivity, ?_⟩
   intro l m n hl hm
   have hv := div_pos (magnet_pos hν (hl.trans hm)) (magnet_pos hν hl)
-  rcases le_total m (16*l) with hs|hs
-  · exact (score_short hν hl hm hs _).trans
-      (mul_le_mul_of_nonneg_right (le_max_left ..) hv.le)
-  obtain ⟨N,hn,hN,hp'⟩ :=
-    ((eventually_ge_atTop n).and ((eventually_ge_atTop (4*m)).and (tested hL hp hl hs))).exists
-  refine (score_mono l m hn).trans ?_
-  exact (hr.score_le hH' hK hM hu hc hν hl hs (by omega : 3*l ≤ N) (hp'.weaken hL')).trans
-    (mul_le_mul_of_nonneg_right (le_max_right ..) hv.le)
+  rcases le_total m (64*l) with hs|hs
+  · refine (score_le l m n).trans (le_trans ?_
+      (mul_le_mul_of_nonneg_right (le_max_left ..) hv.le))
+    rw [← mul_div_assoc,le_div_iff₀ (magnet_pos hν hl),one_mul]
+    exact Face.magnet_le hν hl hm hs
+  let R := m/64
+  have hr' : l ≤ R := by unfold R; omega
+  have hm' : 64*R ≤ m := by unfold R; omega
+  have hm'' : m ≤ 64*(64*R) := by unfold R; omega
+  obtain ⟨N,hn,hN,hp'⟩ := ((eventually_ge_atTop n).and
+    ((eventually_ge_atTop (66*R)).and (Face.tested hL hp hl hr'))).exists
+  refine (score_mono l m hn).trans ((Face.split hl hr' hm' N).trans ?_)
+  have hm₀ := Face.magnet_le hν (by omega : 1 ≤ 64*R) hm' hm''
+  have each (j : Face.Index) :
+      Ring.Patch.τ (freeGraph betaChi_pos.le (box N)) (Face.piece R N j) (left l N) ≤
+        A * 512 * (magnet ν m / magnet ν l) := by
+    refine (Face.estimate hr hH' hK hM hu hc hν hl (by omega : 16*l ≤ 64*R)
+      (by omega : 3*l ≤ N) (Face.far (hl.trans hr') N j) ((hp' j).weaken hL')).trans ?_
+    rw [mul_assoc A,← mul_div_assoc (512:ℝ)]
+    exact mul_le_mul_of_nonneg_left
+      (div_le_div_of_nonneg_right hm₀ (magnet_pos hν hl).le) hA.le
+  refine (Finset.sum_le_sum (fun j _ => each j)).trans ?_
+  rw [Finset.sum_const,Finset.card_univ,nsmul_eq_mul,
+    show (Fintype.card Face.Index : ℝ) = Ring.patches 65 from Ring.Face.card 65,← mul_assoc]
+  exact mul_le_mul_of_nonneg_right (le_max_right ..) hv.le
 
 theorem transfer_of_uniform (hν : IsFreeBoundaryState betaChi ν)
     (ht : Current.BoundedTwist) (hK : 0 ≤ K) (hM : 0 ≤ M) (hL : 1 ≤ L)

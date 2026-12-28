@@ -25,7 +25,8 @@ theorem self_place (w : Site) (x : ↥(box N)) : place N w (x.val-w) = x := by
 theorem ordinary_frame (hb : 0 ≤ β) {S : Finset ↥(box N)}
     (hs : ∀ x ∈ S, x.val-w ∉ box u) :
     Frame (freeGraph hb (box N)) id S (fun i => i.val-w) w u := by
-  refine ⟨fun _ _ => rfl,fun _ _ => rfl,fun x _ => self_place w x,hs,?_⟩
+  refine ⟨fun _ _ => rfl,fun _ _ => rfl,fun x _ => self_place w x,hs,?_,
+    Located.injective Function.injective_id⟩
   intro i j he _
   rw [sub_sub_sub_cancel_right]
   exact Linear.step_norm he
@@ -50,10 +51,42 @@ theorem jump_sites (hb : 0 ≤ β) {I : Type} [DecidableEq I]
     · exact ⟨G.right e,G.left e,rfl,rfl,(norm_sub_rev _ _).trans hu⟩
   · exact (hh rfl).elim
 
+private theorem in_block {R : Finset ↥(box N)} {x : ↥(box N)} :
+    oneRoot R x = none ↔ x ∈ R := by
+  by_cases hx : x ∈ R <;> simp [oneRoot,hx]
+
+/-- The only possible nonsingleton fibre is the identified block. -/
+theorem Located.oneRoot {R : Finset ↥(box N)}
+    (hgeo : ∃ c : Site, ∃ r : ℕ, 1 ≤ r ∧ (∀ x ∈ R, x.val-c ∈ box r) ∧
+      ∃ j : Fin 3, (30:ℤ)*r+u ≤ |c j-w j|) :
+    Located (Ring.Patch.oneRoot R) w u := by
+  rintro (_|i) hi
+  · obtain ⟨c,r,hr,hc,hj⟩ := hgeo
+    exact ⟨c,r,hr,fun x hx => hc x (in_block.mp hx),hj⟩
+  · have h (x : ↥(box N)) (hx : Ring.Patch.oneRoot R x = some i) : x = i := by
+      by_cases hm : x ∈ R
+      · simp [Ring.Patch.oneRoot,hm] at hx
+      · simpa [Ring.Patch.oneRoot,hm] using hx
+    obtain ⟨x,hx,y,hy,hxy⟩ := hi
+    exact (hxy ((h x (Finset.mem_filter.mp hx).2).trans
+      (h y (Finset.mem_filter.mp hy).2).symm)).elim
+
+theorem Located.block {R : Finset ↥(box N)}
+    (h : Located (Ring.Patch.oneRoot R) w u) (hR : R.Nontrivial) :
+    ∃ c : Site, ∃ r : ℕ, 1 ≤ r ∧ (∀ x ∈ R, x.val-c ∈ box r) ∧
+      ∃ j : Fin 3, (30:ℤ)*r+u ≤ |c j-w j| := by
+  have he : (Finset.univ.filter fun x => Ring.Patch.oneRoot R x = none) = R := by
+    ext x
+    simp [in_block]
+  obtain ⟨c,r,hr,hc,hj⟩ := h none (by rwa [he])
+  exact ⟨c,r,hr,fun x hx => hc x (in_block.mpr hx),hj⟩
+
 theorem identified_frame (hb : 0 ≤ β) {v : Site} (hv : v ∉ box u)
     {R : Finset ↥(box N)} {S : Finset (Option ↥(box N))}
     (hR : ∀ x ∈ R, x.val-w ∉ box (u+1))
-    (hs : ∀ i ∈ S, optionPos v w i ∉ box u) :
+    (hs : ∀ i ∈ S, optionPos v w i ∉ box u)
+    (hgeo : ∃ c : Site, ∃ r : ℕ, 1 ≤ r ∧ (∀ x ∈ R, x.val-c ∈ box r) ∧
+      ∃ j : Fin 3, (30:ℤ)*r+u ≤ |c j-w j|) :
     Frame (Ring.identify (freeGraph hb (box N)) (oneRoot R))
       (oneRoot R) S (optionPos v w) w u := by
   have hp (x : ↥(box N)) (hx : x.val-w ∈ box (u+1)) : oneRoot R x = some x :=
@@ -63,7 +96,7 @@ theorem identified_frame (hb : 0 ≤ β) {v : Site} (hv : v ∉ box u)
     refine ite_eq_right fun hm => hv ?_
     rw [show oneRoot R x = none from ite_eq_left hm] at hx
     exact hx
-  refine ⟨fun x hx => ?_,fun x hx => ?_,?_,hs,?_⟩
+  refine ⟨fun x hx => ?_,fun x hx => ?_,?_,hs,?_,Located.oneRoot hgeo⟩
   · rw [hp x (Cut.box_subset (Nat.le_succ _) hx)]
     rfl
   · rw [hq x hx]
@@ -86,5 +119,27 @@ theorem identified_frame (hb : 0 ≤ β) {v : Site} (hv : v ∉ box u)
     rw [hp x hx]
     change ‖x.val-w-(y.val-w)‖ = 1
     rwa [sub_sub_sub_cancel_right]
+
+/-- For a separated face patch, the distance to the intact window
+also excludes all the nearest neighbours of that window. -/
+theorem identified_in_box (hb : 0 ≤ β) {v : Site} (hv : v ∉ box u)
+    {R : Finset ↥(box N)} {S : Finset (Option ↥(box N))}
+    (hs : ∀ i ∈ S, optionPos v w i ∉ box u)
+    (hgeo : ∃ c : Site, ∃ r : ℕ, 1 ≤ r ∧ (∀ x ∈ R, x.val-c ∈ box r) ∧
+      ∃ j : Fin 3, (30:ℤ)*r+u ≤ |c j-w j|) :
+    Frame (Ring.identify (freeGraph hb (box N)) (oneRoot R))
+      (oneRoot R) S (optionPos v w) w u := by
+  have hR (x : ↥(box N)) (hx : x ∈ R) : x.val-w ∉ box (u+1) := by
+    intro hm
+    obtain ⟨c,r,hr,hc,j,hj⟩ := hgeo
+    have hbox {y : Site} {d : ℕ} (hy : y ∈ box d) : -(d:ℤ) ≤ y j ∧ y j ≤ d :=
+      Finset.mem_Icc.mp (Fintype.mem_piFinset.mp hy j)
+    have h₁ := hbox (hc x hx)
+    have h₂ := hbox hm
+    rw [Pi.sub_apply] at h₁ h₂
+    apply hj.not_gt
+    rw [abs_lt]
+    constructor <;> omega
+  exact identified_frame hb hv hR hs hgeo
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Length.Remote

@@ -42,6 +42,17 @@ theorem Uniform.ordinary_trial (h : Uniform hb K N l t)
   rw [hm] at ht
   simpa only [offset,sub_sub] using ht
 
+/-- The actual identified block stays on the positive side of
+the first coordinate for every window in the annular test. -/
+theorem right_block (hs : 1 ≤ s) {u : ℕ} (hu : u ≤ s) {z : Site}
+    (hz : z ∈ box (3*s)) :
+    ∃ c : Site, ∃ r : ℕ, 1 ≤ r ∧ (∀ x ∈ right s N, x.val-c ∈ box r) ∧
+      ∃ j : Fin 3, (30:ℤ)*r+u ≤ |c j-z j| := by
+  refine ⟨Wire.center s,s,hs,fun _ hx => Weak.mem_right.mp hx,0,?_⟩
+  have h₀ : z 0 ≤ (↑(3*s:ℕ):ℤ) := (Finset.mem_Icc.mp (Fintype.mem_piFinset.mp hz 0)).2
+  rw [Wire.center,Pi.single_eq_same]
+  exact le_trans (by omega) (le_abs_self _)
+
 theorem Uniform.merged_trial (h : Uniform hb K N l t)
     (hs : 1 ≤ s) (hu : 4*(l*t) ≤ s) (hN : 44*s ≤ N) :
     Trial (mergedGraph hb s N) (mergedPos s N) (sample N) none
@@ -64,7 +75,8 @@ theorem Uniform.merged_trial (h : Uniform hb K N l t)
       optionPos v z x ∉ box (l*t) := by
     obtain ⟨y,hy,rfl⟩ := Finset.mem_image.mp hx
     exact zone_small hs hu hz (Weak.mem_left.mp hy)
-  have ht := h.identified _ (right_nontrivial hs hN) _ _ _ (identified_frame hb hv hR ha)
+  have ht := h.identified _ (right_nontrivial hs hN) _ _ _
+    (identified_frame hb hv hR ha (right_block hs hu' (Finset.mem_filter.mp hz).1))
     1 zero_le_one le_rfl hc none hv
   have hp (u : Site) (hm : u ∈ box (3*t)) :
       oneRoot (right s N) (place N z u) = sample N (z+u) := by
