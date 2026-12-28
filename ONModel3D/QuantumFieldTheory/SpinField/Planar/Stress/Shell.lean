@@ -1,7 +1,9 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Shell.Uniform
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Shell.Initial
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Shell.Arm.Stencil
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Dyadic.Compare
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Calibration.Start
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Word.Start
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Calibration.Result
 
@@ -43,13 +45,6 @@ theorem Initial.templateStart {c : Part} (hi : Initial Δ B z c)
   exact ⟨C, hC, templateStart_of_prediction (Eventually.of_forall hpred)
     (template_antipodal_start hν hS h ht c)⟩
 
-private theorem template_mono {c : Part} {A D : ℝ} (ha : TemplateStart ν Δ B z c ε A)
-    (had : A ≤ D) : TemplateStart ν Δ B z c ε D := by
-  intro d hd K₀
-  obtain ⟨k, hk, h⟩ := ha d hd K₀
-  refine ⟨k, hk, ?_⟩
-  filter_upwards [h] with R hr using ⟨hr.1.mono had, hr.2⟩
-
 theorem templateStart_both (hν : IsFreeBoundaryState betaChi ν) (hS : Scaling.IsRawField S)
     (h : IsConformalScalingLimit ν S z μ M W K Δ) (ht : IsConformalStressTensor μ K Δ B G T)
     (hs : Detects ν) (hp : PredictionComparison IsBoundedObservable)
@@ -59,8 +54,8 @@ theorem templateStart_both (hν : IsFreeBoundaryState betaChi ν) (hS : Scaling.
   obtain ⟨D, _, hf⟩ := (hi .shear).templateStart hν hS h ht hs hp hε
   refine ⟨max A D, le_max_of_le_left ha, ?_⟩
   rintro (_ | _)
-  · exact template_mono hd (le_max_left _ _)
-  · exact template_mono hf (le_max_right _ _)
+  · exact hd.mono_bound (le_max_left _ _)
+  · exact hf.mono_bound (le_max_right _ _)
 
 /-- Use the actual infinite-volume magnetic state in both antipodal tests. -/
 theorem exists_calibrated (hν : IsFreeBoundaryState betaChi ν) (hS : Scaling.IsRawField S)
@@ -71,6 +66,13 @@ theorem exists_calibrated (hν : IsFreeBoundaryState betaChi ν) (hS : Scaling.I
     ∃ D, Calibrated ν Δ B z D := by
   obtain ⟨_, _, hstart⟩ := templateStart_both hν hS h ht hs hp hi hε.le
   exact exists_calibrated_of_comparison hε hf hstart
+
+theorem templateStart_of_cost (hν : IsFreeBoundaryState betaChi ν) (hS : Scaling.IsRawField S)
+    (h : IsConformalScalingLimit ν S z μ M W K Δ) (ht : IsConformalStressTensor μ K Δ B G T)
+    (hs : Detects ν) {D : ℝ} (hD : 0 < D)
+    (hd : ∀ᶠ r : ℕ in atTop, WallGate.Cost betaChi (box (4 * r)) (box r) (cubeWall (4 * r)) D)
+    (hε : 0 ≤ ε) : ∃ C : ℝ, 0 ≤ C ∧ ∀ c, TemplateStart ν Δ B z c ε C :=
+  templateStart_both hν hS h ht hs (.of_cube hD hd) (initial_of_cost hν hS h hD hd) hε
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Fixed.Shell
 end
