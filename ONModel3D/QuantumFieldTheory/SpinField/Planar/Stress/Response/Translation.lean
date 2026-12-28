@@ -17,9 +17,20 @@ open scoped Topology ContDiff
 
 variable {μ : FieldLaw 2} {T : Insertion} {G : ScalarStressKernel 2 (Fin 2)} {Δ B : ℝ}
 
-theorem reading_translation (hi : IsStressInsertion G Δ B T) (hw : Ward μ Δ T)
-    (hm : UnitCovariance μ Δ) (u : Test) :
-    reading T u .diagonal + reading T u .shear =
+/-- The magnetic reading can be measured before a stress insertion
+has been constructed. -/
+def magneticReading (μ : FieldLaw 2) (u : Test) : ℝ :=
+  -u.speed * mixedMoment μ
+    ![componentTest 0 (axisDerivative 0 u.left), componentTest 0 u.right]
+
+theorem reading_sum_magnetic (hi : IsStressInsertion G Δ B T) (hw : Ward μ Δ T)
+    (u : Test) : reading T u .diagonal + reading T u .shear = magneticReading μ u := by
+  rw [reading_sum_integral hi hw u]
+  simp only [magneticReading, mixedMoment, Fin.prod_univ_two, Matrix.cons_val_zero,
+    Matrix.cons_val_one]
+
+theorem magnetic_translation (hm : UnitCovariance μ Δ) (u : Test) :
+    magneticReading μ u =
       u.speed * ∫ p, fderiv ℝ (power Δ) p shift * pairWindow u.left u.right p := by
   let : Measure.IsAddHaarMeasure (volume : Measure Pair) := pairVolume
   have hs (p : Pair) (hp : p ∈ tsupport (pairWindow u.left u.right)) : p.1 ≠ p.2 := by
@@ -29,7 +40,8 @@ theorem reading_translation (hi : IsStressInsertion G Δ B T) (hw : Ward μ Δ T
     (pairWindow_compact u.compact_left u.compact_right) (fun p hp => power_smooth Δ (hs p hp))
   have hk := (hm 0 0 (axisDerivative 0 u.left) u.right).2.2
   simp only [ite_true] at hk
-  rw [reading_sum_integral hi hw u]
+  simp only [magneticReading, mixedMoment, Fin.prod_univ_two, Matrix.cons_val_zero,
+    Matrix.cons_val_one]
   erw [hk]
   conv_rhs => rw [← neg_mul_neg, ← hb]
   apply congrArg ((-u.speed) * ·)
@@ -38,16 +50,22 @@ theorem reading_translation (hi : IsStressInsertion G Δ B T) (hw : Ward μ Δ T
   rw [pairWindow_shift, mul_assoc]
   rfl
 
+theorem reading_translation (hi : IsStressInsertion G Δ B T) (hw : Ward μ Δ T)
+    (hm : UnitCovariance μ Δ) (u : Test) :
+    reading T u .diagonal + reading T u .shear =
+      u.speed * ∫ p, fderiv ℝ (power Δ) p shift * pairWindow u.left u.right p := by
+  rw [reading_sum_magnetic hi hw, magnetic_translation hm]
+
 /-- Along the first axis the support of the translating window lies
 strictly to the left of the other support. -/
-theorem reading_translation_pos (hi : IsStressInsertion G Δ B T) (hw : Ward μ Δ T)
+theorem magnetic_translation_pos
     (hm : UnitCovariance μ Δ) (hΔ : 0 < Δ) (u : Test)
     (hs : 0 < u.speed) (h₁ : ∀ x, 0 ≤ u.left x) (h₂ : ∀ y, 0 ≤ u.right y)
     {x y : Point 2} (hx : u.left x ≠ 0) (hy : u.right y ≠ 0)
     (ho : ∀ x ∈ tsupport ⇑u.left, ∀ y ∈ tsupport ⇑u.right, x 0 < y 0) :
-    0 < reading T u .diagonal + reading T u .shear := by
+    0 < magneticReading μ u := by
   let : Measure.IsAddHaarMeasure (volume : Measure Pair) := pairVolume
-  rw [reading_translation hi hw hm u]
+  rw [magnetic_translation hm u]
   have hs' (p : Pair) (hp : p ∈ tsupport (pairWindow u.left u.right)) :
       p.1 0 < p.2 0 :=
     ho _ (pairWindow_support _ _ hp).1 _ (pairWindow_support _ _ hp).2
@@ -59,6 +77,15 @@ theorem reading_translation_pos (hi : IsStressInsertion G Δ B T) (hw : Ward μ 
   intro p hp
   exact ((power_smooth Δ (p := p) (fun he => (hs' p hp).ne (congrFun he 0))).continuousAt_fderiv
     (by simp)).clm_apply continuousAt_const
+
+theorem reading_translation_pos (hi : IsStressInsertion G Δ B T) (hw : Ward μ Δ T)
+    (hm : UnitCovariance μ Δ) (hΔ : 0 < Δ) (u : Test)
+    (hs : 0 < u.speed) (h₁ : ∀ x, 0 ≤ u.left x) (h₂ : ∀ y, 0 ≤ u.right y)
+    {x y : Point 2} (hx : u.left x ≠ 0) (hy : u.right y ≠ 0)
+    (ho : ∀ x ∈ tsupport ⇑u.left, ∀ y ∈ tsupport ⇑u.right, x 0 < y 0) :
+    0 < reading T u .diagonal + reading T u .shear := by
+  rw [reading_sum_magnetic hi hw]
+  exact magnetic_translation_pos hm hΔ u hs h₁ h₂ hx hy ho
 
 private theorem velocity_unit {ψ : RealTest} {x : Point 2}
     (h : ⇑ψ =ᶠ[𝓝 x] fun y => y 1) :
@@ -93,10 +120,9 @@ private theorem velocity_exists :
       exact hy.not_gt
     rw [Function.notMem_support.mp hn, mul_zero]
 
-/-- Realization of the second row of the Ward system. -/
-theorem translation_detector (hi : IsStressInsertion G Δ B T) (hw : Ward μ Δ T)
-    (hm : UnitCovariance μ Δ) (hΔ : 0 < Δ) :
-    ∃ u : Test, u.speed = 1 ∧ 0 < reading T u .diagonal + reading T u .shear := by
+/-- A positive two-window translation response using only the unit covariance. -/
+theorem magnetic_detector (hm : UnitCovariance μ Δ) (hΔ : 0 < Δ) :
+    ∃ u : Test, u.speed = 1 ∧ 0 < magneticReading μ u := by
   let z : Point 2 := Pi.single 0 4
   obtain ⟨f, hf⟩ := exists_probe 0 one_pos
   obtain ⟨g, hg⟩ := exists_probe z one_pos
@@ -120,8 +146,15 @@ theorem translation_detector (hi : IsStressInsertion G Δ B T) (hw : Ward μ Δ 
     linarith only [hright _ hy, le_abs_self (y 0), hn]
   let u : Test := ⟨f, g, ψ, 1, hf.compact, hg.compact, hψ, hapart,
     fun x hx => hin x (hleft x hx), fun y hy => hout y (hfar y hy)⟩
-  exact ⟨u, rfl, reading_translation_pos hi hw hm hΔ u one_pos hf.nonneg hg.nonneg
+  exact ⟨u, rfl, magnetic_translation_pos hm hΔ u one_pos hf.nonneg hg.nonneg
     hf.center hg.center horder⟩
+
+/-- Realization of the second row of the Ward system. -/
+theorem translation_detector (hi : IsStressInsertion G Δ B T) (hw : Ward μ Δ T)
+    (hm : UnitCovariance μ Δ) (hΔ : 0 < Δ) :
+    ∃ u : Test, u.speed = 1 ∧ 0 < reading T u .diagonal + reading T u .shear := by
+  obtain ⟨u, hu, hv⟩ := magnetic_detector hm hΔ
+  exact ⟨u, hu, (reading_sum_magnetic hi hw u).symm ▸ hv⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Fixed.Construction.Response
 end

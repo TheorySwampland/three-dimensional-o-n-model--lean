@@ -41,7 +41,7 @@ theorem residual (hf : IsBoundedObservable F) (hh : IsBoundedObservable H)
   rw [← update_wall hh he σ]
   exact integral_sub' (hf.integrable _) (hh.integrable _)
 
-theorem step (ht : 0 < t) (hr : 8 * t < R)
+theorem clip_step (ht : 0 < t) (hr : 8 * t < R)
     (hC : 0 < C) (hA : 0 < A)
     (hc : Cost betaChi (box (4 * t)) (box t) (cubeWall (4 * t)) C)
     (ha : Cost betaChi (box (4 * R) \ box (4 * t)) (box (4 * R) \ box (8 * t))
@@ -50,7 +50,8 @@ theorem step (ht : 0 < t) (hr : 8 * t < R)
     (hf : IsBoundedObservable F) (hs : DependsOn F (box t : Set Site)) :
     ∃ Y : Observable, IsBoundedObservable Y ∧ DependsOn Y (box R : Set Site) ∧
       (∀ ω, |Y ω| ≤ C * A * prediction F t) ∧
-      prediction (F - Y) R ≤ C * A * ε * prediction F t ∧ PreservesParity F Y := by
+      prediction (F - Y) R ≤ C * A * ε * prediction F t ∧ PreservesParity F Y ∧
+      (IsScalarProbe F → IsScalarProbe Y) := by
   let a := C * A * prediction F t
   let Z := gibbsAverage (box (R - 1)) F
   let H := fun ω => excess a (Z ω)
@@ -64,8 +65,11 @@ theorem step (ht : 0 < t) (hr : 8 * t < R)
     wall_dependsOn (by omega) hf.1 (hs.mono (Finset.coe_subset.mpr (Critical.Cut.box_subset (by omega))))
   have hy := bounded_clip ha' hz.1
   have hy' : DependsOn Y (cubeWall R : Set Site) := fun _ _ h => congrArg (clip a) (hl h)
+  have scalar (h : IsScalarProbe F) : IsScalarProbe Y :=
+    ⟨hy, ⟨R, hy'.mono (Finset.coe_subset.mpr Finset.sdiff_subset)⟩,
+      fun O σ τ he => congrArg (clip a) ((h.gibbsAverage _).orthogonal O σ τ he)⟩
   refine ⟨Y, hy, hy'.mono (Finset.coe_subset.mpr Finset.sdiff_subset),
-    fun _ => clip_bound ha' _, ?_, parity ha' hf _⟩
+    fun _ => clip_bound ha' _, ?_, parity ha' hf _, scalar⟩
   have hh : IsBoundedObservable H := bounded_excess a hz.1
   have he : DependsOn H (cubeWall R : Set Site) := fun _ _ h => congrArg (excess a) (hl h)
   have hp (ω) : 0 ≤ H ω := by unfold H excess; split <;> norm_num
@@ -86,6 +90,19 @@ theorem step (ht : 0 < t) (hr : 8 * t < R)
   refine hv'.trans ((mul_le_mul_of_nonneg_left (hole H hh.1 he hp hu) ha').trans_eq ?_)
   unfold a
   ring
+
+theorem step (ht : 0 < t) (hr : 8 * t < R)
+    (hC : 0 < C) (hA : 0 < A)
+    (hc : Cost betaChi (box (4 * t)) (box t) (cubeWall (4 * t)) C)
+    (ha : Cost betaChi (box (4 * R) \ box (4 * t)) (box (4 * R) \ box (8 * t))
+      (cubeWall (4 * t + 1)) A)
+    (hole : HoleBound t R ε)
+    (hf : IsBoundedObservable F) (hs : DependsOn F (box t : Set Site)) :
+    ∃ Y : Observable, IsBoundedObservable Y ∧ DependsOn Y (box R : Set Site) ∧
+      (∀ ω, |Y ω| ≤ C * A * prediction F t) ∧
+      prediction (F - Y) R ≤ C * A * ε * prediction F t ∧ PreservesParity F Y := by
+  obtain ⟨Y, hY, hl, hb, hp, he, _⟩ := clip_step ht hr hC hA hc ha hole hf hs
+  exact ⟨Y, hY, hl, hb, hp, he⟩
 
 end Trim
 
