@@ -20,15 +20,18 @@ variable {X : Type*} [TopologicalSpace X] {Y : ℝ → X} {F O : Set X} {m : X �
   {b : ℝ → ℝ} {t₀ : ℝ}
 
 /-- The unnormalized mixed response does not depend on the rate.
-The residual in the two estimates is exponentially small in the
-actual depth, with exponent fixed before the choice of that rate. -/
+The error before integrating in curvature has a larger exponent δ.
+The smaller exponent ε after integration may depend on the two cutoffs.
+Both are fixed before the choice of window rate. -/
 structure Identity (E : Correction Y F O m b t₀) (w : Cutoff) (γ : ℝ) where
   δ : ℝ
+  ε : ℝ
   C : ℝ
   N : ℝ
   diff : ℝ → ℝ → ℕ → ℝ → ℝ → ℝ
   rate : 0 < γ
   room : 4 * γ ≤ δ
+  decay : 0 < ε
   comparison : 0 ≤ C
   measurable : ∀ x : Sample, Sample.Valid E x → N ≤ x.depth →
     Measurable (uncurry (diff x.L x.R x.j))
@@ -37,7 +40,7 @@ structure Identity (E : Correction Y F O m b t₀) (w : Cutoff) (γ : ℝ) where
       (diff x.L x.R x.j t)
   exchange : ∀ x : Sample, Sample.Valid E x → N ≤ x.depth →
     |E.G x.L x.R (x.j + 1) - E.G x.L x.R x.j -
-      w.average (γ * atStep E x) (diff x.L x.R x.j)| ≤ C * exp (-(δ * atStep E x))
+      w.average (γ * atStep E x) (diff x.L x.R x.j)| ≤ C * exp (-(ε * atStep E x))
 
 variable {E : Correction Y F O m b t₀} {w : Cutoff} {γ : ℝ} {x : ℕ → Sample}
 
@@ -66,7 +69,7 @@ private theorem residual (H : Identity E w γ) (h : ∀ i, Sample.Valid E (x i))
     (ht : Tendsto (Sample.depth ∘ x) atTop atTop) (hν : Tendsto (Sample.ν ∘ x) atTop (𝓝 0)) :
     Tendsto (fun i => Sample.normalized E (x i) -
       w.average (γ * atStep E (x i)) (H.quotient (x i))) atTop (𝓝 0) := by
-  have he := (tendsto_error H.positive h ht hν).const_mul H.C
+  have he := (tendsto_error H.decay h ht hν).const_mul H.C
   rw [mul_zero] at he
   rw [tendsto_zero_iff_abs_tendsto_zero]
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds he
