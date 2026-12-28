@@ -28,7 +28,7 @@
 
 ### 临界与热环的后续入口
 
-- [标准柱界](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Current/Twist.lean)（`7886dd44`）可由一次单根控制和真二荷盒和的相对正幂下界推出。单根部分的 [Completion](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Current/Twist/Row/Completion.lean) 仅需一个固定普通斜率的价格上界。[Suffix](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Current/Twist/Row/Region/Suffix.lean) 尚需移动区间漂移和[三尺度时间比较](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Current/Field/Time/Weak/Input.lean)。其中要做弱场整窗平均、交换不等式和停时后的体积估计。
+- [标准柱界](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Current/Twist.lean)（`7886dd44`）可由一次单根控制和真二荷盒和的相对正幂下界推出。单根部分的 [Completion](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Current/Twist/Row/Completion.lean) 仅需一个固定普通斜率的价格上界。[移动区间漂移](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Current/Twist/Row/Region/Scan.lean)（`96bbaabc`）已经接入，仍需[三尺度时间比较](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Current/Field/Time/Weak/Input.lean)。其中要做弱场整窗平均、交换不等式和停时后的体积估计。
 - [稀疏亏损区间](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Current/Twist/Row/Aperture/Quiet/Estimate.lean)（`b849ce4f`）从有限价格、普通超一次增长和长段保留推出 $7/4$ 的区间下幂。结合[普通纪录](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Current/Twist/Row/Aperture/Record/Price.lean)可推严格超三半增长。真二荷仍须接[小亏损末端](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Current/Twist/Row/Aperture/Gap.lean)与[平坦子列排除](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Current/Twist/Row/Aperture/Subsequence.lean)，补齐延迟返回和双桥抑制。
 - [热谱的有限读数](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Reheat/Reconstruction/Moment/Physical.lean)（`e262d0be`）给出 `Input.of_probes`，仍须证明物理探针的谱比较与红外重构。热环排除还需要原格磁盘实现、分支比较和反射投影恢复。此处未假定唯一性、完整共形极限或已定标的应力。
 
