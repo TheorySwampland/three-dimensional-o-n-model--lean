@@ -65,7 +65,7 @@ theorem magnet_move (hc : G.IsConformal (fun _ => Δ)) (hx : Radial.Good x)
 def rotated (j : Fin 3) (t : ℝ) (u : Point 2) (A : Tensor) : Tensor :=
   rotor j t u * A * (rotor j t u).transpose
 
-theorem correlator_move (hc : G.IsConformal (fun _ => Δ)) (hx : Radial.Good x)
+theorem correlator_move_of_primary (hc : G.IsPrimary (fun _ => Δ)) (hx : Radial.Good x)
     (hy : Radial.Good (Radial.step x j t)) (hu : u ≠ 0) (hr : radius u < 1)
     (hd : 0 < den j t u) (i : Fin 2) (l : Fin n → Fin 2) (A : Tensor) :
     correlator G Δ i l (rotated j t u A) (move j t u) x =
@@ -78,7 +78,7 @@ theorem correlator_move (hc : G.IsConformal (fun _ => Δ)) (hx : Radial.Good x)
     cases k using Fin.cases with
     | zero => exact hd
     | succ k => exact den_center hx hy (u := 0) (by simp [den_origin]) k
-  have ha := primary hc (L A) (correlator_distinct hy hu hr) hp
+  have ha := primary_of_primary hc (L A) (correlator_distinct hy hu hr) hp
   have hl : (fun k => transform (rotor j t (y k)) (L A k)) = L (rotated j t u A) := by
     funext k
     cases k using Fin.cases with
@@ -98,6 +98,13 @@ theorem correlator_move (hc : G.IsConformal (fun _ => Δ)) (hx : Radial.Good x)
     den j t u ^ 3 * (radialFactor Δ (Radial.step x j t) * G (n+2) (L A) y)
   rw [ha, ← step_factor hx hy Δ]
   ring
+
+theorem correlator_move (hc : G.IsConformal (fun _ => Δ)) (hx : Radial.Good x)
+    (hy : Radial.Good (Radial.step x j t)) (hu : u ≠ 0) (hr : radius u < 1)
+    (hd : 0 < den j t u) (i : Fin 2) (l : Fin n → Fin 2) (A : Tensor) :
+    correlator G Δ i l (rotated j t u A) (move j t u) x =
+      den j t u ^ 3 * correlator G Δ i l A u (Radial.step x j t) :=
+  correlator_move_of_primary hc.primary hx hy hu hr hd i l A
 
 end Chart
 end WardFlux

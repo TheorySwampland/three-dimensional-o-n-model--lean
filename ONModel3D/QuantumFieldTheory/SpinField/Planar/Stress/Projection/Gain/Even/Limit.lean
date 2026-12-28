@@ -67,7 +67,7 @@ theorem covariance_bound (hν : IsFreeBoundaryState betaChi ν)
     (hσ : 0 < σ) (hC : 0 < C) (hr : 1 ≤ r) (hs : r < h) (hk : K*r ≤ h)
     (hy : max C 1 * ((r:ℝ)/h)^σ ≤ 1/4)
     (hX : Continuous X) (hf : DependsOn X (box r : Set Site))
-    (hi : Invariant X) (hm : ∀ ω, |X ω| ≤ M) :
+    (hi : Signed X) (hm : ∀ ω, |X ω| ≤ M) :
     (∫ ω, X ω * (band h 0).turn X ω ∂ν.toMeasure) - (∫ ω, X ω ∂ν.toMeasure)^2 ≤
       (20 * (max C 1 * ((r:ℝ)/h)^σ)^2 * M)^2 := by
   have ht := tendsto_reading hν h (hX.mul ((band h 0).continuous_turn hX))
@@ -101,7 +101,7 @@ theorem mirror_continuous (hν : IsFreeBoundaryState betaChi ν)
     (hσ : 0 < σ) (hC : 0 < C) (hr : 1 ≤ r) (hh : r < h) (hs : h < s) (hk : K*r ≤ h)
     (hy : max C 1 * ((r:ℝ)/h)^σ ≤ 1/4)
     (hX : Continuous X) (hf : DependsOn X (box r : Set Site))
-    (hi : Invariant X) (hm : ∀ ω, |X ω| ≤ M) :
+    (hi : Signed X) (hm : ∀ ω, |X ω| ≤ M) :
     mirror ν (centered ν X) s ≤ 20 * (max C 1 * ((r:ℝ)/h)^σ)^2 * M := by
   have hM := (abs_nonneg _).trans (hm (exterior 0))
   have hb := inBox_bounded ν (.of_continuous hX) hf

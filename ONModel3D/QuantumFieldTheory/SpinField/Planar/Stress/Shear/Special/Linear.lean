@@ -1,6 +1,7 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Shear.Special.Rotation
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Ward.Single.Motion
 
 /-! Differentiating a moving polarization by expanding it in the
 nine coordinate matrices. The polarization dependence need only be
@@ -30,7 +31,7 @@ private theorem expand {f : Tensor → ℝ} (hf : IsLinearMap ℝ f) (A : Tensor
   simp only [he, map_sum, map_smul, smul_eq_mul] at h
   exact h
 
-private theorem moving {f : ℝ → Tensor → ℝ} {g : Tensor → ℝ}
+theorem moving {f : ℝ → Tensor → ℝ} {g : Tensor → ℝ}
     (hl : ∀ᶠ t in 𝓝 (0 : ℝ), IsLinearMap ℝ (f t))
     (hd : ∀ B, HasDerivAt (fun t => f t B) (g B) 0)
     {p : ℝ → Tensor} {q : Tensor}
@@ -50,7 +51,8 @@ private theorem moving {f : ℝ → Tensor → ℝ} {g : Tensor → ℝ}
   simp only [Finset.sum_add_distrib] at hm
   exact hm.congr_of_eventuallyEq (hl.mono fun _ ht => expand ht _)
 
-theorem moving_correlator (hc : G.IsConformal (fun _ => Δ)) (hx : Radial.Good x)
+theorem moving_correlator_of_smooth (hs : Conservation.Smooth G) (ht : G.IsConservedTraceless)
+    (hx : Radial.Good x)
     (hu : u ≠ 0) (hr : radius u < 1) (i : Fin 2) (l : Fin n → Fin 2)
     (A : Tensor) (j : Fin 3) :
     HasDerivAt (fun t => correlator G Δ i l (rotated j t u A) (move j t u) x)
@@ -59,15 +61,15 @@ theorem moving_correlator (hc : G.IsConformal (fun _ => Δ)) (hx : Radial.Good x
   let f := fun t B => correlator G Δ i l B (move j t u) x
   let g := fun B => fderiv ℝ (fun z => correlator G Δ i l B z x) u (specialField u j)
   have hl : ∀ᶠ t in 𝓝 0, IsLinearMap ℝ (f t) := by
-    have ht := (move_deriv j u).continuousAt.tendsto
-    rw [move_zero] at ht
-    filter_upwards [ht.eventually (eventually_ne_nhds hu),
-      ((continuous_radius.tendsto _).comp ht).eventually_lt_const hr] with t h₁ h₂
-    exact correlator_linear hc hx h₁ h₂ i l
+    have hmove := (move_deriv j u).continuousAt.tendsto
+    rw [move_zero] at hmove
+    filter_upwards [hmove.eventually (eventually_ne_nhds hu),
+      ((continuous_radius.tendsto _).comp hmove).eventually_lt_const hr] with t h₁ h₂
+    exact correlator_linear_of_stress (Δ := Δ) ht hx h₁ h₂ i l
 
   have hd (B : Tensor) : HasDerivAt (fun t => f t B) (g B) 0 := by
     have hs : ContDiffAt ℝ ∞ (fun z => correlator G Δ i l B z x) u :=
-      (correlator_smooth hc hx hu hr i l B).comp u (f := fun z => (z, x))
+      (correlator_smooth_of_smooth (Δ := Δ) hs hx hu hr i l B).comp u (f := fun z => (z, x))
         (g := Function.uncurry (correlator G Δ i l B)) (by fun_prop)
     have hf : HasFDerivAt (fun z => correlator G Δ i l B z x)
         (fderiv ℝ (fun z => correlator G Δ i l B z x) u) (move j 0 u) := by
@@ -78,6 +80,14 @@ theorem moving_correlator (hc : G.IsConformal (fun _ => Δ)) (hx : Radial.Good x
     (q := specialFrame u j * A - A * specialFrame u j) hl hd (rotated_deriv j u A)
   simp only [f, g, rotated_zero, move_zero] at h
   exact h
+
+theorem moving_correlator (hc : G.IsConformal (fun _ => Δ)) (hx : Radial.Good x)
+    (hu : u ≠ 0) (hr : radius u < 1) (i : Fin 2) (l : Fin n → Fin 2)
+    (A : Tensor) (j : Fin 3) :
+    HasDerivAt (fun t => correlator G Δ i l (rotated j t u A) (move j t u) x)
+      (fderiv ℝ (fun z => correlator G Δ i l A z x) u (specialField u j) +
+        correlator G Δ i l (specialFrame u j * A - A * specialFrame u j) u x) 0 :=
+  moving_correlator_of_smooth (Δ := Δ) hc.smooth hc.stress hx hu hr i l A j
 
 end Chart
 end WardFlux

@@ -2,7 +2,7 @@ module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Projection.Gain.Even.Covariance
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Projection.Gain.Definition
-import ONModel3D.StatisticalMechanics.PhaseDiagram.XY.Orientation
+public import ONModel3D.StatisticalMechanics.PhaseDiagram.XY.Orientation
 
 /-!
 # Scalar readings on the angular half-box
@@ -22,12 +22,22 @@ open scoped Topology
 
 variable {X : Observable} {Λ : Finset Site}
 
-theorem sample_rotate (h : Invariant X) (hs : DependsOn X (Λ : Set Site))
-    (O : SpinSpace 2 ≃ₗᵢ[ℝ] SpinSpace 2) (z w : ↥Λ → Circle)
+/-- Only central inversion and complex conjugation of the internal
+angles are needed in the reflection comparison. -/
+structure Signed (X : Observable) : Prop where
+  half : ∀ ω, X (rotateConfig (XY.spinMul (-1)) ω) = X ω
+  conjugate : ∀ ω, X (rotateConfig XY.spinConjugation ω) = X ω
+
+theorem Signed.of_invariant (h : Invariant X) : Signed X :=
+  ⟨fun ω => h _ ω _ (fun _ => rfl), fun ω => h _ ω _ (fun _ => rfl)⟩
+
+theorem sample_rotate (hs : DependsOn X (Λ : Set Site))
+    (O : SpinSpace 2 ≃ₗᵢ[ℝ] SpinSpace 2) (h : ∀ ω, X (rotateConfig O ω) = X ω)
+    (z w : ↥Λ → Circle)
     (he : ∀ i, XY.point (rotateSpin O (XY.point.symm (z i))) = w i) :
     sample Λ X w = sample Λ X z := by
   let σ := fillRegion Λ (exterior 0) ((XY.points ↥Λ).symm z)
-  refine Eq.trans ?_ (h O σ (rotateConfig O σ) (fun _ => rfl))
+  refine Eq.trans ?_ (h σ)
   apply hs
   intro x hx
   change fillRegion Λ (exterior 0) ((XY.points ↥Λ).symm w) x =
@@ -36,16 +46,16 @@ theorem sample_rotate (h : Invariant X) (hs : DependsOn X (Λ : Set Site))
   apply XY.point.injective
   exact (XY.point.apply_symm_apply _).trans (he ⟨x, hx⟩).symm
 
-theorem sample_neg (h : Invariant X) (hs : DependsOn X (Λ : Set Site)) (z : ↥Λ → Circle) :
+theorem sample_neg (h : Signed X) (hs : DependsOn X (Λ : Set Site)) (z : ↥Λ → Circle) :
     sample Λ X (-z) = sample Λ X z := by
-  apply sample_rotate h hs (XY.spinMul (-1))
+  apply sample_rotate hs (XY.spinMul (-1)) h.half
   intro i
   rw [XY.point_rotate, Homeomorph.apply_symm_apply, neg_one_mul]
   rfl
 
-theorem sample_inv (h : Invariant X) (hs : DependsOn X (Λ : Set Site)) (z : ↥Λ → Circle) :
+theorem sample_inv (h : Signed X) (hs : DependsOn X (Λ : Set Site)) (z : ↥Λ → Circle) :
     sample Λ X z⁻¹ = sample Λ X z := by
-  apply sample_rotate h hs XY.spinConjugation
+  apply sample_rotate hs XY.spinConjugation h.conjugate
   intro i
   rw [XY.point_conjugation, Homeomorph.apply_symm_apply]
   rfl

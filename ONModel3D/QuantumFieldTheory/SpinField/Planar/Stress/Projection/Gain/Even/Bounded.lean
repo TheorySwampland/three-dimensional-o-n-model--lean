@@ -50,7 +50,7 @@ theorem mirror_bounded (hν : IsFreeBoundaryState betaChi ν)
   have he : (∫ ω, X ω ∂ν.toMeasure) = ∫ ω, Y ω ∂ν.toMeasure :=
     integral_update_of_gibbs (free_isGibbs hν) (box r) (hX.bounded.integrable ν)
   refine le_trans ?_ (mirror_continuous hν hp hq hσ hC (Nat.succ_pos r)
-    hh hs hk hy hc hi hY.orthogonal hb)
+    hh hs hk hy hc hi (.of_invariant hY.orthogonal) hb)
   apply le_of_sq_le_sq _ (mirror_nonneg ..)
   rw [centered_square hν (inBox_bounded ν hX.bounded hf) (by omega),
     centered_square hν (inBox_bounded ν hY.bounded hi) (by omega),
@@ -92,13 +92,16 @@ private theorem rate_bound (hσ : 0 < σ) (hp : p ≤ 2*σ)
     (Real.rpow_le_rpow_of_exponent_ge (by positivity) (by rw [div_le_one h₁]; exact_mod_cast hs) hp)
     (by positivity))
 
-theorem evenBounded_of_power (hν : IsFreeBoundaryState betaChi ν)
-    (ho : Thin.PowerOne σ C K) (ht : Thin.PowerCross σ C K)
-    (hσ : 0 < σ) (hC : 0 < C) (hK : 0 < K) (hp : p ≤ 2*σ) :
-    ∃ U : ℝ, 0 < U ∧ EvenBounded ν p U := by
+private theorem comparison_scale (hσ : 0 < σ) (hC : 0 < C) (hK : 0 < K)
+    (hp : p ≤ 2*σ) :
+    ∃ U : ℝ, 0 < U ∧ ∃ k : ℕ, ∀ r : ℕ, 1 ≤ r → ∀ s : ℕ, k*r ≤ s →
+      ∃ h : ℕ, r+1 < h ∧ h < s ∧ K*(r+1:ℕ) ≤ h ∧
+        max C 1 * (((r+1:ℕ):ℝ)/h)^σ ≤ 1/4 ∧
+        ∀ M : ℝ, 0 ≤ M → 20 * (max C 1 * (((r+1:ℕ):ℝ)/h)^σ)^2 * M ≤
+          U * ((r:ℝ)/s)^p * M := by
   obtain ⟨d, hd, hk, hh⟩ := ratio_choice hσ C K
   refine ⟨20 * (max C 1)^2 * (4:ℝ)^(2*σ), by positivity, 2*d, ?_⟩
-  filter_upwards [eventually_ge_atTop 1] with r hr X hX hf M hm s hs
+  intro r hr s hs
   have hd' : 4*r ≤ d*r := Nat.mul_le_mul_right _ hd
   rw [mul_assoc] at hs
   have hl : d*r ≤ s-1 := by omega
@@ -115,8 +118,34 @@ theorem evenBounded_of_power (hν : IsFreeBoundaryState betaChi ν)
       (r+1)*d ≤ (2*r)*d := Nat.mul_le_mul_right _ (by omega)
       _ = 2*(d*r) := by ring
       _ ≤ 2*(s-1) := Nat.mul_le_mul_left _ hl)
-  refine (mirror_bounded hν ho ht hσ hC (by omega) (by omega) hk' hy hX hf hm).trans ?_
-  exact rate_bound hσ hp hr (by omega) (by omega) ((abs_nonneg _).trans (hm (exterior 0))) C
+  exact ⟨s-1, by omega, by omega, hk', hy, fun _ hM =>
+    rate_bound hσ hp hr (by omega) (by omega) hM C⟩
+
+theorem evenBounded_of_power (hν : IsFreeBoundaryState betaChi ν)
+    (ho : Thin.PowerOne σ C K) (ht : Thin.PowerCross σ C K)
+    (hσ : 0 < σ) (hC : 0 < C) (hK : 0 < K) (hp : p ≤ 2*σ) :
+    ∃ U : ℝ, 0 < U ∧ EvenBounded ν p U := by
+  obtain ⟨U,hU,k,hk⟩ := comparison_scale hσ hC hK hp
+  refine ⟨U,hU,k,?_⟩
+  filter_upwards [eventually_ge_atTop 1] with r hr X hX hf M hm s hs
+  obtain ⟨h,hh,hh',hK',hy,hu⟩ := hk r hr s hs
+  exact (mirror_bounded hν ho ht hσ hC hh hh' hK' hy hX hf hm).trans
+    (hu M ((abs_nonneg _).trans (hm (exterior 0))))
+
+/-- An even test need only be fixed by the two internal sign reflections. -/
+theorem signedBounded_of_power (hν : IsFreeBoundaryState betaChi ν)
+    (ho : Thin.PowerOne σ C K) (ht : Thin.PowerCross σ C K)
+    (hσ : 0 < σ) (hC : 0 < C) (hK : 0 < K) (hp : p ≤ 2*σ) :
+    ∃ U : ℝ, 0 < U ∧ ∃ k : ℕ, ∀ r : ℕ, 1 ≤ r → ∀ X : Observable, Continuous X →
+      DependsOn X (box r : Set Site) → Signed X → ∀ M : ℝ, (∀ ω, |X ω| ≤ M) →
+      ∀ s : ℕ, k*r ≤ s → mirror ν (centered ν X) s ≤ U * ((r:ℝ)/s)^p * M := by
+  obtain ⟨U,hU,k,hk⟩ := comparison_scale hσ hC hK hp
+  refine ⟨U,hU,k,?_⟩
+  intro r hr X hX hf hi M hm s hs
+  obtain ⟨h,hh,hh',hK',hy,hu⟩ := hk r hr s hs
+  exact (mirror_continuous hν ho ht hσ hC (Nat.succ_pos _) hh hh' hK' hy hX
+    (dependsOn_box_mono (Nat.le_succ r) hf) hi hm).trans
+    (hu M ((abs_nonneg _).trans (hm (exterior 0))))
 
 end Even
 

@@ -32,7 +32,7 @@ theorem covariance_bound (hb : box r ⊆ D.left) (hd : Disjoint (box r) D.upper)
     (hc : Angle.UniformCross D.full (box r) ((box r).image D.flip) (y^2))
     (hy : 0 ≤ y) (hy' : y ≤ 1/4)
     (hX : Continuous X) (hs : DependsOn X (box r : Set Site))
-    (hi : Invariant X) (hm : ∀ σ, |X σ| ≤ M) :
+    (hi : Signed X) (hm : ∀ σ, |X σ| ≤ M) :
     (∫ σ, X σ * D.turn X σ ∂D.law.toMeasure) - (∫ σ, X σ ∂D.law.toMeasure)^2 ≤
       (20 * y^2 * M)^2 := by
   have hl : DependsOn X (D.left : Set Site) := by
@@ -89,7 +89,7 @@ theorem finite_bound {σ C K : ℝ} (hp : Thin.PowerOne σ C K) (hq : Thin.Power
     (hb : box r ⊆ D.left) (hr : 1 ≤ r) (hs : r < D.h) (hk : K*r ≤ D.h)
     (hy : max C 1 * ((r:ℝ)/D.h)^σ ≤ 1/4)
     (hX : Continuous X) (hf : DependsOn X (box r : Set Site))
-    (hi : Invariant X) (hm : ∀ ω, |X ω| ≤ M) :
+    (hi : Signed X) (hm : ∀ ω, |X ω| ≤ M) :
     (∫ ω, X ω * D.turn X ω ∂D.law.toMeasure) - (∫ ω, X ω ∂D.law.toMeasure)^2 ≤
       (20 * (max C 1 * ((r:ℝ)/D.h)^σ)^2 * M)^2 := by
   have hh : 0 < (D.h : ℝ) := by exact_mod_cast (by omega : 0 < D.h)
