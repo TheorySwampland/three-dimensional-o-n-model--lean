@@ -1,6 +1,6 @@
 # 三维 XY 临界场与二荷场
 
-[数学来源](input/README.md) · [进度与复用入口](work/STATE.md)
+[数学来源](input/README.md) · [进度与复用入口](work/STATE.md) · [XY 临界场形式化路线图](formalization.md)
 
 ## 目标
 
