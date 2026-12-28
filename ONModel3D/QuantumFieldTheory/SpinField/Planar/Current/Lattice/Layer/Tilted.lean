@@ -1,6 +1,6 @@
 module
 
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Lattice.Layer.Exponential
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Lattice.Layer.Field
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Window.Bridge.Average
 import ONModel3D.StatisticalMechanics.FixedCenter.Moderate.Record.Look
 
