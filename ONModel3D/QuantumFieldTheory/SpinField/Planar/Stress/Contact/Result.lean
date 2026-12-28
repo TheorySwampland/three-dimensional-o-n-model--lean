@@ -2,6 +2,7 @@ module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Contact.BandLimit
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Insertion.Result
+import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Insertion.Band
 import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.Threshold.Axis
 
 /-! Reduction of the full single-insertion lattice limit to the estimates
@@ -54,7 +55,7 @@ theorem contact_of_center (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawFiel
     (hc : IsConformalStressTensor μ K Δ B G T) (hD : Calibrated ν Δ B z D)
     (hsep : ∀ a, Vanishing a → Separated ν Δ B z D (correlations G) a)
     (hs : ∀ (n : ℕ) (f : Fin n → SpinTest 2), (∀ i, HasCompactSupport ⇑(f i)) →
-      ∀ A, IsWindow A → SplitTail G Δ B f A (centerMask n) ∧ SplitBand G Δ B f A)
+      ∀ A, IsWindow A → SplitTail G Δ B f A (centerMask n))
     (he : ∀ a, Vanishing a → ∀ w, Fits D a w → BasicWidth w →
       ∀ n, ContactGrid.ExteriorComparison ν Δ B z D a (fun _ => w) n)
     (hl : ∀ a, Vanishing a → ∀ w, Fits D a w → BasicWidth w →
@@ -65,9 +66,9 @@ theorem contact_of_center (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawFiel
   intro b hb w hw hbasic n f hf A hA
   have hband := latticeBand_of_exterior hν hS h (hsep _ hb) hc.magnetization hb
     (he b hb w hw hbasic n) hf hA
-  obtain ⟨hcenter, hpair⟩ := hs n f hf A hA
+  have hpair := Insertion.splitBand hν hS h hc.magnetization hc.conformal hc.splitting hf hA
   exact tendsto_smeared_of_band hS hb (hsep _ hb) (fun _ => hw) hc.conformal
-    hc.insertion hc.splitting (hc.splitting.bound hc.conformal) hf hA hcenter hpair
+    hc.insertion hc.splitting (hc.splitting.bound hc.conformal) hf hA (hs n f hf A hA) hpair
     (hl b hb w hw hbasic n f hf A hA) hband
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Fixed.Construction

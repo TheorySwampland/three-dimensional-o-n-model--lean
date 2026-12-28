@@ -1,7 +1,7 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Ward.Bound
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Ward.Flux
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Ward.Local
 
 /-! The full single-insertion Ward identity from mutually separated magnetic
 windows and a local estimate. Every parameter is taken from the specified
@@ -46,6 +46,16 @@ theorem ward_of_boundary_limit (h : IsConformalScalingLimit ν S z μ M W K Δ)
   have ha : WardFlux.MagneticSmooth K := fun n l x hx => (h.analytic n l x hx).contDiffAt
   exact ward_of_contact_bound h ht (WardFlux.separated (wardMoments_of_limit h.convergence)
     h.moments ha hg hp hb ht he hq) hs
+
+/-- With the raw shell estimate it is enough to calibrate the constant and
+linear moments. Higher Taylor coefficients of the velocity need no hypotheses. -/
+theorem ward_of_affine_limit (h : IsConformalScalingLimit ν S z μ M W K Δ)
+    (hg : G.IsConformal (fun _ => Δ)) (hp : HasPointSplitting G Δ B)
+    (hb : HasSplitBound G Δ B) (ht : IsStressInsertion G Δ B T)
+    (he : WardFlux.HasStrainTail G Δ B) (ha : WardFlux.AffineLimit G K Δ)
+    (hl : WardFlux.HasShellBound G Δ) (hs : WardSmallInsertion Δ T) : Ward μ Δ T :=
+  ward_of_boundary_limit h hg hp hb ht he
+    (ha.boundary_limit (hl.quadraticLimit (by linarith [h.upper])) hg) hs
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress
 end

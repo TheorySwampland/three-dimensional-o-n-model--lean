@@ -87,26 +87,35 @@ private theorem append_flip {α : Type} {m n : ℕ} (f : Fin m → α) (g : Fin 
   funext i
   cases i using Fin.addCases <;> simp
 
-theorem pairing_comm (he : Permutes G) (hp : G.IsPrimary (fun _ => Δ)) (a b : Word) :
+/-- At this stage only the orthogonal reflection is needed. -/
+theorem pairing_comm_of_frame (he : Permutes G)
+    (hf : ∀ n l (x : Config 2 n), Function.Injective x →
+      G n (transform frame ∘ l) (fun i => frame.mulVec (x i)) = G n l x) (a b : Word) :
     reflectedPairing G a b = reflectedPairing G b a := by
-  have hmove := (hp _ (Fin.append (transform frame ∘ a.label) b.label) _
-    (distinct_pair a b)).1 frame 0 1 frame_orthogonal one_pos
+  have hmove := hf _ (Fin.append (transform frame ∘ a.label) b.label) _ (distinct_pair a b)
   have hlabel :
       transform frame ∘ Fin.append (transform frame ∘ a.label) b.label =
         Fin.append a.label (transform frame ∘ b.label) := by
     funext i
     cases i using Fin.addCases <;> simp [transform_twice]
   have hpoint :
-      (fun i => (1 : ℝ) • frame.mulVec
-        (Fin.append (fun j => frame.mulVec (a.point j)) b.point i) + 0) =
+      (fun i => frame.mulVec
+        (Fin.append (fun j => frame.mulVec (a.point j)) b.point i)) =
       Fin.append a.point (fun i => frame.mulVec (b.point i)) := by
     funext i
     cases i using Fin.addCases <;> simp [frame_square]
-  rw [hlabel, hpoint, Real.one_rpow, one_mul] at hmove
+  rw [hlabel, hpoint] at hmove
   have hflip := reindex he (Fin.append (transform frame ∘ b.label) a.label)
     (distinct_pair b a) finAddFlip
   rw [append_flip, append_flip] at hflip
   exact hmove.symm.trans hflip
+
+theorem pairing_comm (he : Permutes G) (hp : G.IsPrimary (fun _ => Δ)) (a b : Word) :
+    reflectedPairing G a b = reflectedPairing G b a := by
+  apply pairing_comm_of_frame he _ a b
+  intro n l x hx
+  simpa only [one_smul, add_zero, Real.one_rpow, one_mul] using
+    (hp n l x hx).1 frame 0 1 frame_orthogonal one_pos
 
 theorem gram {J : Type} [Fintype J] (hr : G.IsReflectionPositive)
     (w : J → Word) (c : J → ℝ) :
