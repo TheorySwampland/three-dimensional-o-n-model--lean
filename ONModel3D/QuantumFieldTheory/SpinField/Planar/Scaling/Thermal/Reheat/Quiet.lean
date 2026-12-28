@@ -57,7 +57,7 @@ theorem Physical.zero_iff (h : Physical P G q Z B K H E) (ho : Orbit P G η)
 
 /-- Test the axis comparison and trace spectrum only on fields for
 which the actual short-arm slope agrees at every translated time. -/
-def Quiet (q : FieldLaw 2 → ℝ → ℝ) (Z : FieldLaw 2 → ℝ) (Y : FieldLaw 2) : Prop :=
+@[expose] def Quiet (q : FieldLaw 2 → ℝ → ℝ) (Z : FieldLaw 2 → ℝ) (Y : FieldLaw 2) : Prop :=
   ∀ t, Tendsto (q (action t Y)) (𝓝[>] 0) (𝓝 (Z (action t Y)))
 
 theorem Physical.quiet (h : Physical P G q Z B K H E) (ho : Orbit P G η)
