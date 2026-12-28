@@ -1,14 +1,14 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Assembly.Kernel
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.SpinOne.Limit
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Assembly.Positive
 
 /-!
 # The remaining inputs of the XY current
 
-At one magnetic limit the current needs a nonzero spin-one coefficient,
-a kernel with point splitting at this coefficient, and the
-identification of every bond limit with this kernel.
+At one magnetic limit the current needs the recovery of one cube from
+magnetic records, a kernel with point splitting at the spin-one
+coefficient, and the convergence of the bond correlations to this kernel.
 -/
 
 @[expose] public section
@@ -25,19 +25,21 @@ variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {S : LatticeFamily}
   {z : Spacing → Spacing} {μ : FieldLaw 2} {M : MomentFamily 2}
   {W : JointDistribution 2 (Fin 2)} {K : Kernel 2} {Δ : ℝ}
 
-/-- The parts of the current that depend on the magnetic kernel and the bond. -/
-structure HasCurrentParts (ν : ProbabilityMeasure (SpinConfiguration 2))
-    (z : Spacing → Spacing) (K : Kernel 2) (Δ : ℝ) : Prop where
-  nonzero : spinOneValue (K 4) Δ ≠ 0
-  kernel : ∃ G : Mixed, IsSplitKernel K Δ (spinOneValue (K 4) Δ) G ∧ IdentifiesBond ν z G
+/-- A split kernel at the spin-one coefficient which is the limit of the
+bond correlations. -/
+def HasCurrentKernel (ν : ProbabilityMeasure (SpinConfiguration 2))
+    (z : Spacing → Spacing) (K : Kernel 2) (Δ : ℝ) : Prop :=
+  ∃ G : Mixed, IsSplitKernel K Δ (spinOneValue (K 4) Δ) G ∧
+    HasLatticeCorrelations ν (observable z) G
 
 /-- One current for the bond and the spin pair, with one coefficient. -/
 theorem current_of_parts (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (h : IsConformalScalingLimit ν S z μ M W K Δ) (ht : BoundedTwist)
-    (hp : HasCurrentParts ν z K Δ) :
+    (hc : Recovery.CubeRecovery ν S z μ) (hp : HasCurrentKernel ν z K Δ) :
     ∃ (C B : ℝ) (G : Mixed) (L : Insertion),
       IsLatticeCurrent ν S z μ K Δ C G L ∧ SpinPairMeasurement ν K Δ C B G := by
-  obtain ⟨hB, G, hG, hu⟩ := hp
+  obtain ⟨G, hG, hu⟩ := hp
+  have hB := (spinOneValue_pos hν hS h ht hc).ne'
   have h₁ := hasSpinOne hν hS h
   exact ⟨_, _, G, _, latticeCurrent_of_parts hν hS h ht hB h₁ hG hu,
     measurement_of_parts hν hS h ht hB h₁ hG hu⟩

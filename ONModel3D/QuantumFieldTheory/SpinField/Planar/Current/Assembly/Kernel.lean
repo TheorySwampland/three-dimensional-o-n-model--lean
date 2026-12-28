@@ -8,10 +8,10 @@ public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.SpinOne.TwoP
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Lattice.Contact.Input
 
 /-!
-# The current from point splitting and one lattice identification
+# The current from point splitting and the lattice limit
 
 A conformal mixed kernel with point splitting has the normalized two-
-and three-point functions. If it is also the only limit of the bond
+and three-point functions. If it is also the limit of the bond
 correlations, it inherits linearity, internal symmetry and the unit
 charge from the lattice. Both the bond and the spin pair then measure
 the same current.
@@ -25,7 +25,7 @@ open Critical.Interaction hiding radius
 open Critical NonGaussian Scaling Filter MeasureTheory QFTInfra.Foundation QFTInfra.CFT
 open QFTInfra.Field.CorrelationFunction
 open Current.Lattice (currentCoefficient IsLatticeCurrent SpinPairMeasurement)
-open Lattice.Bound (IsLimit exists_limit hasLatticeCorrelations_of_unique)
+open Lattice.Bound (IsLimit exists_limit)
 open Lattice.Contact (harmonic harmonic_vanishing insertionLimit_of_twist)
 open Insertion (single current_of_splitting pairLimit_of_multiple)
 
@@ -40,11 +40,14 @@ structure IsSplitKernel (K : Kernel 2) (Δ B : ℝ) (G : Mixed) : Prop where
   splitting : Multiple.HasPointSplitting K Δ B G
   single : Multiple.HasSingleSplitting G Δ B
 
-/-- Every limit of the bond correlations is the given kernel at distinct points. -/
-def IdentifiesBond (ν : ProbabilityMeasure (SpinConfiguration 2)) (z : Spacing → Spacing)
-    (G : Mixed) : Prop :=
-  ∀ a : ℕ → Spacing, Vanishing a → ∀ H : Mixed, IsLimit ν z a H →
-    ∀ n (l : Fin n → Label) (x : Config 2 n), Function.Injective x → H n l x = G n l x
+/-- Convergence of all correlations identifies every subsequential limit. -/
+theorem limit_eq (hs : HasLatticeCorrelations ν (observable z) G) {a : ℕ → Spacing}
+    (ha : Vanishing a) {H : Mixed} (hH : IsLimit ν z a H) {n : ℕ} (l : Fin n → Label)
+    {x : Config 2 n} (hx : Function.Injective x) : H n l x = G n l x := by
+  have hu := hs n l [] {x} isCompact_singleton (by rintro _ rfl; exact hx)
+  have h₁ := (hu.tendsto_at (Set.mem_singleton x)).comp (Lattice.Contact.vanishing_atBot ha)
+  exact tendsto_nhds_unique
+    (hH.tendsto l hx (Lattice.Bound.tendsto_cell ha (tendsto_const_nhds (x := x)))) h₁
 
 theorem positive_spinOne (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (h : IsConformalScalingLimit ν S z μ M W K Δ) (hB : B ≠ 0) (h₁ : HasSpinOne (K 4) Δ B) :
@@ -55,12 +58,12 @@ theorem positive_spinOne (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField
 /-- All properties of the kernel in the unit of its charge. -/
 theorem currentKernel_of_parts (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (h : IsConformalScalingLimit ν S z μ M W K Δ) (ht : BoundedTwist) (hB : B ≠ 0)
-    (h₁ : HasSpinOne (K 4) Δ B) (hG : IsSplitKernel K Δ B G) (hu : IdentifiesBond ν z G) :
+    (h₁ : HasSpinOne (K 4) Δ B) (hG : IsSplitKernel K Δ B G) (hs : HasLatticeCorrelations ν (observable z) G) :
     IsCurrentKernel K Δ (currentCoefficient B) G := by
   obtain ⟨φ, hφ, H, hH⟩ := exists_limit hν hS h ht harmonic_vanishing
   have ha : Vanishing (harmonic ∘ φ) := harmonic_vanishing.comp hφ.tendsto_atTop
   have he (n : ℕ) (l : Fin n → Label) (x : Config 2 n) (hx : Function.Injective x) :
-      G n l x = H n l x := (hu _ ha H hH n l x hx).symm
+      G n l x = H n l x := (limit_eq hs ha hH l hx).symm
   have h₄ (l : Fin 4 → Fin 2) (x : Config 2 4) (hx : Function.Injective x) := hG.magnetic 4 l x hx
   exact {
     positive := SpinOne.currentCoefficient_pos (positive_spinOne hν hS h hB h₁)
@@ -81,24 +84,23 @@ theorem currentKernel_of_parts (hν : IsFreeBoundaryState betaChi ν) (hS : IsRa
 /-- The bond current is the continuum current, including overlapping tests. -/
 theorem latticeCurrent_of_parts (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (h : IsConformalScalingLimit ν S z μ M W K Δ) (ht : BoundedTwist) (hB : B ≠ 0)
-    (h₁ : HasSpinOne (K 4) Δ B) (hG : IsSplitKernel K Δ B G) (hu : IdentifiesBond ν z G) :
+    (h₁ : HasSpinOne (K 4) Δ B) (hG : IsSplitKernel K Δ B G) (hs : HasLatticeCorrelations ν (observable z) G) :
     IsLatticeCurrent ν S z μ K Δ (currentCoefficient B) G (single G) := by
-  have hc := current_of_splitting hν hS h (currentKernel_of_parts hν hS h ht hB h₁ hG hu)
+  have hc := current_of_splitting hν hS h (currentKernel_of_parts hν hS h ht hB h₁ hG hs)
     (pairLimit_of_multiple hG.splitting)
-  have hs := hasLatticeCorrelations_of_unique hν hS h ht hu
   exact ⟨hc, hs, insertionLimit_of_twist hν hS h ht hs hc.agrees hc.measures hc.smooth⟩
 
 /-- The spin pair measures the coefficient of the same current. -/
 theorem measurement_of_parts (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (h : IsConformalScalingLimit ν S z μ M W K Δ) (ht : BoundedTwist) (hB : B ≠ 0)
-    (h₁ : HasSpinOne (K 4) Δ B) (hG : IsSplitKernel K Δ B G) (hu : IdentifiesBond ν z G) :
+    (h₁ : HasSpinOne (K 4) Δ B) (hG : IsSplitKernel K Δ B G) (hs : HasLatticeCorrelations ν (observable z) G) :
     SpinPairMeasurement ν K Δ (currentCoefficient B) B G where
   positive := positive_spinOne hν hS h hB h₁
   spinOne := h₁
   coefficient := rfl
   splitting := hG.splitting
-  axial := axial_tendsto (hasLatticeCorrelations_of_unique hν hS h ht hu)
-    (currentKernel_of_parts hν hS h ht hB h₁ hG hu).twoPoint
+  axial := axial_tendsto hs
+    (currentKernel_of_parts hν hS h ht hB h₁ hG hs).twoPoint
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Assembly
 end
