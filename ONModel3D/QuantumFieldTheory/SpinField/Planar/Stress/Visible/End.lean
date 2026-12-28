@@ -1,10 +1,10 @@
 module
 
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Visible.End.Angle
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Visible.End.Annulus
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Visible.End.Family
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Visible.End.Infinity
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Visible.End.Limit
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Visible.End.Rigid
 
-/-! Finite representatives, the three-end norm estimates, their
-annular slices and the transfer of weak rigid charges. All
-representatives use the original compact magnetic moments. -/
+/-! Finite magnetic representatives and the three-end estimates.
+The common annular profile has vanishing tested divergences at both
+finite ends. Its two limiting rotation charges are the angular matrix
+element at the active end and zero at the passive end. -/
