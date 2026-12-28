@@ -22,21 +22,31 @@ variable {W : Type*} [AddCommGroup W] [Module ℝ W]
     {A : Action W} {B : Form W} {d p : ℝ} {x y : W}
 variable {β t : ℝ}
 
+theorem Pair.step (hp : A.Pair β t x y) (h : A.Law)
+    (he : A.T 0 x + A.T 1 y ≠ 0 ∨ A.T 0 y - A.T 1 x ≠ 0) :
+    A.Pair β (t+1) (A.T 0 x + A.T 1 y) (A.T 0 y - A.T 1 x) := by
+  refine ⟨?_,?_,?_,?_,he⟩
+  · rw [← casimirMap_apply,map_add,casimirMap_apply,casimirMap_apply,h.casimir_T,
+      h.casimir_T,hp.left,hp.right,map_smul,map_smul,smul_add]
+  · rw [← casimirMap_apply,map_sub,casimirMap_apply,casimirMap_apply,h.casimir_T,
+      h.casimir_T,hp.left,hp.right,map_smul,map_smul,smul_sub]
+  · rw [map_add,h.swap 0 2,h.swap 1 2,hp.first,hp.second,map_neg,map_smul,map_smul]
+    simp only [M,LinearMap.neg_apply]
+    module
+  · rw [map_sub,h.swap 0 2,h.swap 1 2,hp.first,hp.second,map_neg,map_smul,map_smul]
+    simp only [M,LinearMap.neg_apply]
+    module
+
+theorem Pair.top (hp : A.Pair β t x y) (hb : A.Radial B) (h : A.Law)
+    (ht : β < (t+1)^2) : A.T 0 x + A.T 1 y = 0 ∧ A.T 0 y - A.T 1 x = 0 := by
+  by_contra he
+  exact ht.not_ge (Weight.bound ⟨_, _, hp.step h (not_and_or.mp he)⟩ hb h)
+
 theorem Weight.step (hw : A.Weight β t) (h : A.Law) :
     β = t*(t+1) ∨ A.Weight β (t+1) := by
   obtain ⟨x,y,hp⟩ := hw
   by_cases he : A.T 0 x + A.T 1 y ≠ 0 ∨ A.T 0 y - A.T 1 x ≠ 0
-  · refine Or.inr ⟨_,_,?_,?_,?_,?_,he⟩
-    · rw [← casimirMap_apply,map_add,casimirMap_apply,casimirMap_apply,h.casimir_T,
-        h.casimir_T,hp.left,hp.right,map_smul,map_smul,smul_add]
-    · rw [← casimirMap_apply,map_sub,casimirMap_apply,casimirMap_apply,h.casimir_T,
-        h.casimir_T,hp.left,hp.right,map_smul,map_smul,smul_sub]
-    · rw [map_add,h.swap 0 2,h.swap 1 2,hp.first,hp.second,map_neg,map_smul,map_smul]
-      simp only [M,LinearMap.neg_apply]
-      module
-    · rw [map_sub,h.swap 0 2,h.swap 1 2,hp.first,hp.second,map_neg,map_smul,map_smul]
-      simp only [M,LinearMap.neg_apply]
-      module
+  · exact Or.inr ⟨_, _, hp.step h he⟩
   push Not at he
   exact Or.inl (hp.terminal h he.1 he.2)
 
