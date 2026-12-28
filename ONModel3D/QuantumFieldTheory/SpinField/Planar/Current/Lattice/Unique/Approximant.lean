@@ -41,6 +41,7 @@ variable {μ : FieldLaw 2} {M : MomentFamily 2} {W : JointDistribution 2 (Fin 2)
 structure Approximant (hm : Scaling.FirstZero.RegularLaw μ) (hw : Reconstructs μ M W) (F : Space μ)
     (t N r : ℝ) (c : Fin m → Point 2) (e : Equiv.Perm (Fin m)) (G : Space μ) : Prop where
   arranged : Arranged r t c
+  thin : 5 * r ≤ t
   symmetric : ∀ i, c (e i) = flip 0 (c i)
   size : t ≤ N * r * (1 + |Real.log t|)
   carried : G ∈ regionSpace hm.products (blocks r c)
