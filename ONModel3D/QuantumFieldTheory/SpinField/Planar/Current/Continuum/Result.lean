@@ -1,13 +1,14 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Definition.Continuum
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Assembly.Input
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Assembly.Split
 
 /-!
 # The conserved angular current of a normalized XY scaling limit
 
 The conclusion holds at every given conformal limit once the bounded
-twist, the recovery of one cube and the current kernel are supplied.
+twist, the recovery of magnetic cubes and boxes and the agreement of the
+splitting kernel with one bond are supplied.
 -/
 
 @[expose] public section
@@ -15,6 +16,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Continu
 
 open QFTInfra.Field.CorrelationFunction
 open Critical Critical.Interaction NonGaussian Scaling MeasureTheory
+open Stress.Fixed.Construction.Displacement.Report (SingleBox)
 
 /-- The same current implements the unit rotation on a magnetic word
 and has the primary two- and three-point functions in this normalization. -/
@@ -25,9 +27,11 @@ theorem exists_conformal_current_of
     (W : JointDistribution 2 (Fin 2)) (K : Kernel 2) (Δ : ℝ)
     (h : IsConformalScalingLimit ν S z μ M W K Δ)
     (ht : BoundedTwist) (hc : Recovery.CubeRecovery ν S z μ)
-    (hp : Assembly.HasCurrentKernel ν z K Δ) :
+    (hb : SingleBox ν)
+    (hA : Lattice.Replace.SingleAgrees ν z (Assembly.splitKernel K Δ)) :
     ∃ (C : ℝ) (G : Mixed) (L : Insertion), IsConformalCurrent μ K Δ C G L := by
-  obtain ⟨C, _, G, L, hL, _⟩ := Assembly.current_of_parts hν hS h ht hc hp
+  obtain ⟨C, _, G, L, hL, _⟩ := Assembly.current_of_parts hν hS h ht hc
+    (Assembly.currentKernel_of_split hν hS h ht hb hA)
   exact ⟨C, G, L, hL.continuum⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Continuum
