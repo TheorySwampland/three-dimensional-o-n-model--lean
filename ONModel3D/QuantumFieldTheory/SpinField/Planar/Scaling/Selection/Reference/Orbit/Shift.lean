@@ -23,7 +23,8 @@ variable {p q : ℤ → FormalMultilinearSeries ℝ X H}
 
 open FormalMultilinearSeries
 
-theorem observe_comp (D : H →L[ℝ] X) (p : FormalMultilinearSeries ℝ X H)
+theorem observe_comp {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+    (D : H →L[ℝ] Y) (p : FormalMultilinearSeries ℝ X H)
     (g : FormalMultilinearSeries ℝ X X) :
     D.compFormalMultilinearSeries (p.comp g) = (D.compFormalMultilinearSeries p).comp g := by
   funext k
