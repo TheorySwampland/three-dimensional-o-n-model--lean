@@ -2,6 +2,7 @@ module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Shell
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Crossing.Coulomb.Stationary
+import all ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Crossing.Coulomb.Decay
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 
@@ -19,7 +20,7 @@ open Thermal.Crossing.Coulomb (Bounds cost four stationary_readings)
 open scoped Topology
 
 variable {ν : State} {S : LatticeFamily} {p : RealTest} {Q : FieldLaw 2}
-    {η r t : ℝ}
+    {r t : ℝ}
 
 def points (r t : ℝ) : Config 2 4 := fun i => axisPoint (![0, r, t, t+r] i)
 
@@ -76,9 +77,23 @@ theorem bounds (hr : 0 < r) (ht : r < t) :
     axial_pair hν hS hp hQ (ht'.trans h₁), sub_zero, add_sub_cancel_right,
     add_sub_cancel_left, sq] using h
 
-theorem factor (hg : Growth ν η) (hr : 0 < r) :
+/-- A window estimate for the cluster suffices for decay. No
+growth margin or scaling exponent is needed. -/
+theorem decay : Tendsto (line Q) atTop (𝓝 0) := by
+  obtain ⟨C, _, hw⟩ := Thermal.Crossing.Coulomb.stationary_window hν hS hp hQ
+  obtain ⟨_, _, hm, hk, _⟩ := Magnetic.reconstructs hν hS hp hQ
+  have hd : Tendsto (fun t : ℝ => (t / 2)⁻¹) atTop (𝓝 0) :=
+    tendsto_inv_atTop_zero.comp (tendsto_id.atTop_div_const two_pos)
+  have hu := ((hd.pow 3).add hd).const_mul C
+  rw [zero_pow (by decide : 3 ≠ 0), add_zero, mul_zero] at hu
+  refine squeeze_zero' ((eventually_gt_atTop 0).mono fun _ hr =>
+    (line_order hν hS hp hQ hr le_rfl).1) ?_ hu
+  exact (eventually_gt_atTop 0).mono fun _ hr =>
+    Thermal.Crossing.Coulomb.axis_bound hw hm.1 hk hr
+
+theorem factor (hr : 0 < r) :
     Tendsto (fun t => four (Magnetic.kernel Q) (points r t)) atTop (𝓝 (line Q r ^ 2)) := by
-  have h := line_decay (hg.strict hν hS hp hQ)
+  have h := decay hν hS hp hQ
   have h₁ : Tendsto (fun t => line Q (t+r)) atTop (𝓝 0) :=
     h.comp (tendsto_atTop_add_const_right atTop r tendsto_id)
   have h₂ : Tendsto (fun t => line Q (t-r)) atTop (𝓝 0) :=
