@@ -1,0 +1,47 @@
+module
+
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Window.Ramp.Budget.Trial.Wired.Spread.Density
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Twist.Row.Label.Diagonal.Uniform
+
+/-! Use the whole inner box as the sampling set. For any prescribed
+increase of the constants the free estimates hold uniformly, once
+the ambient volume contains a fixed dilation. -/
+
+public section
+namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Window.Ramp.Budget.Trial.Wired.Spread
+
+open StatisticalMechanics PhaseDiagram
+open NonGaussian (betaChi)
+open NonGaussian.Bridge (freeGraph)
+open NonGaussian.Threshold (betaChi_pos free_at_chi)
+open NonGaussian.Qualification (amplitude)
+open Thermal.Length.Linear (Clear)
+open Thermal.Length.Weak (level)
+open Thermal.Length.Arrival (place)
+open Current.Twist.Row
+open Current.Twist.Row.Label.Diagonal (Local)
+open Plan.Scale
+
+variable {ν : State} {α C : ℝ}
+
+theorem free (h : Growth ν α C) :
+    ∃ e > (0:ℝ), ∃ K₀ ≥ (1:ℝ), ∃ L : ℕ, ∀ K ≥ K₀, ∀ s : ℕ, 1 ≤ s →
+      ∀ N : ℕ, L*s ≤ N →
+        Local (freeGraph betaChi_pos.le (box N)) 1 (box s) (place N 0)
+          (Jump.tile (2*s) 0) K (e * level betaChi s ^ 2) (amplitude ν s) := by
+  obtain ⟨e,he,K₀,hK,L,_,hl⟩ := Label.Diagonal.uniform (by norm_num : (0:ℝ) ≤ 3/2)
+    (by norm_num) h.constant
+  refine ⟨e, he, K₀, hK, L, fun K hk s hs N hn => ?_⟩
+  have hc : Clear (1 : ↥(box N) → ℝ) (0+0) (L*s) := by
+    refine ⟨zero_le_one,le_rfl,fun x hx => ?_,fun _ _ => rfl⟩
+    simpa only [zero_add] using Critical.Cut.box_subset hn hx
+  have ht : box s ⊆ Jump.tile s 0 := by
+    intro x hx
+    rw [Jump.mem_tile,sub_zero]
+    exact Critical.Cut.box_subset (by omega : s ≤ 3*s) hx
+  have hv : (s:ℝ)^3 ≤ (box s).card := by exact_mod_cast Critical.cube_le_card_box s
+  have hr := history h s
+  rw [free_unique h.free free_at_chi] at hr ⊢
+  exact (hl K hk L le_rfl).1 Label.critical s hs hr N 0 0 1 hc (box s) ht hv
+
+end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Window.Ramp.Budget.Trial.Wired.Spread
