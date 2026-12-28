@@ -3,6 +3,8 @@ module
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Global.Error
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Global.Field
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Global.Loop.Experiment
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Global.Loop.Flux
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Global.Loop.Patch
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Global.Uniform
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Global.Velocity
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Law.Trace.Energy
