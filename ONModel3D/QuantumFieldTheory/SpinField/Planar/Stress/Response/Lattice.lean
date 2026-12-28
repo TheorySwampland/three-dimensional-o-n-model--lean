@@ -3,6 +3,7 @@ module
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Response.Factor
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Projection.Orbit
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Dyadic.Prediction
+import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Expansion.Component
 
 /-! The two cubic readings on the reciprocal mesh. The orbit of each of
 the original polarizations recovers its full projection. The magnetic factors
@@ -66,37 +67,10 @@ theorem measured_smul (ν : ProbabilityMeasure (SpinConfiguration 2)) (z : Spaci
   refine Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun t _ => tsum_congr fun x => ?_
   ring
 
-private def partOf (t : Index) : Part := if t.1 = t.2 then .diagonal else .shear
-
 private theorem test_wrong (u : Test) (l : Colors) (t : Index)
     (h : p ≠ partOf t) (y : Config 2 3) :
     test u p l t y = 0 := by
-  have he (A : Tensor) : component A p t.1 t.2 = 0 := by
-    by_cases hh : t.1 = t.2
-    · cases p <;> simp_all [partOf, component]
-    · cases p <;> simp_all [partOf, component]
-  simp only [test, testWeight, Test.window, he, zero_div, zero_mul, mul_zero]
-
-private theorem component_pair (t : Index) :
-    component (Insertion.pair t) (partOf t) = Insertion.pair t := by
-  rcases t with ⟨i, j⟩
-  by_cases h : i = j
-  · subst j
-    ext a b
-    by_cases hab : a = b
-    · subst b
-      simp [partOf, component]
-    · by_cases hai : a = i
-      · subst a
-        simp [partOf, component, hab, Insertion.pair]
-      · simp [partOf, component, hab, Ne.symm hai, Insertion.pair]
-  · have he : (Insertion.pair (i,j)).diag = 0 := by
-      funext a
-      by_cases ha : a = i
-      · subst a
-        simp [Insertion.pair, Ne.symm h]
-      · simp [Insertion.pair, Ne.symm ha]
-    simp [partOf, h, component, he]
+  simp only [test, testWeight, Test.window, component_wrong t h, zero_div, zero_mul, mul_zero]
 
 private theorem matched_part (Δ B : ℝ) (z : Spacing → Spacing) (D : Calibration)
     (a : Spacing) (n : ℕ) (t : Index) :

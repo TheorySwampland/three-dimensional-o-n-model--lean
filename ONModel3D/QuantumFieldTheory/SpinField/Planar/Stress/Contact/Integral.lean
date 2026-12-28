@@ -61,7 +61,8 @@ theorem integrable_density (hg : G.IsConformal (fun _ => Δ))
   exact hc.integrable_of_hasCompactSupport ((compact_testWeight hf hA m l t).mul_right
     (f' := G (n+1) (Fin.cons (.inr (Insertion.pair t)) (.inl ∘ l))))
 
-private theorem integral_cons (F : Config 2 (n+1) → ℝ) :
+/-- Splitting off the first insertion introduces no extra Jacobian. -/
+theorem integral_cons (F : Config 2 (n+1) → ℝ) :
     (∫ p : Point 2 × Config 2 n, F (Fin.cons p.1 p.2)) = ∫ y, F y := by
   have hm := (volume_preserving_piFinSuccAbove (n := n) (fun _ => Point 2) 0).symm
   simpa only [MeasurableEquiv.piFinSuccAbove_symm_apply, Fin.insertNthEquiv,

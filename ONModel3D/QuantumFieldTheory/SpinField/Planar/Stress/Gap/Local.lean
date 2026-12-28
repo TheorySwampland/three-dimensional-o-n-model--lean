@@ -59,6 +59,20 @@ theorem Vanishes.prediction_zero {Z : Local c n} (h : Z.Vanishes ν) (hd : Detec
     Tendsto (fun j => prediction (Z.X j) (n j)) atTop (𝓝 0) :=
   hd n Z.r Z.X hn Z.bounded Z.support Z.shrinks (fun _ => hz.bounded) h
 
+/-- A vanishing prediction of the difference leaves only the wall cost
+of the retained multiple of the standard insertion. -/
+theorem prediction_le_of_zero {Z Y : Local c n} {a A : ℝ}
+    (ht : Tendsto (fun j => prediction ((Z.perturb a Y).X j) (n j)) atTop (𝓝 0))
+    (hA : ∀ᶠ j in atTop, prediction (Y.X j) (n j) ≤ A)
+    {d : ℝ} (he : 0 < d) :
+    ∀ᶠ j in atTop, prediction (Z.X j) (n j) ≤ A * |a| + d := by
+  filter_upwards [hA, ht.eventually_le_const he] with j hj hsmall
+  have hb := (abs_le.mp (abs_prediction_add_sub_le (Z.admissible j).1
+    ((Y.bounded j).smul a) (n j))).1
+  rw [prediction_smul] at hb
+  change prediction (Z.X j + a • Y.X j) (n j) ≤ d at hsmall
+  linarith only [hb, hsmall, mul_le_mul_of_nonneg_left hj (abs_nonneg a)]
+
 /-- A nonzero stress component has a known wall cost. The invisible
 remainder contributes an error tending to zero. -/
 theorem Vanishes.prediction_le {Z Y : Local c n} {a A : ℝ}
@@ -66,14 +80,8 @@ theorem Vanishes.prediction_le {Z Y : Local c n} {a A : ℝ}
     (hn : Tendsto n atTop atTop) (hz : Z.Degree p) (hy : Y.Degree p)
     (hA : ∀ᶠ j in atTop, prediction (Y.X j) (n j) ≤ A)
     {d : ℝ} (he : 0 < d) :
-    ∀ᶠ j in atTop, prediction (Z.X j) (n j) ≤ A * |a| + d := by
-  have ht := h.prediction_zero hd hn (hz.perturb hy a)
-  filter_upwards [hA, ht.eventually_le_const he] with j hj hsmall
-  have hb := (abs_le.mp (abs_prediction_add_sub_le (Z.admissible j).1
-    ((Y.bounded j).smul a) (n j))).1
-  rw [prediction_smul] at hb
-  change prediction (Z.X j + a • Y.X j) (n j) ≤ d at hsmall
-  linarith only [hb, hsmall, mul_le_mul_of_nonneg_left hj (abs_nonneg a)]
+    ∀ᶠ j in atTop, prediction (Z.X j) (n j) ≤ A * |a| + d :=
+  prediction_le_of_zero (h.prediction_zero hd hn (hz.perturb hy a)) hA he
 
 end Local
 

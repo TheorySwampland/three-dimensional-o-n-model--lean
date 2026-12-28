@@ -48,7 +48,7 @@ private theorem signed_inverse (π : Equiv.Perm (Fin 3)) (s : Fin 3 → Bool) :
   funext x i
   cases h : s i <;> simp [signedPermutation, h, direction]
 
-private theorem move_signed (hc : HasCubicSymmetry ν) (hX : IsBoundedObservable X)
+theorem integral_signedPermutation_mul (hc : HasCubicSymmetry ν) (hX : IsBoundedObservable X)
     (hY : IsBoundedObservable Y) (π : Equiv.Perm (Fin 3)) (s : Fin 3 → Bool) :
     (∫ σ, X (σ ∘ signedPermutation π (direction ∘ s)) * Y σ ∂ν.toMeasure) =
       ∫ σ, X σ * Y (σ ∘ signedPermutation π.symm (direction ∘ (s ∘ π.symm))) ∂ν.toMeasure := by
@@ -67,7 +67,7 @@ theorem integral_projectAlong_gibbsAverage (hc : HasCubicSymmetry ν)
     integral_projectAlong_mul ν c A hX hY]
   congr 1
   refine Finset.sum_congr rfl fun π _ => Finset.sum_congr rfl fun s _ => ?_
-  rw [move_signed hc (hX.gibbsAverage Λ) hY, move_signed hc hX hY,
+  rw [integral_signedPermutation_mul hc (hX.gibbsAverage Λ) hY, integral_signedPermutation_mul hc hX hY,
     integral_gibbsAverage_mul hg hX (hY.reindex _) (he _ _)]
 
 private theorem outside_cube_image {r : ℕ} {x : Site} (hx : x ∉ box r)

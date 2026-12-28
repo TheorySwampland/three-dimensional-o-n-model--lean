@@ -37,17 +37,23 @@ theorem Shrinks.read_insertion {q : ℕ → Sample c ε} (h : Shrinks q)
   simp only [Local.read, insertion, Sample.insertion, antipodal_smul ν Δ (q j).admissible,
     mul_div_cancel_left₀ _ (pow_pos hn 3).ne']
 
-/-- Subsequence form of the order gap. The witness `Y` represents the
-standard stress, so `Z + L Y` has zero reflection norm. -/
-def Channel (ν : ProbabilityMeasure (SpinConfiguration 2)) (Δ : ℝ) (c : Part)
-    (p A : ℝ) : Prop :=
+/-- A common signed coefficient for the two readings, with the remaining
+insertion satisfying the test condition `P`. -/
+def Recognition (ν : ProbabilityMeasure (SpinConfiguration 2)) (Δ : ℝ) (c : Part)
+    (p A : ℝ) (P : ∀ n : ℕ → ℕ, Local c n → Prop) : Prop :=
   ∀ (n : ℕ → ℕ), Tendsto n atTop atTop → ∀ Z : Local c n, Z.Degree p →
     ∀ k : ℕ → ℕ, (∀ j, n j ≤ k j) → (∀ j, k j ≤ 2 * n j) →
     ∀ t ∈ Set.Icc (1 : ℝ) 2, Tendsto (fun j => (k j : ℝ) / n j) atTop (𝓝 t) →
       ∃ (φ : ℕ → ℕ) (hφ : StrictMono φ) (L : ℝ) (Y : Local c (n ∘ φ)),
         Tendsto (Z.read ν Δ n ∘ φ) atTop (𝓝 L) ∧ Tendsto (Z.read ν Δ k ∘ φ) atTop (𝓝 L) ∧
         Y.Degree 3 ∧ (∀ᶠ j in atTop, prediction (Y.X j) (n (φ j)) ≤ A) ∧
-        ((Z.along hφ.tendsto_atTop).perturb L Y).Vanishes ν
+        P (n ∘ φ) ((Z.along hφ.tendsto_atTop).perturb L Y)
+
+/-- Subsequence form of the order gap. The witness `Y` represents the
+standard stress, so `Z + L Y` has zero reflection norm. -/
+def Channel (ν : ProbabilityMeasure (SpinConfiguration 2)) (Δ : ℝ) (c : Part)
+    (p A : ℝ) : Prop :=
+  Recognition ν Δ c p A (fun _ Z => Z.Vanishes ν)
 
 theorem Sample.wall_le (q : Sample c ε) :
     (q.k : ℝ) ^ 3 * prediction q.X q.k ≤ 8 * prediction q.insertion q.k := by
@@ -58,8 +64,12 @@ theorem Sample.wall_le (q : Sample c ε) :
   norm_num at hp
   exact mul_le_mul_of_nonneg_right hp (prediction_nonneg q.X q.k)
 
-theorem Channel.cluster (h : Channel ν Δ c p A) (hε : 3 + ε ≤ p)
-    (hp : 3 ≤ p) (hd : Detects ν) (hc : PredictionComparison (Admissible c)) :
+variable {P : ∀ n : ℕ → ℕ, Local c n → Prop}
+
+theorem Recognition.cluster (h : Recognition ν Δ c p A P) (hε : 3 + ε ≤ p)
+    (hp : 3 ≤ p) (hd : ∀ n : ℕ → ℕ, Tendsto n atTop atTop → ∀ Z : Local c n,
+      Z.Degree p → P n Z → Tendsto (fun j => prediction (Z.X j) (n j)) atTop (𝓝 0))
+    (hc : PredictionComparison (Admissible c)) :
     ∃ C, ClusterBound ν Δ c ε C := by
   obtain ⟨D, hD, hcomp⟩ := hc
   refine ⟨8 * D * A, ?_⟩
@@ -73,7 +83,8 @@ theorem Channel.cluster (h : Channel ν Δ c p A) (hε : 3 + ε ≤ p)
     hk.congr fun j => hq.read_insertion ν Δ k (φ j), ?_⟩
   intro d he
   have hg := hq.grows.comp hφ.tendsto_atTop
-  have hw := hzero.prediction_le hd hg (hz.along hφ.tendsto_atTop) (hy.mono hp) ha
+  have hw := Local.prediction_le_of_zero
+    (hd _ hg _ ((hz.along hφ.tendsto_atTop).perturb (hy.mono hp) L) hzero) ha
     (div_pos he (show 0 < 8 * D by positivity))
   filter_upwards [hg.eventually hcomp, hw] with j hj hwj
   let u := q (φ j)
@@ -86,8 +97,10 @@ theorem Channel.cluster (h : Channel ν Δ c p A) (hε : 3 + ε ≤ p)
       mul_le_mul_of_nonneg_left (hi.trans (mul_le_mul_of_nonneg_left hwj hD.le)) (by norm_num)
     _ = _ := by field_simp
 
-theorem Channel.comparison (h : Channel ν Δ c p A) (hε : 3 + ε ≤ p)
-    (hp : 3 ≤ p) (hd : Detects ν) (hc : PredictionComparison IsBoundedObservable) :
+theorem Recognition.comparison (h : Recognition ν Δ c p A P) (hε : 3 + ε ≤ p)
+    (hp : 3 ≤ p) (hd : ∀ n : ℕ → ℕ, Tendsto n atTop atTop → ∀ Z : Local c n,
+      Z.Degree p → P n Z → Tendsto (fun j => prediction (Z.X j) (n j)) atTop (𝓝 0))
+    (hc : PredictionComparison IsBoundedObservable) :
     (∃ C, FiniteComparison ν Δ c ε C) ∧ MeterBound ν Δ c ε := by
   obtain ⟨D, hD, hcomp⟩ := hc
   have hc' : PredictionComparison (Admissible c) := by
@@ -96,6 +109,18 @@ theorem Channel.comparison (h : Channel ν Δ c p A) (hε : 3 + ε ≤ p)
     exact hr X (.of_admissible hx)
   obtain ⟨C, hC⟩ := h.cluster hε hp hd hc'
   exact ⟨⟨_, hC.finite⟩, hC.meter⟩
+
+theorem Channel.cluster (h : Channel ν Δ c p A) (hε : 3 + ε ≤ p)
+    (hp : 3 ≤ p) (hd : Detects ν) (hc : PredictionComparison (Admissible c)) :
+    ∃ C, ClusterBound ν Δ c ε C :=
+  Recognition.cluster h hε hp (fun _ hn _ hz hv =>
+    Local.Vanishes.prediction_zero hv hd hn hz) hc
+
+theorem Channel.comparison (h : Channel ν Δ c p A) (hε : 3 + ε ≤ p)
+    (hp : 3 ≤ p) (hd : Detects ν) (hc : PredictionComparison IsBoundedObservable) :
+    (∃ C, FiniteComparison ν Δ c ε C) ∧ MeterBound ν Δ c ε :=
+  Recognition.comparison h hε hp (fun _ hn _ hz hv =>
+    Local.Vanishes.prediction_zero hv hd hn hz) hc
 
 end Gap
 
