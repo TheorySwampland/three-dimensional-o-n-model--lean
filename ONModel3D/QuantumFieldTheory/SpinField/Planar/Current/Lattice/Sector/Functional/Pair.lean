@@ -149,10 +149,10 @@ theorem leg_nonpos (hE : Mean E) (h : Source E D g q) (t : Point 2) {d : ℝ} (h
   obtain ⟨C, d₀, hC, hd₀, hb⟩ := h.spin_difference
   have hq := h.spin_power
   let s := at_depth t 0
-  have hlim : Tendsto (fun K : ℝ => C * ‖s‖ * K ^ (1 - q)) atTop (𝓝 0) := by
+  have hlim : Tendsto (fun K : ℝ => C * max 1 ‖s‖ * K ^ (1 - q)) atTop (𝓝 0) := by
     have hn : Tendsto (fun K : ℝ => K ^ (1 - q)) atTop (𝓝 0) := by
       simpa only [neg_sub] using tendsto_rpow_neg_atTop (by linarith : 0 < q - 1)
-    simpa only [mul_zero] using hn.const_mul (C * ‖s‖)
+    simpa only [mul_zero] using hn.const_mul (C * max 1 ‖s‖)
   refine ge_of_tendsto hlim ?_
   filter_upwards [eventually_gt_atTop d, eventually_ge_atTop d₀,
     eventually_ge_atTop (2 * ‖s‖)] with K h₁ h₂ h₃

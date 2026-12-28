@@ -104,17 +104,18 @@ structure Source (E D : Word → ℝ) (g q : ℝ) : Prop where
       ∀ (x y : Point 2) (R d : ℝ), d₀ ≤ d → ‖x‖ ≤ R → ‖y‖ ≤ R → d ≤ dist x y →
         |D (Functional.shift x P + Functional.shift y Q) - E P * D (Functional.shift y Q) -
           E Q * D (Functional.shift x P)| ≤ C * R ^ 2 * d ^ (-(2 * g))
-  /-- Differences of any order in the position of one bond. -/
+  /-- Differences of any order in the position of one bond. Steps below one
+  count as one. -/
   bond_difference : ∀ P, Magnetic P → Separated P → Even (Multiset.card P) → ∀ k : ℕ,
     ∃ C d₀ : ℝ, 0 < C ∧ 1 ≤ d₀ ∧ ∀ (i : Fin 3) (z x h : Point 2) (R d : ℝ), d₀ ≤ d →
       ‖z‖ ≤ R → ‖x‖ ≤ R → d ≤ dist z x → 2 * k * ‖h‖ ≤ d →
         |difference k h (fun z => D (bondAt i z + Functional.shift x P)) z| ≤
-          C * R ^ 2 * (‖h‖ / d) ^ k * d ^ (-(2 + g))
+          C * R ^ 2 * (max 1 ‖h‖ / d) ^ k * d ^ (-(2 + g))
   /-- The first difference in the position of one of two spins. -/
   spin_difference : ∃ C d₀ : ℝ, 0 < C ∧ 1 ≤ d₀ ∧ ∀ (x y h : Point 2) (R d : ℝ), d₀ ≤ d →
     ‖x‖ ≤ R → ‖y‖ ≤ R → d ≤ dist x y → 2 * ‖h‖ ≤ d →
       |D (spinAt 0 x + spinAt 1 (y + h)) - D (spinAt 0 x + spinAt 1 y)| ≤
-        C * R ^ 2 * (‖h‖ / d) * d ^ (-q)
+        C * R ^ 2 * (max 1 ‖h‖ / d) * d ^ (-q)
   /-- The source is a positive folded word. -/
   positive : ∀ u v : Point 2, 0 < u 0 → 0 < v 0 → u ≠ v → 0 ≤ firstFold D u v 0
   current : ∀ (i : Fin 3) (p : Point 2), D (bondAt i p) = 0

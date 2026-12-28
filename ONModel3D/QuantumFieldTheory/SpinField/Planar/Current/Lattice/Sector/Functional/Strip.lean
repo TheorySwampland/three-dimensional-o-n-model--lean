@@ -124,7 +124,7 @@ theorem normal_decay (hE : Mean E) (h : Source E D g q) (hm : Magnetic P) (hP : 
   have hfirst : |difference k e (fun z => D (bondAt 0 z + shift x P)) 0| ≤
       C₂ * 3 ^ k * R ^ (-(1 + g)) := by
     refine hdiff.trans ?_
-    rw [hen]
+    rw [hen, max_eq_right (by linarith only [h₁, hd₁, hd] : 1 ≤ 3 * d)]
     have hq : (3 * d / R) ^ k = 3 ^ k * R ^ (-((1 - θ) * k)) := by
       rw [mul_div_assoc, mul_pow, show d / R = R ^ (-(1 - θ)) by
         rw [hdx, neg_sub, Real.rpow_sub_one hp.ne'], ← Real.rpow_natCast (R ^ (-(1 - θ))),
