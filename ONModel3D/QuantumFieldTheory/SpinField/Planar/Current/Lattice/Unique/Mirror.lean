@@ -176,27 +176,34 @@ theorem region_ext (hm : HasProducts μ) (h : RepresentsCompactMoments μ K) {U 
   exact tendsto_nhds_unique (hlimit hadd hb) ((hlimit hadd' hb').congr fun k =>
     (hspan _ (hg k)).2.symm)
 
+theorem flip_preserving (j : Fin 3) :
+    MeasurePreserving (flip j) (volume : Measure (Point 2)) volume := by
+  have h₀ := volume_preserving_pi (α' := fun _ : Fin 3 => ℝ) (β' := fun _ => ℝ)
+    (f := fun i t => if i = j then -t else t) (fun i => by
+      by_cases h : i = j
+      · simp only [h, ite_true]
+        exact Measure.measurePreserving_neg volume
+      · simp only [h, ite_false]
+        exact MeasurePreserving.id volume)
+  have he : flip j = fun (x : Point 2) i => if i = j then -x i else x i := by
+    funext x i
+    by_cases h : i = j
+    · subst i
+      simp [flip]
+    · simp [flip, h]
+  rw [he]
+  exact h₀
+
+theorem integral_flip_point (j : Fin 3) (F : Point 2 → ℝ) : (∫ x, F (flip j x)) = ∫ x, F x := by
+  let E : Point 2 ≃ᵐ Point 2 := (flipEquiv j).toHomeomorph.toMeasurableEquiv
+  have h₂ : MeasurePreserving E volume volume := flip_preserving j
+  exact h₂.integral_comp' F
+
 private theorem integral_flip (j : Fin 3) (F : Config 2 n → ℝ) :
     (∫ y : Config 2 n, F (flip j ∘ y)) = ∫ y, F y := by
-  have h₁ : MeasurePreserving (flip j) (volume : Measure (Point 2)) volume := by
-    have h₀ := volume_preserving_pi (α' := fun _ : Fin 3 => ℝ) (β' := fun _ => ℝ)
-      (f := fun i t => if i = j then -t else t) (fun i => by
-        by_cases h : i = j
-        · simp only [h, ite_true]
-          exact Measure.measurePreserving_neg volume
-        · simp only [h, ite_false]
-          exact MeasurePreserving.id volume)
-    have he : flip j = fun (x : Point 2) i => if i = j then -x i else x i := by
-      funext x i
-      by_cases h : i = j
-      · subst i
-        simp [flip]
-      · simp [flip, h]
-    rw [he]
-    exact h₀
   let E : Config 2 n ≃ᵐ Config 2 n :=
     MeasurableEquiv.piCongrRight fun _ => (flipEquiv j).toHomeomorph.toMeasurableEquiv
-  have h₂ : MeasurePreserving E volume volume := volume_preserving_pi fun _ => h₁
+  have h₂ : MeasurePreserving E volume volume := volume_preserving_pi fun _ => flip_preserving j
   exact h₂.integral_comp' F
 
 /-- The mirrored reading differs only by the sign of the component. -/
