@@ -64,12 +64,14 @@ private theorem normalize {r q : ℝ} (hd : 0 < Δ) (hr : 0 < r) (hq : 0 < q) :
   norm_num
   field_simp
 
-/-- The measured shear determines the two initial responses. -/
-theorem response_of_four (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
+/-- Both responses have the same limit at every positive exterior radius. -/
+theorem scaled_response_of_four (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (h : IsConformalScalingLimit ν S z μ M W K Δ)
     (hB : B ≠ 0) (hb : Tendsto (shearSquare (K 4) Δ) (𝓝[>] 0) (𝓝 B))
-    (ha : HighModes K) (c : Part) :
-    Tendsto (response (magneticExtension K) K Δ B c) (𝓝[>] 0) (𝓝 1) := by
+    (ha : HighModes K) (c : Part) {t : ℝ} (ht : 0 < t) :
+    Tendsto (fun r => -(t ^ 3 * probePrefactor Δ c) *
+      (pole (magneticExtension K) Δ B (t • rayPoint c) (polarization c) r /
+        K 2 ![0, 0] ![t • rayPoint c, -(t • rayPoint c)])) (𝓝[>] 0) (𝓝 1) := by
   have hp : Shear.Subpower (shearSquare (K 4) Δ) :=
     .of_bound (hb.norm.eventually_le_const (lt_add_one ‖B‖))
   have hg := magneticExtension_conformal hν hS h
@@ -83,22 +85,41 @@ theorem response_of_four (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField
   obtain ⟨s, N, hn⟩ := hax
   obtain ⟨Q, hQ, hv, hf⟩ := ray_frame c
   have hr := radius_pos (rayPoint_ne_zero c)
-  have ht := pole_limit hg hn (rayPoint_ne_zero c) (polarization_symm c) hQ hr hv hf B
-  rw [diagonal_measurement h hg hn hB hb] at ht
-  have hu := (ht.div_const (K 2 ![0, 0] ![rayPoint c, -rayPoint c])).const_mul
-    (-(probePrefactor Δ c))
-  have hval : K 2 ![0, 0] ![rayPoint c, -rayPoint c] = (2 * radius (rayPoint c)) ^ (-2 * Δ) :=
-    unitTwoPoint_antipodal (rayPoint_ne_zero c) h.normalization 0
+  have hz : t • rayPoint c ≠ 0 := smul_ne_zero ht.ne' (rayPoint_ne_zero c)
+  have hm : Q *ᵥ (t • rayPoint c) = (t * radius (rayPoint c)) • rayPoint .diagonal := by
+    rw [mulVec_smul, hv, smul_smul]
+  have hpole := pole_limit hg hn hz (polarization_symm c) hQ (mul_pos ht hr) hm hf B
+  rw [diagonal_measurement h hg hn hB hb] at hpole
   let v := rayPoint c
   let u := (radius v)⁻¹ • v
   let q := contraction (polarization c) (vecMulVec u u)
-  have he : -probePrefactor Δ c *
+  have hu := (hpole.div_const (K 2 ![0, 0] ![t • v, -(t • v)])).const_mul
+    (-(t ^ 3 * probePrefactor Δ c))
+  have hval : K 2 ![0, 0] ![t • v, -(t • v)] = (2 * (t * radius v)) ^ (-2 * Δ) := by
+    rw [← radius_smul ht.le]
+    exact unitTwoPoint_antipodal hz h.normalization 0
+  have he : -(t ^ 3 * probePrefactor Δ c) *
       ((-(3 * Δ) / (8 * Real.pi) * 2 ^ (3 - 2 * Δ) * q *
-        (radius v ^ (-2 * Δ) / radius v ^ 3)) / K 2 ![0, 0] ![rayPoint c, -rayPoint c]) = 1 := by
-    rw [hval]
-    exact normalize (one_half_pos.trans h.lower) hr (polarization_ray_pos c)
+        ((t * radius v) ^ (-2 * Δ) / (t * radius v) ^ 3)) /
+        K 2 ![0, 0] ![t • v, -(t • v)]) = 1 := by
+    rw [hval, show t ^ 3 * probePrefactor Δ c =
+        Real.pi * (t * radius v) ^ 3 / (3 * Δ * q) by
+      unfold probePrefactor
+      dsimp [q, u, v]
+      ring]
+    exact normalize (one_half_pos.trans h.lower) (mul_pos ht hr) (polarization_ray_pos c)
   rw [he] at hu
   exact hu
+
+/-- The measured shear determines the two initial responses. -/
+theorem response_of_four (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
+    (h : IsConformalScalingLimit ν S z μ M W K Δ)
+    (hB : B ≠ 0) (hb : Tendsto (shearSquare (K 4) Δ) (𝓝[>] 0) (𝓝 B))
+    (ha : HighModes K) (c : Part) :
+    Tendsto (response (magneticExtension K) K Δ B c) (𝓝[>] 0) (𝓝 1) := by
+  have hr := scaled_response_of_four hν hS h hB hb ha c one_pos
+  simp only [one_pow, one_mul, one_smul] at hr
+  exact hr
 
 end Start
 
