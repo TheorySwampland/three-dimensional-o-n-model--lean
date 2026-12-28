@@ -19,7 +19,7 @@ variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {S : LatticeFamily}
     {F : ↥(clusterLaws ν S p) → Selection.Threshold.Fiber}
 
 /-- Both stress inputs are tested in the unit of the same magnetic kernel. -/
-def StressReadings (ν : ProbabilityMeasure (SpinConfiguration 2)) (S : LatticeFamily) : Prop :=
+@[expose] def StressReadings (ν : ProbabilityMeasure (SpinConfiguration 2)) (S : LatticeFamily) : Prop :=
   ∀ (z : Spacing → Spacing) (μ : FieldLaw 2) (M : MomentFamily 2)
     (W : JointDistribution 2 (Fin 2)) (K : Kernel 2) (Δ : ℝ),
     IsConformalScalingLimit ν S z μ M W K Δ → ClassifiesScalingLimits ν S z μ W Δ →
