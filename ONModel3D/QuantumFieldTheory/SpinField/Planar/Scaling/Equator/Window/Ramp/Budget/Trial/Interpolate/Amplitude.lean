@@ -50,22 +50,23 @@ theorem compare (a : Growth ν α C) {s t d : ℕ}
   exact (mul_le_mul_of_nonneg_left (hu.trans (pow_le_pow_left₀
     (zero_le_one.trans h₁) h₂ _)) a.constant_pos.le).trans_eq (by ring)
 
-theorem amplitude_bound (a : Growth ν α C) (b : ℕ) (hb : 1 ≤ b) {p : ℕ} (ha : 0 < A) :
+theorem amplitude_bound_of_le (a : Growth ν α C) (b : ℕ) (hb : 1 ≤ b) {p : ℕ}
+    {M : ℝ} (hM : 0 ≤ M) (ha : 0 < A) :
     ∃ L : ℝ, 1 ≤ L ∧ ∀ {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
       [IsProbabilityMeasure μ] {s r d : ℕ} {Y : Ω → ℝ}, 1 ≤ s → 1 ≤ r → 128*r ≤ d →
-      2*(b*s) ≤ d → (∀ x, 0 ≤ Y x) → (∀ x, Y x ≤ 2) →
+      2*(b*s) ≤ d → (∀ x, 0 ≤ Y x) → (∀ x, Y x ≤ M) →
       (2*r ≤ b*s → (∫ x, Y x^p ∂μ) ≤ (A*amplitude ν (b*s)/amplitude ν r)^p) →
       (∫ x, Y x^p ∂μ) ≤ (L * (amplitude ν d / amplitude ν r) * ((d:ℝ)/s)^2)^p := by
-  refine ⟨max 2 A * (4*C), one_le_mul_of_one_le_of_one_le
-    (one_le_two.trans (le_max_left ..))
+  refine ⟨max (max 1 M) A * (4*C), one_le_mul_of_one_le_of_one_le
+    ((le_max_left 1 M).trans (le_max_left ..))
     (one_le_mul_of_one_le_of_one_le (by norm_num) a.constant), ?_⟩
   intro Ω _ μ _ s r d Y hs hr hdr hd hy hy' h
   have hr' := amplitude_pos a.free r
   have hs' : s ≤ b*s := Nat.le_mul_of_pos_left _ hb
-  have bound (x : ℝ) (hx : 0 ≤ x) (hx' : x ≤ max 2 A)
+  have bound (x : ℝ) (hx : 0 ≤ x) (hx' : x ≤ max (max 1 M) A)
       (t : ℕ) (ht : 1 ≤ t) (hst : s ≤ 2*t) (htd : t ≤ d) :
       (x * amplitude ν t / amplitude ν r)^p ≤
-        (max 2 A * (4*C) * (amplitude ν d / amplitude ν r) * ((d:ℝ)/s)^2)^p := by
+        (max (max 1 M) A * (4*C) * (amplitude ν d / amplitude ν r) * ((d:ℝ)/s)^2)^p := by
     have ht' := amplitude_pos a.free t
     refine pow_le_pow_left₀ (by positivity) ?_ _
     exact (div_le_div_of_nonneg_right (mul_le_mul hx' (compare a hs ht hst htd)
@@ -73,13 +74,21 @@ theorem amplitude_bound (a : Growth ν α C) (b : ℕ) (hb : 1 ≤ b) {p : ℕ} 
   by_cases he : 2*r ≤ b*s
   · exact (h he).trans (bound A ha.le (le_max_right ..) (b*s) (hs.trans hs') (by omega)
       (by omega))
-  have h₀ : (∫ x, Y x^p ∂μ) ≤ (2:ℝ)^p := by
+  have h₀ : (∫ x, Y x^p ∂μ) ≤ M^p := by
     refine (integral_mono_of_nonneg (ae_of_all _ fun x => pow_nonneg (hy x) p)
-      (integrable_const ((2:ℝ)^p)) (ae_of_all _ fun x =>
+      (integrable_const (M^p)) (ae_of_all _ fun x =>
         pow_le_pow_left₀ (hy x) (hy' x) p)).trans_eq ?_
     rw [integral_const,probReal_univ,one_smul]
-  have h₁ := bound 2 zero_le_two (le_max_left ..) r hr (by omega) (by omega)
+  have h₁ := bound M hM ((le_max_right 1 M).trans (le_max_left ..)) r hr (by omega) (by omega)
   rw [mul_div_cancel_right₀ _ hr'.ne'] at h₁
   exact h₀.trans h₁
+
+theorem amplitude_bound (a : Growth ν α C) (b : ℕ) (hb : 1 ≤ b) {p : ℕ} (ha : 0 < A) :
+    ∃ L : ℝ, 1 ≤ L ∧ ∀ {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+      [IsProbabilityMeasure μ] {s r d : ℕ} {Y : Ω → ℝ}, 1 ≤ s → 1 ≤ r → 128*r ≤ d →
+      2*(b*s) ≤ d → (∀ x, 0 ≤ Y x) → (∀ x, Y x ≤ 2) →
+      (2*r ≤ b*s → (∫ x, Y x^p ∂μ) ≤ (A*amplitude ν (b*s)/amplitude ν r)^p) →
+      (∫ x, Y x^p ∂μ) ≤ (L * (amplitude ν d / amplitude ν r) * ((d:ℝ)/s)^2)^p :=
+  amplitude_bound_of_le a b hb zero_le_two ha
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Window.Ramp.Budget.Trial.Interpolate
