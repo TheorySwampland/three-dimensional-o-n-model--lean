@@ -1,7 +1,6 @@
 module
 
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Shell.Uniform
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Shell.Twist
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Shell.Magnetic
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Calibration.Start
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Word.Start
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Calibration.Result
@@ -80,6 +79,32 @@ theorem templateStart (hν : IsFreeBoundaryState betaChi ν) (hS : Scaling.IsRaw
     (hs : Detects ν) (hc : Current.BoundedTwist) (hε : 0 ≤ ε) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ c, TemplateStart ν Δ B z c ε C :=
   templateStart_both hν hS h ht hs (predictionComparison hc) (initial hν hS h hc) hε
+
+theorem templateStart_of_twist (hν : IsFreeBoundaryState betaChi ν) (hS : Scaling.IsRawField S)
+    (h : IsConformalScalingLimit ν S z μ M W K Δ) (ht : IsConformalStressTensor μ K Δ B G T)
+    (hc : Current.BoundedTwist) (hε : 0 ≤ ε) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ c, TemplateStart ν Δ B z c ε C :=
+  templateStart_both hν hS h ht (detects hν hc) (predictionComparison hc) (initial hν hS h hc) hε
+
+/-- A single constant works for all fixed upper scale ratios, with the
+lower radius kept at sixteen times the width. -/
+theorem template_prediction (hν : IsFreeBoundaryState betaChi ν) (hS : Scaling.IsRawField S)
+    (h : IsConformalScalingLimit ν S z μ M W K Δ) (ht : IsConformalStressTensor μ K Δ B G T)
+    (hc : Current.BoundedTwist) (c : Part) (hε : 0 ≤ ε) :
+    ∃ D : ℝ, 0 ≤ D ∧ ∀ L : ℕ, ∀ᶠ R : ℕ+ in atTop,
+      PredictionBound ε (16 * R.val) (L * (16 * R.val))
+        (template Δ B z R (polarization c)) D := by
+  have hu : TemplateEstimate ν Δ B z c :=
+    ⟨initial hν hS h hc c, template_mirror_bound hν hS h ht c⟩
+  exact hu.predictionBound (detects hν hc) (predictionComparison hc) hε
+
+theorem exists_calibrated_of_twist (hν : IsFreeBoundaryState betaChi ν) (hS : Scaling.IsRawField S)
+    (h : IsConformalScalingLimit ν S z μ M W K Δ) (ht : IsConformalStressTensor μ K Δ B G T)
+    (hc : Current.BoundedTwist) (hε : 0 < ε)
+    {C : ℝ} (hf : ∀ c, FiniteComparison ν Δ c ε C) :
+    ∃ D, Calibrated ν Δ B z D := by
+  obtain ⟨_, _, hstart⟩ := templateStart_of_twist hν hS h ht hc hε.le
+  exact exists_calibrated_of_comparison hε hf hstart
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Fixed.Shell
 end

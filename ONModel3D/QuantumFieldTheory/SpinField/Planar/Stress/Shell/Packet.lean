@@ -45,7 +45,7 @@ theorem packet_radial (hc : G.IsConformal (fun _ => Δ)) (B : ℝ) (A : Tensor) 
     form G Δ (packet Δ B A hu hsmall) (packet Δ B A hu hsmall) = profile G Δ B A A (u * u) := by
   exact product_face hc hu (hsmall.trans_lt (by norm_num)) hu (hsmall.trans_lt (by norm_num)) A A B
 
-theorem packet_mirror (ht : IsConformalStressTensor μ K Δ B G T)
+theorem packet_mirror_of_four (hm : MatchesFour G K)
     (A : Tensor) (hu : 0 < u) (hsmall : u ≤ 1 / 2) :
     form G Δ (push Δ (packet Δ B A hu hsmall)) (packet Δ B A hu hsmall) =
       planePair K Δ B A 2 u := by
@@ -54,7 +54,7 @@ theorem packet_mirror (ht : IsConformalStressTensor μ K Δ B G T)
   rw [bracket_left]
   congr 1
   have hx := plane_pair_injective hu (hsmall.trans_lt (by norm_num : (1:ℝ) / 2 < 2)) i j
-  refine Eq.trans ?_ (ht.magnetization 4 ![color i, color i, color j, color j] _ hx)
+  refine Eq.trans ?_ (hm ![color i, color i, color j, color j] _ hx)
   unfold spin
   apply congrArg₂ (G 4)
   · funext k
@@ -62,13 +62,26 @@ theorem packet_mirror (ht : IsConformalStressTensor μ K Δ B G T)
   · funext k
     fin_cases k <;> rfl
 
+theorem packet_mirror (ht : IsConformalStressTensor μ K Δ B G T)
+    (A : Tensor) (hu : 0 < u) (hsmall : u ≤ 1 / 2) :
+    form G Δ (push Δ (packet Δ B A hu hsmall)) (packet Δ B A hu hsmall) =
+      planePair K Δ B A 2 u :=
+  packet_mirror_of_four (ht.magnetization 4) A hu hsmall
+
 /-- Uniform comparison for all face polarizations and all radii up to 1/2. -/
+theorem packet_le_of_four (hν : IsFreeBoundaryState betaChi ν) (hS : Scaling.IsRawField S)
+    (h : IsConformalScalingLimit ν S z μ M W K Δ)
+    (hc : G.IsConformal (fun _ => Δ)) (hm : MatchesFour G K)
+    (A : Tensor) (hu : 0 < u) (hsmall : u ≤ 1 / 2) :
+    planePair K Δ B A 2 u ≤ profile G Δ B A A (u * u) := by
+  rw [← packet_mirror_of_four (B := B) hm A hu hsmall, ← packet_radial hc B A hu hsmall]
+  exact contract_of_four hν hS h hc hm _
+
 theorem packet_le (hν : IsFreeBoundaryState betaChi ν) (hS : Scaling.IsRawField S)
     (h : IsConformalScalingLimit ν S z μ M W K Δ) (ht : IsConformalStressTensor μ K Δ B G T)
     (A : Tensor) (hu : 0 < u) (hsmall : u ≤ 1 / 2) :
-    planePair K Δ B A 2 u ≤ profile G Δ B A A (u * u) := by
-  rw [← packet_mirror ht A hu hsmall, ← packet_radial ht.conformal B A hu hsmall]
-  exact contract hν hS h ht _
+    planePair K Δ B A 2 u ≤ profile G Δ B A A (u * u) :=
+  packet_le_of_four hν hS h ht.conformal (ht.magnetization 4) A hu hsmall
 
 end Plane
 

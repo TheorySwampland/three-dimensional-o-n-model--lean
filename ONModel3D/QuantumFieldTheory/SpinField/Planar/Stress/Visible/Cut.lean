@@ -1,6 +1,7 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Visible.Cut.Bound
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Visible.Cut.Factor
 
 /-! A pointwise upper bound for a true marginal after one lattice cut. -/
 

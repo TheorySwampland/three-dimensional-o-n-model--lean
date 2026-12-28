@@ -70,15 +70,22 @@ theorem iterate_cost (hΔ : 0 ≤ Δ) (a : ι → Atom) (n : ℕ) (i : ι) :
     rw [Function.iterate_succ_apply']
     exact (((push Δ)^[n] a i).push_cost Δ hΔ).trans ih
 
-theorem form_bound (hν : IsFreeBoundaryState betaChi ν) (hS : Scaling.IsRawField S)
-    (h : IsConformalScalingLimit ν S z μ M W K Δ) (ht : IsConformalStressTensor μ K Δ B G T)
+theorem form_bound_of_four (hν : IsFreeBoundaryState betaChi ν) (hS : Scaling.IsRawField S)
+    (h : IsConformalScalingLimit ν S z μ M W K Δ) (hm : MatchesFour G K)
     (a : ι → Atom) (n : ℕ) :
     form G Δ a ((push Δ)^[n] a) ≤
       ∑ i, ∑ j, (a i).outerCost Δ * (a j).cost Δ := by
   refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
-  exact (le_abs_self _).trans ((bracket_bound hν hS h ht _ _).trans
+  exact (le_abs_self _).trans ((bracket_bound_of_four hν hS h hm _ _).trans
     (mul_le_mul_of_nonneg_left (iterate_cost (one_half_pos.trans h.lower).le a n j)
       ((a i).outerCost_nonneg _)))
+
+theorem form_bound (hν : IsFreeBoundaryState betaChi ν) (hS : Scaling.IsRawField S)
+    (h : IsConformalScalingLimit ν S z μ M W K Δ) (ht : IsConformalStressTensor μ K Δ B G T)
+    (a : ι → Atom) (n : ℕ) :
+    form G Δ a ((push Δ)^[n] a) ≤
+      ∑ i, ∑ j, (a i).outerCost Δ * (a j).cost Δ :=
+  form_bound_of_four hν hS h (ht.magnetization 4) a n
 
 /-- Doubling the index repeatedly cannot increase the supremum. -/
 theorem first_le_initial {f : ℕ → ℝ} (hb : BddAbove (Set.range f))
@@ -92,18 +99,24 @@ theorem first_le_initial {f : ℕ → ℝ} (hb : BddAbove (Set.range f))
 
 /-- The plane pairing of the packet is bounded by its radial square.
 This comparison requires no uniform ordinary L² bound on point fields. -/
-theorem contract (hν : IsFreeBoundaryState betaChi ν) (hS : Scaling.IsRawField S)
-    (h : IsConformalScalingLimit ν S z μ M W K Δ) (ht : IsConformalStressTensor μ K Δ B G T)
+theorem contract_of_four (hν : IsFreeBoundaryState betaChi ν) (hS : Scaling.IsRawField S)
+    (h : IsConformalScalingLimit ν S z μ M W K Δ)
+    (hc : G.IsConformal (fun _ => Δ)) (hm : MatchesFour G K)
     (a : ι → Atom) : form G Δ (push Δ a) a ≤ form G Δ a a := by
   let f (n : ℕ) := form G Δ a ((push Δ)^[n] a)
   have hb : BddAbove (Set.range f) :=
-    ⟨_, Set.forall_mem_range.mpr (form_bound hν hS h ht a)⟩
+    ⟨_, Set.forall_mem_range.mpr (form_bound_of_four hν hS h hm a)⟩
   have hd (n : ℕ) : 2 * f n ≤ f 0 + f (n + n) := by
-    have he := form_sub ht.conformal a ((push Δ)^[n] a)
-    rw [form_step ht.conformal, ← Function.iterate_add_apply] at he
+    have he := form_sub hc a ((push Δ)^[n] a)
+    rw [form_step hc, ← Function.iterate_add_apply] at he
     exact he
-  rw [form_comm ht.conformal]
+  rw [form_comm hc]
   exact first_le_initial hb hd
+
+theorem contract (hν : IsFreeBoundaryState betaChi ν) (hS : Scaling.IsRawField S)
+    (h : IsConformalScalingLimit ν S z μ M W K Δ) (ht : IsConformalStressTensor μ K Δ B G T)
+    (a : ι → Atom) : form G Δ (push Δ a) a ≤ form G Δ a a :=
+  contract_of_four hν hS h ht.conformal (ht.magnetization 4) a
 
 end Plane
 

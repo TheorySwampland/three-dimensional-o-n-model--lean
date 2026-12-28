@@ -37,8 +37,9 @@ theorem profile_midpoint (hc : G.IsConformal (fun _ => Δ)) (B : ℝ) (A : Tenso
   rwa [packet_cross hc, packet_radial hc, packet_radial hc] at he
 
 /-- Shrinking a face packet can only decrease its radial square. -/
-theorem profile_le (hc : G.IsConformal (fun _ => Δ)) (hs : HasPointSplitting G Δ B)
-    (ha : A.IsSymm) (hu : 0 < s) (hst : s ≤ t * t) (ht : 0 < t) (ht' : t ≤ 1 / 2) :
+theorem profile_le_of_limit (hc : G.IsConformal (fun _ => Δ))
+    (hs : ∃ c : ℝ, Tendsto (profile G Δ B A A) (𝓝[>] 0) (𝓝 c))
+    (hu : 0 < s) (hst : s ≤ t * t) (ht : 0 < t) (ht' : t ≤ 1 / 2) :
     profile G Δ B A A s ≤ profile G Δ B A A (t * t) := by
   rcases eq_or_lt_of_le hst with he | hl
   · exact le_of_eq (congrArg _ he)
@@ -50,8 +51,8 @@ theorem profile_le (hc : G.IsConformal (fun _ => Δ)) (hs : HasPointSplitting G 
     refine tendsto_nhdsWithin_iff.mpr ⟨?_, Eventually.of_forall fun n =>
       mul_pos (mul_pos ht ht) (pow_pos hr n)⟩
     simpa only [mul_zero] using (tendsto_pow_atTop_nhds_zero_of_lt_one hr.le hr').const_mul (t * t)
-  have hlim : Tendsto f atTop (𝓝 (profileLimit G Δ B A A)) :=
-    (profile_tendsto hs ha A).comp hv
+  obtain ⟨c, hc'⟩ := hs
+  have hlim : Tendsto f atTop (𝓝 c) := hc'.comp hv
   have hd (n : ℕ) : 2 * f n ≤ f 0 + f (n + n) := by
     have hh : t * r ^ n ≤ 1 / 2 :=
       (mul_le_of_le_one_right ht.le (pow_le_one₀ hr.le hr'.le)).trans ht'
@@ -62,6 +63,11 @@ theorem profile_le (hc : G.IsConformal (fun _ => Δ)) (hs : HasPointSplitting G 
     exact hp
   have hh := first_le_initial hlim.bddAbove_range hd
   simpa only [f, pow_zero, pow_one, mul_one, r, mul_div_cancel₀ _ (mul_pos ht ht).ne'] using hh
+
+theorem profile_le (hc : G.IsConformal (fun _ => Δ)) (hs : HasPointSplitting G Δ B)
+    (ha : A.IsSymm) (hu : 0 < s) (hst : s ≤ t * t) (ht : 0 < t) (ht' : t ≤ 1 / 2) :
+    profile G Δ B A A s ≤ profile G Δ B A A (t * t) :=
+  profile_le_of_limit hc ⟨_, profile_tendsto hs ha A⟩ hu hst ht ht'
 
 end Plane
 

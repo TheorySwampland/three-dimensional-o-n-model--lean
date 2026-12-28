@@ -68,20 +68,31 @@ theorem wick_bound (hΔ : 0 ≤ Δ) :
 
 end Atom
 
-theorem bracket_bound (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
-    (h : IsConformalScalingLimit ν S z μ M W K Δ) (ht : IsConformalStressTensor μ K Δ B G T)
+/-- Agreement of the four scalar legs at separated configurations. -/
+def MatchesFour (G : ScalarStressKernel 2 (Fin 2)) (K : Kernel 2) : Prop :=
+  ∀ (l : Fin 4 → Fin 2) (x : Config 2 4), Function.Injective x →
+    G 4 (.inl ∘ l) x = K 4 l x
+
+theorem bracket_bound_of_four (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
+    (h : IsConformalScalingLimit ν S z μ M W K Δ) (hm : MatchesFour G K)
     (a b : Atom) : |bracket G Δ a b| ≤ a.outerCost Δ * b.cost Δ := by
   have hd := a.magnetic.joint_distinct b.magnetic
   have hu := four_wick hν hS h (Fin.append a.label b.label)
     (show Function.Injective (Fin.append a.magnetic.outer b.point : Config 2 4) from hd)
   have hb := hu.trans (a.wick_bound b Δ (one_half_pos.trans h.lower).le)
-  rw [bracket, pairing, spin, ht.magnetization _ _ _ hd]
+  rw [bracket, pairing, spin]
+  erw [hm (Fin.append a.label b.label) _ hd]
   rw [abs_mul, abs_mul, abs_mul, abs_of_pos (inv_pos.mpr (a.magnetic.scale_pos _))]
   have hs := (a.magnetic.scale_pos Δ).le
   refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hb (inv_nonneg.mpr hs))
     (mul_nonneg (abs_nonneg _) (abs_nonneg _))).trans_eq ?_
   unfold Atom.outerCost Atom.cost
   ring
+
+theorem bracket_bound (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
+    (h : IsConformalScalingLimit ν S z μ M W K Δ) (ht : IsConformalStressTensor μ K Δ B G T)
+    (a b : Atom) : |bracket G Δ a b| ≤ a.outerCost Δ * b.cost Δ :=
+  bracket_bound_of_four hν hS h (ht.magnetization 4) a b
 
 end Plane
 
