@@ -68,16 +68,16 @@ theorem axis_mean (β ρ m t : ℝ) (i : Fin N) (x : Box L r) :
 
 theorem projection_deviation (β ρ m t : ℝ) (i : Fin N) (f : Box L r → ℝ)
     (σ : Box L r → Spin N) :
-    deviation (ensemble N L β ρ m r t) (projection i f) σ =
+    centeredValue (ensemble N L β ρ m r t) (projection i f) σ =
       ∑ x, f x * centered N L β ρ m r t i σ x := by
-  unfold deviation projection
+  unfold centeredValue projection
   rw [integral_finsetSum _ (fun x _ => ((continuous_axis i x).const_mul
     (f x)).integrable_of_hasCompactSupport (.of_compactSpace _))]
   simp only [integral_const_mul, axis_mean, centered, mul_sub, Finset.sum_sub_distrib]
 
 theorem mode_re (β ρ m t : ℝ) (i : Fin N) (p : Box L r) :
     (fun σ => (mode N L β ρ m r t i p σ).re) =
-      deviation (ensemble N L β ρ m r t) (projection i fun x => (character p x).re) := by
+      centeredValue (ensemble N L β ρ m r t) (projection i fun x => (character p x).re) := by
   funext σ
   rw [projection_deviation]
   simp only [mode, transform, Complex.re_sum, Complex.mul_re, Complex.ofReal_re,
@@ -86,7 +86,7 @@ theorem mode_re (β ρ m t : ℝ) (i : Fin N) (p : Box L r) :
 
 theorem mode_im (β ρ m t : ℝ) (i : Fin N) (p : Box L r) :
     (fun σ => (mode N L β ρ m r t i p σ).im) =
-      deviation (ensemble N L β ρ m r t) (projection i fun x => (character p x).im) := by
+      centeredValue (ensemble N L β ρ m r t) (projection i fun x => (character p x).im) := by
   funext σ
   rw [projection_deviation]
   simp only [mode, transform, Complex.im_sum, Complex.mul_im, Complex.ofReal_re,

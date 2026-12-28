@@ -15,11 +15,11 @@ variable {N : ℕ+}
 def projection {T : Type} [Fintype T] (i : Fin N) (f : T → ℝ) (σ : T → Spin N) :=
   ∑ x, f x * (σ x).val i
 
-def deviation {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (X : Ω → ℝ) (ω : Ω) :=
+def centeredValue {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (X : Ω → ℝ) (ω : Ω) :=
   X ω - ∫ w, X w ∂μ
 
 def fourth {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (X Y : Ω → ℝ) :=
-  covariance (fun ω => deviation μ X ω ^ 2) (fun ω => deviation μ Y ω ^ 2) μ -
+  covariance (fun ω => centeredValue μ X ω ^ 2) (fun ω => centeredValue μ Y ω ^ 2) μ -
     2 * covariance X Y μ ^ 2
 
 def Cone (N : ℕ+) (β ρ m : ℝ) (r : ℕ) [NeZero r] : Prop :=
