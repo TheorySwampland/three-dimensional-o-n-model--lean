@@ -24,12 +24,13 @@ def fixed (K : Set X) (S : ℝ → X → X) : Set X :=
 def equality (K : Set X) (S : ℝ → X → X) (δ : X → ℝ) : Set X :=
   {P | P ∈ K ∧ ∀ t, δ (S t P) = 0}
 
-/-- The intrinsic potential increment along each orbit. Lower
-semicontinuity is needed only as a function of time. -/
+/-- The intrinsic potential increment along each orbit. Openness
+of the positivity set in time suffices. This allows finite positive
+representatives of infinite readings on null sets. -/
 structure Increment (K : Set X) (S : ℝ → X → X) (m δ : X → ℝ) : Prop where
   invariant : ∀ P ∈ K, ∀ t, S t P ∈ K
   nonneg : ∀ P ∈ K, 0 ≤ δ P
-  lower : ∀ P ∈ K, LowerSemicontinuous (fun t => δ (S t P))
+  lower : ∀ P ∈ K, ∀ t, 0 < δ (S t P) → ∀ᶠ u in 𝓝 t, 0 < δ (S u P)
   integrable : ∀ P ∈ K, ∀ a b, IntervalIntegrable (fun t => δ (S t P)) volume a b
   increment : ∀ P ∈ K, ∀ t, m (S t P) = m P + Real.pi * ∫ u in (0 : ℝ)..t, δ (S u P)
 
@@ -57,7 +58,7 @@ theorem equality_of_constant (h : Increment K S m δ) (hP : P ∈ K) {q : ℝ}
     (hc : ∀ t, m (S t P) = q) : P ∈ equality K S δ := by
   refine ⟨hP, fun t => le_antisymm (le_of_not_gt fun ht => ?_)
     (h.nonneg _ (h.invariant P hP t))⟩
-  obtain ⟨a, b, ⟨hat, htb⟩, hab⟩ := mem_nhds_iff_exists_Ioo_subset.mp (h.lower P hP t 0 ht)
+  obtain ⟨a, b, ⟨hat, htb⟩, hab⟩ := mem_nhds_iff_exists_Ioo_subset.mp (h.lower P hP t ht)
   have hpos := intervalIntegral.intervalIntegral_pos_of_pos_on (h.integrable P hP a b)
     (fun _ hu => hab hu) (hat.trans htb)
   have hlt : m (S a P) < m (S b P) := by
