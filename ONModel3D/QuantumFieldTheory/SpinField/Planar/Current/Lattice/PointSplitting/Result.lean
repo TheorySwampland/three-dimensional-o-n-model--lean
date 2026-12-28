@@ -5,14 +5,15 @@ public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Lattice.Poin
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Lattice.Contact.Input
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Insertion.Assembly
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Insertion.Strong
+import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Twist.Result
 
 /-!
 # Independent lattice point splittings of the current
 
 The mixed limits and the local strong limits hold for the bond, for a
-moving lattice pair and for a continuum pair. The bounded twist, the
-recovery in one box and the transfer of quadratic predictions between
-two radii are hypotheses.
+moving lattice pair and for a continuum pair. The recovery in one
+box and the transfer of quadratic predictions between two radii are
+hypotheses.
 -/
 
 @[expose] public section
@@ -33,10 +34,11 @@ theorem current_point_splitting_of
     (h : IsConformalScalingLimit ν S z μ M W K Δ)
     (C B : ℝ) (G : Mixed) (L : Insertion)
     (hJ : IsLatticeCurrent ν S z μ K Δ C G L) (hB : SpinPairMeasurement ν K Δ C B G)
-    (ht : BoundedTwist) (hs : SingleBox ν) (hq : QuadraticTransfer) :
+    (hs : SingleBox ν) (hq : QuadraticTransfer) :
     (∀ ξ : Site, ξ ≠ 0 → 0 < twoPoint ν ξ) ∧
     (∀ᶠ n in atTop, 0 < axialCoefficient ν 0 n) ∧
     HasMixedLimit ν z G ∧ HasStrongLimit ν z K Δ B G := by
+  have ht := bounded_twist
   have hc := hJ.continuum.kernel.conformal
   have hr := replaces_of_current hν hS h ht hs hq hJ hB
   obtain ⟨h₁, h₂, h₃⟩ := separated_of_transfer hν hS h ht hs hq hJ hB
