@@ -16,7 +16,7 @@ open Layer (rect cmi)
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {A : ℝ}
     {U B : Finset Site} {n m k p M : ℕ} {out : Bool} (d : Face)
 
-def Fits (n M : ℕ) : Prop :=
+@[expose] def Fits (n M : ℕ) : Prop :=
   ∀ i, i ≠ d.axis → d.edge.2 i - d.edge.1 i + 1 ≤ (M:ℤ)*n + 2*n
 
 theorem width (hw : d.Fits n M) (hp : p ≤ n) :
