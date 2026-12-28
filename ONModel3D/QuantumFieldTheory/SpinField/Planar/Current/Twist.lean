@@ -1,5 +1,7 @@
 module
 
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Field.Variance
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Twist.Row.Estimate
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Twist.Prefix
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Twist.Pressure
 
@@ -25,5 +27,14 @@ theorem bounded_of_magnetization (hν : IsFreeBoundaryState betaChi ν)
       magnet (dose ν s) ≤ B * Real.sqrt (boxDensity ν s)) : BoundedTwist := by
   obtain ⟨B,hB,ht⟩ := hm
   exact bounded_of_test hν hr pressure_comparison (zero_lt_one.trans_le hB) ht
+
+/-- Uniform hitting at a single root and strict growth of the charge
+susceptibility suffice. The magnetic test uses precisely these same
+two hypotheses at the critical temperature. -/
+theorem bounded_of_regular (hν : IsFreeBoundaryState betaChi ν)
+    {δ A : ℝ} (hδ : 0 < δ) (hA : 1 ≤ A)
+    (hy : ∀ j : ℕ, Charge.Regular (Charge.mass ν) δ A (2^j))
+    (hs : Row.SingleRoot ν) : BoundedTwist :=
+  bounded_of_magnetization hν (hs.estimate hν) (Field.dose_upper hν hδ hA hy hs)
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Twist

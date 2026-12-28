@@ -2,7 +2,7 @@ module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Field.Growth
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Field.Prefix
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Field.Window
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Field.Variance
 
 /-! Positive-field estimates at the XY susceptibility threshold.
 
@@ -12,6 +12,8 @@ public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Field.Window
 * Under the same history, `Field.neutral_bound` controls the neutral
   coefficient in a weak field and `Field.harmonic_window` calibrates
   the harmonic across each fixed magnetization interval.
-* `Field.test_of_overlap` reduces the upper dose estimate to the
-  transverse mass bound and the local meeting inequality.
+* `Field.meeting_response` controls the finite periodic response by
+  the local and exterior meeting cost.
+* `Field.dose_upper` gives the matching upper bound from the same
+  charge history and the single-root estimate.
 * `Field.shrink` selects the inner box for first entry. -/
