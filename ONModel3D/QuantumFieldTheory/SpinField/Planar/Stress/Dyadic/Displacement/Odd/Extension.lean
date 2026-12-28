@@ -24,8 +24,9 @@ open scoped Topology ENNReal
 theorem cut_test (hX : InBox ν r X) (hi : Invariant X)
     (ho : ∀ σ, X (σ ∘ Neg.neg) = -X σ) (j : ℕ) : Test r (orbitCut X j) := by
   classical
-  refine ⟨orbitCut_bounded hX.measurable j, orbitCut_dependsOn hX.dependsOn j, hi.orbitCut j, ?_⟩
+  refine ⟨orbitCut_bounded hX.measurable j, orbitCut_dependsOn hX.dependsOn j, fun O _ => hi.orbitCut j O, ?_⟩
   · intro σ
+    rw [Parity.full_point]
     have he : σ ∘ Neg.neg ∈ orbitSet X j ↔ σ ∈ orbitSet X j := by
       have h : signedPermutation (Equiv.refl _) (direction ∘ fun _ => false) =
           (Neg.neg : Site → Site) := by

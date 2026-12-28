@@ -16,6 +16,7 @@ open QFTInfra.LatticeMaximalCorrelation (IsLocalL2 shift incr shift_zero shift_s
 open Shell (mirror mirror_nonneg)
 
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {X Y : Observable} {r s : ℕ}
+    {P : Parity}
 
 variable {d : ℕ} {C M q : ℝ}
 
@@ -52,7 +53,7 @@ private theorem arithmetic {N D : ℝ} (hN : 1 ≤ N) (hD : 0 < D) (hM : 0 < M)
     _ = (M / D)^6 := by rw [div_pow]; ring
 
 theorem sparse_moment (hν : IsFreeBoundaryState betaChi ν) (hC : 0 < C)
-    (hc : Price r C) (hr : 0 < r) (hX : Test r X) (hM : 0 < M) (hm : moment r X ≤ M^6)
+    (hc : Price r C) (hr : 0 < r) (hX : Test r X P) (hM : 0 < M) (hm : moment r X ≤ M^6)
     (hs : Small q C d) :
     moment (width d*r) (sparse d r (tail (level d M) X)) ≤ quota d q M ^ 6 := by
   let μ := freeCube (2*(width d*r))

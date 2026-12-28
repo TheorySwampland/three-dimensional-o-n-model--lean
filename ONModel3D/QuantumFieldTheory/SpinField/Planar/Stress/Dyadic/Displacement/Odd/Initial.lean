@@ -17,6 +17,7 @@ open QFTInfra.LatticeMaximalCorrelation (IsLocalL2 shift incr shift_zero shift_s
 open Shell (mirror mirror_nonneg)
 
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {X Y : Observable} {r s : ℕ}
+    {P : Parity}
 
 open QFTInfra.LatticeMaximalCorrelation (Normal)
 
@@ -47,7 +48,7 @@ theorem mirror_second (hν : IsFreeBoundaryState betaChi ν)
   change (∫ σ, X σ * (X ∘ θ) σ ∂ν.toMeasure) ≤ _
   linarith only [h]
 
-private theorem moment_second (hX : Test r X) (hM : 0 < M) (h : moment r X ≤ M^6) :
+private theorem moment_second (hX : Test r X P) (hM : 0 < M) (h : moment r X ≤ M^6) :
     (∫ σ, |X σ|^2 ∂(freeCube (2*r)).toMeasure) ≤ 2 * M^2 := by
   let μ := freeCube (2*r)
   have hs := (bounded_pow hX.bounded 2).integrable μ
@@ -66,7 +67,7 @@ private theorem moment_second (hX : Test r X) (hM : 0 < M) (h : moment r X ≤ M
   exact hle.trans ((add_le_add le_rfl h).trans_eq (by ring))
 
 theorem initial (hν : IsFreeBoundaryState betaChi ν) (hC : 0 < C)
-    (hc : Price r C) (hr : 0 < r) (hX : Test r X) (hM : 0 < M)
+    (hc : Price r C) (hr : 0 < r) (hX : Test r X P) (hM : 0 < M)
     (hm : moment r X ≤ M^6) (s : ℕ) : mirror ν X s ≤ Real.sqrt (2*C) * M := by
   have h := state_le hν hC hc hr (bounded_pow hX.bounded 2)
     (fun _ _ h => congrArg (fun z => |z|^2) (hX.support h))

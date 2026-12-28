@@ -16,6 +16,7 @@ open QFTInfra.LatticeMaximalCorrelation (IsLocalL2 shift incr shift_zero shift_s
 open Shell (mirror mirror_nonneg)
 
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {X Y : Observable} {r s : ℕ}
+    {P : Parity}
 
 open QFTInfra.LatticeMaximalCorrelation renaming translate → moveSpin
 
@@ -26,37 +27,36 @@ theorem sparse_apply (d r : ℕ) (X : Observable) (σ : SpinConfiguration 2) :
     sparse d r X σ = (count d)⁻¹ * ∑ u ∈ box d, shift (cell r u) X σ :=
   average_apply _ _ _ _
 
-theorem sparse_odd (hX : Test r X) (d : ℕ) (σ : SpinConfiguration 2) :
-    sparse d r X (σ ∘ Neg.neg) = -sparse d r X σ := by
-  have he (u : Site) : shift (cell r u) X (σ ∘ Neg.neg) =
-      -(shift (cell r (-u)) X σ) := by
+theorem sparse_odd (hX : Test r X P) (d : ℕ) (σ : SpinConfiguration 2) :
+    sparse d r X (σ ∘ P.point) = -sparse d r X σ := by
+  have he (u : Site) : shift (cell r u) X (σ ∘ P.point) =
+      -(shift (cell r (P.point u)) X σ) := by
     change X (moveSpin _ _) = -X (moveSpin _ _)
     rw [← hX.odd]
     apply congrArg X
     funext x
-    simp only [moveSpin, Function.comp_apply, cell, smul_neg, neg_add]
-  have hmap (u : Site) (hu : u ∈ box d) : -u ∈ box d := by
-    simpa only [mem_box_norm, norm_neg] using hu
-  have hsum : ∑ u ∈ box d, shift (cell r (-u)) X σ =
+    simp only [moveSpin, Function.comp_apply, cell, Parity.add, Parity.smul]
+  have hmap (u : Site) (hu : u ∈ box d) : P.point u ∈ box d := P.mem hu
+  have hsum : ∑ u ∈ box d, shift (cell r (P.point u)) X σ =
       ∑ u ∈ box d, shift (cell r u) X σ :=
-    Finset.sum_bij' (fun u _ => -u) (fun u _ => -u) hmap hmap
-      (fun _ _ => neg_neg _) (fun _ _ => neg_neg _) fun _ _ => rfl
+    Finset.sum_bij' (fun u _ => P.point u) (fun u _ => P.point u) hmap hmap
+      (fun _ _ => P.involutive _) (fun _ _ => P.involutive _) fun _ _ => rfl
   simp only [sparse_apply, he, Finset.sum_neg_distrib, hsum, mul_neg]
 
-theorem Test.sparse (hX : Test r X) (hν : IsFreeBoundaryState betaChi ν) (d : ℕ) :
-    Test (width d * r) (sparse d r X) := by
+theorem Test.sparse (hX : Test r X P) (hν : IsFreeBoundaryState betaChi ν) (d : ℕ) :
+    Test (width d * r) (sparse d r X) P := by
   have ha := average_support hν (hX.local ν) (S := box d) (f := cell r)
     (l := reach d r) fun _ hu => cell_inside r hu
   have hb := bounded_sum (S := box d) (F := fun u => shift (cell r u) X)
     fun _ _ => hX.bounded.translate _
   refine ⟨hb.smul _, (ha.enlarge (radius_bound d r)).dependsOn, ?_, sparse_odd hX d⟩
-  intro O σ τ hστ
+  intro O hO σ τ hστ
   simp only [sparse_apply]
   refine congrArg (_ * ·) (Finset.sum_congr rfl fun u _ => ?_)
-  exact hX.invariant O (moveSpin (cell r u) σ) (moveSpin (cell r u) τ)
+  exact hX.invariant O hO (moveSpin (cell r u) σ) (moveSpin (cell r u) τ)
     fun x => hστ (cell r u + x)
 
-theorem sparse_error (hν : IsFreeBoundaryState betaChi ν) (hX : Test r X)
+theorem sparse_error (hν : IsFreeBoundaryState betaChi ν) (hX : Test r X P)
     {d : ℕ} (hr : 0 < r) (hs : 8 * (width d * r) ≤ s) :
     mirror ν (X - sparse d r X) s ≤
       (3 * rate * (reach d r) / s) * mirror ν X (s/2) := by

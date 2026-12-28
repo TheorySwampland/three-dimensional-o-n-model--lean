@@ -17,22 +17,23 @@ open QFTInfra.LatticeMaximalCorrelation (IsLocalL2 shift incr shift_zero shift_s
 open Shell (mirror mirror_nonneg)
 
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {X Y : Observable} {r s : ℕ}
+    {P : Parity}
 
 variable {d : ℕ} {C : ℝ} {u v : Site}
 
 def sample (r : ℕ) (X : Observable) (u : Site) : Observable :=
   fun σ => |shift (cell r u) X σ| ^ 6
 
-theorem Test.sample (hX : Test r X) (u : Site) :
+theorem Test.sample (hX : Test r X P) (u : Site) :
     IsBoundedObservable (sample r X u) :=
   bounded_pow (hX.bounded.translate (cell r u)) 6
 
-theorem Test.six_support (hX : Test r X) :
+theorem Test.six_support (hX : Test r X P) :
     DependsOn (fun σ => |X σ|^6) (box r : Set Site) :=
   fun _ _ he => congrArg (fun z => |z|^6) (hX.support he)
 
 theorem single (hC : 0 < C) (hc : Price r C) (hr : 0 < r)
-    (hX : Test r X) (hu : u ∈ box d) :
+    (hX : Test r X P) (hu : u ∈ box d) :
     (∫ σ, sample r X u σ ∂(freeCube (2*(width d*r))).toMeasure) ≤ C * moment r X := by
   have hx : Apart (fun _ : Fin 1 => cell r u) (2*r) :=
     fun i j hij => (hij (Subsingleton.elim i j)).elim
@@ -42,7 +43,7 @@ theorem single (hC : 0 < C) (hc : Price r C) (hr : 0 < r)
   exact h
 
 theorem double (hC : 0 < C) (hc : Price r C) (hr : 0 < r)
-    (hX : Test r X) (hu : u ∈ box d) (hv : v ∈ box d) (huv : u ≠ v) :
+    (hX : Test r X P) (hu : u ∈ box d) (hv : v ∈ box d) (huv : u ≠ v) :
     (∫ σ, sample r X u σ * sample r X v σ ∂(freeCube (2*(width d*r))).toMeasure) ≤
       C^2 * moment r X ^ 2 := by
   let x : Fin 2 → Site := ![cell r u, cell r v]

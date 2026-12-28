@@ -17,6 +17,7 @@ open QFTInfra.LatticeMaximalCorrelation (IsLocalL2 shift incr shift_zero shift_s
 open Shell (mirror mirror_nonneg)
 
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {X Y : Observable} {r s : ℕ}
+    {P : Parity}
 
 variable {d : ℕ} {C L M : ℝ}
 
@@ -26,17 +27,17 @@ def singles (d r : ℕ) (X : Observable) : Observable :=
 def doubles (d r : ℕ) (X : Observable) : Observable :=
   fun σ => ∑ u ∈ box d, ∑ v ∈ (box d).erase u, sample r X u σ * sample r X v σ
 
-theorem Test.singles (hX : Test r X) (d : ℕ) (ν : ProbabilityMeasure (SpinConfiguration 2)) :
+theorem Test.singles (hX : Test r X P) (d : ℕ) (ν : ProbabilityMeasure (SpinConfiguration 2)) :
     Integrable (singles d r X) ν.toMeasure :=
   integrable_finsetSum _ fun u _ => (hX.sample u).integrable ν
 
-theorem Test.doubles (hX : Test r X) (d : ℕ) (ν : ProbabilityMeasure (SpinConfiguration 2)) :
+theorem Test.doubles (hX : Test r X P) (d : ℕ) (ν : ProbabilityMeasure (SpinConfiguration 2)) :
     Integrable (doubles d r X) ν.toMeasure :=
   integrable_finsetSum _ fun u _ => integrable_finsetSum _ fun v _ =>
     ((hX.sample u).mul (hX.sample v)).integrable ν
 
 theorem singles_le (hC : 0 < C) (hc : Price r C) (hr : 0 < r)
-    (hX : Test r X) (hM : moment r X ≤ M^6) (d : ℕ) :
+    (hX : Test r X P) (hM : moment r X ≤ M^6) (d : ℕ) :
     (∫ σ, singles d r X σ ∂(freeCube (2*(width d*r))).toMeasure) ≤
       count d * (C * M^6) := by
   unfold singles
@@ -48,7 +49,7 @@ theorem moment_nonneg (r : ℕ) (X : Observable) : 0 ≤ moment r X :=
   integral_nonneg fun _ => by positivity
 
 theorem doubles_le (hC : 0 < C) (hc : Price r C) (hr : 0 < r)
-    (hX : Test r X) (hM : moment r X ≤ M^6) (d : ℕ) :
+    (hX : Test r X P) (hM : moment r X ≤ M^6) (d : ℕ) :
     (∫ σ, doubles d r X σ ∂(freeCube (2*(width d*r))).toMeasure) ≤
       count d ^ 2 * (C^2 * (M^6)^2) := by
   let ν := freeCube (2*(width d*r))
