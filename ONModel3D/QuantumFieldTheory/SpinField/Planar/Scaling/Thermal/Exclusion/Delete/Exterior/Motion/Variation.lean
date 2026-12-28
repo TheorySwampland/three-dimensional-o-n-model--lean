@@ -30,12 +30,13 @@ variable [MeasurableSpace E] {ν : Measure E}
     {c δ D : ℝ}
 
 /-- The external point is moved through the separated stress shell.
-The rough cost may depend on the chosen probe and on the exterior label. -/
+The rough cost may depend on the chosen probe and on the exterior label.
+A configuration outside the chosen shell may be extended by zero. -/
 structure Variation (l : Filter ι) (ν : Measure E) (X : ι → Observable)
     (r : ι → ℕ) (c δ M L : ℝ) (G : List (E × η) → ℝ → ℝ) : Prop where
-  first : ∀ s, History c s → Start l X r (Packing.sites s) M L (G s 0)
+  first : ∀ s, History c s → G s 0 ≠ 0 → Start l X r (Packing.sites s) M L (G s 0)
   sample : ∃ R ≥ (0:ℝ), ∀ s, History c s → ∀ t ∈ Set.Icc (0:ℝ) 1,
-    Sample l X r (Packing.sites s) M R (G s t)
+    G s t ≠ 0 → Sample l X r (Packing.sites s) M R (G s t)
   insert : ∀ s, History c s → ∀ t ∈ Set.Icc (0:ℝ) 1, ∃ K : E → η → ℝ,
     Packing.Active ν c δ s K ∧ AEStronglyMeasurable (Packing.addOne G s t K) ν ∧
       HasDerivAt (G s) (∫ y, Packing.addOne G s t K y ∂ν) t
@@ -57,8 +58,14 @@ theorem Variation.hierarchy (h : Variation l ν X r c δ M L G)
     ∃ b ≥ (0:ℝ), Packing.Hierarchy ν c (max C D * M) δ (D^2*U*L) b G := by
   obtain ⟨R,hR,hg⟩ := h.sample
   refine ⟨C^2*U*R,by positivity,fun s hs => ?_,fun s hs t ht => ?_,h.insert⟩
-  · exact increase hd.le (le_max_right ..) hm (by positivity) ((h.first s hs).bound hD hd hu hx)
-  exact increase hc.le (le_max_left ..) hm (by positivity) ((hg s hs t ht).bound hC hc hu hR hx)
+  · by_cases he : G s 0 = 0
+    · rw [he,norm_zero]
+      exact mul_nonneg (Packing.density_nonneg (by positivity) _) (by positivity)
+    exact increase hd.le (le_max_right ..) hm (by positivity) ((h.first s hs he).bound hD hd hu hx)
+  by_cases he : G s t = 0
+  · rw [he,norm_zero]
+    exact mul_nonneg (Packing.density_nonneg (by positivity) _) (by positivity)
+  exact increase hc.le (le_max_left ..) hm (by positivity) ((hg s hs t ht he).bound hC hc hu hR hx)
 
 theorem Variation.estimate {B : ℝ} {K : ℕ} (h : Variation l ν X r c δ M L G)
     (hC : ProductControl (XY.freeState betaChi) C) (hc : 0 < C)
