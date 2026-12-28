@@ -38,6 +38,7 @@ structure Response (l : Filter ι) (n : ι → ℕ) (b : Base ι E F)
   growth : Growth l (fun s => layer (r s))
   tangent : Mass.Tangent m l n r
   zero : ∀ s, r s 0 = 0
+  pin : ∀ k v, ∀ᶠ s in l, D (r s k v 0).2 = FormalMultilinearSeries.id ℝ X 0 k v
   center : ∀ y : ι → X, ∀ k : ℕ, 1 ≤ k → ∀ᶠ s in l, D (jet r k y s 0).2 = y s
   limit : ∀ k v j, ∃ x, Tendsto (fun s => r s k v j) l (𝓝 x)
   trajectory : ∀ (a : ι → ℝ) (y : ι → X) (v : ι → ℤ → E) (p : ι → ℤ → F),
@@ -63,7 +64,11 @@ theorem generate [CompleteSpace E] [CompleteSpace F] [FiniteDimensional ℝ X] [
   obtain ⟨W',hw⟩ := Posterior.detector (D := reading E D) hW hh.fixed hD' hd hc
   have hg := b.growth hQ hT hU
   refine ⟨response W' n b.nonlinear,hw.growth hg b.one,hm.tangent hu hw,
-    response_zero b.zero W' n,fun y _ hk => hw.center b.one y hk,?_,?_⟩
+    response_zero b.zero W' n,?_,fun y _ hk => hw.center b.one y hk,?_,?_⟩
+  · intro k v
+    filter_upwards [hw.solves] with s hs
+    rw [response_eq b.one]
+    exact (hs _).1
   · exact fixed hh.modes (D := reading E D) hD' hγ hK.le hn hd hc hw hg hv.nonlinear b.one
   intro a y v p
   exact Coupling.along (M := T'.mode) (a := a) (y := y) (v := v) (p := p)
