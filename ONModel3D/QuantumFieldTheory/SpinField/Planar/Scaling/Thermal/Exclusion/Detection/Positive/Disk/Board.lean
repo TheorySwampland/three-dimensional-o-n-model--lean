@@ -1,7 +1,7 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Exclusion.Detection.Positive.Disk.Clamp
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Exclusion.Detection.Positive.Disk.Orbit
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Exclusion.Detection.Positive.Disk.Control
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Exclusion.Detection.Positive.Cross.Frame
 
 /-! Place a signed lattice operator, its adjoint, all trial vectors,
@@ -21,7 +21,7 @@ open FixedCenter.Large.Projection (lift inner_lift)
 variable {h : ℕ}
 
 open Cross.Plane (State rep heat)
-open Split (Mask Operator rim enlarge Orbit Approximates actual)
+open Split (Mask Operator rim enlarge Approximates actual)
 
 variable {ι : Type*} {l : Filter ι} {N : ι → ℕ} {a : ℝ}
 
@@ -35,7 +35,8 @@ structure Table (l : Filter ι) (N : ι → ℕ) (a : ℝ) where
   state : ℕ → ι → State
   ref : ι → State
   vacuum : ∀ i, state 0 i = origin
-  prepare : ∀ k, Orbit l shell width ref (state k)
+  prepare : ∀ k, Domination.Controls l (fun i => rim (shell i) (width i) (ref i))
+    (fun i => rim (shell i) (width i) (state k i))
   approx : Approximates l width op state ref
 
 namespace Table
@@ -53,7 +54,7 @@ def board : Board l N a where
   v := b.state
   w i := rim (b.shell i) (b.width i) (b.ref i)
   clamp := Split.clamp b.approx
-  cyclic k := Split.cyclic b.shell b.width (b.prepare k)
+  cyclic k := Domination.equivalent.mp (b.prepare k)
   L _ := heat
   rep _ := Cross.Plane.rep
   reverse _ := true
