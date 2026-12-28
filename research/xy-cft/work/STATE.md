@@ -10,9 +10,19 @@
 
 磁场的目标指纹依次为 `60e3d96fe3c3a55b`、`8df736f1f435d1e8`，常数定标总定理为 `9442d81a1e8e0d2a`。这些值用于最终验收。[新旧重构的转换](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Definition/Compatibility.lean)保留同一份联合分布、Hilbert 空间、定义域和真空，逐字段转换 OS 与 Wightman，并以双向定理转换任意竞争单位的分类。原解答中已有的定义沿用原路径。条件定理与目标指纹的核验分开记录。
 
+### 能量三的局部检验
+
+[单点性](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Uniqueness/Cubic.lean)（`aed206c3`）和[共形与常数定标的联合结论](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/ConformalFieldTheory/Cubic.lean)（`7aa8f4a2`）已通过严格构建和三公理检查。这里的 `CubicInput` 允许任选聚点集中的一个非空开集。只在其中磁重数局部恒定的点上检验底能恰好为三的非磁荷。选择定理给出全部非零实探针的单点性。联合结论还使用同一组见证上的 `StressReadings`。
+
+- [重数](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Uniqueness/Rank/Window.lean)由一个有限磁窗的 Gram 秩与作用一次平移算子后的 Gram 秩之差给出。两个秩同时局部恒定的点含一个稠密开集。[磁探针入口](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Uniqueness/Rank/Probe.lean)只使用热算子各次幂的标量读数与对能量三的检测。
+- [两源试验](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Ring/Detector/Source.lean)（`dd9529aa`）固定一条真实格距列，先送格距，再收点宽，最后移远端。磁场奇异性分别在每个物理环带上检验。还要给出正的两源配对、转角误差、近远端估计和严格的衰减指数差。[局部预测](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Ring/Detector/Prediction.lean)由热键恢复、标准柱界和单模板输运给出。
+- [温带增长](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Length/Remote/Final.lean)（`db347ea9`）在标准柱界下归约到二进峰处的单根估计 `Peaks`。每个峰只需检验充分大的有限体积。[变温复返](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Length/Return/NoPlateau.lean)处理此前的平坦区间假设。尚须证明标准柱界和单根估计本身。
+
+这些归约仍须从原格构造热键恢复、受热场与单模板输运，验证真实磁探针的谱窗和两源试验，并在相同开集上建立解析坐标。下面保留另一条有限能带选择入口。
+
 ### 条件总装
 
-[选择定理](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Uniqueness/Physical.lean)（`c555d236`）与[联合结论](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/ConformalFieldTheory/Calibrated.lean)（`559ce643`）已严格编译。以下是本轮的主入口，均保留了尚待证明的前提。
+[选择定理](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Uniqueness/Physical.lean)（`c555d236`）与[联合结论](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/ConformalFieldTheory/Calibrated.lean)（`559ce643`）已严格编译。以下入口均保留了尚待证明的前提。
 
 1. `SelectionInput.singleton` 只要在一个非零实探针上建立输入，就能给出任意非零实探针的单点性。先在实际聚点中取磁性三次空间维数最小的一份。对该点上底能不大于三的每个非磁荷，分别检验一条实现列。热环反证和有限能带的比较给出该点附近的磁重数不变。选择使用同一份场上的局部解析坐标。
 2. [`of_selection`](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/ConformalFieldTheory/Selection.lean) 直接使用热键恢复中已有的全阶共形核，在实分量单位下给出 C 及所有竞争单位的分类。恢复假设中的核与原探针律可差一个正实倍数。这里仍须从模型得到那份径向数据。另有[原格 Ward 等价式](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/ConformalFieldTheory/Measured.lean)（`69f943d0`），在单点性之外只在一条预先指定的格距列上测试，不用先给伸缩指数。
