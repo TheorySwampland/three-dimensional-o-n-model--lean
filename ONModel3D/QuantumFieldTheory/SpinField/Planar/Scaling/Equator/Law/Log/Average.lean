@@ -1,6 +1,7 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Law.Fixed
+public import Mathlib.Dynamics.BirkhoffSum.Basic
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.IntegerCharge.Growth.Return.Invariant
 import Mathlib.MeasureTheory.Integral.BoundedContinuousFunction
 
@@ -17,7 +18,7 @@ open scoped BoundedContinuousFunction
 variable {X : Type} [TopologicalSpace X] [T2Space X] {K : Set X} {S : ℝ → X → X}
   {m δ D : X → ℝ} {r : ℝ}
 
-private theorem sum_negative (h : Evolution K S m δ) (hk : IsCompact K)
+theorem sum_negative (h : Evolution K S m δ) (hk : IsCompact K)
     (a : Axis K S δ D r) {g : X → ℝ} (hg : ContinuousOn g K)
     {b : ℝ} (hb : b < 0) (hf : ∀ P ∈ fixed K S, g P ≤ b) :
     ∃ n : ℕ, ∀ P : K, birkhoffSum (h.restrict r) (K.domRestrict g) (n + 1) P < 0 := by
