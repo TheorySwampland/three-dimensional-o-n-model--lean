@@ -21,8 +21,8 @@ structure Scope (ν : ProbabilityMeasure (SpinConfiguration 2)) (η : ℝ) (P : 
   selected : ∀ n, P n → Selected ν η n
   bounds : ∃ ρ C : ℝ, 5/2-η < ρ ∧ ρ < 3 ∧ 0 < C ∧
     ∀ k : ℕ, ∀ᶠ v : ℕ in atTop, P v → ∀ j ≤ k, Bounds ν ρ (gain η) C v j
-  regular : ∃ C : ℝ, 0 < C ∧ ∀ᶠ v : ℕ in atTop, P v →
-    Charge.Regular (amplitude ν) (-(11/4)) C (2^v)
+  regular : ∃ p : ℝ, 0 ≤ p ∧ p < 3 ∧ ∃ C : ℝ, 0 < C ∧ ∀ᶠ v : ℕ in atTop, P v →
+    Charge.Regular (amplitude ν) (-p) C (2^v)
   quiet : Quiet ν P
 
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {η : ℝ} {P : ℕ → Prop}
@@ -33,6 +33,7 @@ theorem Scope.of_vanishing (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormal
     Scope ν η (Selected ν η) := by
   obtain ⟨Q,hQ⟩ := Bridge.Arm.exists_visit
   refine ⟨fun _ h => h,Long.Profile.bounds hν hF hW hη hη',?_,Quiet.of_vanishing hν hF hW _⟩
+  refine ⟨11/4,by norm_num,by norm_num,?_⟩
   exact (Qualification.free hν hQ (ρ := 11/4) (by norm_num) (by norm_num)).2
     (arm_steps hν hQ hF hW) (1+η) (by positivity) (by linarith)
 

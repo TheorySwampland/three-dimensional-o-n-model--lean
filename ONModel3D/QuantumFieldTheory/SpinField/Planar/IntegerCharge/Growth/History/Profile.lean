@@ -55,7 +55,7 @@ theorem profile (hν : IsFreeBoundaryState betaChi ν) (hη : 0 < η) (hη' : η
   have ht (v : ℕ) (hv : P v) : Charge.Regular (amplitude ν) (-(gain η)) C (2^v) := by
     rw [show gain η = 3 - (1+η) + η/2 by unfold gain; ring]
     exact hreg v (hp v hv) (hs v hv)
-  refine ⟨hp, ?_, ⟨C,hc,Eventually.of_forall fun v hv =>
+  refine ⟨hp, ?_, ⟨11/4,by norm_num,by norm_num,C,hc,Eventually.of_forall fun v hv =>
     relax hν hc (ht v hv) (by unfold gain; linarith only [hη])⟩, hq⟩
   obtain ⟨A,hA,ha⟩ := axial_lower hν
   refine ⟨23/8, max (pointDecayConstant/A) C, by linarith only [hη], by norm_num,

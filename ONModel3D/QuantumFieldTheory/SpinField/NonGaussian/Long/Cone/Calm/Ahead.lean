@@ -34,16 +34,16 @@ def Recorded (ν : ProbabilityMeasure (SpinConfiguration 2)) (P : ℕ → Prop) 
 
 private theorem recorded_of_regular (hν : IsFreeBoundaryState betaChi ν)
     (hs : ∀ v, P v → Long.Profile.Selected ν η v) (hη : 0 ≤ η)
-    (hreg : ∃ C : ℝ, 0 < C ∧ ∀ᶠ v : ℕ in atTop, P v →
-      Charge.Regular (amplitude ν) (-(11/4)) C (2^v)) : Recorded ν P := by
-  obtain ⟨C,_,hc⟩ := hreg
+    (hreg : ∃ p : ℝ, 0 ≤ p ∧ p < 3 ∧ ∃ C : ℝ, 0 < C ∧ ∀ᶠ v : ℕ in atTop, P v →
+      Charge.Regular (amplitude ν) (-p) C (2^v)) : Recorded ν P := by
+  obtain ⟨p,hp,hp',C,_,hc⟩ := hreg
   obtain ⟨c,hc₀,hlow⟩ := axial_lower hν
   let A := max (max 1 C) (max c⁻¹ pointDecayConstant)
   have h₁ : 1 ≤ A := (le_max_left _ _).trans (le_max_left _ _)
   have h₂ : C ≤ A := (le_max_right _ _).trans (le_max_left _ _)
   have h₃ : c⁻¹ ≤ A := (le_max_left _ _).trans (le_max_right _ _)
   have h₄ : pointDecayConstant ≤ A := (le_max_right _ _).trans (le_max_right _ _)
-  refine ⟨11/4,A,by norm_num,by norm_num,by linarith,?_⟩
+  refine ⟨p,A,hp,hp',by linarith only [h₁],?_⟩
   filter_upwards [hc,eventually_ge_atTop 3] with v hv h3 hP
   have hr := (hs v hP).weak hη
   refine ⟨⟨h₁,fun j t ht => ?_,fun j t ht => ?_,fun j => ?_⟩,h3⟩
@@ -72,8 +72,8 @@ theorem exists_record (hν : IsFreeBoundaryState betaChi ν) (hF : IsNormalized 
         Record ν p A v ∧ 3 ≤ v := by
   obtain ⟨Q,hQ⟩ := Bridge.Arm.exists_visit
   exact recorded_of_regular (P := Long.Profile.Selected ν η) hν (fun _ h => h) hη
-    ((Qualification.free hν hQ (ρ := 11/4) (by norm_num) (by norm_num)).2
-      (Threshold.arm_steps hν hQ hF hW) (1+η) (by linarith) (by linarith))
+    ⟨11/4,by norm_num,by norm_num,(Qualification.free hν hQ (ρ := 11/4) (by norm_num) (by norm_num)).2
+      (Threshold.arm_steps hν hQ hF hW) (1+η) (by linarith) (by linarith)⟩
 
 theorem inflow_load (S : Arrival) (v : ℕ) (σ : ↥S.box → ℝ≥0∞) :
     inflow S v σ = load S.graph σ [] (Adaptive.onPanel S v) S.q := by
