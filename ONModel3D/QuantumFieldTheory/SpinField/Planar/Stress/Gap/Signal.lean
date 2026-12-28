@@ -31,7 +31,8 @@ variable {ν q : ProbabilityMeasure (SpinConfiguration 2)} {S : LatticeFamily}
 
 variable {V : PointSource n} {p : ℝ}
 
-private theorem simultaneous {d : ℝ}
+theorem simultaneous {d : ℝ}
+    {φ : ℝ → ℝ} (hφ : Continuous φ) (hf : ∀ x, |x| ≤ 1 → |φ x| ≤ 1)
     (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (h : IsConformalScalingLimit ν S z μ M W K Δ)
     (hn : Tendsto n atTop atTop) (hi : V.Invisible ν (magneticTests z))
@@ -40,11 +41,11 @@ private theorem simultaneous {d : ℝ}
     (hd : 0 < d) (m : ℕ) :
     ∀ᶠ k in atTop, let s := size v (n k)
       ∀ a : Fin m → Site → SpinSpace 2, (∀ i x, ‖a i x‖ ≤ C / unit ν s) →
-        ∀ q, Test q 1 → |pairing ν (V.X k) (average A s noise a q)| ≤ d := by
+        ∀ q, Test q 1 → |pairing ν (V.X k) (φ ∘ average A s noise a q)| ≤ d := by
   let E := fun (k : ℕ) (a : Fin m → Site → SpinSpace 2) =>
     ∀ i x, ‖a i x‖ ≤ C / unit ν (size v (n k))
   let P := fun (k : ℕ) (a : Fin m → Site → SpinSpace 2) =>
-    ∀ q, Test q 1 → |pairing ν (V.X k) (average A (size v (n k)) noise a q)| ≤ d
+    ∀ q, Test q 1 → |pairing ν (V.X k) (φ ∘ average A (size v (n k)) noise a q)| ≤ d
   have he (k : ℕ) : ∃ a, E k a ∧ (P k a → ∀ b, E k b → P k b) := by
     by_cases h : ∀ b, E k b → P k b
     · refine ⟨0, ?_, fun _ => h⟩
@@ -55,12 +56,16 @@ private theorem simultaneous {d : ℝ}
       obtain ⟨b, hb, hh⟩ := h
       exact ⟨b, hb, fun h' => (hh h').elim⟩
   choose a ha hw using he
-  have hresp := (w.powers hν hS h hi hn hv hc ha).smoothed_zero
-    (w.pressure hν hS h hn hv hc ha) w.bounded (table_continuous n A v a) hN hd
+  have hp := w.pressure hν hS h hn hv hc ha
+  have ht := table_continuous n A v a
+  obtain ⟨_, hB, hb⟩ := hp.moment w.bounded ht
+  have hresp := ((w.powers hν hS h hi hn hv hc ha).oscillatory hp w.bounded ht).smooth_comp_zero
+    hφ hf w.bounded ht hB hb hN hd
   filter_upwards [hresp, w.agrees] with k hk hk'
   refine hw k fun q hq => ?_
-  rw [← hk' _ (average_bounded A _ _ _ hq) (average_support ..)]
-  exact hk q hq
+  have hcont := hφ.comp ((continuous_smooth hN hq).comp (ht k))
+  exact (congrArg abs (hk' _ (.of_continuous hcont)
+    (table_support n A v a k (φ ∘ smooth noise q)))).symm.trans_le (hk q hq)
 
 theorem quietReports (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (h : IsConformalScalingLimit ν S z μ M W K Δ) (ht : Current.BoundedTwist)
@@ -68,7 +73,7 @@ theorem quietReports (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     QuietReports ν V := by
   intro A _ noise hN m C hC v hv d hd
   obtain ⟨w⟩ := exists_screen hν ht hn hp A hv
-  exact simultaneous hν hS h hn hi hv hC w hN hd m
+  exact simultaneous continuous_id (fun _ h => h) hν hS h hn hi hv hC w hN hd m
 
 /-- Only the positive distance and the finite prediction degree matter
 for the vacuum conclusion. -/

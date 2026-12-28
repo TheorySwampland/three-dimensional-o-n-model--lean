@@ -70,18 +70,18 @@ def total (ν : ProbabilityMeasure (SpinConfiguration 2)) (z : Spacing → Spaci
     (n : ℕ) (r : ℝ) (Y : Site → Observable) : ℝ :=
   ∑ x ∈ R.roots (mesh n), (mesh n).val ^ 3 * packet ν z (mesh n) (Y x) x u r
 
-theorem comparison (hν : IsFreeBoundaryState betaChi ν)
-    (hw : WallComparison ν) (hp : SpinPrediction z)
-    {r : ℕ → ℝ} (hr : Tendsto r atTop (𝓝 0)) :
+theorem comparison_uniform (hν : IsFreeBoundaryState betaChi ν)
+    (hw : WallComparison ν) (hp : SpinPrediction z) :
     ∃ ρ : ℝ, 0 < ρ ∧ ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop,
+      ∀ r : ℝ, |r| ≤ 1 → (mesh n).val + 7 * |r| ≤ R.margin.radius →
       ∀ Y : Site → Observable, ∀ B : ℝ, 0 ≤ B →
         (∀ x ∈ R.roots (mesh n), Measurable (Y x) ∧ Integrable (Y x) ν.toMeasure ∧
           DependsOn (Y x) (box ⌊ρ * n⌋₊ : Set Site) ∧ prediction (Y x) ⌊ρ * n⌋₊ ≤ B) →
-        |R.total ν z n (r n) Y| ≤ C * B := by
-  obtain ⟨ρ, hρ, C, hC, he⟩ := R.apart.comparison hν hw hp hr
+        |R.total ν z n r Y| ≤ C * B := by
+  obtain ⟨ρ, hρ, C, hC, he⟩ := R.apart.comparison_uniform hν hw hp
   obtain ⟨V, hV, hv⟩ := R.volume_bound
   refine ⟨ρ, hρ, V*C, mul_pos hV hC, ?_⟩
-  filter_upwards [he] with n hn Y B hB hY
+  filter_upwards [he] with n hn r hr hδ Y B hB hY
   rw [mul_assoc]
   refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum ?_).trans
     (le_trans (le_of_eq (Finset.sum_mul _ _ _).symm)
@@ -90,8 +90,24 @@ theorem comparison (hν : IsFreeBoundaryState betaChi ν)
   obtain ⟨h₁, h₂, h₃, h₄⟩ := hY x hx
   rw [abs_mul, abs_of_pos (pow_pos (mesh n).property _)]
   exact mul_le_mul_of_nonneg_left
-    ((hn x ((R.mem_roots _ x).mp hx) (Y x) h₁ h₂ h₃).trans (mul_le_mul_of_nonneg_left h₄ hC.le))
+    ((hn r hr hδ x ((R.mem_roots _ x).mp hx) (Y x) h₁ h₂ h₃).trans (mul_le_mul_of_nonneg_left h₄ hC.le))
     (pow_nonneg (mesh n).property.le _)
+
+theorem comparison (hν : IsFreeBoundaryState betaChi ν)
+    (hw : WallComparison ν) (hp : SpinPrediction z)
+    {r : ℕ → ℝ} (hr : Tendsto r atTop (𝓝 0)) :
+    ∃ ρ : ℝ, 0 < ρ ∧ ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop,
+      ∀ Y : Site → Observable, ∀ B : ℝ, 0 ≤ B →
+        (∀ x ∈ R.roots (mesh n), Measurable (Y x) ∧ Integrable (Y x) ν.toMeasure ∧
+          DependsOn (Y x) (box ⌊ρ * n⌋₊ : Set Site) ∧ prediction (Y x) ⌊ρ * n⌋₊ ≤ B) →
+        |R.total ν z n (r n) Y| ≤ C * B := by
+  obtain ⟨ρ, hρ, C, hC, hc⟩ := R.comparison_uniform hν hw hp
+  have ht : Tendsto (fun n => (mesh n).val + 7 * |r n|) atTop (𝓝 0) := by
+    simpa only [abs_zero, mul_zero, zero_add] using mesh_vanishing.add (hr.abs.const_mul 7)
+  refine ⟨ρ, hρ, C, hC, ?_⟩
+  filter_upwards [hc, ht.eventually_le_const R.margin.pos,
+    hr.abs.eventually_le_const (by norm_num : |(0 : ℝ)| < 1)] with n hn hδ hu
+  exact hn _ hu hδ
 
 end Region
 

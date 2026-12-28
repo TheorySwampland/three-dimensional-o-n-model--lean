@@ -62,6 +62,30 @@ theorem Exterior.distinct (h : Exterior d K) :
   · exact he hi.symm
   · exact hf hi.symm
 
+theorem Exterior.comparison_uniform (h : Exterior d K) (hν : IsFreeBoundaryState betaChi ν)
+    (hw : WallComparison ν) (hp : SpinPrediction z) :
+    ∃ ρ : ℝ, 0 < ρ ∧ ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop,
+      ∀ r : ℝ, |r| ≤ 1 → (mesh n).val + 7 * |r| ≤ d.radius →
+      ∀ x : Site, position (mesh n) x ∈ K →
+      ∀ X : Observable, Measurable X → Integrable X ν.toMeasure →
+        DependsOn X (box ⌊ρ * n⌋₊ : Set Site) →
+          |packet ν z (mesh n) X x u r| ≤ C * prediction X ⌊ρ * n⌋₊ := by
+  obtain ⟨ρ, hρ, C, hC, hc⟩ := three_box hν hw hp _ h.compact_domain h.distinct
+  obtain ⟨D, hD, hd⟩ := coeff_bound u.compact_left
+  obtain ⟨E, hE, he⟩ := coeff_bound u.compact_right
+  refine ⟨ρ, hρ, D * E * C, by positivity, ?_⟩
+  filter_upwards [hc, hd, he] with n hc' hd' he' r hr' hδ x hx X hm hi hs
+  have hb (y) (hy : y ∈ sites (mesh n) u.left u.compact_left r)
+      (t) (ht : t ∈ sites (mesh n) u.right u.compact_right r) :
+      position (mesh n) ∘ ![x,y,t] ∈ domain d K :=
+    ⟨hx, sites_mem u.compact_left hδ hy, sites_mem u.compact_right hδ ht⟩
+  refine (packet_bound hν hi z (mesh n) x u r
+    (fun y hy t ht => hc' _ (hb y hy t ht) X hm hi hs (fun _ => 0))).trans ?_
+  rw [mul_assoc (D * E)]
+  refine mul_le_mul_of_nonneg_right ?_ (mul_nonneg hC.le (prediction_nonneg _ _))
+  exact mul_le_mul (hd' _ hr' _) (he' _ hr' _) (Finset.sum_nonneg
+    (fun _ _ => abs_nonneg _)) hD.le
+
 theorem Exterior.comparison (h : Exterior d K) (hν : IsFreeBoundaryState betaChi ν)
     (hw : WallComparison ν) (hp : SpinPrediction z)
     {r : ℕ → ℝ} (hr : Tendsto r atTop (𝓝 0)) :
@@ -70,25 +94,13 @@ theorem Exterior.comparison (h : Exterior d K) (hν : IsFreeBoundaryState betaCh
       ∀ X : Observable, Measurable X → Integrable X ν.toMeasure →
         DependsOn X (box ⌊ρ * n⌋₊ : Set Site) →
           |packet ν z (mesh n) X x u (r n)| ≤ C * prediction X ⌊ρ * n⌋₊ := by
-  obtain ⟨ρ, hρ, C, hC, hc⟩ := three_box hν hw hp _ h.compact_domain h.distinct
-  obtain ⟨D, hD, hd⟩ := coeff_bound u.compact_left
-  obtain ⟨E, hE, he⟩ := coeff_bound u.compact_right
+  obtain ⟨ρ, hρ, C, hC, hc⟩ := h.comparison_uniform hν hw hp
   have ht : Tendsto (fun n => (mesh n).val + 7 * |r n|) atTop (𝓝 0) := by
     simpa only [abs_zero, mul_zero, zero_add] using mesh_vanishing.add (hr.abs.const_mul 7)
-  refine ⟨ρ, hρ, D * E * C, by positivity, ?_⟩
-  filter_upwards [hc, hd, he, ht.eventually_le_const d.pos,
-    hr.abs.eventually_le_const (by norm_num : |(0 : ℝ)| < 1)] with
-      n hc' hd' he' hδ hr' x hx X hm hi hs
-  have hb (y) (hy : y ∈ sites (mesh n) u.left u.compact_left (r n))
-      (t) (ht : t ∈ sites (mesh n) u.right u.compact_right (r n)) :
-      position (mesh n) ∘ ![x,y,t] ∈ domain d K :=
-    ⟨hx, sites_mem u.compact_left hδ hy, sites_mem u.compact_right hδ ht⟩
-  refine (packet_bound hν hi z (mesh n) x u (r n)
-    (fun y hy t ht => hc' _ (hb y hy t ht) X hm hi hs (fun _ => 0))).trans ?_
-  rw [mul_assoc (D * E)]
-  refine mul_le_mul_of_nonneg_right ?_ (mul_nonneg hC.le (prediction_nonneg _ _))
-  exact mul_le_mul (hd' _ hr' _) (he' _ hr' _) (Finset.sum_nonneg
-    (fun _ _ => abs_nonneg _)) hD.le
+  refine ⟨ρ, hρ, C, hC, ?_⟩
+  filter_upwards [hc, ht.eventually_le_const d.pos,
+    hr.abs.eventually_le_const (by norm_num : |(0 : ℝ)| < 1)] with n hn hδ hu
+  exact hn _ hu hδ
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Fixed.Construction.Response.Local
 end
