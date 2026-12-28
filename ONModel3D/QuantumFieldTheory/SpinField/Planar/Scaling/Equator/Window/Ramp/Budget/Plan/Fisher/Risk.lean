@@ -95,16 +95,14 @@ private theorem on_append (hy : Y.support ⊆ U) {g : Magnetic.Sample → ℝ}
   · simp only [append, refresh, renew, ite_eq_right he]
     exact h₂ j ((mem_union.mp hj).resolve_right he)
 
-theorem risk_eq (hν : ResamplesWindow betaChi U ν) (hj : J ⊆ U)
+theorem risk_eq_disjoint (hν : ResamplesWindow betaChi U ν) (hj : J ⊆ U)
     (hd : ∀ j ∈ D, j.1 ∈ U) (ha : ∀ j ∈ A, j.2.1 ⊆ U) (hy : Y.support ⊆ U)
-    (hdis : ∀ j ∈ D, j.1 ∉ Y.support) (hf : Continuous f) (hl : DependsOn f (U : Set Site)) :
+    (he : Disjoint D Y.read.toRight) (hf : Continuous f) (hl : DependsOn f (U : Set Site)) :
     (∫ p, Precision.risk (Magnetic.state ν X U J D A p) (input X Y) f ∂Magnetic.law ν X A) =
       ∫ p, (f p.1.1 - ∫ σ, f σ ∂(Magnetic.state ν X U J (D ∪ Y.read.toRight) A p).toMeasure) ^ 2
         ∂Magnetic.law ν X A := by
   let g := fun p : Magnetic.Sample => (f p.1.1 -
       ∫ τ, f τ ∂(Magnetic.state ν X U J (D ∪ Y.read.toRight) A p).toMeasure) ^ 2
-  have he : Disjoint D Y.read.toRight :=
-    disjoint_left.mpr fun j h h' => hdis j h (site_mem h')
   have hd' (j) (hh : j ∈ D ∪ Y.read.toRight) : j.1 ∈ U :=
     (mem_union.mp hh).elim (hd j) fun h => hy (site_mem h)
   have hg : Measurable g := measurable_error ν X U J _ A hf.measurable
@@ -120,6 +118,15 @@ theorem risk_eq (hν : ResamplesWindow betaChi U ν) (hj : J ⊆ U)
     (hh.trans ((integral_prod _ hs).symm.trans ?_))
   exact (integral_map hm.measurable.aemeasurable hg.aestronglyMeasurable).symm.trans
     (congrArg (fun μ => ∫ p, g p ∂μ) hm.map_eq)
+
+theorem risk_eq (hν : ResamplesWindow betaChi U ν) (hj : J ⊆ U)
+    (hd : ∀ j ∈ D, j.1 ∈ U) (ha : ∀ j ∈ A, j.2.1 ⊆ U) (hy : Y.support ⊆ U)
+    (hdis : ∀ j ∈ D, j.1 ∉ Y.support) (hf : Continuous f) (hl : DependsOn f (U : Set Site)) :
+    (∫ p, Precision.risk (Magnetic.state ν X U J D A p) (input X Y) f ∂Magnetic.law ν X A) =
+      ∫ p, (f p.1.1 - ∫ σ, f σ ∂(Magnetic.state ν X U J (D ∪ Y.read.toRight) A p).toMeasure) ^ 2
+        ∂Magnetic.law ν X A :=
+  risk_eq_disjoint X Y hν hj hd ha hy
+    (disjoint_left.mpr fun j h h' => hdis j h (site_mem h')) hf hl
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Window.Ramp.Budget.Plan.Fisher
 end
