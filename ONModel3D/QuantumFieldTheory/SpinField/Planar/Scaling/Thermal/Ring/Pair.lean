@@ -8,7 +8,7 @@ import ONModel3D.QuantumFieldTheory.SpinField.OrderedPhase.Wick.LocalPair
 The same character is used on both ends. This gives the two estimates
 of `temperature/wire.md` (2) under the original angular law. -/
 
-public section
+@[expose] public section
 namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Ring
 
 open MeasureTheory StatisticalMechanics PhaseDiagram XY FixedCenter.Four
