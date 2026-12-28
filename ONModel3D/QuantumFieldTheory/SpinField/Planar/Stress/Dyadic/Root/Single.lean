@@ -1,6 +1,6 @@
 module
 
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Dyadic.Root.RootMean
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Dyadic.Transfer.Root.Tail
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Dyadic.Root.Cost
 
 /-! Freeze the phase and Haar orientation of a single mesh. Its
@@ -36,7 +36,7 @@ def SingleBudget (ν : Grid.Law) (b : Bool) (L E : ℝ) : Prop :=
     let T := N.fixed W ν b (N.depth b) x g
     let U := N.fixed W ν b L x g
     Trim.MeanClose Height.law.toMeasure T U (Grid.Net.includeIndex N.k h) ν L n E ∧
-      Trim.MeanFar Height.law.toMeasure T ν L n E
+      Trim.MeanTail Height.law.toMeasure T ν (N.depth b) L n E
 
 def singlePrice (k : ℕ) (W : Grid.Window) (L M E : ℝ) : ℝ :=
   Trim.rootPrice (Grid.Net.Index k M) (Grid.Net.Index k L)
@@ -57,7 +57,7 @@ theorem fixed_cost (hν : IsFreeBoundaryState betaChi ν) (p : Part) (b : Bool) 
       hL hle (x,g,η)).mono (by linarith)
   obtain ⟨hs₂,hl₂⟩ := h x g 2 (Or.inl rfl)
   obtain ⟨hs₃,hl₃⟩ := h x g 3 (Or.inr rfl)
-  exact Trim.root_mean Height.law.toMeasure p ht (N.measurable_fixed W ν b _ x g)
+  exact Trim.root_mean_of_tail Height.law.toMeasure p ht (N.measurable_fixed W ν b _ x g)
     (N.measurable_fixed W ν b _ x g)
     (Signal.rate_pos (Grid.Net.variancePrice W N.k))
     ((by norm_num : (1:ℝ) ≤ 2).trans (le_max_left _ _))
