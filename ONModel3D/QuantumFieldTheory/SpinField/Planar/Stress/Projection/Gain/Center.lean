@@ -1,6 +1,6 @@
 module
 
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Projection.Gain.Definition
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Projection.Gain.Basic
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Dyadic.Grid.Definition
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Dyadic.Displacement.Square
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Dyadic.Transfer.Bound
@@ -32,12 +32,6 @@ def EvenBounded (ν : ProbabilityMeasure (SpinConfiguration 2)) (p C : ℝ) : Pr
   ∃ k : ℕ, ∀ᶠ r : ℕ in atTop, ∀ X : Observable, IsScalarProbe X →
     DependsOn X (box r : Set Site) → ∀ M : ℝ, (∀ σ, |X σ| ≤ M) →
     ∀ s : ℕ, k*r ≤ s → mirror ν (centered ν X) s ≤ C * ((r : ℝ)/s) ^ p * M
-
-theorem inBox_bounded (ν : ProbabilityMeasure (SpinConfiguration 2)) (hX : IsBoundedObservable X)
-    (hs : DependsOn X (box r : Set Site)) : InBox ν r X := by
-  obtain ⟨hm, C, hc⟩ := hX
-  exact ⟨hm, MemLp.of_bound hm.aestronglyMeasurable C (.of_forall fun σ => by
-    simpa only [Real.norm_eq_abs] using hc σ), hs⟩
 
 theorem InBox.centered (h : InBox ν r X) : InBox ν r (Mesh.Grid.centered ν X) :=
   h.sub (.const _ _ _)
@@ -72,20 +66,6 @@ theorem centered_le (hν : IsFreeBoundaryState betaChi ν) (hX : InBox ν r X) (
   refine le_of_sq_le_sq ?_ (mirror_nonneg _ _ _)
   rw [centered_square hν hX hr]
   exact sub_le_self _ (sq_nonneg _)
-
-theorem Invariant.orbitCut (h : Invariant X) (j : ℕ) :
-    Invariant (Construction.orbitCut X j) := by
-  intro O σ τ hσ
-  have he : τ ∈ orbitSet X j ↔ σ ∈ orbitSet X j := by
-    unfold orbitSet
-    simp only [Set.mem_ofPred_eq]
-    refine forall_congr' fun π => forall_congr' fun u => ?_
-    let f := QFTInfra.Lattice.MaximalCorrelation.signedPermutation π (direction ∘ u)
-    rw [h O (σ ∘ f) (τ ∘ f) (fun x => hσ (f x))]
-  unfold Construction.orbitCut
-  by_cases h0 : σ ∈ orbitSet X j
-  · rw [Set.indicator_of_mem (he.mpr h0), Set.indicator_of_mem h0, h O σ τ hσ]
-  · rw [Set.indicator_of_notMem (mt he.mp h0), Set.indicator_of_notMem h0]
 
 theorem tendsto_centered_cut (hν : IsFreeBoundaryState betaChi ν)
     (hX : InBox ν r X) (hr : r ≤ s) (hc : (∫ σ, X σ ∂ν.toMeasure) = 0) :
