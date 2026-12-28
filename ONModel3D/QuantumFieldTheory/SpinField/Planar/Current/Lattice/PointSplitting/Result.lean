@@ -5,7 +5,7 @@ public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Lattice.Poin
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Lattice.Contact.Input
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Insertion.Assembly
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Insertion.Strong
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Lattice.Sector.Quadratic
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Lattice.Sector.Result
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Projection.Gain.Nine
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Twist.Result
 
@@ -13,10 +13,8 @@ import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Twist.Result
 # Independent lattice point splittings of the current
 
 The mixed limits and the local strong limits hold for the bond, for a
-moving lattice pair and for a continuum pair. The recovery in one
-box and the transfer of quadratic predictions between two radii are
-hypotheses. They follow from the step for nine rectangles and the detection
-of odd windows.
+moving lattice pair and for a continuum pair. The recovery in one box is
+the only hypothesis. It follows from the step for nine rectangles.
 -/
 
 @[expose] public section
@@ -38,11 +36,12 @@ theorem current_point_splitting_of
     (h : IsConformalScalingLimit ν S z μ M W K Δ)
     (C B : ℝ) (G : Mixed) (L : Insertion)
     (hJ : IsLatticeCurrent ν S z μ K Δ C G L) (hB : SpinPairMeasurement ν K Δ C B G)
-    (hs : SingleBox ν) (hq : QuadraticTransfer) :
+    (hs : SingleBox ν) :
     (∀ ξ : Site, ξ ≠ 0 → 0 < twoPoint ν ξ) ∧
     (∀ᶠ n in atTop, 0 < axialCoefficient ν 0 n) ∧
     HasMixedLimit ν z G ∧ HasStrongLimit ν z K Δ B G := by
   have ht := bounded_twist
+  have hq := Sector.quadratic_transfer hν hS h ht hs
   have hc := hJ.continuum.kernel.conformal
   have hr := replaces_of_current hν hS h ht hs hq hJ hB
   obtain ⟨h₁, h₂, h₃⟩ := separated_of_transfer hν hS h ht hs hq hJ hB
@@ -57,8 +56,7 @@ theorem current_point_splitting_of
     exact Current.Insertion.continuum_strongLimit hν hS h
       (Current.Insertion.pairLimit_of_multiple hB.splitting) hc.correlations.smooth l hv hk
 
-/-- The same limits from the step for nine rectangles and the detection of
-odd windows. -/
+/-- The same limits from the step for nine rectangles. -/
 theorem current_point_splitting_of_nine
     (ν : ProbabilityMeasure (SpinConfiguration 2)) (S : LatticeFamily)
     (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
@@ -67,12 +65,11 @@ theorem current_point_splitting_of_nine
     (h : IsConformalScalingLimit ν S z μ M W K Δ)
     (C B : ℝ) (G : Mixed) (L : Insertion)
     (hJ : IsLatticeCurrent ν S z μ K Δ C G L) (hB : SpinPairMeasurement ν K Δ C B G)
-    (hs : NineStep hν) (hd : Sector.OddDetection ν) :
+    (hs : NineStep hν) :
     (∀ ξ : Site, ξ ≠ 0 → 0 < twoPoint ν ξ) ∧
     (∀ᶠ n in atTop, 0 < axialCoefficient ν 0 n) ∧
     HasMixedLimit ν z G ∧ HasStrongLimit ν z K Δ B G :=
   current_point_splitting_of ν S hν hS z μ M W K Δ h C B G L hJ hB (hs.singleBox hS h)
-    (Sector.quadraticTransfer hν bounded_twist (hs.singleBox hS h) hd)
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Lattice.PointSplitting
 end
