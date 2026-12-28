@@ -57,14 +57,15 @@ def Retention (l : ℕ) (η : ℝ) (b : ℕ) : Prop :=
                   ((L.drop I).map (Long.cost ν τ k)).prod
 
 
-theorem Retention.drift (h : Retention l α b) (hl : 4 ≤ l) (hα : 0 < α) :
+theorem drift_of_power (hl : 4 ≤ l) (hα : 0 < α) (b : ℕ)
+    (h : ∀ δ ∈ Set.Ioc (0:ℝ) α, ∃ K ≥ (1:ℝ), ∀ i n : ℕ, i ≤ n →
+      Regular (X betaChi) (1+α) (error α b) (2^i) →
+        value l n ≤ K * ((2:ℝ)^(n-i))^δ * value l i) :
     Drift (logPrice l) (shifted (indices χ (1+α)) b) := by
   intro θ hθ
   let δ := min θ α
   have hδ : δ ∈ Set.Ioc (0:ℝ) α := ⟨lt_min hθ hα,min_le_right ..⟩
-  obtain ⟨a,σ,τ,A,ha,ha',hσ,hσ',hτ,hτ',hp⟩ := h δ hδ
-  obtain ⟨K,hK,hbound⟩ := Region.Interval.estimate hl (error_ge hα b) hδ.2
-    ha ha' hσ hσ' hτ hτ' A hp
+  obtain ⟨K,hK,hbound⟩ := h δ hδ
   have hl' : 1 ≤ l := by omega
   refine ⟨Real.logb 2 K,fun i hi n hn => ?_⟩
   have hv := zero_lt_one.trans_le (value_ge hl' i)
@@ -77,6 +78,12 @@ theorem Retention.drift (h : Retention l α b) (hl : 4 ≤ l) (hα : 0 < α) :
   have hδ' : δ ≤ θ := min_le_left ..
   linarith only [hh,mul_le_mul_of_nonneg_right hδ'
     (sub_nonneg.mpr (Nat.cast_le.mpr hn : (i:ℝ) ≤ n))]
+
+theorem Retention.drift (h : Retention l α b) (hl : 4 ≤ l) (hα : 0 < α) :
+    Drift (logPrice l) (shifted (indices χ (1+α)) b) := by
+  refine drift_of_power hl hα b fun δ hδ => ?_
+  obtain ⟨a,σ,τ,A,ha,ha',hσ,hσ',hτ,hτ',hp⟩ := h δ hδ
+  exact Region.Interval.estimate hl (error_ge hα b) hδ.2 ha ha' hσ hσ' hτ hτ' A hp
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Twist.Row.Region.Suffix
 end
