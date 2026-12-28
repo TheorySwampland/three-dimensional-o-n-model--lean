@@ -81,6 +81,23 @@ theorem doublet_norm
 
 /-- Pairing a single real component against an arbitrary word leaves
 only the two cross contractions in the bound. -/
+theorem plane_covariance_of_symm
+    (hm : ∀ n (l : Fin n → Fin 2) (x : Config 2 n), Function.Injective x →
+      G n (.inl ∘ l) x = K n l x)
+    (h0 : K 0 Fin.elim0 Fin.elim0 = 1) (hu : UnitTwoPoint K Δ) (hw : Wick K Δ)
+    (hsym : ∀ a b : Word, reflectedPairing G a b = reflectedPairing G b a)
+    (hr : G.IsReflectionPositive)
+    (i : Fin 2) (hx : x 0 < 0) (hy : y 0 < 0) (hxy : x ≠ y) (w : Word) :
+    |G (w.length + 2) (Fin.cons (.inl i) (Fin.cons (.inl i) w.label))
+          (Fin.cons x (Fin.cons y w.point)) -
+      power Δ x y * G w.length w.label w.point| ≤
+        Real.sqrt (cross Δ x y * reflectedPairing G w w) := by
+  have h := subtract_sq_le hr hsym (vacuum_norm hm h0)
+    (doublet i hx hy hxy) w (power Δ x y) (doublet_mean hm hu i hx hy hxy)
+  rw [doublet_pair, vacuum_left] at h
+  exact Real.abs_le_sqrt
+    (h.trans (mul_le_mul_of_nonneg_right (doublet_norm hm hw i hx hy hxy) (self_nonneg hr w)))
+
 theorem plane_covariance
     (hm : ∀ n (l : Fin n → Fin 2) (x : Config 2 n), Function.Injective x →
       G n (.inl ∘ l) x = K n l x)
@@ -91,12 +108,8 @@ theorem plane_covariance
     |G (w.length + 2) (Fin.cons (.inl i) (Fin.cons (.inl i) w.label))
           (Fin.cons x (Fin.cons y w.point)) -
       power Δ x y * G w.length w.label w.point| ≤
-        Real.sqrt (cross Δ x y * reflectedPairing G w w) := by
-  have h := subtract_sq_le hr (pairing_symm he hS) (vacuum_norm hm h0)
-    (doublet i hx hy hxy) w (power Δ x y) (doublet_mean hm hu i hx hy hxy)
-  rw [doublet_pair, vacuum_left] at h
-  exact Real.abs_le_sqrt
-    (h.trans (mul_le_mul_of_nonneg_right (doublet_norm hm hw i hx hy hxy) (self_nonneg hr w)))
+        Real.sqrt (cross Δ x y * reflectedPairing G w w) :=
+  plane_covariance_of_symm hm h0 hu hw (pairing_symm he hS) hr i hx hy hxy w
 
 theorem continuous_power {p q : Point 2} (hne : p ≠ q) :
     ContinuousAt (fun z : Point 2 × Point 2 => power Δ z.1 z.2) (p, q) := by

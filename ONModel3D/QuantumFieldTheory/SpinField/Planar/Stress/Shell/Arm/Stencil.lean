@@ -5,7 +5,6 @@ public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Shell.Arm.Uni
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Shell.Initial
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Observable.Bound
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Expansion.Packet
-import all ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Expansion.Packet
 
 /-!
 # The initial prediction bound for the fixed template

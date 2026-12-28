@@ -37,7 +37,7 @@ theorem primary_of_wick (hd : 1 / 2 < Δ) (hk : Conformal K Δ)
   have hS := all_similarities hk hm he hg hs ha
   have ht := all_translations hk hm he hg hs
   have hi := inverts_induction hk hm hc he hg hs ha fun _ ih _ _ y hl =>
-    small_on_of_wick hd hm h0 hu hw he hr hS ht ih hl y
+    small_on_of_wick hd hm h0 hu hw (pairing_symm he hS) hr ht ih hl y
   exact fun n l x hx => ⟨hS n l x hx, hi n l x hx⟩
 
 theorem small_of_primary (hd : 1 / 2 < Δ)
@@ -58,7 +58,7 @@ theorem small_of_primary (hd : 1 / 2 < Δ)
       (hp n l x hx).1 1 b 1 (by simp) one_pos
   have hi (n : ℕ) (l : Fin n → Fin 2 ⊕ Tensor) : Inverts G Δ l :=
     fun x hx => (hp n l x hx).2
-  exact fun _ l y => small_on_of_wick hd hm h0 hu hw he hr hS ht
+  exact fun _ l y => small_on_of_wick hd hm h0 hu hw (pairing_symm he hS) hr ht
     (fun n l _ => hi n l) (k := count l) rfl y
 
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {z : Spacing → Spacing}

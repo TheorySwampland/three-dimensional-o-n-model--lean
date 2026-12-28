@@ -19,7 +19,7 @@ namespace Inversion
 
 open Filter Matrix Geometry ScalarStressKernel
 
-open Conservation (Permutes Word)
+open Conservation (Word)
 
 variable {G : ScalarStressKernel 2 (Fin 2)} {K : Kernel 2} {Δ : ℝ}
     {k n : ℕ} {l : Fin n → Fin 2 ⊕ Tensor} {y : Config 2 n}
@@ -57,8 +57,8 @@ theorem connected_bounded
     (hm : ∀ n (l : Fin n → Fin 2) (x : Config 2 n), Function.Injective x →
       G n (.inl ∘ l) x = K n l x)
     (h0 : K 0 Fin.elim0 Fin.elim0 = 1) (hu : UnitTwoPoint K Δ) (hw : Wick K Δ)
-    (he : Permutes G) (hr : G.IsReflectionPositive)
-    (hS : ∀ n (l : Fin n → Fin 2 ⊕ Tensor), Similar G Δ l)
+    (hsym : ∀ a b : Word, reflectedPairing G a b = reflectedPairing G b a)
+    (hr : G.IsReflectionPositive)
     (ht : ∀ n (l : Fin n → Fin 2 ⊕ Tensor), Translates G l)
     (hi : ∀ n (l : Fin n → Fin 2 ⊕ Tensor), count l = k → Inverts G Δ l)
     (hl : count l = k) (hx : Function.Injective (Fin.cons x y)) :
@@ -79,7 +79,7 @@ theorem connected_bounded
   filter_upwards [hC, (continuous_fst.tendsto (x, x)).eventually hch,
     (continuous_snd.tendsto (x, x)).eventually hch] with z hz hp hq hd i
   have hne : z.1 ≠ z.2 := fun e => (Fin.cons_injective_iff.mp hd).1 ⟨0, e.symm⟩
-  have hb := plane_covariance hm h0 hu hw he hr hS i hp.2 hq.2 ((chart_injective a b).ne hne) w
+  have hb := plane_covariance_of_symm hm h0 hu hw hsym hr i hp.2 hq.2 ((chart_injective a b).ne hne) w
   change |connected G Δ (reflected l (shift a y)) (chart a b ∘ y) i (chart a b z.1)
     (chart a b z.2)| ≤ _ at hb
   have hM := mul_pos (magnification_pos hp.1 hq.1 Δ) hF
@@ -105,14 +105,14 @@ theorem pair_sub_bound
     (hm : ∀ n (l : Fin n → Fin 2) (x : Config 2 n), Function.Injective x →
       G n (.inl ∘ l) x = K n l x)
     (h0 : K 0 Fin.elim0 Fin.elim0 = 1) (hu : UnitTwoPoint K Δ) (hw : Wick K Δ)
-    (he : Permutes G) (hr : G.IsReflectionPositive)
-    (hS : ∀ n (l : Fin n → Fin 2 ⊕ Tensor), Similar G Δ l)
+    (hsym : ∀ a b : Word, reflectedPairing G a b = reflectedPairing G b a)
+    (hr : G.IsReflectionPositive)
     (ht : ∀ n (l : Fin n → Fin 2 ⊕ Tensor), Translates G l)
     (hi : ∀ n (l : Fin n → Fin 2 ⊕ Tensor), count l = k → Inverts G Δ l)
     (hl : count l = k) (hx : Function.Injective (Fin.cons x y))
     (hu' : radius u = 1) :
     ∃ C : ℝ, ∀ᶠ h in 𝓝[>] (0 : ℝ), |pair G Δ l y x u h - G n l y| ≤ C * h ^ (2 * Δ) := by
-  obtain ⟨C, hC⟩ := connected_bounded hm h0 hu hw he hr hS ht hi hl hx
+  obtain ⟨C, hC⟩ := connected_bounded hm h0 hu hw hsym hr ht hi hl hx
   have hc : Continuous fun h : ℝ => (x + h • u, x - h • u) := by fun_prop
   have hz := (hc.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
   simp only [zero_smul, add_zero, sub_zero] at hz
@@ -130,13 +130,13 @@ theorem small_on_of_wick (hd : 1 / 2 < Δ)
     (hm : ∀ n (l : Fin n → Fin 2) (x : Config 2 n), Function.Injective x →
       G n (.inl ∘ l) x = K n l x)
     (h0 : K 0 Fin.elim0 Fin.elim0 = 1) (hu : UnitTwoPoint K Δ) (hw : Wick K Δ)
-    (he : Permutes G) (hr : G.IsReflectionPositive)
-    (hS : ∀ n (l : Fin n → Fin 2 ⊕ Tensor), Similar G Δ l)
+    (hsym : ∀ a b : Word, reflectedPairing G a b = reflectedPairing G b a)
+    (hr : G.IsReflectionPositive)
     (ht : ∀ n (l : Fin n → Fin 2 ⊕ Tensor), Translates G l)
     (hi : ∀ n (l : Fin n → Fin 2 ⊕ Tensor), count l = k → Inverts G Δ l)
     (hl : count l = k) (y : Config 2 n) :
     SmallOn G Δ l y :=
-  small_on_of_power hd fun _ hx _ hv => pair_sub_bound hm h0 hu hw he hr hS ht hi hl hx hv
+  small_on_of_power hd fun _ hx _ hv => pair_sub_bound hm h0 hu hw hsym hr ht hi hl hx hv
 
 end Inversion
 

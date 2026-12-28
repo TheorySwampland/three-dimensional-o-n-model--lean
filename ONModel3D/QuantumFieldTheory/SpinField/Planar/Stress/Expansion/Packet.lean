@@ -31,7 +31,7 @@ def packetLabels (i j : Index) : Fin 4 → Fin 2 := ![color i, color i, color j,
 
 variable (Δ B : ℝ) (z : Spacing → Spacing) (R : ℕ+) (A : Tensor)
 
-private theorem packet_single (σ : SpinConfiguration 2) :
+theorem packet_single (σ : SpinConfiguration 2) :
     (-(R.val : ℝ) ^ 3) * template Δ B z R A σ =
       ∑ i : Index, Insertion.Radial.coefficient Δ B (Real.sqrt 2) A i *
         ((z (inverseWidth R)).val ^ 2 * (σ (endpoint R i)).val (color i) *
