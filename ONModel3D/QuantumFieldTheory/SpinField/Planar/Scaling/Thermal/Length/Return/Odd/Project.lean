@@ -1,0 +1,73 @@
+module
+
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Length.Return.Odd.Approx
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Length.Return.Odd.Push
+
+/-! Projection of a thermal three-leg word onto its one-leg reading.
+The stack and coefficient work simultaneously for all exterior radii
+and words of the prescribed length. -/
+
+public section
+namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Length.Return.Odd
+
+open Collision Filter NonGaussian QFTInfra.Foundation
+open Collision.Ring (Stack)
+open Collision.Odd (Coefficient SourceAt Near averageTripleAt exists_steps leak_exists)
+
+variable {ν : Path} {z : UnitFn} {M T η H R ζ h : ℝ}
+
+variable {Γ : Ring.Gauge}
+
+/-- Keep the exact total dose and both estimates as the stack grows.
+The shell radii are chosen independently of the mesh index. -/
+theorem iterate_at (hr : Control ν z Γ)
+    (hc : CapacityAt ν z Γ 256 M) (d : ℕ) (hT : 0 ≤ T) (hη : 0 < η)
+    (ht : η*T*Real.exp (8*T) ≤ 1/4) (hH : 0 < H) (hR : 0 ≤ R) (hζ : 0 < ζ)
+    (hh : 0 < h) (hu : h ≤ 1) (hm : M*h ≤ 1/8) (k : ℕ) (hk : (k:ℝ)*(M*h) ≤ T) :
+    ∃ (S : Stack) (ε δ : ℝ) (J : Coefficient),
+      ReadyAt ν z Γ 256 M T η H ε S ∧ S.total M = (k:ℝ)*(M*h) ∧
+      ApproxAt ν z Γ H T M R ζ h d k S δ J := by
+  induction k with
+  | zero =>
+    exact ⟨Stack.empty,H/16,ζ,_,ReadyAt.empty hr hc hT hη.le ht hH,
+      by simp [Stack.empty_total], ApproxAt.empty hζ hh.le⟩
+  | succ k ih =>
+    have hb : M*h + (k:ℝ)*(M*h) ≤ T := by
+      simpa only [Nat.cast_succ,add_mul,one_mul,add_comm (M*h)] using hk
+    obtain ⟨S,ε,δ,J,hs,he,ha⟩ := ih (le_trans
+      (le_add_of_nonneg_left (mul_pos hc.1 hh).le) hb)
+    obtain ⟨u,hu',hδ,hc',hε,ho,hratio⟩ :=
+      record_radius hr hs.centered.pos (lt_min hη hh) (half_pos ha.pos)
+    have ho' : Γ.rate ε ≤ η * Γ.rate u :=
+      ho.trans (mul_le_mul_of_nonneg_right (min_le_left ..) (Γ.pos hu').le)
+    have he' : ‖(1 : Point 2)‖ = 1 := norm_one
+    have hcost : M * |-h| + S.total M ≤ T := by rw [abs_neg,abs_of_pos hh,he]; exact hb
+    have hnew := hs.push le_rfl he' hu' hε ho'
+      (by rw [abs_neg,abs_of_pos hh]; exact hm) hcost hc'
+    have hp : PushAt ν z Γ 256 M T η H ε S u h 1 :=
+      ⟨hs,hnew,he',hh,hu,hε,hratio.trans (min_le_right ..),hc'⟩
+    obtain ⟨θ,J',ha'⟩ := ha.push hp (by linarith only [hδ]) hR
+    exact ⟨_,_,θ,J',hnew,by rw [Stack.push_total,abs_neg,abs_of_pos hh,he,Nat.cast_succ]; ring,ha'⟩
+
+/-- For a prescribed accuracy there is a source tolerance common to
+all source radii. After the radius is specified, the same coefficient
+works for every sufficiently small inner scale and all admissible
+exterior windows. It may depend on the mesh and the three inner sites. -/
+theorem project_at (hr : Control ν z Γ)
+    (d : ℕ) (hH : 0 < H) (hR : 0 < R) {ε : ℝ} (hε : 0 < ε) :
+    ∃ h : ℝ, 0 < h ∧ ∀ ζ : ℝ, 0 < ζ → ∃ (ρ : ℝ) (J : Coefficient), 0 < ρ ∧
+      ∀ {B u : ℝ}, H ≤ B → 0 < u → u ≤ ρ →
+      ∀ᶠ n : ℕ in Γ.net, ∀ {P N L}, SourceAt (ν n) z Γ H R ζ h B d n P N L →
+      ∀ {p q v}, Near n u p q v →
+        |averageTripleAt Stack.empty (ν n) z n Γ B P N u p q v - L * J n u p q v| ≤ ε := by
+  obtain ⟨M,hc⟩ := exists_capacity_at hr 256 (by norm_num)
+  obtain ⟨T,h,k,hT,hh,hu,hm,hk,hsmall⟩ := exists_steps d hc.1 hR hε
+  obtain ⟨η,hη,ht⟩ := leak_exists T hT.le
+  refine ⟨h,hh,fun ζ hζ => ?_⟩
+  obtain ⟨S,σ,δ,J,hs,_,ha⟩ := iterate_at hr hc d hT.le hη ht hH hR.le hζ hh hu hm k hk
+  obtain ⟨ρ,hρ,hf⟩ := ha.finish hs hh hu
+  refine ⟨ρ,J,hρ,fun {B u} hB h₀ hd => ?_⟩
+  filter_upwards [hf hB h₀ hd] with n hn P N L hsrc p q v hv
+  exact (hn hsrc hv).trans hsmall
+
+end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Length.Return.Odd
