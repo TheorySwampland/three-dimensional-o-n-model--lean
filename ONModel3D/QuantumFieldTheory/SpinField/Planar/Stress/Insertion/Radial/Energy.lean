@@ -82,9 +82,10 @@ theorem S_midpoint (hc : G.IsConformal (fun _ => Δ)) (ht : UnitRadius t)
   rw [← real_inner_self_eq_norm_sq, S_inner hc hu hu, he]
   linarith only [hn]
 
-theorem energy_bound (hc : G.IsConformal (fun _ => Δ)) (hb : BoundedOrbit G Δ)
+theorem energy_chord (hc : G.IsConformal (fun _ => Δ))
     (ht : UnitRadius t) {w : ℝ} (hw : 0 < w) (hs : UnitRadius (Real.exp w * t)) (p : Raw) :
-    (2*w) * ⟪S G Δ t p, lin (Word.D G Δ) (shrink Δ ht p)⟫_ℝ ≤ ‖lift G Δ p‖^2 := by
+    (2*w) * ⟪S G Δ t p, lin (Word.D G Δ) (shrink Δ ht p)⟫_ℝ ≤
+      ‖S G Δ (Real.exp w * t) p‖^2 - ‖S G Δ t p‖^2 := by
   have h := chord hw (S_deriv_norm hc ht p) (by
     intro x hx hx'
     rw [Real.exp_zero,one_mul]
@@ -92,6 +93,12 @@ theorem energy_bound (hc : G.IsConformal (fun _ => Δ)) (hb : BoundedOrbit G Δ)
     exact S_midpoint hc ht p hx ⟨mul_pos (Real.exp_pos _) ht.1,
       (mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr hx') ht.1.le).trans hs.2⟩)
   rw [Real.exp_zero, one_mul, le_div_iff₀ hw] at h
+  linarith only [h]
+
+theorem energy_bound (hc : G.IsConformal (fun _ => Δ)) (hb : BoundedOrbit G Δ)
+    (ht : UnitRadius t) {w : ℝ} (hw : 0 < w) (hs : UnitRadius (Real.exp w * t)) (p : Raw) :
+    (2*w) * ⟪S G Δ t p, lin (Word.D G Δ) (shrink Δ ht p)⟫_ℝ ≤ ‖lift G Δ p‖^2 := by
+  have h := energy_chord hc ht hw hs p
   have hn := pow_le_pow_left₀ (norm_nonneg _) (S_contract hc hb hs p) 2
   linarith only [h, hn, sq_nonneg ‖S G Δ t p‖]
 
