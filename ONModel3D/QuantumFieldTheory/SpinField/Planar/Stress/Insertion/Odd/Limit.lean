@@ -109,6 +109,15 @@ theorem tendsto_reflected (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawFiel
   exact ((change_unit hν hS h n y.length).mul hm).congr fun p =>
     raw_pair ν z x y p (outerWidth p n)
 
+theorem pairing_eq {G : ScalarStressKernel 2 (Fin 2)}
+    (hG : ∀ m (l : Fin m → Fin 2) (x : Config 2 m), Function.Injective x →
+      G m (.inl ∘ l) x = K m l x)
+    (Δ : ℝ) (n : ℕ) (a b : Word) :
+    Endpoint.pairing (spin G) Δ n a b = Endpoint.pairing K Δ n a b := by
+  unfold Endpoint.pairing
+  exact congrArg (_ * ·) (hG _ _ _ (joint_distinct a b (by positivity)
+    (pow_le_one₀ (by norm_num) (by norm_num))))
+
 end Insertion.Radial.Mirror
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress
