@@ -3,6 +3,7 @@ module
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Lattice.Definition
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Assembly.Split
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.ConformalFieldTheory.Base
+import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Twist.Result
 
 /-!
 # The XY angular current from the nearest-neighbor bond
@@ -28,13 +29,13 @@ theorem exists_lattice_current_of
     (z : Spacing → Spacing) (μ : FieldLaw 2) (M : MomentFamily 2)
     (W : JointDistribution 2 (Fin 2)) (K : Kernel 2) (Δ : ℝ)
     (h : IsConformalScalingLimit ν S z μ M W K Δ)
-    (ht : BoundedTwist) (hc : Recovery.CubeRecovery ν S z μ)
+    (hc : Recovery.CubeRecovery ν S z μ)
     (hb : SingleBox ν)
     (hA : Replace.SingleAgrees ν z (Assembly.splitKernel K Δ)) :
     ∃ (C B : ℝ) (G : Mixed) (L : Insertion),
       IsLatticeCurrent ν S z μ K Δ C G L ∧ SpinPairMeasurement ν K Δ C B G :=
-  Assembly.current_of_parts hν hS h ht hc
-    (Assembly.currentKernel_of_split hν hS h ht hb hA)
+  Assembly.current_of_parts hν hS h bounded_twist hc
+    (Assembly.currentKernel_of_split hν hS h bounded_twist hb hA)
 
 /-- Every free critical state has a conformal magnetic limit that
 classifies all competing limits. -/
@@ -65,7 +66,7 @@ def AgreesWithBond : Prop :=
 /-- Starting from the model alone, the free state, the normalized
 magnetic CFT, its classification of all competing limits and the current
 arise together. No assumption on the stress tensor is made. -/
-theorem exists_critical_xy_current_of (hm : HasMagneticLimit) (ht : BoundedTwist)
+theorem exists_critical_xy_current_of (hm : HasMagneticLimit)
     (hq : RecoversCube) (hb : ∀ ν, IsFreeBoundaryState betaChi ν → SingleBox ν)
     (hp : AgreesWithBond) :
     0 < betaChi ∧
@@ -79,7 +80,7 @@ theorem exists_critical_xy_current_of (hm : HasMagneticLimit) (ht : BoundedTwist
   obtain ⟨hβ, ν, S, hν, hS⟩ := ConformalFieldTheory.raw_input
   obtain ⟨z, μ, M, W, K, Δ, h, hc⟩ := hm ν S hν hS
   exact ⟨hβ, ν, S, hν, hS, z, μ, M, W, K, Δ, h, hc,
-    exists_lattice_current_of ν S hν hS z μ M W K Δ h ht
+    exists_lattice_current_of ν S hν hS z μ M W K Δ h
       (hq ν S z μ M W K Δ hν hS h) (hb ν hν)
       (hp ν S z μ M W K Δ hν hS h)⟩
 
