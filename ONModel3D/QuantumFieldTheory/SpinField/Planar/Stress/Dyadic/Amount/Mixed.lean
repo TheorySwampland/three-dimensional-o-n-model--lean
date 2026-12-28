@@ -58,7 +58,7 @@ theorem splitPrice_pos (k : ℕ) : 0 < splitPrice k :=
 
 variable {ν r ω k} {S : Finset Label} {E : ℝ}
 
-private theorem count_price {I : Type} [Fintype I] {D : ℝ} (hI : Grid.dimension I ≤ D) :
+theorem count_price {I : Type} [Fintype I] {D : ℝ} (hI : Grid.dimension I ≤ D) :
     Chain.tupleCount I 2 + Chain.tupleCount I 3 ≤ 54 * D ^ 3 := by
   have hD := (Grid.one_le_dimension I).trans hI
   have he : (Fintype.card I : ℝ) ≤ D := by
@@ -71,7 +71,7 @@ private theorem count_price {I : Type} [Fintype I] {D : ℝ} (hI : Grid.dimensio
   norm_num [Chain.tupleCount,Nat.factorial]
   linarith
 
-private theorem row_price (hc : N.Comparable) (hs : S ⊆ N.enlarged ω k) (hE : 0 ≤ E) :
+theorem row_price (hc : N.Comparable) (hs : S ⊆ N.enlarged ω k) (hE : 0 ≤ E) :
     4096 * N.depth k.1 ^ 3 * ((Chain.tupleCount ↥S 2 + Chain.tupleCount ↥S 3) * E) ≤
       scalePrice N.k * N.depth k.1 ^ 12 * E := by
   have hm := N.depth_one k.1
