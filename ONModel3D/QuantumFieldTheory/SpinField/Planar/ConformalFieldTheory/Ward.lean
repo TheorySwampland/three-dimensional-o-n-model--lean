@@ -1,7 +1,7 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.ConformalFieldTheory.Ward.Order
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.ConformalFieldTheory.Ward.Diamond
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.ConformalFieldTheory.Ward.Flow
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.FirstZero.Kernel.Similar
 
 /-!
@@ -64,5 +64,11 @@ theorem of_unitDiamond (h : ∀ n, 4 ≤ n → Even n → ∀ l, UnitDiamond Δ 
     Conformal K Δ :=
   of_localRealTime hr hk ha hs ho fun n hn he l =>
     (h n hn he l).localRealTime hr.2.2.1 hk (similar hr hk hs)
+
+/-- Finite hyperbolic time covariance on one small neighborhood for each
+word gives conformal covariance of the complete separated family. -/
+theorem of_flow (h : ∀ n, 4 ≤ n → Even n → ∀ l, PreservesFlow Δ (W n l)) :
+    Conformal K Δ :=
+  of_unitDiamond hr hk ha hs ho fun n hn he l => (h n hn he l).unitDiamond
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.ConformalFieldTheory.Ward
