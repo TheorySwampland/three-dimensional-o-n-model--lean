@@ -22,10 +22,10 @@ open NearLeg.Mirror (tip)
 
 variable {ν : State} {C δ Z : ℝ} {j k t : ℕ} {a b x : Site} {S : Finset Site}
 
-private theorem ends (hν : Active ν) (hZ : 1 ≤ Z) (h : ∀ i, Control ν 2 i Z)
+private theorem ends (hν : Active ν) (hZ : 1 ≤ Z) (h : ∀ i, Control ν slope i Z)
     (hab : (2:ℝ)^k ≤ dist a b)
     (hs : ∀ y ∈ S, (2:ℝ)^k ≤ dist a y ∧ (2:ℝ)^k ≤ dist b y) :
-    Window.Ends ν 2 k a b S ((factor + Z * slidingConstant) * A ν (2^k)) := by
+    Window.Ends ν slope k a b S ((factor + Z * slidingConstant) * A ν (2^k)) := by
   have hz := zero_lt_one.trans_le hZ
   have hx := hν.A_pos (by positivity : 0 < (2:ℕ)^k)
   have hf := factor_pos
@@ -53,7 +53,7 @@ private theorem ends (hν : Active ν) (hZ : 1 ≤ Z) (h : ∀ i, Control ν 2 i
     have hd : ((2^k:ℕ):ℝ) ≤ ‖b-y‖ := by
       rw [← dist_eq_norm,Nat.cast_pow,Nat.cast_two]
       exact (hs y hy).2
-    have hw := hν.width_pos 2 i
+    have hw := hν.width_pos slope i
     rw [fourPoint_comm_right,Return.Label.center hν]
     have hv : (2:ℝ)^i ≤ ‖tip (2^i) s y-y‖ := by
       rw [← dist_eq_norm,Mirror.tip_dist,Nat.cast_pow,Nat.cast_two]
@@ -76,20 +76,20 @@ theorem density_shift (hν : Active ν) (ht : t ≤ j) :
   exact div_le_div_of_nonneg_right hm (by positivity)
 
 private theorem powers {R l : ℝ} (hR : 0 < R) (hl : 0 < l) (Q C P a b : ℝ) :
-    Q * (C * (R^(2:ℝ) * b))^8 * (l^(-(2:ℝ)))^8 * (P * a) =
+    Q * (C * (R^slope * b))^8 * (l^(-slope))^8 * (P * a) =
       Q * C^8 * P * (a*b) * (R^exponent * b)^7 * (l^(-exponent))^7 := by
-  have he : (R^(2:ℝ))^8 = (R^exponent)^7 := by
+  have he : (R^slope)^8 = (R^exponent)^7 := by
     rw [← Real.rpow_mul_natCast hR.le,← Real.rpow_mul_natCast hR.le]
-    norm_num [exponent]
-  have hf : (l^(-(2:ℝ)))^8 = (l^(-exponent))^7 := by
+    norm_num [exponent,slope]
+  have hf : (l^(-slope))^8 = (l^(-exponent))^7 := by
     rw [← Real.rpow_mul_natCast hl.le,← Real.rpow_mul_natCast hl.le]
-    norm_num [exponent]
+    norm_num [exponent,slope]
   rw [mul_pow,mul_pow,mul_pow,he,hf]
   ring
 
 theorem charges (hC : 0 < C) (hδ : 0 < δ) :
     ∃ t : ℕ, ∃ D > (0:ℝ), ∀ (β : Band) (j : ℕ), t ≤ j →
-      Charge.Regular (B (XY.freeState β)) (-(2:ℝ)) C (2^j) →
+      Charge.Regular (B (XY.freeState β)) (-slope) C (2^j) →
       ∀ (x u v : Site) (Y : Finset Site), Apart (2^j) δ u v Y →
       ((2^j:ℕ):ℝ) ≤ dist x u → ((2^j:ℕ):ℝ) ≤ dist x v →
       Charges (XY.freeState β) x u v Y (2^j)
@@ -97,8 +97,8 @@ theorem charges (hC : 0 < C) (hδ : 0 < δ) :
           (((↑(2^j:ℕ):ℝ)^exponent * B (XY.freeState β) (2^j))^7)) := by
   obtain ⟨t,ht⟩ := ((tendsto_pow_atTop_atTop_of_one_lt
     (by norm_num : (1:ℝ) < 2)).eventually_ge_atTop δ⁻¹).exists
-  obtain ⟨Z,hZ,hz⟩ := Window.uniform (by norm_num : (0:ℝ) ≤ 2) (by norm_num)
-  obtain ⟨Q,hQ,hq⟩ := Window.separated_charge (by norm_num : (0:ℝ) ≤ 2) 8 (2^t)
+  obtain ⟨Z,hZ,hz⟩ := Window.uniform slope_pos.le slope_lt
+  obtain ⟨Q,hQ,hq⟩ := Window.separated_charge slope_pos.le 8 (2^t)
   let P := (factor + Z * slidingConstant) * ((2:ℝ)^t)^3
   have hP : 0 < P := by
     have hf := factor_pos
@@ -134,11 +134,11 @@ theorem charges (hC : 0 < C) (hδ : 0 < δ) :
     unfold P
     rw [mul_assoc]
     exact mul_le_mul_of_nonneg_left (density_shift hν hj) (by positivity)
-  have hb := (budget_mono ν 2 (Nat.sub_le j t)).trans (budget_regular hr)
+  have hb := (budget_mono ν slope (Nat.sub_le j t)).trans (budget_regular hr)
   rw [Nat.cast_pow,Nat.cast_two] at hR ⊢
   rw [← powers hR (by positivity)]
   refine (hi.mono ?_).2
-  have hpos := Window.budget_pos hν 2 (j-t)
+  have hpos := Window.budget_pos hν slope (j-t)
   have hpay := he.pay
   exact mul_le_mul (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
     (pow_le_pow_left₀ hpos.le hb 8) hQ.le) (by positivity)) hn hpay (by positivity)

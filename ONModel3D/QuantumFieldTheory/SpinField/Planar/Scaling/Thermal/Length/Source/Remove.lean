@@ -1,6 +1,6 @@
 module
 
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Length.Source.Visit
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Length.Source.Field
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Length.Source.Small
 
 /-! Removal of one weak field. No uniformity in the cutoff, no
@@ -21,9 +21,18 @@ its radius. The allowed upper bound on the magnetization is δ. -/
 def Probe (q : V → ℝ) (a b : V) (A B : V → Prop) (c K : ℝ) : Prop :=
   ∃ δ > (0:ℝ), ∃ᶠ t in 𝓝[>] (0:ℝ), ∀ f > (0:ℝ), f ≤ δ * Real.sqrt t →
     (∀ x, B x → response (added G b) (table q t) (some x) none ≤ f) →
-      (visit (added G b) (table q t) (some a) none (physical A)).toReal * c ≤ K * f
+      (Weak.reach (added G b) (table q t) (some a) none (physical A)).toReal * c ≤ K * f
 
 variable {G}
+
+theorem Field.probe {u : ℝ} (h : Field G q a {b} A B u K) (hu : 0 < u) :
+    Probe G q a b A B (u^2) K := by
+  refine ⟨u,hu,Eventually.frequently ?_⟩
+  have hp : ∀ᶠ t in 𝓝[>] (0:ℝ), 0 < t := self_mem_nhdsWithin
+  have ht : ∀ᶠ t in 𝓝[>] (0:ℝ), t < 1 :=
+    mem_nhdsWithin_of_mem_nhds (gt_mem_nhds zero_lt_one)
+  filter_upwards [hp,ht] with t ht₁ ht₂
+  exact h 1 zero_le_one t ht₁ ht₂.le
 
 theorem Probe.remove (h : Probe G q a b A B c K) (hq : 0 ≤ q) (hc : 0 ≤ c) (hM : 0 ≤ M)
     (hb : ∀ x, B x → response G q b x ≤ M) : (visit G q a b A).toReal * c ≤ K * M := by
@@ -48,8 +57,8 @@ theorem Probe.remove (h : Probe G q a b A B c K) (hq : 0 ≤ q) (hc : 0 ≤ c) (
   calc
     _ = t/2 * (vacuum G q * (visit G q a b A).toReal) * c := by ring
     _ ≤ vacuum (added G b) (table q t) *
-        (visit (added G b) (table q t) (some a) none (physical A)).toReal * c :=
-      mul_le_mul_of_nonneg_right (visit_extend G hq ht'.le a b A) hc
+        (Weak.reach (added G b) (table q t) (some a) none (physical A)).toReal * c :=
+      mul_le_mul_of_nonneg_right (reach_extend G hq ht'.le a b A) hc
     _ ≤ vacuum (added G b) (table q t) * (K * (t/2*T)) := by
       rw [mul_assoc]
       exact mul_le_mul_of_nonneg_left hu (vacuum_pos ..).le

@@ -17,9 +17,9 @@ open Return (Active)
 
 variable {C c D : ℝ}
 
-private theorem first_floor (hC : 0 < C) :
+theorem first_floor (hC : 0 < C) :
     ∃ d > (0:ℝ), ∀ (β : Band) (j : ℕ),
-      Charge.Regular (B (XY.freeState β)) (-(2:ℝ)) C (2^j) →
+      Charge.Regular (B (XY.freeState β)) (-slope) C (2^j) →
       d ≤ (↑(2^j:ℕ):ℝ)^exponent * B (XY.freeState β) (2^j) := by
   let e := Critical.Drop.axial (XY.freeState (betaChi / 2)) 1 ^ 2
   have he : 0 < e := sq_pos_of_pos (free_axial_pos (half_pos NonGaussian.Threshold.betaChi_pos) _)
@@ -27,10 +27,21 @@ private theorem first_floor (hC : 0 < C) :
   have hν := Active.band β
   rw [div_le_iff₀' hC,Nat.cast_pow,Nat.cast_two]
   have h : e ≤ B (XY.freeState β) 1 := Ratio.floor β.property le_rfl
-  refine ((h.trans (budget_floor _ 2 j)).trans (budget_regular hr)).trans ?_
+  refine ((h.trans (budget_floor _ slope j)).trans (budget_regular hr)).trans ?_
   exact mul_le_mul_of_nonneg_left
     (mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_exponent_le (one_le_pow₀ one_le_two)
-      (by norm_num [exponent])) (hν.amplitude_pos _).le) hC.le
+      (by norm_num [exponent,slope])) (hν.amplitude_pos _).le) hC.le
+
+private theorem widen (hC : 1 ≤ C) (β : Band) {j : ℕ}
+    (hr : Charge.Regular (B (XY.freeState β)) (-(2:ℝ)) C (2^j)) :
+    Charge.Regular (B (XY.freeState β)) (-slope) C (2^j) := by
+  intro r h₁ h₂
+  have hp : 0 < (↑(2^j:ℕ):ℝ) := by positivity
+  have hq : 0 < (r:ℝ) := Nat.cast_pos.mpr h₁
+  exact (hr _ h₁ h₂).trans (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_ge
+      (div_pos hq hp) ((div_le_one hp).mpr (Nat.cast_le.mpr h₂)) (neg_le_neg slope_gt.le))
+      (zero_le_one.trans hC)) ((Active.band β).amplitude_pos _).le)
 
 theorem witness (hC : 1 ≤ C) (hc : 0 < c) (hd : Density D c) :
     ∃ a > (0:ℝ), ∃ N : ℕ, ∀ (β : Band) (j : ℕ), N ≤ j → (2:ℝ)^j * m β ≤ D →
@@ -39,15 +50,19 @@ theorem witness (hC : 1 ≤ C) (hc : 0 < c) (hd : Density D c) :
       ∃ u v : Site, (↑(2^j:ℕ):ℝ) ≤ ‖u‖ ∧ (↑(2^j:ℕ):ℝ) ≤ ‖v‖ ∧
         a * (A ν (2^j) * B ν (2^j)) ≤ H ν 0 u v := by
   have hC' := zero_lt_one.trans_le hC
-  obtain ⟨δ,b,K,hδ,hb,hK,d,hp⟩ := patch hC hc hd
+  obtain ⟨δ,b,K,hδ,hb,hK,d,hp⟩ := patch_all hC hc hd
   obtain ⟨t,P,hP,ht⟩ := charges hC' hδ
   obtain ⟨e,he,hl⟩ := first_floor hC'
   obtain ⟨a,ha,hf⟩ := force hδ hb hK hP he
   refine ⟨a,ha,max t d,?_⟩
-  intro β j hj hw ν hr
+  intro β j hj hw ν hreg
+  have hr := widen hC β hreg
   have hν := Active.band β
   have hR : 0 < (2:ℕ)^j := by positivity
-  obtain ⟨u,v,Y,hy,hvol,hbg⟩ := hp β j ((le_max_right ..).trans hj) hw hr
+  obtain ⟨U,V,Y,hU,hV,hvol,he⟩ := hp β j ((le_max_right ..).trans hj) hw hr
+  obtain ⟨u,hu⟩ := Finset.card_pos.mp (Nat.cast_pos (α:=ℝ) |>.mp (lt_of_lt_of_le (by positivity) hU))
+  obtain ⟨v,hv⟩ := Finset.card_pos.mp (Nat.cast_pos (α:=ℝ) |>.mp (lt_of_lt_of_le (by positivity) hV))
+  obtain ⟨hy,hbg⟩ := he u hu v hv
   let x := far (2^j)
   have hu := (outside hy.left).1
   have hv := (outside hy.right).1

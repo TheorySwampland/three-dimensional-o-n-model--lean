@@ -42,27 +42,40 @@ structure Input (D : ℝ) where
 
 variable {D U : ℝ} {p : ℕ}
 
+theorem tests {K d a A : ℝ} {L B : ℕ} (hK : 0 ≤ K) (hL : 4 ≤ L) (hB : L+8 ≤ B)
+    (hroot : ∀ β, ∀ hb : β ∈ Set.Icc (betaChi / 2) betaChi, ∀ i : ℕ,
+    (2 : ℝ)^i * m β ≤ D → ∀ᶠ N in atTop, Root (in_band hb).1.le K N L i)
+    (hint : ∀ β, ∀ hb : β ∈ Set.Icc (betaChi / 2) betaChi, ∀ i : ℕ,
+    (2 : ℝ)^i * m β ≤ D → ∀ N z, (∀ x ∈ box (11*(B*2^i)), z+x ∈ box N) →
+      Arrival.Interior (in_band hb).1.le d N i (B*2^i) z)
+    (hU : price K (11*B) ^ 2 ≤ U)
+    (hp : 1 + 33 * (↑(4*B : ℕ) : ℝ) ≤ a*2^p)
+    (β : ℝ) (hb : β ∈ Set.Icc (betaChi / 2) betaChi) (i j : ℕ)
+    (hij : i+p ≤ j) (hw : (2 : ℝ)^j * m β ≤ D) :
+    ∀ᶠ N in atTop, Arrival.Tests (in_band hb).1.le a A U d N i j (B*2^i) := by
+  have hm := dyadic_mono (in_band hb) (show i ≤ j by omega) hw
+  obtain ⟨s,hs,_,_,hz⟩ := Arrival.separation hp hij
+  let t := B*2^i
+  have hdist : (↑(110*t : ℕ) : ℝ) < a*2^j := by
+    refine lt_of_lt_of_le ?_ hz
+    unfold t
+    rw [Nat.mul_assoc 4 B (2^i)]
+    exact_mod_cast (show 110*(B*2^i) < s+3*(11*(4*(B*2^i))) by omega)
+  filter_upwards [hroot β hb i hm,Arrival.room a A j (110*t)] with N hN hr z x y he
+  obtain ⟨_,_,hf⟩ := hr z (x.val,y.val) he
+  obtain ⟨hx,hy⟩ := (Finset.mem_filter.mp he).2
+  exact hN.test (in_band hb) hK hL hB rfl hU hf
+    (fun hh => (hdist.trans_le hx.1).not_ge (mem_box_norm.mp hh))
+    (fun hh => (hdist.trans_le hy.1).not_ge (mem_box_norm.mp hh))
+    (hint β hb i hm N z fun _ h => hf _ (Cut.box_subset
+      (show 11*t ≤ 110*t by omega) h))
+
 theorem Input.tests (h : Input D) (hU : price h.K (11*h.B) ^ 2 ≤ U)
     (hp : 1 + 33 * (↑(4*h.B : ℕ) : ℝ) ≤ h.a*2^p)
     (β : ℝ) (hb : β ∈ Set.Icc (betaChi / 2) betaChi) (i j : ℕ)
     (hij : i+p ≤ j) (hw : (2 : ℝ)^j * m β ≤ D) :
     ∀ᶠ N in atTop, Arrival.Tests (in_band hb).1.le h.a h.A U h.d N i j (h.B*2^i) := by
-  have hm := dyadic_mono (in_band hb) (show i ≤ j by omega) hw
-  obtain ⟨s,hs,_,_,hz⟩ := Arrival.separation hp hij
-  let t := h.B*2^i
-  have hdist : (↑(110*t : ℕ) : ℝ) < h.a*2^j := by
-    refine lt_of_lt_of_le ?_ hz
-    unfold t
-    rw [Nat.mul_assoc 4 h.B (2^i)]
-    exact_mod_cast (show 110*(h.B*2^i) < s+3*(11*(4*(h.B*2^i))) by omega)
-  filter_upwards [h.root β hb i hm,Arrival.room h.a h.A j (110*t)] with N hN hr z x y he
-  obtain ⟨_,_,hf⟩ := hr z (x.val,y.val) he
-  obtain ⟨hx,hy⟩ := (Finset.mem_filter.mp he).2
-  exact hN.test (in_band hb) h.pos.le h.radius h.room rfl hU hf
-    (fun hh => (hdist.trans_le hx.1).not_ge (mem_box_norm.mp hh))
-    (fun hh => (hdist.trans_le hy.1).not_ge (mem_box_norm.mp hh))
-    (h.interior β hb i hm N z fun _ h => hf _ (Cut.box_subset
-      (show 11*t ≤ 110*t by omega) h))
+  exact Linear.tests h.pos.le h.radius h.room h.root h.interior hU hp β hb i j hij hw
 
 theorem Input.arrival (h : Input D) : Nonempty (Arrival.Input D) := by
   obtain ⟨p,hp⟩ := pow_unbounded_of_one_lt

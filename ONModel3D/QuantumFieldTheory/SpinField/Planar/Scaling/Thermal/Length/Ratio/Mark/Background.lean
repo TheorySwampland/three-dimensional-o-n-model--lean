@@ -44,9 +44,9 @@ theorem short_leg (hν : Active ν) (hR : 0 < R) (hu : (R:ℝ) ≤ dist x u) :
   rw [← dist_eq_norm]
   linarith only [hu,dist_nonneg (x := x) (y := u)]
 
-theorem one_leg (hν : Active ν) (hZ : 1 ≤ Z) (h : ∀ k, Control ν 2 k Z)
+theorem one_leg {ρ : ℝ} (hν : Active ν) (hZ : 1 ≤ Z) (h : ∀ k, Control ν ρ k Z)
     (hij : i ≤ j) (hu : (↑(2^i:ℕ):ℝ) ≤ dist x u) (hv : (↑(2^j:ℕ):ℝ) ≤ dist x v) :
-    H ν x u v ≤ Z * slidingConstant * A ν (2^j) * width ν 2 i := by
+    H ν x u v ≤ Z * slidingConstant * A ν (2^j) * width ν ρ i := by
   have hr : (↑(2^j:ℕ):ℝ) ≤ ‖v-x‖ := by rw [← dist_eq_norm,dist_comm]; exact hv
   have ht := (Nat.cast_le (α:=ℝ)).mpr (Nat.pow_le_pow_right (by decide : 0 < (2:ℕ)) hij)
   rw [H,Return.Label.center hν]
@@ -56,7 +56,7 @@ theorem one_leg (hν : Active ν) (hZ : 1 ≤ Z) (h : ∀ k, Control ν 2 k Z)
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
     (Return.Triple.outer_density hν (by positivity) hr) (zero_le_one.trans hZ)) (hν.width_pos _ _).le
 
-private theorem density_slide (hν : Active ν) (hR : 0 < R) (hM : 0 < M) :
+theorem density_slide (hν : Active ν) (hR : 0 < R) (hM : 0 < M) :
     (M:ℝ) * A ν (M*R) ≤ slidingConstant * A ν R := by
   have hs := Window.box_multiple hν hR hM
   rw [A,A,Nat.cast_mul]

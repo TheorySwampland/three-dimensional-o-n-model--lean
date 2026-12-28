@@ -1,6 +1,6 @@
 module
 
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Length.Weak.Sum
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Length.Weak.Front
 
 /-! An overlap count for arbitrary path targets, with any finite
 set of indices marking the translates through the crossing. -/
@@ -17,11 +17,11 @@ variable {I E α ι : Type} [Fintype I] [Fintype E] [DecidableEq I] (G : Bridge.
 
 theorem cover (hq : 0 ≤ q) (T : Finset α) (S : Finset ι) (A : ι → I → Prop)
     (h : ∀ w, ordinary G q a b w ≠ 0 →
-      ∃ f : α → ι, Set.InjOn f T ∧ ∀ v ∈ T, f v ∈ S ∧ ∃ y ∈ w, A (f v) y) :
-    (T.card : ℝ) * response G q a b ≤ ∑ i ∈ S, (visit G q a b (A i)).toReal := by
+      ∃ f : α → ι, Set.InjOn f T ∧ ∀ v ∈ T, f v ∈ S ∧ Height.First (A (f v)) (· ≠ b) w) :
+    (T.card : ℝ) * response G q a b ≤ ∑ i ∈ S, (reach G q a b (A i)).toReal := by
   have ht : (T.card : ℝ≥0∞) * ENNReal.ofReal (response G q a b) ≤
-      ∑ i ∈ S, visit G q a b (A i) := by
-    unfold visit tested
+      ∑ i ∈ S, reach G q a b (A i) := by
+    unfold reach tested
     rw [← ordinary_total G hq, ← ENNReal.tsum_mul_left, ← Summable.tsum_finsetSum
       (fun _ _ => CompleteLattice.summable)]
     refine tsum_le_tsum fun w => ?_
@@ -33,8 +33,8 @@ theorem cover (hq : 0 ≤ q) (T : Finset α) (S : Finset ι) (A : ι → I → P
     · intro i hi
       obtain ⟨v,hv,rfl⟩ := Finset.mem_image.mp hi
       exact (hs v hv).1
-    · rw [mark,ite_eq_left (hs v hv).2,one_mul]
-  have hv (i : ι) (_ : i ∈ S) : visit G q a b (A i) ≠ ⊤ := visit_finite G hq
+    · rw [priorMark,ite_eq_left (hs v hv).2,one_mul]
+  have hv (i : ι) (_ : i ∈ S) : reach G q a b (A i) ≠ ⊤ := reach_finite G hq
   have he := ENNReal.toReal_mono (ENNReal.sum_ne_top.mpr hv) ht
   rwa [ENNReal.toReal_mul,ENNReal.toReal_natCast,
     ENNReal.toReal_ofReal (response_nonneg ..), ENNReal.toReal_sum hv] at he
@@ -42,8 +42,8 @@ theorem cover (hq : 0 ≤ q) (T : Finset α) (S : Finset ι) (A : ι → I → P
 theorem cover_bound {c R D : ℝ} (hq : 0 ≤ q) (T : Finset α) (S : Finset ι) (A : ι → I → Prop)
     (ht : 0 < (T.card : ℝ)) (hd : (S.card : ℝ) ≤ D * T.card) (hc : 0 ≤ c) (hr : 0 ≤ R)
     (h : ∀ w, ordinary G q a b w ≠ 0 →
-      ∃ f : α → ι, Set.InjOn f T ∧ ∀ v ∈ T, f v ∈ S ∧ ∃ y ∈ w, A (f v) y)
-    (hu : ∀ i ∈ S, (visit G q a b (A i)).toReal * c ≤ R) :
+      ∃ f : α → ι, Set.InjOn f T ∧ ∀ v ∈ T, f v ∈ S ∧ Height.First (A (f v)) (· ≠ b) w)
+    (hu : ∀ i ∈ S, (reach G q a b (A i)).toReal * c ≤ R) :
     response G q a b * c ≤ D * R := by
   apply le_of_mul_le_mul_left _ ht
   rw [← mul_assoc]

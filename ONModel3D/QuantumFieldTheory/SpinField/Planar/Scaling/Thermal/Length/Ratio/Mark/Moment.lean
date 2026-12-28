@@ -3,9 +3,9 @@ module
 public import ONModel3D.QuantumFieldTheory.SpinField.NonGaussian.NearLeg.Window.First
 
 /-! Seven moving marks allow a common price for all eight doubles,
-including the distinguished mark. With inner exponent two, the
-effective exponent for seven marks is 16/7 and the power sum has
-exponent five, strictly larger than the dimension. -/
+including the distinguished mark. With inner exponent 17/8, the
+effective exponent for seven marks is 17/7 and the power sum has
+exponent four, strictly larger than the dimension. -/
 
 @[expose] public section
 noncomputable section
@@ -13,7 +13,16 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal
 
 open Filter MeasureTheory NonGaussian
 
-def exponent : ℝ := 16/7
+/-- The strict excess over two will localize the charge record. -/
+def slope : ℝ := 17/8
+
+theorem slope_gt : 2 < slope := by norm_num [slope]
+
+theorem slope_pos : 0 < slope := two_pos.trans slope_gt
+
+theorem slope_lt : slope < 3 := by norm_num [slope]
+
+def exponent : ℝ := 17/7
 
 private theorem seventh :
     ∃ K : ℝ, 0 < K ∧ ∀ {Ω : Type} [MeasurableSpace Ω] {μ : Measure Ω} [IsFiniteMeasure μ]

@@ -1,6 +1,6 @@
 module
 
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Length.Hit
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Length.CommonHit
 
 /-! Sum the squared masses of two independent bridges over the
 covering boxes. The same free volume must pass all the endpoint
@@ -43,16 +43,9 @@ namespace Meeting
 
 variable {β D : ℝ} {i j : ℕ}
 
-private theorem single {P Q H u v d e K : ℝ} (hu : 0 ≤ u) (hd : 0 ≤ d)
-    (hH : 0 ≤ H) (hK : 0 ≤ K) (h₁ : P^2*u ≤ K*Q*H) (h₂ : Q*u ≤ K*v^2)
-    (h₃ : H*d ≤ K*v^2*e) : P^2 * (u^2*d) ≤ K^3 * v^4 * e := by
-  calc
-    _ = P^2*u*(u*d) := by ring
-    _ ≤ K*Q*H*(u*d) := mul_le_mul_of_nonneg_right h₁ (mul_nonneg hu hd)
-    _ = K * (Q*u) * (H*d) := by ring
-    _ ≤ K * (K*v^2) * (K*v^2*e) :=
-      mul_le_mul (mul_le_mul_of_nonneg_left h₂ hK) h₃ (mul_nonneg hH hd) (by positivity)
-    _ = _ := by ring
+/-- Forget the split estimate, retaining the two bridge tests. -/
+def common (h : Meeting D) : CommonHit D :=
+  ⟨h.B,h.L,h.a,h.A,h.K,h.radius,h.inner,h.pos,h.detect,h.relay,h.outer⟩
 
 /-- The scale factor is cubic since there is one covering box for the
 common hit of the two bridges. The ratio of charges occurs only once. -/
@@ -60,31 +53,9 @@ theorem pair (h : Meeting D) (hb : β ∈ Set.Icc (betaChi / 2) betaChi)
     (hij : i + h.L ≤ j) (hw : (2 : ℝ)^j * m β ≤ D) :
     g β i ^ 2 * relative β i ≤
       h.K^5 * ((2 : ℝ)^j / 2^i)^3 * g β j ^ 2 * relative β j := by
-  obtain ⟨N,⟨Z,hZ,hm⟩,hr,ho⟩ := ((h.detect β hb i j hij hw).and_eventually
-    ((h.relay β hb i j hij hw).and (h.outer β hb i j hij hw))).exists
-  have hK := h.pos
-  have hβ := (in_band hb).1
-  have hu : 0 < g β i := free_axial_pos hβ _
-  have hv : 0 < g β j := free_axial_pos hβ _
-  have hd := relative_pos hβ i
-  have he := relative_pos hβ j
-  let W (z : Site) := meanHit hβ.le h.a h.A N (h.B*2^i) j z
-  have hW (z : Site) : W z ^ 2 * (g β i ^ 2 * relative β i) ≤ h.K^3 * g β j ^ 4 * relative β j :=
-    meanHit_bound hβ.le (by positivity) (by positivity) fun e hz =>
-      single hu.le hd.le (splitPair_nonneg hβ.le) hK.le (hr z e hz) (ho z e hz)
-        (h.split β hb i j hij hw z e hz)
-  apply le_of_mul_le_mul_left _ (sq_pos_of_pos hv)
-  calc
-    _ ≤ (h.K * ∑ z ∈ Z, W z^2) * (g β i ^ 2 * relative β i) :=
-      mul_le_mul_of_nonneg_right hm (by positivity)
-    _ = h.K * ∑ z ∈ Z, W z ^ 2 * (g β i ^ 2 * relative β i) := by
-      rw [mul_assoc,Finset.sum_mul]
-    _ ≤ h.K * (Z.card • (h.K^3 * g β j ^ 4 * relative β j)) :=
-      mul_le_mul_of_nonneg_left (Finset.sum_le_card_nsmul _ _ _ fun z _ => hW z) hK.le
-    _ ≤ h.K * ((h.K * ((2 : ℝ)^j / 2^i)^3) * (h.K^3 * g β j ^ 4 * relative β j)) := by
-      rw [nsmul_eq_mul]
-      exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hZ (by positivity)) hK.le
-    _ = _ := by ring
+  have he := h.common.pair hb hij hw (W := h.K * g β j ^ 2 * relative β j)
+    (h.split β hb i j hij hw)
+  exact he.trans_eq (by unfold common; dsimp; ring)
 
 end Meeting
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Length
