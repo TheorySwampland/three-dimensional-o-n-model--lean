@@ -55,13 +55,13 @@ theorem spin_below (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
 /-- Above the resolution, with a power above one half. -/
 theorem spin_above (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (h : IsConformalScalingLimit ν S z μ M W K Δ) (ht : BoundedTwist) :
-    ∃ θ A : ℝ, 1 / 2 < θ ∧ θ < 1 ∧ 0 < A ∧ ∀ᶠ r : ℕ in atTop, ∀ i : Fin 2, ∀ n : ℕ, r ≤ n →
+    ∃ θ A : ℝ, 1 / 2 < θ ∧ θ < 3 / 4 ∧ 0 < A ∧ ∀ᶠ r : ℕ in atTop, ∀ i : Fin 2, ∀ n : ℕ, r ≤ n →
       prediction (base z (mesh r) (.inl i)) n ≤ A * ((r : ℝ) / n) ^ θ := by
   obtain ⟨θ, hθ, hθ'⟩ := exists_between h.lower
   have hθ₀ : 0 ≤ θ := by linarith only [hθ]
   obtain ⟨A, hA, ha⟩ := spin_below hν hS h ht
   obtain ⟨N, hN⟩ := eventually_atTop.mp ha
-  refine ⟨θ, 2 ^ θ * 2 * A, hθ, by linarith only [hθ', h.upper], by positivity, ?_⟩
+  refine ⟨θ, 2 ^ θ * 2 * A, hθ, hθ'.trans h.upper, by positivity, ?_⟩
   filter_upwards [mesh_bot.eventually (Stress.Fixed.Construction.SmallWindow.magnetic_potter
     hν hS h hθ₀ hθ'), eventually_ge_atTop (max N 1)] with r hr hrN i n hn
   have hr₀ : 0 < r := by omega
