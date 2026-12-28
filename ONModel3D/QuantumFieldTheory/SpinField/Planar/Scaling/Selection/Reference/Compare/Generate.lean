@@ -41,6 +41,9 @@ structure Response (l : Filter ι) (n : ι → ℕ) (b : Base ι E F)
   pin : ∀ k v, ∀ᶠ s in l, D (r s k v 0).2 = FormalMultilinearSeries.id ℝ X 0 k v
   center : ∀ y : ι → X, ∀ k : ℕ, 1 ≤ k → ∀ᶠ s in l, D (jet r k y s 0).2 = y s
   limit : ∀ k v j, ∃ x, Tendsto (fun s => r s k v j) l (𝓝 x)
+  equation : ∀ i : ℤ, ∀ᶠ s in l, ∀ k v,
+    observation (b.currentRow s) (b.nextRow s) i (r s k v) =
+      (b.nonlinear s i).comp (adjacent (r s) i) k v
   trajectory : ∀ (a : ι → ℝ) (y : ι → X) (v : ι → ℤ → E) (p : ι → ℤ → F),
     PositiveScale l a → Large l a n → (∀ᶠ s in l, ‖y s‖ ≤ a s) →
     b.Visit D l a y v p → (∀ i : Position l a, ∀ᶠ s in l, m (p s (i.val s)) = 1) →
@@ -64,12 +67,17 @@ theorem generate [CompleteSpace E] [CompleteSpace F] [FiniteDimensional ℝ X] [
   obtain ⟨W',hw⟩ := Posterior.detector (D := reading E D) hW hh.fixed hD' hd hc
   have hg := b.growth hQ hT hU
   refine ⟨response W' n b.nonlinear,hw.growth hg b.one,hm.tangent hu hw,
-    response_zero b.zero W' n,?_,fun y _ hk => hw.center b.one y hk,?_,?_⟩
+    response_zero b.zero W' n,?_,fun y _ hk => hw.center b.one y hk,?_,?_,?_⟩
   · intro k v
     filter_upwards [hw.solves] with s hs
     rw [response_eq b.one]
     exact (hs _).1
   · exact fixed hh.modes (D := reading E D) hD' hγ hK.le hn hd hc hw hg hv.nonlinear b.one
+  · intro i
+    filter_upwards [hw.step b.one,hm.tangent hu hw,hn.eventually_ge_atTop i.natAbs,
+      hn.eventually_ge_atTop (i+1).natAbs] with s hs ht hi hj
+    intro k v
+    exact (Mass.restore (ht _ hj k v) u).trans (hs _ hi _ _)
   intro a y v p
   exact Coupling.along (M := T'.mode) (a := a) (y := y) (v := v) (p := p)
     hw hm hu hD' hK hL hd hc hg hU

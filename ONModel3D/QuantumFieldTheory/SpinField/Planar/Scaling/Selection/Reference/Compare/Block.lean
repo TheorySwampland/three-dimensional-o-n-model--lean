@@ -19,9 +19,9 @@ variable {ι E F X : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Pointwise convergence at fixed tuples suffices on moving inputs
 because each degree has a bounded multilinear norm. -/
-theorem moving {z : ι → Fin k → E} {x : Fin k → E} (hq : BoundedCoeff l q)
-    (ht : ∀ v, ∃ y, Tendsto (fun s => q s k v) l (𝓝 y)) (hz : Tendsto z l (𝓝 x)) :
-    ∃ y, Tendsto (fun s => q s k (z s)) l (𝓝 y) := by
+theorem moving_to {y : F} {z : ι → Fin k → E} {x : Fin k → E} (hq : BoundedCoeff l q)
+    (hy : Tendsto (fun s => q s k x) l (𝓝 y)) (hz : Tendsto z l (𝓝 x)) :
+    Tendsto (fun s => q s k (z s)) l (𝓝 y) := by
   obtain ⟨C,hC,hb⟩ := (hq k).exists_pos
   have ho : (fun s => q s k (z s) - q s k x) =O[l] fun s => z s - x := by
     apply IsBigO.of_bound (C * k * (‖x‖+1)^(k-1))
@@ -33,9 +33,14 @@ theorem moving {z : ι → Fin k → E} {x : Fin k → E} (hq : BoundedCoeff l q
     exact mul_le_mul (mul_le_mul_of_nonneg_right hs (Nat.cast_nonneg _))
       (pow_le_pow_left₀ ((norm_nonneg _).trans (le_max_left _ _))
         (max_le hu (lt_add_one _).le) _) (by positivity) (by positivity)
-  obtain ⟨y,hy⟩ := ht x
   have hm := (ho.trans_tendsto (by simpa using hz.sub_const x)).add hy
-  exact ⟨y,by simpa using hm⟩
+  simpa using hm
+
+theorem moving {z : ι → Fin k → E} {x : Fin k → E} (hq : BoundedCoeff l q)
+    (ht : ∀ v, ∃ y, Tendsto (fun s => q s k v) l (𝓝 y)) (hz : Tendsto z l (𝓝 x)) :
+    ∃ y, Tendsto (fun s => q s k (z s)) l (𝓝 y) := by
+  obtain ⟨y,hy⟩ := ht x
+  exact ⟨y,moving_to hq hy hz⟩
 
 theorem block (hq : BoundedCoeff l q)
     (ht : ∀ n v, ∃ y, Tendsto (fun s => q s n v) l (𝓝 y)) (h₁ : ∀ s, q s 1 = 0)
