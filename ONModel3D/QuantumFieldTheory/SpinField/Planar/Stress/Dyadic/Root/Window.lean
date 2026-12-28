@@ -35,11 +35,12 @@ theorem Scheduled.room (hs : N.Scheduled h A n m) (hA : 0 ≤ A)
   rw [Nat.cast_mul,Nat.cast_mul,Nat.cast_ofNat,Nat.cast_ofNat]
   linarith only [hR,hh,hu]
 
-theorem depth_ratio (ha : Adjacent h n m) (hA : 0 < A)
-    (hh : Real.log 2 / ((2 : ℝ) ^ A⁻¹ - 1) ≤ Real.log (1 / h n)) :
-    Mesh.depth A (h m) ≤ 2 * Mesh.depth A (h n) := by
+theorem depth_ratio_of_lt (ha : Adjacent h n m) (hA : 0 < A) {C : ℝ} (hC : 1 < C)
+    (hh : Real.log 2 / (C ^ A⁻¹ - 1) ≤ Real.log (1 / h n)) :
+    Mesh.depth A (h m) ≤ C * Mesh.depth A (h n) := by
   have hn := ha.fine.trans_le ha.decrease
-  have h₂ : (1 : ℝ) < 2 ^ A⁻¹ := Real.one_lt_rpow (by norm_num) (by positivity)
+  have hc := zero_lt_one.trans hC
+  have h₂ : (1 : ℝ) < C ^ A⁻¹ := Real.one_lt_rpow hC (by positivity)
   have h₁ := (div_le_iff₀ (sub_pos.mpr h₂)).mp hh
   have hp : 0 < h m := ha.fine
   have ht : 1 / h m ≤ 2 * (1 / h n) := by
@@ -47,24 +48,35 @@ theorem depth_ratio (ha : Adjacent h n m) (hA : 0 < A)
     exact ha.close
   have hv := Real.log_le_log (by positivity) ht
   rw [Real.log_mul (by norm_num) (by positivity)] at hv
-  have hx : 1 + Real.log (1 / h m) ≤ 2 ^ A⁻¹ * (1 + Real.log (1 / h n)) := by
+  have hx : 1 + Real.log (1 / h m) ≤ C ^ A⁻¹ * (1 + Real.log (1 / h n)) := by
     linarith only [h₁,h₂,hv]
   have hn' := Real.log_nonneg ((one_le_div hn).mpr ha.coarse)
   have hm' := Real.log_nonneg ((one_le_div hp).mpr (ha.decrease.trans ha.coarse))
   refine (Real.rpow_le_rpow (by positivity) hx hA.le).trans_eq ?_
-  rw [Real.mul_rpow (by positivity) (by positivity),← Real.rpow_mul (by norm_num),
+  rw [Real.mul_rpow (Real.rpow_nonneg hc.le _) (by positivity),← Real.rpow_mul (zero_le_one.trans hC.le),
     inv_mul_cancel₀ hA.ne',Real.rpow_one]
   rfl
 
 /-- An adjacent pair is eventually close enough to compare clipping
 errors at either original depth to one common exponential rate. -/
+theorem ratio_eventually {α κ : ℝ} (hpair : Parameters α κ) (hA : 0 < A)
+    {C : ℝ} (hC : 1 < C) :
+    ∀ᶠ n : ℕ in atTop, ∀ m : ℕ, Adjacent (reportScale α κ) n m →
+      Mesh.depth A (reportScale α κ m) ≤ C * Mesh.depth A (reportScale α κ n) := by
+  have hh := reportScale_bound hpair.alpha hpair.kappa
+  filter_upwards [hh.tendsto_log.eventually_ge_atTop (Real.log 2 / (C ^ A⁻¹ - 1))]
+    with n hn m hm
+  exact depth_ratio_of_lt hm hA hC hn
+
+theorem depth_ratio (ha : Adjacent h n m) (hA : 0 < A)
+    (hh : Real.log 2 / ((2 : ℝ) ^ A⁻¹ - 1) ≤ Real.log (1 / h n)) :
+    Mesh.depth A (h m) ≤ 2 * Mesh.depth A (h n) :=
+  depth_ratio_of_lt ha hA (by norm_num : (1:ℝ) < 2) hh
+
 theorem depth_ratio_eventually {α κ : ℝ} (hpair : Parameters α κ) (hA : 0 < A) :
     ∀ᶠ n : ℕ in atTop, ∀ m : ℕ, Adjacent (reportScale α κ) n m →
-      Mesh.depth A (reportScale α κ m) ≤ 2 * Mesh.depth A (reportScale α κ n) := by
-  have hh := reportScale_bound hpair.alpha hpair.kappa
-  filter_upwards [hh.tendsto_log.eventually_ge_atTop (Real.log 2 / ((2 : ℝ) ^ A⁻¹ - 1))]
-    with n hn m hm
-  exact depth_ratio hm hA hn
+      Mesh.depth A (reportScale α κ m) ≤ 2 * Mesh.depth A (reportScale α κ n) :=
+  ratio_eventually hpair hA (by norm_num : (1:ℝ) < 2)
 
 end Nets
 
