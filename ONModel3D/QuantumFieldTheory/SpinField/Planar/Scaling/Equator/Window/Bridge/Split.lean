@@ -19,7 +19,7 @@ open StatisticalMechanics.FixedCenter.Five
 variable {K : Type} [Fintype K]
 
 /-- No active edge has unobserved endpoints on opposite sides of U. -/
-def Split (g : NonGaussian.Bridge.Graph I E) (D U : Finset I) : Prop :=
+@[expose] def Split (g : NonGaussian.Bridge.Graph I E) (D U : Finset I) : Prop :=
   ∀ e, g.coupling e = 0 ∨
     (g.left e ∈ D ∨ g.left e ∈ U) ∧ (g.right e ∈ D ∨ g.right e ∈ U) ∨
     (g.left e ∈ D ∨ g.left e ∉ U) ∧ (g.right e ∈ D ∨ g.right e ∉ U)
