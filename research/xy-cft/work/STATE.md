@@ -10,6 +10,23 @@
 
 磁场的目标指纹依次为 `60e3d96fe3c3a55b`、`8df736f1f435d1e8`，常数定标总定理为 `9442d81a1e8e0d2a`。这些值用于最终验收。[新旧重构的转换](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Definition/Compatibility.lean)保留同一份联合分布、Hilbert 空间、定义域和真空，逐字段转换 OS 与 Wightman，并以双向定理转换任意竞争单位的分类。原解答中已有的定义沿用原路径。条件定理与目标指纹的核验分开记录。
 
+### 条件总装
+
+[选择定理](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Uniqueness/Physical.lean)（`c555d236`）与[联合结论](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/ConformalFieldTheory/Calibrated.lean)（`559ce643`）已严格编译。以下是本轮的主入口，均保留了尚待证明的前提。
+
+1. `SelectionInput.singleton` 只要在一个非零实探针上建立输入，就能给出任意非零实探针的单点性。先在实际聚点中取磁性三次空间维数最小的一份。对该点上底能不大于三的每个非磁荷，分别检验一条实现列。热环反证和有限能带的比较给出该点附近的磁重数不变。选择使用同一份场上的局部解析坐标。
+2. [`of_selection`](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/ConformalFieldTheory/Selection.lean) 直接使用热键恢复中已有的全阶共形核，在实分量单位下给出 C 及所有竞争单位的分类。恢复假设中的核与原探针律可差一个正实倍数。这里仍须从模型得到那份径向数据。另有[原格 Ward 等价式](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/ConformalFieldTheory/Measured.lean)（`69f943d0`），在单点性之外只在一条预先指定的格距列上测试，不用先给伸缩指数。
+3. `joint_of_selection` 再调用[常数定标](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Fixed/Construction/Result.lean)（`1daf21e5`）。取的是步骤二同一单位、向量场、联合分布与核。还需在该场上建立 `MagneticComparison` 和 `CellResponse`，详见[应力记录](stress.md)。
+
+### 热环的实际比较
+
+- [四荷比较](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Exclusion/Fourth.lean)（`1670c38a`）逐格应用于两色键表。每种颜色各取正负两种符号。四条贯穿在两端都通过质量检验时，八次幂代价由同一磁窗的四荷配对支付。
+- [单端](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Exclusion/Delete/Single.lean)（`41402ace`）在缺号时恢复一刀。[双端](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Ring/Normalize.lean)（`1bffd1f8`）把变温的归一系数转为中带中的反向权重。两者共用临界两壁的上界。
+- [剂量放大](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Ring/Dose.lean)和[环带衰减](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Ring/Decay.lean)在单位剂量的质量正下界下适用于移动剂量，温度留在阈值的一半至阈值即可。只需在无界的一组实剂量上有一个端点读数消失，端点与子滤子都可以依赖剂量。
+- [带荷试验](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Ring/Obstruction.lean)（`b55ccd25`）仍需在实际聚点上准备几何支撑、两源配对、两侧磁窗检测、两壁临界上界及近端的热键展开。谱与受热实现列始终来自同一聚点。
+
+以上入口的公理检查只有 `propext`、`Classical.choice`、`Quot.sound`。其余原格输入，包括标准柱曲率、温带相对增长、受热红外与局部磁选择，仍在推进。
+
 ### 已证的磁场归约
 
 - [单探针与局部反演判据](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/ConformalFieldTheory/Criterion.lean)将带完整分类的 C 等价为任意一只固定非零实探针的单点性和一份有伸缩律的非零子列极限上的局部反演。子列允许另取单位。[单位变换](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/ConformalFieldTheory/Assembly.lean)用 $\sqrt 2$ 由复场单位转到每个实分量的二点系数一，端点为 $1/2<\Delta<3/4$。
