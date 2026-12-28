@@ -57,7 +57,11 @@ theorem word_bound (hν : IsFreeBoundaryState betaChi ν) (ht : BoundedTwist) :
   have hq₂ {i} (hi : i ∈ s) : r i / 80 ≤ a.val * q i := by
     have hf := Nat.lt_floor_add_one (r i / (40 * a.val))
     have hq' : r i / (40 * a.val) < (q i : ℝ) + 1 := by simpa only [q, hi, ite_true] using hf
-    have hone : (1 : ℝ) ≤ q i := by exact_mod_cast (show 1 ≤ q i by have := hq₁ hi; have := hk i; omega)
+    have hq₀ : 1 ≤ q i := by
+      have := hq₁ hi
+      have := hk i
+      omega
+    have hone : (1 : ℝ) ≤ q i := by exact_mod_cast hq₀
     rw [div_lt_iff₀ (by positivity)] at hq'
     nlinarith only [hq', hone, ha]
   have hq₃ {i} (hi : i ∈ s) : a.val * q i ≤ r i / 40 := by
