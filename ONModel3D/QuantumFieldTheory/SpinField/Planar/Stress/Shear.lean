@@ -25,30 +25,42 @@ private theorem square_tendsto : Tendsto (fun h : ℝ => h ^ 2) (𝓝[>] 0) (�
   · filter_upwards [self_mem_nhdsWithin] with h hh
     exact pow_pos (show 0 < h from hh) _
 
-private theorem normalization (Δ : ℝ) :
+private theorem normalization (Δ c : ℝ) :
     2 ^ (2 * Δ - 3) / 2 * (∑ t : Bool, (direction t : ℝ) * ∑ _ : Fin 2,
-      -(3 * Δ) / (8 * Real.pi) * 2 ^ (3 - 2 * Δ) * ((direction t : ℝ) / 2)) =
-      -(3 * Δ) / (8 * Real.pi) := by
+      c * 2 ^ (3 - 2 * Δ) * ((direction t : ℝ) / 2)) =
+      c := by
   have hp : (2 : ℝ) ^ (2 * Δ - 3) * 2 ^ (3 - 2 * Δ) = 1 := by
     rw [← Real.rpow_add (by norm_num), show 2 * Δ - 3 + (3 - 2 * Δ) = 0 by ring, Real.rpow_zero]
   simp [direction]
-  linear_combination -(3 * Δ) / (8 * Real.pi) * hp
+  linear_combination c * hp
 
-theorem weighted_square_limit (hK : ConformalFour P Δ)
+/-- A common amplitude in the two exterior colors determines the
+weighted magnetic measurement. This works before choosing the Ward unit. -/
+theorem weighted_square_of_response (hK : ConformalFour P Δ)
     (hm : ∀ (l : Fin 4 → Fin 2) (x : Config 2 4), Function.Injective x →
-      G 4 (.inl ∘ l) x = P l x)
-    (hs : HasPointSplitting G Δ B) (ht : HasStressThreePoint G Δ) :
-    Tendsto (fun h => -(3 * Δ) / (8 * Real.pi * B) * shearSquare P Δ h)
-      (𝓝[>] 0) (𝓝 (-(3 * Δ) / (8 * Real.pi))) := by
+      G 4 (.inl ∘ l) x = P l x) {c : ℝ}
+    (ht : ∀ (s : Bool) (i : Fin 2), Tendsto (fun h =>
+      splitStress G Δ B h (polarization .shear) 0 ![.inl i, .inl i]
+        ![unitDiagonal s, -unitDiagonal s]) (𝓝[>] 0)
+      (𝓝 (c * 2 ^ (3 - 2 * Δ) * ((direction s : ℝ) / 2)))) :
+    Tendsto (fun h => -(3 * Δ) / (8 * Real.pi * B) * shearSquare P Δ h) (𝓝[>] 0) (𝓝 c) := by
   have hw := (tendsto_finsetSum Finset.univ fun t _ =>
     (tendsto_finsetSum Finset.univ fun j _ =>
-      (tendsto_split hs ht t j).comp square_tendsto).const_mul (direction t : ℝ)
+      (ht t j).comp square_tendsto).const_mul (direction t : ℝ)
     ).const_mul (2 ^ (2 * Δ - 3) / 2)
   rw [normalization] at hw
   apply hw.congr'
   filter_upwards [self_mem_nhdsWithin, (eventually_lt_nhds (zero_lt_one : (0 : ℝ) < 1)).filter_mono
     nhdsWithin_le_nhds] with h hh hh'
   exact (square_identity hK hm B hh hh').symm
+
+theorem weighted_square_limit (hK : ConformalFour P Δ)
+    (hm : ∀ (l : Fin 4 → Fin 2) (x : Config 2 4), Function.Injective x →
+      G 4 (.inl ∘ l) x = P l x)
+    (hs : HasPointSplitting G Δ B) (ht : HasStressThreePoint G Δ) :
+    Tendsto (fun h => -(3 * Δ) / (8 * Real.pi * B) * shearSquare P Δ h)
+      (𝓝[>] 0) (𝓝 (-(3 * Δ) / (8 * Real.pi))) :=
+  weighted_square_of_response hK hm (tendsto_split hs ht)
 
 end Shear
 
