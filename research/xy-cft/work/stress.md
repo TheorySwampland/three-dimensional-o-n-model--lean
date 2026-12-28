@@ -44,7 +44,18 @@
 * [反足检验](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Word/Test.lean)只检查倒整数列的两个三点读数，自动确定正号。也可以用[裸模板的横向平方](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Word/Comparison.lean)检测常数存在性。同一状态上不同实现的实测因子比有正常数极限。
 * [格胞响应](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Fixed/Construction/Constant.lean)把 `CellResponse` 中的局部二进估计和无散 Ward 极限转为同一校准上的两个极限常数。另由[平移检验](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Response/Nonzero.lean)排除两种投影都太小的情况，[三次非零](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Gap/Zero/Nonzero.lean)从中给出一个末墙预测恰为一的局部列。
 
-## 当前归约
+## 壳层观测
+
+[公共定标](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Fixed/Construction/Average.lean)（`1a8f62968`）将同一组磁极限见证下的构造分成两步。
+
+* `continuum_of_average` 在题面之外只用 [Shell.Average](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Window/Ramp/Shell/Definition.lean)。该估计控制有限体积中读入高斯面板以后，内外两侧的条件互信息对面板高度的积分。由此得到严格正的剪切值及规范连续张量。
+* `calibrations_of_average` 再用 [NineStep](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Dyadic/Displacement/Report/White/Predict/Budget.lean)。两型半径可各自在同一门槛以上选择。先固定校准和常数，再对给定磁极限的任意连续应力代表同时得到格点实现和常数定标，包含接触极限。
+
+[标准柱曲率](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Current/Twist/Result.lean)已无条件证明。[磁腿碰撞](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Gap/Free/Multipole.lean)（`bd609c2d`）从反射正性、谐和展开和端点后裔的强极限消去多极项。[不可见部分](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Gap/Tower/Charge.lean)（`19a68da9b`）因此满足端点检验。剪切非零且有单盒预测时，`Charge.gap` 给两型在三次以上的共同正间隙。
+
+[原格网格](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Window/Ramp/Shell/Origin.lean)可在选定磁极限以前确定。[全格预测](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Window/Ramp/Shell/Endpoint.lean)和[有限盒壳层平均](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Window/Ramp/Shell/Complete.lean)分别使用该网格上的全格替换与有限体积替换。还需证明整张报告的这些替换估计。
+
+## 读数归约
 
 [读数](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Fixed/Construction/Reading.lean)中的 `MagneticComparison.readings` 在原题之外使用三项输入。它先证明剪切严格正，再为任意两个充分大的格点半径构造同一个校准、混合核及规范插入，得到所有分离极限和接触极限。
 
