@@ -24,19 +24,33 @@ open Cross.Plane (State heat rep value)
 open InnerProductSpace (rankOne)
 open ContinuousLinearMap (adjoint)
 
+def anchor (h : ℕ) : Exterior h :=
+  ⟨⟨fun σ => |(reference h).choose.val σ|,(reference h).choose.val.continuous.abs⟩,
+    fun _ _ he => congrArg abs ((reference h).choose.property he)⟩
+
+theorem anchor_nonneg (h : ℕ) (σ : SpinConfiguration 2) : 0 ≤ (anchor h).val σ :=
+  abs_nonneg _
+
+theorem anchor_norm (h : ℕ) : coupling (anchor h) (anchor h) = 1 := by
+  refine Eq.trans ?_ (reference h).choose_spec
+  refine integral_congr_ae (.of_forall fun σ => ?_)
+  let a := (reference h).choose.val σ
+  change |a| * |a| * weight h σ = a * a * weight h σ
+  rw [← sq,sq_abs,sq]
+
 variable (hh : 1 ≤ h)
 
 include hh in
 theorem exists_extension :
     ∃ B : Extension (Square.Space h) State,
-      B.base.toContinuousLinearMap = attach (reference h).choose ∧
+      B.base.toContinuousLinearMap = attach (anchor h) ∧
       ∀ U, ProductState B.act (attach U) :=
-  Extension.of_gram attach coupling (attach_inner hh) (total hh) _ (reference h).choose_spec
+  Extension.of_gram attach coupling (attach_inner hh) (total hh) _ (anchor_norm h)
 
 def extension (hh : 1 ≤ h) : Extension (Square.Space h) State := (exists_extension hh).choose
 
 theorem extension_base :
-    (extension hh).base.toContinuousLinearMap = attach (reference h).choose :=
+    (extension hh).base.toContinuousLinearMap = attach (anchor h) :=
   (exists_extension hh).choose_spec.1
 
 theorem intertwines (U : Exterior h) : ProductState (extension hh).act (attach U) :=
