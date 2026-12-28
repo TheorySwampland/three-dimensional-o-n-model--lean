@@ -14,6 +14,12 @@
 * [唯一性](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Insertion/Unique.lean)比较具有同一个 $K,\Delta$ 的两份构造。得到 $B$ 相同，$G$ 在互离位置逐词相同，$T$ 在紧支测试上相同。重合点的核值留作任意。
 * [接触](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Insertion.lean)从磁矩的紧支密度和相似协变得到每个正宽度的可积性。用互离极限和删去碰撞区的有号积分尾界构造规范插入。[Ward](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Ward.lean)用两个小窗的上界从磁窗互离推广到任意重叠。
 
+## 磁核构造
+
+* [径向剪切](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Shear/Bound.lean)直接从给定的场、自由态及原磁格点输入证明 `Shear.square_tendsto`。$B$ 是 $K_4$ 剪切平方在 $0<h<1$ 上的下确界。用磁点词的 [Hilbert 空间实现](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Insertion/Radial/Space.lean)、[角向估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Shear/Angle/Local.lean)和[径向能量积分](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Shear/Energy.lean)控制非负平方。这里没有先设 $B>0$。
+* [高阶角向分量](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Inversion/Result.lean)的消失和[单枚应力的一致点裂](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Shear/Uniform.lean)在相同输入下成立。[两类反足归一化](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Fixed/Construction/Start/Normalization.lean)只另用 $B\ne0$。权重和方向取自冻结题面，格点剪切的非对角元为 $1/2$。
+* [单个张量位置](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Gap/Magnetic.lean)的测试值用纯磁核定义。用于[三次比较](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Gap/Standard.lean)的 `Single` 条件不涉及带多个张量位置的核。[原始测试](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Gap/Bare.lean)令六向点裂前因子为一，避免在证明非零前用 $B$ 作除数。
+
 ## 固定模板
 
 * [立方投影](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Projection.lean)证明指定对角差、剪切模板均为可容许读数。支撑半径为实际格步数 $R$，磁单位固定为 $z(1/R)$。这里没有指定最近邻一圈。
@@ -21,6 +27,9 @@
 * [分离](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Separated/Criterion.lean)把任意阶差商的互离紧集一致收敛化为基本宽度的零阶移动中心收敛及局部差商上界。包含固定宽度、增长宽度和在门槛以上振荡的宽度。
 * [接触](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Contact/Tail.lean)从分离收敛、同一个截断下的连续与格点有号尾界得到重叠磁窗上的极限。只需对基本宽度证明两类共用宽度的估计。
 * [原格混合核](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Reference/Polarization.lean)在倒整数格距上用固定模板测试全部极化。由移动互离中心的参考极限，得到置换、槽线性、对称和无迹。[反射正性](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Reflection.lean)来自同一自由态的轴镜面反射。[守恒](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Conservation/Main.lean)还用主协变和互离光滑性。
+* [固定模板重构](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Word/Reconstruction.lean)从 `Calibrated`、`FiniteComparison`、`TemplateStart` 及磁点与盒壁的预测界，由应力槽数归纳推出参考词收敛及任意混合点裂。再用[解析延拓](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Separated/Calibrated.lean)和差商极限处理全部宽度。
+* [标准柱曲率上界](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Dyadic/Twist/Main.lean)推出两侧壁的有限图配分比、任意外部配置的钉扎界和自由预测比较。结合[单臂](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Shell/Arm.lean)、[细管](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Thin.lean)及[小洞](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Reflection/Truncation.lean)，可分别控制磁标记、删去细管和恢复被挖去的邻域。
+* [有号中心尾界](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Contact/Twist.lean)从同一扭转界及模板估计出发。经[固定正宽度涂抹](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Slice/Integral.lean)和[对角选取](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Slice/Tail.lean)，按先格距、再移除截断的顺序得到连续尾界。它还给出[双小窗界](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Insertion/Small.lean)。[三腿融合](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Fusion.lean)与[极点通量](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Ward/Residual.lean)把 Ward 等式化到局部平移。
 
 ## 常数定标
 
@@ -28,7 +37,16 @@
 
 * [二进求和](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Dyadic.lean)要用相邻尺度的加权系数误差以及响应乘积趋于一。只对前一个误差要求二进可和。
 * [反足检验](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Word/Test.lean)只检查倒整数列的两个三点读数，自动确定正号。也可以用[裸模板的横向平方](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Word/Comparison.lean)检测常数存在性。同一状态上不同实现的实测因子比有正常数极限。
+* [格胞响应](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Fixed/Construction/Constant.lean)把 `CellResponse` 中的局部二进估计和无散 Ward 极限转为同一校准上的两个极限常数。另由[平移检验](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Response/Nonzero.lean)排除两种投影都太小的情况，[三次非零](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Gap/Zero/Nonzero.lean)从中给出一个末墙预测恰为一的局部列。
 
-## 后续入口
+## 当前归约
 
-仍需在给定磁极限上构造共同的混合核，证明原格有限盒比较、模板起始估计、互离极限和碰撞尾界，并把真实格点应力的换网与无散 Ward 响应接入常数定标。相关模块通过 Lean 严格单文件增量检查，核对导入闭包不含 `Challenge`，只使用 `propext`、`Classical.choice`、`Quot.sound`。分项结论保留其数学前提。
+[读数](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Fixed/Construction/Reading.lean)中的 `MagneticComparison.readings` 在原题之外使用三项输入。它先证明剪切严格正，再为任意两个充分大的格点半径构造同一个校准、混合核及规范插入，得到所有分离极限和接触极限。
+
+* `Current.BoundedTwist` 是标准柱扭转曲率一致有界。
+* [磁测试比较](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Fixed/Construction/Field.lean)中的 `MagneticComparison` 要求两种立方分量在三次上的不可见闭包，以及某个高于三的次数以内，分离测试上出现的极限能用单个原始点裂读数表示。
+* `CellResponse` 要求在本场上构造满足两型局部估计及格胞平移响应的微观张量列。[几何网格](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Dyadic/Grid.lean)提供局部估计。[局部展开](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Response/Local/Result.lean)给出其余响应的充分条件。
+
+[常数版总装](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Fixed/Construction/Realization.lean)在上述三项之外还需要 `WardFlux.TranslationForm`，即磁最低层上的局部平移通量等于一个实矩阵作用于磁核的指定方向导数。矩阵的数值随证明确定。上述剩余输入尚未全部从题面推出。
+
+各批次按模块作 Lean 严格增量检查并审计导入闭包，禁止导入 `Challenge`。已核的安全声明只依赖 `propext`、`Classical.choice`、`Quot.sound`。
