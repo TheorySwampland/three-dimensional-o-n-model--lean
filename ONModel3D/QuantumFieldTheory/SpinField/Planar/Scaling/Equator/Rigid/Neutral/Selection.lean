@@ -1,6 +1,6 @@
 module
 
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Neutral.Compare
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Neutral.Joint
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Shape.Tests
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Projection.Similarity
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Reheat.Sparse.Relative
@@ -30,7 +30,7 @@ private theorem tracks (hν : IsFreeBoundaryState betaChi ν) (ha : Visible.Samp
 
 variable (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S) (hp : p ≠ 0)
     (hP : P ∈ clusterLaws ν S p) (hQ : Q ∈ clusterLaws ν S p)
-    (hu : 0 < line P 1) (hv : 0 < line Q 1) (h : Compare ν m)
+    (hu : 0 < line P 1) (hv : 0 < line Q 1) (h : Joint ν S p m)
 
 include hν hS hp hP hu
 
@@ -43,16 +43,15 @@ theorem shift (hx : Function.Injective x) (b : Point 2) :
 
 include hQ hv h
 
-theorem Compare.all (hx : Function.Injective x) (hy : Function.Injective y) :
+theorem Joint.all (hx : Function.Injective x) (hy : Function.Injective y) :
     entry P x * entry Q y = entry P y * entry Q x := by
   obtain ⟨a, ha⟩ := translate hx
   obtain ⟨b, hb⟩ := translate hy
-  have he := h.product hν (Visible.samples hν hS hp hu hP)
-    (Visible.samples hν hS hp hv hQ) ha hb
+  have he := h.product hν hS hp hP hQ hu hv ha hb
   rwa [shift hν hS hp hP hu hx, shift hν hS hp hQ hv hy, shift hν hS hp hP hu hy,
     shift hν hS hp hQ hv hx] at he
 
-theorem Compare.agree (hm : 1 ≤ m) :
+theorem Joint.agree (hm : 1 ≤ m) :
     Sparse.Agree (normalizedKernel P) (normalizedKernel Q) (m+m) := by
   obtain ⟨_, _, hr, hk⟩ := normalized_reconstruction hν hS hp hP hu
   obtain ⟨_, _, ht, hl⟩ := normalized_reconstruction hν hS hp hQ hv
@@ -82,10 +81,23 @@ theorem Compare.agree (hm : 1 ≤ m) :
   exact (hd.multiple hk' hl' ha hb).agree hr hk ht hl hi (he.trans he'.symm) hn hm
 
 omit hP hQ hu hv h in
-theorem Test.shape (ht : Test ν) : Shape ν S p := by
+theorem Family.shape (ht : Family ν S p) : Shape ν S p := by
   apply Shape.of_sparse hν hS hp
   intro P hP hu Q hQ hv
   exact (ht.and_eventually (eventually_ge_atTop 1)).mono
     fun _ hw => hw.1.agree hν hS hp hP hQ hu hv hw.2
+
+omit hP hQ hu hv h in
+theorem Test.shape (ht : Test ν) : Shape ν S p := (ht.family hν hS hp).shape hν hS hp
+
+omit h in
+theorem Compare.all (ht : Compare ν m) (hx : Function.Injective x) (hy : Function.Injective y) :
+    entry P x * entry Q y = entry P y * entry Q x :=
+  (ht.joint hν hS hp).all hν hS hp hP hQ hu hv hx hy
+
+omit h in
+theorem Compare.agree (ht : Compare ν m) (hm : 1 ≤ m) :
+    Sparse.Agree (normalizedKernel P) (normalizedKernel Q) (m+m) :=
+  (ht.joint hν hS hp).agree hν hS hp hP hQ hu hv hm
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Neutral

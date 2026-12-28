@@ -15,11 +15,11 @@ open ConformalFieldTheory (criterion Patch)
 open Reflect (Along sites sites_lattice)
 
 variable {ν : State} {S : LatticeFamily} {p : RealTest}
-    (h : Test ν) (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S) (hp : p ≠ 0)
+    (h : Family ν S p) (ht : Test ν) (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S) (hp : p ≠ 0)
 
 include h hν hS hp
 
-theorem Test.primary :
+theorem Family.primary :
     ∃ d : ℝ, d < 3/2 ∧ ∀ Q ∈ clusterLaws ν S p,
       0 < line Q 1 ∧ Scales Q d ∧ Conformal (Magnetic.kernel Q) d := by
   obtain ⟨d, hd, hw⟩ := (h.shape hν hS hp).scales hν hS hp
@@ -34,22 +34,38 @@ theorem Test.primary :
   have hi := h.inverts hν hS hp hQ hu hs he
   exact ((hi.local hν (sites_lattice ν) hb l).unscale hu).tested hν hS hp hQ
 
+omit h in
+include ht in
+theorem Test.primary :
+    ∃ d : ℝ, d < 3/2 ∧ ∀ Q ∈ clusterLaws ν S p,
+      0 < line Q 1 ∧ Scales Q d ∧ Conformal (Magnetic.kernel Q) d :=
+  (ht.family hν hS hp).primary hν hS hp
+
+omit h in
+include ht in
 theorem Test.measured : Measured ν S p := by
-  obtain ⟨d, _, hd⟩ := h.primary hν hS hp
+  obtain ⟨d, _, hd⟩ := ht.primary hν hS hp
   exact (measured_iff hν hS hp).mpr fun Q hQ => ⟨d, (hd Q hQ).2⟩
 
-omit hp in
-theorem Test.resolve :
+theorem Family.resolve :
     ∃ (z : Spacing → Spacing) (μ : FieldLaw 2) (M : MomentFamily 2)
       (W : JointDistribution 2 (Fin 2)) (K : Kernel 2) (d : ℝ),
       IsConformalScalingLimit ν S z μ M W K d ∧ ClassifiesScalingLimits ν S z μ W d := by
-  obtain ⟨Q, hQ⟩ := cluster_nonempty hν hS plateau_ne_zero
-  obtain ⟨d, _, hd⟩ := h.primary hν hS plateau_ne_zero
+  obtain ⟨Q, hQ⟩ := cluster_nonempty hν hS hp
+  obtain ⟨d, _, hd⟩ := h.primary hν hS hp
   obtain ⟨_, hs, hc⟩ := hd Q hQ
-  obtain ⟨_, _, hr, hk, _⟩ := Magnetic.reconstructs hν hS plateau_ne_zero hQ
-  have hu := (h.shape hν hS plateau_ne_zero).unique hν hS plateau_ne_zero
-  exact (criterion hν hS plateau plateau_ne_zero).mpr
+  obtain ⟨_, _, hr, hk, _⟩ := Magnetic.reconstructs hν hS hp hQ
+  have hu := (h.shape hν hS hp).unique hν hS hp
+  exact (criterion hν hS p hp).mpr
     ⟨⟨Q, hu.eq_singleton_of_mem hQ⟩,
-      Q, d, cluster_competes hν hS plateau_ne_zero hQ, hs, Patch.of_conformal hr.1 hk hc⟩
+      Q, d, cluster_competes hν hS hp hQ, hs, Patch.of_conformal hr.1 hk hc⟩
+
+omit h hp in
+include ht in
+theorem Test.resolve :
+    ∃ (z : Spacing → Spacing) (μ : FieldLaw 2) (M : MomentFamily 2)
+      (W : JointDistribution 2 (Fin 2)) (K : Kernel 2) (d : ℝ),
+      IsConformalScalingLimit ν S z μ M W K d ∧ ClassifiesScalingLimits ν S z μ W d :=
+  (ht.family hν hS plateau_ne_zero).resolve hν hS plateau_ne_zero
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Neutral
