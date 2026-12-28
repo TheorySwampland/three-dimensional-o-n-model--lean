@@ -24,16 +24,16 @@ variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {S : LatticeFamily}
   {W : JointDistribution 2 (Fin 2)} {K : Kernel 2} {Δ B : ℝ} {G : Mixed}
   {v : Point 2} {n : ℕ}
 
-private def part (n : ℕ) : Config 2 (n + 1) ≃ᵐ Point 2 × Config 2 n :=
+def part (n : ℕ) : Config 2 (n + 1) ≃ᵐ Point 2 × Config 2 n :=
   MeasurableEquiv.piFinSuccAbove (fun _ => Point 2) 0
 
-private theorem part_apply (x : Config 2 (n + 1)) : part n x = (x 0, Fin.tail x) := rfl
+theorem part_apply (x : Config 2 (n + 1)) : part n x = (x 0, Fin.tail x) := rfl
 
-private theorem part_preserving : MeasurePreserving (part n) :=
+theorem part_preserving : MeasurePreserving (part n) :=
   volume_preserving_piFinSuccAbove (fun _ => Point 2) 0
 
 /-- A compact set lies in one box after separating the current position. -/
-private theorem compact_box {A : Set (Config 2 (n + 1))} (hA : IsCompact A) :
+theorem compact_box {A : Set (Config 2 (n + 1))} (hA : IsCompact A) :
     ∃ L : Set (Point 2), volume L ≠ ⊤ ∧ ∀ f : Point 2 × Config 2 n → ℝ≥0∞,
       ∫⁻ x in A, f (x 0, Fin.tail x) ≤ ∫⁻ w, f w ∂boxLaw L n := by
   obtain ⟨R, hR⟩ := hA.exists_bound_of_continuousOn continuous_id.continuousOn
