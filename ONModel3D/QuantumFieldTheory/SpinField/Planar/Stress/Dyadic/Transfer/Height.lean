@@ -34,9 +34,10 @@ def HeightChange (ν : Grid.Law) (p : Part) (r : ℕ) (ω : Sample) (k : Label) 
       Chain.ChangeBound (N.largeTable W ν r z k) (N.patchTable W ν r z k)
         (N.oldEntry z k) ν (N.depth k.1) p (g η)
 
-theorem signed_height (hν : IsFreeBoundaryState betaChi ν) (hc : N.Comparable)
+theorem signed_height_of_mean (hν : IsFreeBoundaryState betaChi ν) (hc : N.Comparable)
     (p : Part) (hr : 6 * N.reach ≤ r) (ha : N.anchor ω k = 0)
-    (hd : 0 ≤ d) (hb : N.HeightBudget W ν r (!k.1) ω k d)
+    (hu : (∫ η, N.affineChange W ν r p (replaceHeight (!k.1) ω η) k
+      ∂Height.law.toMeasure) ≤ leverPrice N.k * N.depth k.1 ^ 4 * d)
     (hs : Integrable (fun η => N.splitCost W ν p r (replaceHeight (!k.1) ω η) k)
       Height.law.toMeasure)
     (he : (∫ η, N.splitCost W ν p r (replaceHeight (!k.1) ω η) k ∂Height.law.toMeasure) ≤ E)
@@ -47,7 +48,6 @@ theorem signed_height (hν : IsFreeBoundaryState betaChi ν) (hc : N.Comparable)
         speedPrice N.k W * N.depth k.1 ^ 4 / L) := by
   obtain ⟨g, hg, hj, hq⟩ := hf
   have hi := N.integrable_affineChange_height W ν r p (!k.1) ω k
-  have hu := N.affineChange_height W ν r p hc (!k.1) ω k hd hb
   let t := speedPrice N.k W * N.depth k.1 ^ 4 / L
   have ht : Integrable (fun _ => t) Height.law.toMeasure := integrable_const _
   have hm := (hs.add (hg.const_mul 2)).add ((hi.const_mul L).add ht)
@@ -64,6 +64,20 @@ theorem signed_height (hν : IsFreeBoundaryState betaChi ν) (hc : N.Comparable)
   simp only [integral_const_mul]
   exact add_le_add (add_le_add he (mul_le_mul_of_nonneg_left hj zero_le_two))
     (add_le_add (mul_le_mul_of_nonneg_left hu hL.le) le_rfl)
+
+theorem signed_height (hν : IsFreeBoundaryState betaChi ν) (hc : N.Comparable)
+    (p : Part) (hr : 6 * N.reach ≤ r) (ha : N.anchor ω k = 0)
+    (hd : 0 ≤ d) (hb : N.HeightBudget W ν r (!k.1) ω k d)
+    (hs : Integrable (fun η => N.splitCost W ν p r (replaceHeight (!k.1) ω η) k)
+      Height.law.toMeasure)
+    (he : (∫ η, N.splitCost W ν p r (replaceHeight (!k.1) ω η) k ∂Height.law.toMeasure) ≤ E)
+    (hf : N.HeightChange W ν p r ω k F) (hL : 0 < L) :
+    (∫ η, wallReading ν (total r (N.changes W ν p k.1 (replaceHeight (!k.1) ω η))) r
+      ∂Height.law.toMeasure) ≤
+      E + 2 * F + (L * (leverPrice N.k * N.depth k.1 ^ 4 * d) +
+        speedPrice N.k W * N.depth k.1 ^ 4 / L) :=
+  N.signed_height_of_mean W hν hc p hr ha
+    (N.affineChange_height W ν r p hc (!k.1) ω k hd hb) hs he hf hL
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Stress.Fixed.Construction.Mesh.Root.Nets
 end
