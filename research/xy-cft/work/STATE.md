@@ -1,6 +1,30 @@
 # XY 全格距判据
 
-前五批八项已通过题面端原生验收。当前处理[第六批强融合](#第六批强融合)。
+前五批八项已通过题面端原生验收。
+
+## 三维 XY 磁场与应力
+
+本轮主线按[形式化路线图](../formalization.md)的 U、C、T、L 和总定理推进。**无前提的单点性、共形性和总定理尚未完成。** 固定 `betaChi` 的自由态，不作其它临界阈值的认定。所有格距均取正实数，竞争单位的比值和各阶矩保留原列。中断时的强融合草稿已补完[中介核的对称性](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Middle/Symmetry.lean)。
+
+### 核验入口
+
+磁场的目标指纹依次为 `60e3d96fe3c3a55b`、`8df736f1f435d1e8`，常数定标总定理为 `9442d81a1e8e0d2a`。这些值用于最终验收。[新旧重构的转换](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Definition/Compatibility.lean)保留同一份联合分布、Hilbert 空间、定义域和真空，逐字段转换 OS 与 Wightman，并以双向定理转换任意竞争单位的分类。原解答中已有的定义沿用原路径。条件定理与目标指纹的核验分开记录。
+
+### 已证的磁场归约
+
+- [单探针与局部反演判据](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/ConformalFieldTheory/Criterion.lean)将带完整分类的 C 等价为任意一只固定非零实探针的单点性和一份有伸缩律的非零子列极限上的局部反演。子列允许另取单位。[单位变换](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/ConformalFieldTheory/Assembly.lean)用 $\sqrt 2$ 由复场单位转到每个实分量的二点系数一，端点为 $1/2<\Delta<3/4$。
+- [分离读数](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Magnetic.lean)在单份聚点上给出移动互离格点核及其连续性。[聚点识别](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Separate.lean)只需方差探针归一和全体互离实磁矩。[紧支积分](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Compact/Representation.lean)给出任意重叠窗在无接触二点下的公式。[联合律](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Transformation/Vector/Conformal.lean)从共形核得到同一向量场的相似变换和反演律。
+- [单聚点 Ward 判据](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/ConformalFieldTheory/Single.lean)在给定伸缩协变的聚点上把反演检验降至每个四阶及以上偶数词的一处时间方向恒等式。混色词保留原次序。[总装](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/ConformalFieldTheory/Joint.lean)从单点性、局部反演和同一份场的常数定标应力构造得到全部共用见证。
+
+### 单点性
+
+[选择入口](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Uniqueness/Probe.lean)从以下三组估计得到探针单位下的全格距联合矩收敛，并推出其它非零实探针的单点性。任意实格距聚点都可在[严格递增的整数格长](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Uniqueness/Selection.lean)上实现。
+
+1. [解析漂移](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Analytic.lean)与[实际一步](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Path.lean)把单点邻域内的二次增益转成路长控制，并用首次离开法确定聚点。速度比较常数可以依赖到访列。还需从实际壁预测构造有限维坐标、驻定参照和局部力场，并验证沿真实步的相对误差。
+2. [热键](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Unit.lean)在各磁聚点有自身的倍率极限时给出全整数列的热单位增长。[真实轴向质量](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Mass.lean)已得指数率公式与温度单调性。[热环](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Exclusion.lean)在固定剂量比较和单壁消失下排除低非磁荷。[五段交叉证书](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Crossing.lean)已通过内核计算。仍需从物理谱和原格热键读出倍率、构造实际带荷试验。
+3. [同一偶极的两个幂界](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Positive/Control.lean)在假设有零缩放质量列时给出矛盾。临界及受热场的同列紧性已经证明。还需落实变温场的红外首线、共同壁上盖、热标记及同阶消去。
+
+[角势与平方速度](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Result.lean)的归约保留了实际角表、相邻角度输运及峰宽。共形步骤尚缺实际角势的构造和取等时的单腿投影判别。强源曲率和各尺度盒和增长分别在 Current、Scaling.Record 中推进。以下按原题批次保留早先的记录。
 
 ## 固定版本
 
