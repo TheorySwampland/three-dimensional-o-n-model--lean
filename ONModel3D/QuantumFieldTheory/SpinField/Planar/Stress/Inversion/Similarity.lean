@@ -26,6 +26,18 @@ variable {n : ℕ} {l : Fin n → Fin 2 ⊕ Tensor} {y : Config 2 n}
     {x u b : Point 2} {h r Δ B : ℝ} {Q : Tensor}
     {G : ScalarStressKernel 2 (Fin 2)} {K : Kernel 2}
 
+/-- Count stress slots without counting magnetic labels. -/
+def count (l : Fin n → Fin 2 ⊕ Tensor) : ℕ := ∑ i, (l i).elim (fun _ => 0) (fun _ => 1)
+
+theorem count_pair (l : Fin n → Fin 2 ⊕ Tensor) (i : Fin 2) :
+    count (Fin.cons (.inl i) (Fin.cons (.inl i) l)) = count l := by
+  simp [count, Fin.sum_univ_succ]
+
+theorem count_transform (Q : Tensor) (l : Fin n → Fin 2 ⊕ Tensor) :
+    count (transform Q ∘ l) = count l := by
+  refine Finset.sum_congr rfl fun i _ => ?_
+  cases h : l i <;> simp [h, transform]
+
 def scaling (Δ : ℝ) (l : Fin n → Fin 2 ⊕ Tensor) (r : ℝ) : ℝ :=
   r ^ (-(∑ i, dimension (fun _ => Δ) (l i)))
 
@@ -88,11 +100,13 @@ theorem similar_read
   simp only [Matrix.one_mulVec, mul_pow]
   ring
 
-theorem similar_head (hg : IsPolarized G) (hs : HasPointSplitting G Δ B)
-    (ha : Angular G Δ) (A : Tensor)
+theorem similar_head_at (hg : IsPolarized G) (hs : HasPointSplitting G Δ B)
+    (A : Tensor)
     (ih : ∀ i : Fin 2, Similar G Δ (Fin.cons (.inl i) (Fin.cons (.inl i) l)))
     (hx : Function.Injective (Fin.cons x y))
-    (hQ : Q.transpose * Q = 1) (b : Point 2) (hr : 0 < r) :
+    (hQ : Q.transpose * Q = 1) (b : Point 2) (hr : 0 < r)
+    (ha : ∀ x, Function.Injective (Fin.cons x (move Q b r ∘ y)) →
+      AngularAt (pair G Δ (transform Q ∘ l) (move Q b r ∘ y)) x) :
     G (n + 1) (Fin.cons (.inr (Q * A * Q.transpose)) (transform Q ∘ l))
         (Fin.cons (move Q b r x) (move Q b r ∘ y)) =
       scaling Δ l r / r ^ 3 * G (n + 1) (Fin.cons (.inr A) l) (Fin.cons x y) := by
@@ -101,20 +115,32 @@ theorem similar_head (hg : IsPolarized G) (hs : HasPointSplitting G Δ B)
     exact (move_injective hQ b hr).comp hx
   rw [← head_symmetric_of_polarized hg hm, symmetric_transform,
     ← head_symmetric_of_polarized hg hx]
-  have ht := rotated_limit hs (transform Q ∘ l) _ _ hm (ha _ _ _ _ hm) (symmetricPart_symm A) hQ
+  have ht := rotated_limit hs (transform Q ∘ l) _ _ hm (ha _ hm) (symmetricPart_symm A) hQ
   exact tendsto_nhds_unique (ht.comp (UniqueCFT.tendsto_pos_mul_zero hr))
     (((hs _ l _ _ hx _ (symmetricPart_symm A)).const_mul _).congr'
       ((similar_read ih hx hQ b hr (symmetricPart A) B).mono fun _ e => e.symm))
 
-theorem all_similarities (hk : Conformal K Δ)
+theorem similar_head (hg : IsPolarized G) (hs : HasPointSplitting G Δ B)
+    (ha : Angular G Δ) (A : Tensor)
+    (ih : ∀ i : Fin 2, Similar G Δ (Fin.cons (.inl i) (Fin.cons (.inl i) l)))
+    (hx : Function.Injective (Fin.cons x y))
+    (hQ : Q.transpose * Q = 1) (b : Point 2) (hr : 0 < r) :
+    G (n + 1) (Fin.cons (.inr (Q * A * Q.transpose)) (transform Q ∘ l))
+        (Fin.cons (move Q b r x) (move Q b r ∘ y)) =
+      scaling Δ l r / r ^ 3 * G (n + 1) (Fin.cons (.inr A) l) (Fin.cons x y) :=
+  similar_head_at hg hs A ih hx hQ b hr (ha _ _ _)
+
+theorem similar_up_to {k : ℕ} (hk : Conformal K Δ)
     (hm : ∀ n (l : Fin n → Fin 2) (x : Config 2 n), Function.Injective x →
       G n (.inl ∘ l) x = K n l x)
     (he : ∀ n l (x : Config 2 n), Function.Injective x →
       ∀ π : Equiv.Perm (Fin n), G n (l ∘ π) (x ∘ π) = G n l x)
-    (hg : IsPolarized G) (hs : HasPointSplitting G Δ B) (ha : Angular G Δ) :
-    ∀ n (l : Fin n → Fin 2 ⊕ Tensor), Similar G Δ l := by
-  apply Splitting.induction (fun _ l => Similar G Δ l)
-  · intro n c x hx Q b r hQ hr
+    (hg : IsPolarized G) (hs : HasPointSplitting G Δ B)
+    (ha : ∀ n (l : Fin n → Fin 2 ⊕ Tensor) (y : Config 2 n), count l < k →
+      ∀ x, Function.Injective (Fin.cons x y) → AngularAt (pair G Δ l y) x) :
+    ∀ n (l : Fin n → Fin 2 ⊕ Tensor), count l ≤ k → Similar G Δ l := by
+  apply Splitting.induction (fun _ l => count l ≤ k → Similar G Δ l)
+  · intro n c _ x hx Q b r hQ hr
     have hq := (move_injective hQ b hr).comp hx
     change G n (.inl ∘ c) (move Q b r ∘ x) = _
     rw [hm _ _ _ hq, hm _ _ _ hx]
@@ -122,7 +148,7 @@ theorem all_similarities (hk : Conformal K Δ)
       simp [scaling, dimension, neg_mul]
     rw [hscale]
     exact (hk n c x hx).1 Q b r hQ hr
-  · intro n l π ih x hx Q b r hQ hr
+  · intro n l π ih hl x hx Q b r hQ hr
     have hq := (move_injective hQ b hr).comp hx
     have hscale : scaling Δ (l ∘ π) r = scaling Δ l r := by
       unfold scaling
@@ -130,11 +156,29 @@ theorem all_similarities (hk : Conformal K Δ)
         ∑ i, dimension (d := 2) (fun _ => Δ) (l i) from
           Equiv.sum_comp π (fun i => dimension (d := 2) (fun _ => Δ) (l i))]
     rw [← he _ _ _ hq π, ← he _ _ _ hx π, ← hscale]
-    exact ih _ (hx.comp π.injective) Q b r hQ hr
-  · intro n l A ih z hz Q b r hQ hr
+    have hp : count (l ∘ π) = count l :=
+      Equiv.sum_comp π (fun i => (l i).elim (fun _ => 0) (fun _ => 1) : Fin n → ℕ)
+    exact ih (hp.le.trans hl) _ (hx.comp π.injective) Q b r hQ hr
+  · intro n l A ih hl z hz Q b r hQ hr
     rw [← Fin.cons_self_tail z] at hz ⊢
     rw [Fin.comp_cons, Fin.comp_cons, scaling_head Δ l A hr]
-    exact similar_head hg hs ha A ih hz hQ b hr
+    have hcount : count (Fin.cons (.inr A) l) = 1 + count l := by
+      simp [count, Fin.sum_univ_succ]
+    rw [hcount] at hl
+    refine similar_head_at hg hs A (fun i => ih i ?_) hz hQ b hr (ha _ _ _ ?_)
+    · rw [count_pair]
+      omega
+    · rw [count_transform]
+      omega
+
+theorem all_similarities (hk : Conformal K Δ)
+    (hm : ∀ n (l : Fin n → Fin 2) (x : Config 2 n), Function.Injective x →
+      G n (.inl ∘ l) x = K n l x)
+    (he : ∀ n l (x : Config 2 n), Function.Injective x →
+      ∀ π : Equiv.Perm (Fin n), G n (l ∘ π) (x ∘ π) = G n l x)
+    (hg : IsPolarized G) (hs : HasPointSplitting G Δ B) (ha : Angular G Δ) :
+    ∀ n (l : Fin n → Fin 2 ⊕ Tensor), Similar G Δ l :=
+  fun n l => similar_up_to (k := count l) hk hm he hg hs (fun _ _ _ _ => ha _ _ _) n l le_rfl
 
 end Inversion
 

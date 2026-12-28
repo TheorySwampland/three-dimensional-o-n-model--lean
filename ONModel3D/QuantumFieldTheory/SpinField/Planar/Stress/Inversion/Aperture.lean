@@ -71,6 +71,23 @@ theorem wide_identity
   simp only [wide, same, reading, hₐ, hᵦ]
   ring
 
+theorem wide_limit_on
+    (ih : ∀ i : Fin 2, Inverts G Δ (Fin.cons (.inl i) (Fin.cons (.inl i) l)))
+    (hsp : HasPointSplitting G Δ B) (ha : AngularOn G Δ l y)
+    (hs : 0 < s) (hu : radius u = 1) (hv : radius v = 1) (hd : u ⬝ᵥ v = 0)
+    (hx : Function.Injective (Fin.cons (s⁻¹ • u) y)) (hy : ∀ j, y j ≠ 0) :
+    Tendsto (wide (reading G Δ B (reflected l y) (inversion ∘ y) u u)
+        (reading G Δ B (reflected l y) (inversion ∘ y) u v) s) (𝓝[>] 0)
+      (𝓝 (factor Δ l y * ((s⁻¹) ^ 3 *
+        G (n + 1) (Fin.cons (.inr (shear u v)) l) (Fin.cons (s⁻¹ • u) y)))) := by
+  have ht := reading_same_on hsp ha (inv_pos.mpr hs) hx ((radius_neg u).trans hu) hv
+  have hsh : shear (-u) v = shear u v := by
+    ext i j
+    simp [shear, Matrix.vecMulVec_apply]
+  rw [hsh] at ht
+  exact (ht.const_mul (factor Δ l y)).congr'
+    ((wide_identity ih hs hu hv hd hx hy B).mono fun _ h => h.symm)
+
 theorem wide_limit
     (ih : ∀ i : Fin 2, Inverts G Δ (Fin.cons (.inl i) (Fin.cons (.inl i) l)))
     (hsp : HasPointSplitting G Δ B) (ha : Angular G Δ)
@@ -79,14 +96,8 @@ theorem wide_limit
     Tendsto (wide (reading G Δ B (reflected l y) (inversion ∘ y) u u)
         (reading G Δ B (reflected l y) (inversion ∘ y) u v) s) (𝓝[>] 0)
       (𝓝 (factor Δ l y * ((s⁻¹) ^ 3 *
-        G (n + 1) (Fin.cons (.inr (shear u v)) l) (Fin.cons (s⁻¹ • u) y)))) := by
-  have ht := reading_same hsp ha (inv_pos.mpr hs) l hx ((radius_neg u).trans hu) hv
-  have hsh : shear (-u) v = shear u v := by
-    ext i j
-    simp [shear, Matrix.vecMulVec_apply]
-  rw [hsh] at ht
-  exact (ht.const_mul (factor Δ l y)).congr'
-    ((wide_identity ih hs hu hv hd hx hy B).mono fun _ h => h.symm)
+        G (n + 1) (Fin.cons (.inr (shear u v)) l) (Fin.cons (s⁻¹ • u) y)))) :=
+  wide_limit_on ih hsp (ha _ _ _) hs hu hv hd hx hy
 
 theorem inv_ray (hs : 0 < s) (hu : radius u = 1) : inversion (s⁻¹ • u) = s • u := by
   rw [inversion, radius_smul (inv_pos.mpr hs).le, hu, mul_one, smul_smul]
@@ -95,9 +106,11 @@ theorem inv_ray (hs : 0 < s) (hu : radius u = 1) : inversion (s⁻¹ • u) = s 
 
 /-- The two displaced-center limits must equal the common-center
 limit. The Baire comparison needs a pointwise o(t) bound only. -/
-theorem axial_shear_on
+theorem axial_shear_local
     (ih : ∀ i : Fin 2, Inverts G Δ (Fin.cons (.inl i) (Fin.cons (.inl i) l)))
-    (hr : Regular G) (hsp : HasPointSplitting G Δ B) (ha : Angular G Δ) (hm : SmallOn G Δ (reflected l y) (inversion ∘ y))
+    (hr : Regular G) (hsp : HasPointSplitting G Δ B) (ha : AngularOn G Δ l y)
+    (ha' : AngularOn G Δ (reflected l y) (inversion ∘ y))
+    (hm : SmallOn G Δ (reflected l y) (inversion ∘ y))
     (hs : 0 < s) (hu : radius u = 1) (hv : radius v = 1) (hd : u ⬝ᵥ v = 0)
     (hx : Function.Injective (Fin.cons (s⁻¹ • u) y)) (hy : ∀ j, y j ≠ 0) :
     G (n + 1) (Fin.cons (.inr (shear u v)) (reflected l y)) (Fin.cons (s • u) (inversion ∘ y)) =
@@ -125,14 +138,24 @@ theorem axial_shear_on
       (reading_cont hr hs hx' hu (reflected l y) Δ B)
       (reading_cont hr hs hx' hv (reflected l y) Δ B) hL hM ?_ ?_ ?_
     · filter_upwards [Ioi_mem_nhds hs, hs₀.eventually (eventually_head hx)] with a h₁ h₂
-      exact wide_limit ih hsp ha h₁ hu hv hd h₂ hy
+      exact wide_limit_on ih hsp ha h₁ hu hv hd h₂ hy
     · filter_upwards [Ioi_mem_nhds hs, hs₁.eventually (eventually_head hx')] with a h₁ h₂
-      exact reading_same hsp ha h₁ (reflected l y) h₂ hu hv
+      exact reading_same_on hsp ha' h₁ h₂ hu hv
     · filter_upwards [Ioi_mem_nhds hs, hs₁.eventually (eventually_head hx')] with a h₁ h₂
       exact reading_small_on hm h₁ h₂ hu B
   dsimp only [L, M] at he
   field_simp at he ⊢
   linarith
+
+theorem axial_shear_on
+    (ih : ∀ i : Fin 2, Inverts G Δ (Fin.cons (.inl i) (Fin.cons (.inl i) l)))
+    (hr : Regular G) (hsp : HasPointSplitting G Δ B) (ha : Angular G Δ) (hm : SmallOn G Δ (reflected l y) (inversion ∘ y))
+    (hs : 0 < s) (hu : radius u = 1) (hv : radius v = 1) (hd : u ⬝ᵥ v = 0)
+    (hx : Function.Injective (Fin.cons (s⁻¹ • u) y)) (hy : ∀ j, y j ≠ 0) :
+    G (n + 1) (Fin.cons (.inr (shear u v)) (reflected l y)) (Fin.cons (s • u) (inversion ∘ y)) =
+      (s⁻¹) ^ 6 * factor Δ l y *
+        G (n + 1) (Fin.cons (.inr (shear u v)) l) (Fin.cons (s⁻¹ • u) y) :=
+  axial_shear_local ih hr hsp (ha _ _ _) (ha _ _ _) hm hs hu hv hd hx hy
 
 theorem axial_shear
     (ih : ∀ i : Fin 2, Inverts G Δ (Fin.cons (.inl i) (Fin.cons (.inl i) l)))

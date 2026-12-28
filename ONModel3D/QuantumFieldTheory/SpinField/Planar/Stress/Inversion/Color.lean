@@ -28,15 +28,8 @@ open UniqueCFT.Kelvin (inv inv_bijective)
 
 variable {G : ScalarStressKernel 2 (Fin 2)} {Δ B : ℝ} {n k m : ℕ}
 
-/-- Count stress slots without counting magnetic labels. -/
-def count (l : Fin n → Fin 2 ⊕ Tensor) : ℕ := ∑ i, (l i).elim (fun _ => 0) (fun _ => 1)
-
 theorem count_labels (c : ℕ → Fin 2) (m : ℕ) (A : Fin k → Tensor) : count (labels c m A) = k := by
   simp [count, labels, Fin.sum_univ_add]
-
-theorem count_pair (l : Fin n → Fin 2 ⊕ Tensor) (i : Fin 2) :
-    count (Fin.cons (.inl i) (Fin.cons (.inl i) l)) = count l := by
-  simp [count, Fin.sum_univ_succ]
 
 theorem count_reindex (l : Fin n → Fin 2 ⊕ Tensor) (e : Fin m ≃ Fin n) :
     count (l ∘ e) = count l :=
@@ -69,14 +62,20 @@ theorem scaling_labels (Δ : ℝ) (c : ℕ → Fin 2) (m : ℕ) (A : Fin k → T
   simp [labels, dimension]
   ring_nf
 
-theorem kernel_similar (hg : IsPolarized G)
-    (hS : ∀ n (l : Fin n → Fin 2 ⊕ Tensor), Similar G Δ l) (c : ℕ → Fin 2) (k : ℕ) :
+theorem kernel_similar_local (hg : IsPolarized G)
+    (hS : ∀ n (l : Fin n → Fin 2 ⊕ Tensor), count l = k → Similar G Δ l)
+    (c : ℕ → Fin 2) :
     StressTensor.Primary.Similar Δ (kernel hg c) k := by
   intro m x y hx A Q b r hQ hr
   have hm := separated_map hx (move_injective hQ b hr)
   rw [kernel_apply hg c hm, kernel_apply hg c hx, labels_move, append_map,
     ← scaling_labels Δ c m A r]
-  exact hS _ _ _ hx Q b r hQ hr
+  exact hS _ _ (count_labels c m A) _ hx Q b r hQ hr
+
+theorem kernel_similar (hg : IsPolarized G)
+    (hS : ∀ n (l : Fin n → Fin 2 ⊕ Tensor), Similar G Δ l) (c : ℕ → Fin 2) (k : ℕ) :
+    StressTensor.Primary.Similar Δ (kernel hg c) k :=
+  kernel_similar_local hg (fun _ _ _ => hS _ _) c
 
 theorem head_eq (hg : IsPolarized G) (c : ℕ → Fin 2) {p : Point 2}
     {x : Config 2 k} {y : Config 2 m} (h : IsSeparated (Fin.cons p x) y)
@@ -101,8 +100,10 @@ theorem count_reflected (l : Fin n → Fin 2 ⊕ Tensor) (x : Config 2 n) :
   refine Finset.sum_congr rfl fun i _ => ?_
   cases h : l i <;> simp [reflected, h, transform]
 
-theorem kernel_axial_on (hg : IsPolarized G) (hr : Regular G)
-    (hs : HasPointSplitting G Δ B) (ha : Angular G Δ) (hm : ∀ n (l : Fin n → Fin 2 ⊕ Tensor) (y : Config 2 n), count l = k → SmallOn G Δ l y)
+theorem kernel_axial_local (hg : IsPolarized G) (hr : Regular G)
+    (hs : HasPointSplitting G Δ B) (ha : ∀ n (l : Fin n → Fin 2 ⊕ Tensor) (y : Config 2 n),
+      count l = k → AngularOn G Δ l y)
+    (hm : ∀ n (l : Fin n → Fin 2 ⊕ Tensor) (y : Config 2 n), count l = k → SmallOn G Δ l y)
     (ih : ∀ n (l : Fin n → Fin 2 ⊕ Tensor), count l = k → Inverts G Δ l) (c : ℕ → Fin 2) :
     StressTensor.Primary.Axial Δ (kernel hg c) k := by
   intro m x y p h hp hx hy A e he hor
@@ -117,12 +118,19 @@ theorem kernel_axial_on (hg : IsPolarized G) (hr : Regular G)
   have he' : radius e = 1 := he
   have hl : count (reflected (labels c m A) (Fin.append x y)) = k := by
     rw [count_reflected, count_labels]
-  have hax := axial_on hi hg hr hs ha (hm _ _ _ hl) (cons_injective h) hp h0 he' hor
+  have hax := axial_local hi hg hr hs (ha _ _ _ (count_labels c m A))
+    (ha _ _ _ hl) (hm _ _ _ hl) (cons_injective h) hp h0 he' hor
   rw [factor_labels] at hax
   have h' : IsSeparated (Fin.cons (inv p) (inv ∘ x)) (inv ∘ y) :=
     StressTensor.Conservation.head_invert h
   rw [head_eq hg c h', head_eq hg c h, append_map, labels_rotate]
   exact hax
+
+theorem kernel_axial_on (hg : IsPolarized G) (hr : Regular G)
+    (hs : HasPointSplitting G Δ B) (ha : Angular G Δ) (hm : ∀ n (l : Fin n → Fin 2 ⊕ Tensor) (y : Config 2 n), count l = k → SmallOn G Δ l y)
+    (ih : ∀ n (l : Fin n → Fin 2 ⊕ Tensor), count l = k → Inverts G Δ l) (c : ℕ → Fin 2) :
+    StressTensor.Primary.Axial Δ (kernel hg c) k :=
+  kernel_axial_local hg hr hs (fun _ _ _ _ => ha _ _ _) hm ih c
 
 theorem kernel_axial (hg : IsPolarized G) (hr : Regular G)
     (hs : HasPointSplitting G Δ B) (ha : Angular G Δ) (hm : Small G Δ)

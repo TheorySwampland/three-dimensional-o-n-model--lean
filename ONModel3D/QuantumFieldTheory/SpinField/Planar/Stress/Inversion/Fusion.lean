@@ -45,13 +45,18 @@ theorem split_coefficient {M : Tensor} {scalar : ℝ → ℝ}
   filter_upwards [self_mem_nhdsWithin] with h hh
   exact (splitStress_eq G Δ B hh A x l y).symm
 
-theorem shear_limit (hs : HasPointSplitting G Δ B) (ha : Angular G Δ)
-    (l : Fin n → Fin 2 ⊕ Tensor) (hx : Function.Injective (Fin.cons x y))
+/-- Angular fusion with the spectators fixed. -/
+def AngularOn (G : ScalarStressKernel 2 (Fin 2)) (Δ : ℝ)
+    (l : Fin n → Fin 2 ⊕ Tensor) (y : Config 2 n) : Prop :=
+  ∀ x, Function.Injective (Fin.cons x y) → AngularAt (pair G Δ l y) x
+
+theorem shear_limit_on (hs : HasPointSplitting G Δ B) (ha : AngularOn G Δ l y)
+    (hx : Function.Injective (Fin.cons x y))
     (hu : radius u = 1) (hv : radius v = 1) :
     Tendsto (fun h => charge Δ B *
       ((pair G Δ l y x u h - pair G Δ l y x v h) / (2 * h) ^ 3)) (𝓝[>] 0)
       (𝓝 (G (n + 1) (Fin.cons (.inr (shear u v)) l) (Fin.cons x y))) := by
-  obtain ⟨scalar, M, hm⟩ := ha n l y x hx
+  obtain ⟨scalar, M, hm⟩ := ha x hx
   rw [split_coefficient hs hx hm _ (shear_symm u v) (shear_trace hu hv)]
   have ht := ((hm u hu).sub (hm v hv)).const_mul (charge Δ B)
   simp only [← sub_div, sub_sub_sub_cancel_right] at ht
@@ -60,6 +65,14 @@ theorem shear_limit (hs : HasPointSplitting G Δ B) (ha : Angular G Δ)
     simp only [contraction, shear, Matrix.sub_apply, sub_mul, Finset.sum_sub_distrib]
   rw [he]
   exact ht
+
+theorem shear_limit (hs : HasPointSplitting G Δ B) (ha : Angular G Δ)
+    (l : Fin n → Fin 2 ⊕ Tensor) (hx : Function.Injective (Fin.cons x y))
+    (hu : radius u = 1) (hv : radius v = 1) :
+    Tendsto (fun h => charge Δ B *
+      ((pair G Δ l y x u h - pair G Δ l y x v h) / (2 * h) ^ 3)) (𝓝[>] 0)
+      (𝓝 (G (n + 1) (Fin.cons (.inr (shear u v)) l) (Fin.cons x y))) :=
+  shear_limit_on hs (ha n l y) hx hu hv
 
 /-- The pointwise estimate on one fixed exterior word. -/
 def SmallOn (G : ScalarStressKernel 2 (Fin 2)) (Δ : ℝ)
@@ -96,18 +109,25 @@ theorem reading_small (hm : Small G Δ) (hs : 0 < s)
     Tendsto (fun t => reading G Δ B l y u e s t / t) (𝓝[>] 0) (𝓝 0) :=
   reading_small_on (hm n l y) hs hx he B
 
-theorem reading_same (hs : HasPointSplitting G Δ B) (ha : Angular G Δ)
-    (hr : 0 < s) (l : Fin n → Fin 2 ⊕ Tensor)
+theorem reading_same_on (hs : HasPointSplitting G Δ B) (ha : AngularOn G Δ l y)
+    (hr : 0 < s)
     (hx : Function.Injective (Fin.cons (s • u) y)) (he : radius e = 1) (hv : radius v = 1) :
     Tendsto (same (reading G Δ B l y u e) (reading G Δ B l y u v) s) (𝓝[>] 0)
       (𝓝 (s ^ 3 * G (n + 1) (Fin.cons (.inr (shear e v)) l) (Fin.cons (s • u) y))) := by
-  have ht := ((shear_limit hs ha l hx he hv).comp (UniqueCFT.tendsto_pos_mul_zero hr)).const_mul
+  have ht := ((shear_limit_on hs ha hx he hv).comp (UniqueCFT.tendsto_pos_mul_zero hr)).const_mul
     (s ^ 3)
   apply ht.congr
   intro t
   simp only [Function.comp_apply, same, reading, mul_pow]
   field_simp
   ring
+
+theorem reading_same (hs : HasPointSplitting G Δ B) (ha : Angular G Δ)
+    (hr : 0 < s) (l : Fin n → Fin 2 ⊕ Tensor)
+    (hx : Function.Injective (Fin.cons (s • u) y)) (he : radius e = 1) (hv : radius v = 1) :
+    Tendsto (same (reading G Δ B l y u e) (reading G Δ B l y u v) s) (𝓝[>] 0)
+      (𝓝 (s ^ 3 * G (n + 1) (Fin.cons (.inr (shear e v)) l) (Fin.cons (s • u) y))) :=
+  reading_same_on hs (ha n l y) hr hx he hv
 
 theorem small_on_of_power (hd : 1 / 2 < Δ)
     (hb : ∀ x : Point 2,

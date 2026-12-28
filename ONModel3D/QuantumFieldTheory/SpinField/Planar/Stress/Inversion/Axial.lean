@@ -42,10 +42,12 @@ private theorem same_dyad (hu : radius u = 1) (he : radius e = 1) (h : ∃ a : �
     exact hh.symm
   rw [smul_vecMulVec, vecMulVec_smul, smul_smul, h₁, one_smul]
 
-theorem axial_on
+theorem axial_local
     (ih : ∀ i : Fin 2, Inverts G Δ (Fin.cons (.inl i) (Fin.cons (.inl i) l)))
     (hg : IsPolarized G) (hr : Regular G) (hsp : HasPointSplitting G Δ B)
-    (ha : Angular G Δ) (hm : SmallOn G Δ (reflected l y) (inversion ∘ y))
+    (ha : AngularOn G Δ l y)
+    (ha' : AngularOn G Δ (reflected l y) (inversion ∘ y))
+    (hm : SmallOn G Δ (reflected l y) (inversion ∘ y))
     (hx : Function.Injective (Fin.cons x y)) (hx0 : x ≠ 0) (hy : ∀ i, y i ≠ 0)
     (he : radius e = 1) (hor : (∃ s : ℝ, x = s • e) ∨ x ⬝ᵥ e = 0) :
     G (n + 1) (Fin.cons (.inr (vecMulVec e e)) (reflected l y))
@@ -71,7 +73,7 @@ theorem axial_on
     rw [← inv_ray (inv_pos.mpr hrx) hu, h₀]
   have hzero (v : Point 2) (hv : radius v = 1) (hd : u ⬝ᵥ v = 0) : L (shear u v) = 0 := by
     have hsep : Function.Injective (Fin.cons (((radius x)⁻¹)⁻¹ • u) y) := h₀.symm ▸ hx
-    have h := axial_shear_on ih hr hsp ha hm (inv_pos.mpr hrx) hu hv hd hsep hy
+    have h := axial_shear_local ih hr hsp ha ha' hm (inv_pos.mpr hrx) hu hv hd hsep hy
     rw [h₁, h₀, inv_inv] at h
     exact sub_eq_zero.mpr h
   have hn := normal_zero L hL hu hzero
@@ -85,6 +87,17 @@ theorem axial_on
       rw [shear, map_sub, hn, zero_sub, neg_eq_zero] at h
       exact h
   exact sub_eq_zero.mp hfinal
+
+theorem axial_on
+    (ih : ∀ i : Fin 2, Inverts G Δ (Fin.cons (.inl i) (Fin.cons (.inl i) l)))
+    (hg : IsPolarized G) (hr : Regular G) (hsp : HasPointSplitting G Δ B)
+    (ha : Angular G Δ) (hm : SmallOn G Δ (reflected l y) (inversion ∘ y))
+    (hx : Function.Injective (Fin.cons x y)) (hx0 : x ≠ 0) (hy : ∀ i, y i ≠ 0)
+    (he : radius e = 1) (hor : (∃ s : ℝ, x = s • e) ∨ x ⬝ᵥ e = 0) :
+    G (n + 1) (Fin.cons (.inr (vecMulVec e e)) (reflected l y))
+        (Fin.cons (inversion x) (inversion ∘ y)) =
+      radius x ^ 6 * factor Δ l y * G (n + 1) (Fin.cons (.inr (vecMulVec e e)) l) (Fin.cons x y) :=
+  axial_local ih hg hr hsp (ha _ _ _) (ha _ _ _) hm hx hx0 hy he hor
 
 theorem axial
     (ih : ∀ i : Fin 2, Inverts G Δ (Fin.cons (.inl i) (Fin.cons (.inl i) l)))
