@@ -1,5 +1,7 @@
 # 目标与覆盖
 
+[当前四项题面](#当前四项题面) · [长柱接续入口](cylinder.md#接续入口) · [原批次覆盖](#四题已证范围)
+
 ## 相图原声明
 
 [题面](../input/README.md) 固定在 `d3cdaee229583306ac75e770a8e69e985bf5b0c7`。原命名空间为 `QFTModel.ONModel3D.StatisticalMechanics.PhaseDiagram`，声明指纹为 `f2f90959dd2fe451`。$N=1,2$ 的完整特例分别见 [ScalarDiagram](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/ScalarDiagram.lean) 的 `phase_diagram_one` 和 [PlanarDiagram](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/PlanarDiagram.lean) 的 `phase_diagram_two`。所有正整数 $N$ 的分类、连续性和临界零磁化都已证明。对 $N\ge3$，只余正磁化集向上封闭，见 [ContinuousDiagram](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/ContinuousDiagram.lean) 的 `phase_diagram_iff_no_reentry_of_two_le`。
@@ -58,6 +60,13 @@ theorem phase_diagram (N : ℕ+) :
 
 [二点衰减](decay.md)已按阈值处的两条原型完成。[磁化率发散集合](susceptibility.md)已证明轴值与盒和乘积下界、压强和对偶能量的部分和界、正场刚度下界及统一对数界。发散集合的估计均保留正逆温度的原量词，未用一般分量数上的区间性。
 
-## 有序长柱
+## 当前四项题面
 
-[振子谱](cylinder.md)已证有界能量窗口的次数覆盖。有限频率读数到热核亲和度、正交群及动量投影、谱计数的归约已经接通。余下正场压强估计与定向两层的联合极限见 `Assembly.window`。
+按[本单元入口](../ENTRY.md#任务)记录 `b2fb4822` 的四项交付状态。原批次的结论与使用范围见上文及[临界态记录](../../critical-state/work/STATE.md)。
+
+| 题面 | 状态与入口 |
+| --- | --- |
+| `Cylinder.oscillator_spectrum` | 部分完成。已证低能量覆盖并接通投影与计数归约。[收尾记录](cylinder.md#接续入口)列出 `Assembly.of_bounds` 所需的径向方差、上端横向尾、频谱与连通四阶误差、两层联合极限。 |
+| `Susceptibility.ShortArm.unique_of_summable` | 本批未开工。对 $\beta\notin\mathcal D_N$ 保留全体 Gibbs 态唯一性和任意确定外界的局部极限。 |
+| `Susceptibility.ShortArm.unique_in_field` | 本批未开工。对任意方向和 $h>0$，在原齐次场规格的所有 Gibbs 态中证明存在唯一性。 |
+| `ExternalField.Pole.transverse_pole` | 本批未开工。正逆温度紧区间及 $0<h\le1$ 上的首原子下界与有序紧区间的撤场平方根渐近共用同一选态族和衰减率。 |
