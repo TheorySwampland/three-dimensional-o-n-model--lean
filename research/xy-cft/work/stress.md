@@ -47,6 +47,10 @@
 * [磁测试比较](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Fixed/Construction/Field.lean)中的 `MagneticComparison` 要求两种立方分量在三次上的不可见闭包，以及某个高于三的次数以内，分离测试上出现的极限能用单个原始点裂读数表示。
 * `CellResponse` 要求在本场上构造满足两型局部估计及格胞平移响应的微观张量列。[几何网格](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Dyadic/Grid.lean)提供局部估计。[局部展开](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Response/Local/Result.lean)给出其余响应的充分条件。
 
-[常数版总装](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Fixed/Construction/Realization.lean)在上述三项之外还需要 `WardFlux.TranslationForm`，即磁最低层上的局部平移通量等于一个实矩阵作用于磁核的指定方向导数。矩阵的数值随证明确定。上述剩余输入尚未全部从题面推出。
+[完整 Ward 等式](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Ward/Result.lean)中的 `ward_of_splitting` 从分离核、点裂、三点、中心尾界和插入推出局部平移定标及任意重叠磁窗的等式。局部平移通量不再需要作为额外前提。
+
+[常数版总装](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Fixed/Construction/Result.lean)中的 `constant_of_magnetic_comparison` 在题面和上述三项输入下给出全部见证。更强的 `MagneticComparison.fixed_radii` 允许把两种极化的半径分别固定在共同门槛以上的任意整数。剪切值和插入与半径选择无关。三项输入尚未全部从题面推出。
+
+[有限格点行列式](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Visible/Wall.lean)在标准柱扭转界下给出各能带所需的统一估计。由[端点极限](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Visible/Endpoint.lean)和[径向谱](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Visible/Volume/Spectrum.lean)得到有限能带的维数界和正时间径向演化的紧性。
 
 各批次按模块作 Lean 严格增量检查并审计导入闭包，禁止导入 `Challenge`。已核的安全声明只依赖 `propext`、`Classical.choice`、`Quot.sound`。
