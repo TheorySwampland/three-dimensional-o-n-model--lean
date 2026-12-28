@@ -81,9 +81,9 @@ def Separated (K : ℕ) (B η : ℝ) (x : I → LatticeBond) (r : I → ℝ) (g 
   (∀ l, (fiber g l).card ≤ K) ∧
     ∀ i j, g i ≠ g j → ¬Touch B η x r (fiber g (g i)) i j
 
-theorem group_exists (hr : Near R K x r) (hK : 0 < K) (hB : 1 ≤ B)
+theorem group_exists_packed (hr : Near R K x r) (hK : 0 < K) (hB : 1 ≤ B)
     (hη : 0 < η) (ht : (B+2)^(2*K) * η < 1) :
-    ∃ g : I → I, Separated K B η x r g := by
+    ∃ g : I → I, Separated K B η x r g ∧ ∀ l, Packed B η x r (fiber g l) := by
   classical
   have hid : Admissible K B η x r id := by
     intro l
@@ -97,9 +97,14 @@ theorem group_exists (hr : Near R K x r) (hK : 0 < K) (hB : 1 ≤ B)
   obtain ⟨g,hg,hm⟩ := exists_min_image D (fun g => (univ.image g).card)
     ⟨id,mem_filter.mpr ⟨mem_univ _,hid⟩⟩
   have had := (mem_filter.mp hg).2
-  refine ⟨g,fun l => (had l).2,fun i j h hh => ?_⟩
+  refine ⟨g,⟨fun l => (had l).2,fun i j h hh => ?_⟩,fun l => (had l).1⟩
   exact (fewer h).not_ge (hm _ (mem_filter.mpr
     ⟨mem_univ _, preserve hr hB hη ht had h hh⟩))
+
+theorem group_exists (hr : Near R K x r) (hK : 0 < K) (hB : 1 ≤ B)
+    (hη : 0 < η) (ht : (B+2)^(2*K) * η < 1) :
+    ∃ g : I → I, Separated K B η x r g :=
+  (group_exists_packed hr hK hB hη ht).imp fun _ h => h.1
 
 /-- The grouping constants depend on K and on the multiplier required
 by the prediction estimate, never on the order or the positions. -/
