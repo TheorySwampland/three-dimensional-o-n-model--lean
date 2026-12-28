@@ -26,6 +26,10 @@ structure Avoids (x : Config 2 n) (c : Point 2) (r : ℝ) : Prop where
   positive : 0 < r
   off : ∀ k, radius (x k - c) ≠ r
 
+theorem Avoids.cons_injective' (h : Avoids x c r) (hx : Function.Injective x) {u : Point 2}
+    (hu : radius (u - c) = r) : Function.Injective (Fin.cons u x : Config 2 (n + 1)) :=
+  Fin.cons_injective_iff.mpr ⟨fun ⟨k, hk⟩ => h.off k (hk ▸ hu), hx⟩
+
 theorem Avoids.gap (h : Avoids x c r) :
     ∃ w, 0 < w ∧ w < r ∧ ∀ k, w < |radius (x k - c) - r| := by
   have he : ∀ᶠ w : ℝ in 𝓝[>] 0, w < r ∧ ∀ k, w < |radius (x k - c) - r| :=
