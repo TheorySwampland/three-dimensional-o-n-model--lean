@@ -67,11 +67,11 @@ private theorem jet_self (f : ℕ → ℝ → ℂ) (n : ℕ) (t : ℝ) : jet f n
     simp [weight, zero_pow hj]
   · simp
 
-/-- Uniform Taylor bound at the right boundary. -/
-theorem edge_bound {f : ℕ → ℝ → ℂ} {M : ℕ → ℝ} {k : ℕ} {a : ℝ} {b : ℂ}
+/-- A bound up to depth one suffices for the boundary value. -/
+theorem edge_bound_near {f : ℕ → ℝ → ℂ} {M : ℕ → ℝ} {k : ℕ} {a : ℝ} {b : ℂ}
     (hk : 0 < k) (ha : a < (k:ℝ))
     (hf : ∀ j, j < k → ∀ t > (0:ℝ), HasDerivAt (f j) (f (j+1) t) t)
-    (hb : ∀ j, j ≤ k → ∀ t > (0:ℝ), ‖f j t‖ ≤ M j * t^(-a))
+    (hb : ∀ j, j ≤ k → ∀ t > (0:ℝ), t ≤ 1 → ‖f j t‖ ≤ M j * t^(-a))
     (hl : Tendsto (f 0) (𝓝[>] 0) (𝓝 b)) :
     ‖b‖ ≤ (∑ i ∈ range k, M i / (i.factorial : ℝ)) +
       M k / ((k-1).factorial : ℝ) / ((k:ℝ)-a) := by
@@ -82,7 +82,7 @@ theorem edge_bound {f : ℕ → ℝ → ℂ} {M : ℕ → ℝ} {k : ℕ} {a : �
     let p := ((n+1:ℕ) : ℝ) - a
     have hp : 0 < p := sub_pos.mpr ha
     have hM (j : ℕ) (hj : j ≤ n+1) : ‖f j 1‖ ≤ M j := by
-      simpa only [Real.one_rpow, mul_one] using hb j hj 1 one_pos
+      simpa only [Real.one_rpow, mul_one] using hb j hj 1 one_pos le_rfl
     have hc : 0 ≤ c := div_nonneg ((norm_nonneg _).trans (hM (n+1) le_rfl)) (by positivity)
     refine le_of_tendsto hl.norm ?_
     filter_upwards [Ioo_mem_nhdsGT (zero_lt_one : (0:ℝ) < 1)] with t ht
@@ -97,7 +97,7 @@ theorem edge_bound {f : ℕ → ℝ → ℂ} {M : ℕ → ℝ} {k : ℕ} {a : �
         rw [show p - 1 = (n:ℝ)-a by simp only [p, Nat.cast_add, Nat.cast_one]; ring,
           mul_comm p, mul_div_cancel_right₀ _ hp.ne']
       exact (he.const_mul c).sub_const _
-    have hd (s : ℝ) (hs : t ≤ s) : ‖d s‖ ≤ c * s ^ ((n:ℝ)-a) := by
+    have hd (s : ℝ) (hs : t ≤ s) (hs₁ : s ≤ 1) : ‖d s‖ ≤ c * s ^ ((n:ℝ)-a) := by
       have hs' := ht.1.trans_le hs
       have ha' : |t-s| ≤ s := by rw [abs_of_nonpos (sub_nonpos.mpr hs)]; linarith [ht.1]
       have hcoef : |t-s| ^ n / (n.factorial : ℝ) ≤ s ^ n / (n.factorial : ℝ) :=
@@ -107,7 +107,7 @@ theorem edge_bound {f : ℕ → ℝ → ℂ} {M : ℕ → ℝ} {k : ℕ} {a : �
           simp only [d, weight, norm_smul, Real.norm_eq_abs, abs_div, abs_pow,
             abs_of_nonneg (Nat.cast_nonneg n.factorial : (0:ℝ) ≤ ↑n.factorial)]
         _ ≤ (s ^ n / (n.factorial : ℝ)) * (M (n+1) * s ^ (-a)) :=
-          mul_le_mul hcoef (hb (n+1) le_rfl s hs') (norm_nonneg _) (by positivity)
+          mul_le_mul hcoef (hb (n+1) le_rfl s hs' hs₁) (norm_nonneg _) (by positivity)
         _ = c * s ^ ((n:ℝ)-a) := by
           rw [sub_eq_add_neg, Real.rpow_add hs', Real.rpow_natCast]
           dsimp only [c]
@@ -120,7 +120,7 @@ theorem edge_bound {f : ℕ → ℝ → ℂ} {M : ℕ → ℝ} {k : ℕ} {a : �
         (fun s hs => ((hP s (ht.1.trans_le hs.1)).sub_const _).hasDerivWithinAt)
         (by simp [A]) (fun s hs => (hA s (ht.1.trans_le hs.1)).continuousAt.continuousWithinAt)
         (fun s hs => (hA s (ht.1.trans_le hs.1)).hasDerivWithinAt)
-        (fun s hs => hd s hs.1) (right_mem_Icc.mpr ht.2.le)).trans ?_
+        (fun s hs => hd s hs.1 (by linarith only [hs.2])) (right_mem_Icc.mpr ht.2.le)).trans ?_
       dsimp only [A]
       rw [Real.one_rpow, ← mul_div_assoc, mul_one]
       exact sub_le_self _ (mul_nonneg hc (div_nonneg (Real.rpow_nonneg ht.1.le _) hp.le))
@@ -139,6 +139,16 @@ theorem edge_bound {f : ℕ → ℝ → ℂ} {M : ℕ → ℝ} {k : ℕ} {a : �
       _ ≤ ‖P t - P 1‖ + ‖P 1‖ := norm_add_le _ _
       _ ≤ _ := by
         simpa only [Nat.succ_sub_one, c, p, add_comm] using add_le_add hr h1
+
+/-- Uniform Taylor bound at the right boundary. -/
+theorem edge_bound {f : ℕ → ℝ → ℂ} {M : ℕ → ℝ} {k : ℕ} {a : ℝ} {b : ℂ}
+    (hk : 0 < k) (ha : a < (k:ℝ))
+    (hf : ∀ j, j < k → ∀ t > (0:ℝ), HasDerivAt (f j) (f (j+1) t) t)
+    (hb : ∀ j, j ≤ k → ∀ t > (0:ℝ), ‖f j t‖ ≤ M j * t^(-a))
+    (hl : Tendsto (f 0) (𝓝[>] 0) (𝓝 b)) :
+    ‖b‖ ≤ (∑ i ∈ range k, M i / (i.factorial : ℝ)) +
+      M k / ((k-1).factorial : ℝ) / ((k:ℝ)-a) :=
+  edge_bound_near (M := M) hk ha hf (fun j hj t ht _ => hb j hj t ht) hl
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Projection.Entire.Energy.Insertion
 end
