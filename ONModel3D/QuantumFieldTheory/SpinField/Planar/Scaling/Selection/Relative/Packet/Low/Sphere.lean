@@ -131,12 +131,13 @@ theorem Leading.fixed_read (h : Leading v x d z) (N : ℕ) {f : (↥(box N) → 
 
 variable {ν : Collision.State} {S : LatticeFamily} {p : RealTest}
 
-theorem Leading.sharp (h : Leading v x d z) (hd : d < 3) (he : Outer v)
+theorem Leading.low_sharp (h : Leading v x d z) (he : Outer v)
     {f : ∀ N : ℕ, (↥(box N) → A) → ℝ}
     (hf : ∀ N, (partialSum v x N).val = (Hilbert.tests v.q).expand (box N) (f N)) :
-    Tendsto (fun N => (Model.ball N).val^d • (v.cylinder (f N)).read v.system)
-      atTop (𝓝 z) := by
-  let := v.system.finite 3
+    let _ := v.system.finite 3
+    Tendsto (fun N => (Model.ball N).val^d •
+      (band Q Δ).starProjection ((v.cylinder (f N)).read v.system)) atTop (𝓝 z) := by
+  intro
   let P := (band Q Δ).starProjection
   let X (N : ℕ) := (v.cylinder (f N)).read v.system
   have hP (N : ℕ) : P (X N) ∈ sector v.system v.orthogonal 3 := by
@@ -167,6 +168,19 @@ theorem Leading.sharp (h : Leading v x d z) (hd : d < 3) (he : Outer v)
       ((band Q Δ).sub_starProjection_mem_orthogonal (X N))
     rw [inner_sub_left,sub_eq_zero] at hp
     rw [inner_sub_left,real_inner_smul_left,← hp]
+  have h₂ := h₁.add_const z
+  rw [zero_add] at h₂
+  exact h₂.congr fun N => sub_add_cancel _ _
+
+theorem Leading.sharp (h : Leading v x d z) (hd : d < 3) (he : Outer v)
+    {f : ∀ N : ℕ, (↥(box N) → A) → ℝ}
+    (hf : ∀ N, (partialSum v x N).val = (Hilbert.tests v.q).expand (box N) (f N)) :
+    Tendsto (fun N => (Model.ball N).val^d • (v.cylinder (f N)).read v.system)
+      atTop (𝓝 z) := by
+  let := v.system.finite 3
+  let P := (band Q Δ).starProjection
+  let X (N : ℕ) := (v.cylinder (f N)).read v.system
+  have h₁ := h.low_sharp he hf
   have h₂ : Tendsto (fun N => (Model.ball N).val^d • (X N - P (X N))) atTop (𝓝 0) := by
     obtain ⟨C,hC,hh⟩ := Setup.high_bound (v := v) x
     have hl := ((tendsto_rpow_neg_atTop (sub_pos.mpr hd)).comp ball_top).const_mul (8*C)
@@ -183,11 +197,11 @@ theorem Leading.sharp (h : Leading v x d z) (hd : d < 3) (he : Outer v)
     have hq : ‖X N - P (X N)‖ ≤ C/((N:ℝ)+1)^3 := (le_div_iff₀' (by positivity)).mpr hn
     refine (mul_le_mul_of_nonneg_left hq (Real.rpow_nonneg hb.le _)).trans_eq ?_
     field_simp
-  have h₃ := (h₁.add h₂).add_const z
-  rw [add_zero,zero_add] at h₃
+  have h₃ := h₁.add h₂
+  rw [add_zero] at h₃
   refine h₃.congr fun N => ?_
   rw [smul_sub]
-  abel
+  exact add_sub_cancel _ _
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Letter.Packet.Low
 end
