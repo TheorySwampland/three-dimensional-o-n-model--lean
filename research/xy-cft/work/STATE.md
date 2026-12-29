@@ -311,7 +311,7 @@ $$
 
 #### 两肩有余量的原格薄带
 
-**数学候选，待复核。** 沿用[两端光滑的薄带](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/secant/rim.md)的框和共同放置。此处只取两肩导数为 Lipschitz 的情形。令 $R>0$，$Q=(-2R,2R)\times(-8R,8R)$，$g$ 为 $(-2R,2R)$ 上的 Borel 函数，$|g|\le R/2$。在 $R\le |x|<2R$ 的每一段上，$g$ 各自为 $C^1$，满足
+**已核编。** [实际薄带](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Shoulder/Actual.lean)的 `Shoulder.Actual.bound` 给出下述估计。沿用[两端光滑的薄带](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/secant/rim.md)的框和共同放置。此处只取两肩导数为 Lipschitz 的情形。令 $R>0$，$Q=(-2R,2R)\times(-8R,8R)$，$g$ 为 $(-2R,2R)$ 上的 Borel 函数，$|g|\le R/2$。在 $R\le |x|<2R$ 的每一段上，$g$ 各自为 $C^1$，满足
 $$
  |g'(x)|\le K,\qquad |g'(x)-g'(x')|\le K |x-x'|/R
 $$
@@ -557,6 +557,8 @@ $$
  0\le E_v-c_R(v,w)\lesssim(v/w)(1+\log(1+w)),
 $$
 其中 $E_v$ 取半径 $R$、长度 $vR$ 的读数。于是在每份临界磁场实现列上，[有限臂的极限](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/selection/contact.md)式 (7) 仍成立。零端用 (W4)，紧正区间用凹性，移动半径用同一列的磁场换元。按[切缝的四项差](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/cofinal/cut.md)和[条件信息的两向传递](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/cofinal/conditional.md)，同一方法也可用于固定正距的两处变动。此处恢复的是极限和连续性。式 (W4) 本身不包含逐角根增量的定量结论。
+
+[直臂零端](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Contact/Unit.lean)已经核编。对任意 $0<\alpha<1/32$，`Contact.power` 给出 $0\le v\le 1$ 时一致于全部实时间的 $E_v\le K v^\alpha$，也包括 $v=1$。[端部开缝](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Contact/Slit.lean)的 `slit`、`exact_fine`、`exact_coarse` 都只需临界自由态。[极限表](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Contact/Table.lean)仍需切开后普通信息的正距识别。
 
 ### 改在平静窗比较
 
@@ -932,6 +934,23 @@ $$
  M_k'(t)\ge-e_k,\qquad M_{k+1}(t)\le M_k(t)\le M_{k+1}(t+L)+Le_k .
 $$
 至此，临界列上从共同跑道形到角带输运已有候选推导。这里只需 (C')，保留了 $T_k$ 可以任意迟的量词。
+
+#### 角输运的核编结果
+
+[时间和角度的导数](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Rate.lean)已在同一物理读数上证明。先错开放置两次求积，再回到同一条对角线，不需要把平面上几乎处处成立的式子直接限制到一条线上。[单肩式](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Solo.lean)取 $c=1/128$。有了单位臂上界，(A) 末项可以直接取 $-C\epsilon^{1/8}$。[分离省去的权重](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Retained.lean)时仍须保留 $\bar Z_p$。
+
+[换成有号比较](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Drift/Transport.lean)时简写 $Z=\bar Z_p$、$P=\bar P_\epsilon$、$F=\bar F_v$、$X=\bar X$。给定 $0\le X\le K$，有 $Z\le 2P$ 和 $F\le (1+u)P+u$，其中 $u=B\epsilon^{3/200}/v\le1$。只在 $Z\le4(1+K)$ 时调用 $X-F\le Dv^\gamma$，即可得
+$$
+ P-X\ge\tfrac14|F-X|-u(1+K)-2Dv^\gamma.
+$$
+在另一侧 $P\ge2(1+K)$，直接用 $0\le F\le 2P+1$。这样 (J) 中的绝对值不耗费未控制的短臂上界。
+
+[角带输运](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Drift.lean)已从 (C') 得到 (J)、`Window.Angle` 和 `Quiet.Budget`。[合并两项输入](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Ready.lean)时先取共同的 $p$ 上界和 $M$，后二者都与起始开角无关。余下须在同一个 $p$ 上给出以下两项。
+
+* [移动半径](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Lower/Schedule.lean)的 `Lower.Rows`，在同一子列和超滤上给出好半径所需的四步词。由此得 (C')。
+* [固定开角](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Fixed/Table.lean)的 `Fixed.Cost`，只要求在所有充分小的正开角上成立。由此得各张表的迟时有界性。
+
+在这两项下，`Ready.probe` 已为任意非零探针选出一个真实磁聚点和实现它的平静列。`Ready.calm` 对每一条满足窗口条件的列都成立。再用[直臂比较](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Recovery/Straight.lean)可直接得到短臂读数的消失。此处还须构造两项输入，并从这样的实现列识别聚点和表值。
 
 #### 平静窗中的两种极限
 
