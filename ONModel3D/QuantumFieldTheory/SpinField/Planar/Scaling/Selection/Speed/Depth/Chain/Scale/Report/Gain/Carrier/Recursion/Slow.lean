@@ -38,7 +38,7 @@ variable [FiniteDimensional ℝ E]
 
 /-- A nonnegative reading which does not vanish on any normalized
 limit of the sequence. -/
-def Detects {σ : Type*} (F : Filter σ) (K : σ → ℕ) (M₀ : ℕ → E →L[ℝ] E) (γ : ℝ)
+@[expose] def Detects {σ : Type*} (F : Filter σ) (K : σ → ℕ) (M₀ : ℕ → E →L[ℝ] E) (γ : ℝ)
     (a : σ → ℤ → E) (ρ x : σ → ℝ) : Prop :=
   ∀ U : Ultrafilter σ, (U:Filter σ) ≤ F → ∀ (A : σ → ℝ) (v : E), v ≠ 0 → v = ∑' l : ℕ, M₀ l v →
     (∀ᶠ s in (U:Filter σ), 0 < A s ∧
@@ -51,7 +51,8 @@ theorem bound {σ : Type*} {F : Filter σ} {K : σ → ℕ} {M : σ → ℤ → 
     {M₀ : ℕ → E →L[ℝ] E} {c C γ : ℝ} (h : Moving F K M M₀ c C) (hγ : 0 < γ)
     (hc : γ < c) (hr : Rigid M₀ γ) {a : σ → ℤ → E} {ρ x : σ → ℝ}
     (hρ : ∀ᶠ s in F, 0 < ρ s) (hx : ∀ᶠ s in F, 0 ≤ x s)
-    (he : ∀ᶠ s in F, ∀ j : ℤ, j.natAbs ≤ K s → ‖residual K M a s j‖ ≤ ρ s)
+    (he : ∀ᶠ s in F, ∀ j : ℤ, j.natAbs ≤ K s →
+      ‖residual K M a s j‖ ≤ ρ s*exp (γ*j.natAbs))
     (hout : ∀ᶠ s in F, ∀ j : ℤ, j.natAbs ≤ K s → K s < 2*j.natAbs →
       ‖a s j‖ ≤ ρ s*exp (γ*j.natAbs))
     (hd : Detects F K M₀ γ a ρ x) :

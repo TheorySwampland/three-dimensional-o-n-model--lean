@@ -30,8 +30,8 @@ def Rigid (M : ℕ → E →L[ℝ] E) (γ : ℝ) : Prop :=
 
 /-- A causal recursion on a growing window, with kernels converging
 uniformly at every fixed delay. -/
-structure Moving {σ : Type*} (F : Filter σ) (K : σ → ℕ) (M : σ → ℤ → ℕ → E →L[ℝ] E)
-    (M₀ : ℕ → E →L[ℝ] E) (c C : ℝ) : Prop where
+structure Moving {σ G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] (F : Filter σ) (K : σ → ℕ)
+    (M : σ → ℤ → ℕ → E →L[ℝ] G) (M₀ : ℕ → E →L[ℝ] G) (c C : ℝ) : Prop where
   growing : Tendsto K F atTop
   limit : ∀ l : ℕ, ∀ ε > (0:ℝ), ∀ᶠ s in F, ∀ j : ℤ, j.natAbs ≤ K s → ‖M s j l-M₀ l‖ ≤ ε
   bound : ∀ᶠ s in F, ∀ j : ℤ, j.natAbs ≤ K s → ∀ l : ℕ, ‖M s j l‖ ≤ C*exp (-(c*l))
@@ -40,18 +40,19 @@ def residual {σ : Type*} (K : σ → ℕ) (M : σ → ℤ → ℕ → E →L[�
     (s : σ) (j : ℤ) : E :=
   a s j-∑ l ∈ range (j+K s).toNat, M s j l (a s (j-1-l))
 
-theorem Moving.mono {σ : Type*} {F G : Filter σ} {K : σ → ℕ} {M : σ → ℤ → ℕ → E →L[ℝ] E}
-    {M₀ : ℕ → E →L[ℝ] E} {c C : ℝ} (h : Moving F K M M₀ c C) (hG : G ≤ F) :
+theorem Moving.mono {σ X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] {F G : Filter σ}
+    {K : σ → ℕ} {M : σ → ℤ → ℕ → E →L[ℝ] X} {M₀ : ℕ → E →L[ℝ] X} {c C : ℝ}
+    (h : Moving F K M M₀ c C) (hG : G ≤ F) :
     Moving G K M M₀ c C :=
   ⟨h.growing.mono_left hG,fun l ε hε => (h.limit l ε hε).filter_mono hG,h.bound.filter_mono hG⟩
 
-private theorem shift_price {γ : ℝ} (hγ : 0 ≤ γ) (n m : ℤ) :
+theorem shift_price {γ : ℝ} (hγ : 0 ≤ γ) (n m : ℤ) :
     exp (γ*(n+m).natAbs) ≤ exp (γ*n.natAbs)*exp (γ*m.natAbs) := by
   rw [← Real.exp_add,← mul_add]
   refine Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left ?_ hγ)
   exact_mod_cast Int.natAbs_add_le n m
 
-private theorem delay_summable {γ c C : ℝ} (hγ : 0 ≤ γ) (hc : γ < c) (m : ℤ) :
+theorem delay_summable {γ c C : ℝ} (hγ : 0 ≤ γ) (hc : γ < c) (m : ℤ) :
     Summable fun l : ℕ => C*exp (-(c*l))*exp (γ*(m-1-l).natAbs) := by
   have hg : Summable fun l : ℕ => exp (-(c-γ))^l :=
     summable_geometric_of_lt_one (Real.exp_pos _).le (by
@@ -75,7 +76,8 @@ theorem normalized {σ : Type*} {U : Ultrafilter σ} {K : σ → ℕ} {M : σ �
     (hA : ∀ᶠ s in (U:Filter σ), 0 < A s)
     (ha : ∀ᶠ s in (U:Filter σ), ∀ j : ℤ, j.natAbs ≤ K s → ‖a s j‖ ≤ A s*exp (γ*j.natAbs))
     (hn : ∀ᶠ s in (U:Filter σ), 2*(n s).natAbs ≤ K s ∧ ‖a s (n s)‖ = A s*exp (γ*(n s).natAbs))
-    (he : ∀ᶠ s in (U:Filter σ), ∀ j : ℤ, j.natAbs ≤ K s → ‖residual K M a s j‖ ≤ ρ s)
+    (he : ∀ᶠ s in (U:Filter σ), ∀ j : ℤ, j.natAbs ≤ K s →
+      ‖residual K M a s j‖ ≤ ρ s*exp (γ*j.natAbs))
     (hρ : Tendsto (fun s => ρ s/A s) (U:Filter σ) (𝓝 0)) :
     ∃ v : E, v ≠ 0 ∧ v = ∑' l : ℕ, M₀ l v ∧
       ∀ j : ℤ, Tendsto (fun s => (A s)⁻¹ • a s j) (U:Filter σ) (𝓝 v) := by
@@ -151,7 +153,7 @@ theorem normalized {σ : Type*} {U : Ultrafilter σ} {K : σ → ℕ} {M : σ �
       rw [tsum_eq_sum (s := range (L s)) fun l hl => ite_eq_right fun h => hl (mem_range.mpr h)]
       exact sum_congr rfl fun l hl => ite_eq_left (mem_range.mp hl)
     have hd : Tendsto (fun s => b s m-∑' l, f s l) (U:Filter σ) (𝓝 0) := by
-      refine squeeze_zero_norm' ?_ hρ
+      refine squeeze_zero_norm' ?_ (by simpa only [zero_mul] using hρ.mul_const (exp (γ*m.natAbs)))
       filter_upwards [he,hinside m,hA,hg] with s he hm hA hg
       have hb : b s m-∑' l, f s l = (g s)⁻¹ • residual K M a s (n s+m) := by
         rw [hs,residual,smul_sub,smul_sum]
@@ -160,9 +162,12 @@ theorem normalized {σ : Type*} {U : Ultrafilter σ} {K : σ → ℕ} {M : σ �
         rw [map_smul]
         congr 3
         ring
-      rw [hb,norm_smul,Real.norm_of_nonneg (inv_nonneg.mpr hg.le),div_eq_inv_mul]
-      refine mul_le_mul (inv_anti₀ hA ?_) (he _ hm) (norm_nonneg _) (inv_nonneg.mpr hA.le)
-      exact le_mul_of_one_le_right hA.le (Real.one_le_exp (by positivity))
+      have hρ₀ : 0 ≤ ρ s := nonneg_of_mul_nonneg_left ((norm_nonneg _).trans (he _ hm))
+        (Real.exp_pos _)
+      rw [hb,norm_smul,Real.norm_of_nonneg (inv_nonneg.mpr hg.le),inv_mul_le_iff₀ hg]
+      refine (he _ hm).trans ((mul_le_mul_of_nonneg_left (shift_price hγ.le _ _) hρ₀).trans_eq ?_)
+      unfold g
+      field_simp
     have h₀ := (hv m).sub hd
     rw [sub_zero] at h₀
     exact tendsto_nhds_unique (h₀.congr fun s => sub_sub_cancel _ _) ht
