@@ -964,7 +964,32 @@ $$
  \quad\Longrightarrow\quad
  E[Z_i\mid\Pi]\longrightarrow E_P[X\mid\mathcal G]\ \text{于 }L^2 .
 $$
-$X$ 可读整个极限场。先用两侧的柱读数测试反射配对，得到[单侧预测](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Prediction.lean)。两开半空间的记录在补零集后生成全场，因分界面体积为零。用两张有限分箱表逼近 $X$，逐项使用两侧在给定整面后的条件独立性，再用投影收缩去掉分箱。[反射内积](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Form.lean)（`3b8fb7b15`）已在实二阶空间核验。两侧的共同子空间正是整面记录空间，正时间投影映满该空间。局部面片的极限识别和全低能物理网仍待构造。
+$X$ 可读整个极限场。先用两侧的柱读数测试反射配对，得到[单侧预测](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Prediction.lean)。两开半空间的记录在补零集后生成全场，因分界面体积为零。用两张有限分箱表逼近 $X$，逐项使用两侧在给定整面后的条件独立性，再用投影收缩去掉分箱。[反射内积](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Form.lean)（`3b8fb7b15`）已在实二阶空间核验。两侧的共同子空间正是整面记录空间，正时间投影映满该空间。局部面片与物理空间的联系见下节。
+
+#### 磁场在同一物理网的实现
+
+设原格立方格距 $a_i=\exp(-t_i)$ 趋零，自由临界态沿该列磁场弱收敛到非零律 $P$。在同一耦合上读各格自旋和极限场。[投影输运](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Transport.lean)（`7ccc734cee`）把条件期望的二阶收敛与耦合空间上的随动正交投影收敛相互转换。从条件期望推出投影收敛时，只须在稠密的有界连续磁柱上验证，故不需要原格读数有连续版本。
+
+[时间零面的等距嵌入](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Embedding/Physical.lean)（`846ae4868`）先投到整面真角，再把无限格整面送入有限自由盒和有限数字的共同细化。格距取任意自由超滤 $U$，盒及数字精度按同一个 $V\le\mathrm{mesh}(U)$ 取极限。真空逐次对应常数一和真实的平方根振幅。给定 $s>0$，每步用两格的正转移，取 $\lfloor e^{t_i}s/2\rfloor$ 步。[平移极限](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Embedding/Forward.lean)（`aa85d883b3`）和[热演化](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Embedding/Regular.lean)（`5d6a3037d5`）给出
+$$
+     e^{-sH}j h = j E_P[h\circ\tau_{s e_0}\mid\mathcal G].
+$$
+令 $s\downarrow0$，由磁平移强连续性，$jL^2(\mathcal G)$ 在有限物理能量的闭包内。对有界实 $h$，[原格代表](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Embedding/Reading.lean)保留同一界，其[逐点平方](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Embedding/Power.lean)也代表 $jh^2$。
+
+还要验证 $j$ 的值域在局部观测从真空生成的闭空间 $\mathcal K_0$ 中。对有界紧支磁柱，用[带条件的远端估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Remote.lean)在[固定物理大小的窗口](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Embedding/Local/Tail.lean)逼近整面预测，窗口可以依赖误差。仅在这个窗口内提高真角的数字精度。[有限数字乘法](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Hole/Reading/Action.lean)作用在真空后给出局域向量。再用实磁柱的稠密性并分实虚部，得到[整个磁空间的包含](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Embedding/Sector.lean)（`a35fdcfa04`）。[同一个映射](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Embedding.lean)（`19a82c175b`）保持真空及热演化的全部矩阵元。这里没有证明 $j$ 满射。
+
+
+#### 闭矩形、分离并和区域信息
+
+[闭矩形的磁芽](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Contact/Rectangle.lean)（`847fef2273`）与[有限分离并](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Local/Union/Weak.lean)（`8588f00c6a`）已得到弱极限的上包含。格点允许离开面片 $o(1)$，读数只需有一致的二阶界。将测试向量投到固定的稍大开盒，由原格盒的强投影收敛得出极限在该磁记录中可读，再取递减邻域之交。
+
+有限分离并还有一步交并换序。[正距联合律](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Contact/Dominated.lean)（`edb02bc7e`）对独立边缘积绝对连续。证明在独立样本律与对角样本律之和下同时恢复两侧的磁事件，把原格密度的 $3/2$ 阶矩传为统一截断界。对[逐级缩小的两族事件](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Contact/Pair.lean)取乘积代表的下极限，在边缘积上交换递减交和乘积，再把零测集送回原律。这里仅需单向绝对连续。[有限归纳和小片极限](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Contact/Piece.lean)（`8dd86e4e3`）由此得到面片信息域 $\mathcal J$ 的上包含准则。
+
+原格恢复的另一个方向仍有两项物理输入。在区域内部，每一只闭小方窗的有界磁芽都要能从稍大的面窗用真角强逼近。在外侧，略放大后的面窗读数与磁场配对的每个弱极限，都要能在一个固定的内开集上用任意小而彼此分离的片逼近。给定这两项，[六个区域的投影输运](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Contact/Collar/Lattice/Transport.lean)（`fc96c77bf`）对共同连续点成立，允许移动网格和边界取整。六族各只排除至多可数个参数值。
+
+内侧已有两条进展。[四片的联合重抽](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Hole/Four.lean)（`c346249bd5`）由一个局域自伴算子对真空、一次磁读数的作用，以及分离处的对易和三步同层乘法，推出在内盒、远端及两条细缝上的强逼近。该算子与空间分离的对易及同层乘法尚待接通。[删除两条细缝](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Seam.lean)（`44154038e4`）已直接在原格真角上证明，对有界三维试验一致，已知记录允许包含整个远端。
+
+移动半径一侧，[直径处的移除](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Lower/Plane.lean)（`aa2798283c`）已从时间零面的局域化、兼容性和放大等性质导出。[进入移动半径估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Lower/Measured.lean)仍需从实际物理网上给出这些性质及圆周覆盖等输入。
 
 #### 平静窗中的两种极限
 
