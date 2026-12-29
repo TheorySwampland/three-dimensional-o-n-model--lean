@@ -1023,7 +1023,7 @@ $$
 
 [空带上的指数衰减](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Light/Slab/Band/Decay.lean)（`638fd6d2c8`）已在两个坐标方向核过。它给出[四片重抽所需的三次乘法](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Sheet/Exchange/Band.lean)，进而得到[物理小窗生成及分离乘积](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Physical/Generation.lean)（`715586de9e`）。这里取同一非零磁聚点上的格距列和细化。
 
-若另有矩形的短时间滤波估计，则已得到[任一非空开窗的真空循环性、外部局域性和时空真空](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Physical/Ground.lean)（`1aa3cd316d`），以及[嵌套窗的张量分解、物理空间的可分性和全局不可约性](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Physical/Split.lean)（`c49edbbcba`）。可分性用[真空在第一因子上的循环性](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Physical/Separable.lean)得到。取趋向真空的一列有限张量，在第二因子上只会用到可数多个向量，它们的闭线性包就是整个第二因子。再给出同一网上的平面刚性和时空运动，即可构造[移动臂试验的物理输入](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Physical/Source.lean)（`4c4757d6d9`）。
+[矩形的短时间滤波估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Lower/Duality/Result.lean)（`8c7096d9f6`）已从自由临界态证明。代入后（`fb2f0e1fe5`），每个非零磁聚点都给出[任一非空开窗的真空循环性、外部局域性和时空真空](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Physical/Ground.lean)（`1aa3cd316d`），以及[嵌套窗的张量分解、物理空间的可分性和全局不可约性](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Physical/Split.lean)（`c49edbbcba`）。可分性用[真空在第一因子上的循环性](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Physical/Separable.lean)得到。取趋向真空的一列有限张量，在第二因子上只会用到可数多个向量，它们的闭线性包就是整个第二因子。再给出同一网上的平面刚性和时空运动，即可构造[移动臂试验的物理输入](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Physical/Source.lean)（`4c4757d6d9`）。
 
 #### 四孔的共同权
 
@@ -1049,7 +1049,7 @@ $$
 $$
 其中 $K$ 只依赖整数 $q$。对[尺度、整除和余量条件](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Pressure/Thermal/Joint/Row/Estimate.lean)内的几何，取充分细的角格后，可选同一个正定权适用于所有辅助外宽。
 
-[外部棋盘估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Defect/Mark.lean)（`3fed7c3d63`）已经接到[实际开口](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Lower/Quiet/Defect/Mark.lean)（`123e6af451`）。[内柱的消去估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Light/Slab/Inner/Result.lean)（`e6b64ccebc`）允许两端取任意满足条件的 Gram 因子。带插入的拼接须在同一份几何、格点和时间步数上同时使用这些估计。
+[外部棋盘估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Defect/Mark.lean)（`3fed7c3d63`）已经接到[实际开口](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Lower/Quiet/Defect/Mark.lean)（`123e6af451`）。[内柱的消去估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Light/Slab/Inner/Result.lean)（`e6b64ccebc`）允许两端取任意满足条件的 Gram 因子。[带插入的拼接](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Lower/Duality/Cost.lean)（`2c7262c823`）在同一份几何、格点和时间步数上合并这些估计，已允许任意外部矩阵。
 
 #### 平静窗中的两种极限
 
