@@ -274,6 +274,37 @@ $$
 $$
 当 $0<\kappa<1/8$ 时用窄口放大测试即得同一结论。后续需要一份严格大于二分之一的幂，可取 $\nu=3/4$。
 
+#### 只用外框定性极限的启动
+
+这里另给出 (R9) 的启动，可用于同样具有测后正距分离的各个温度行。只需单点熵共同上界、(R7) 所用的测后分离、反射平移旋转的平均及每一行自己的定性极限
+$$
+ \lim_{L\to\infty}
+  \big\langle I(E:Q_L^c\mid D_L)\big\rangle=0
+   \qquad (E=E(r,h)\text{ 固定}).
+ \tag{R11}
+$$
+这里 $L$ 只增大两侧条件。由[无限宽和无限深的消尾](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Arm/Slot/Step/Jump/Flat/Infinity.lean)，先令深度、再令宽度趋于无穷，极限是零。两变量的费用分别不增，故取同一 $L$ 足够。该引理只要条带熵、外部衰减、反射及对数型半圆盘粗界。后一界可由[半圆盘的原格平均](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Radial/Average.lean)在同一行的预读分离下获得。各行在 (R11) 中不需要共同的收敛速度。
+
+在 $D_r$ 中以 $x=\pm r/2$ 和 $y=-r/2$ 作一条开向顶边的折线。两端到 $E$ 和 $Q_r^c$ 都有固定正余量。按 (R7)，令 $A_0(r)=\mathsf G(r,q_0r)$，得到
+$$
+ \mathsf G(r,qr)\le A_0(r)\le C(q_0)+2A_0(\rho r)\qquad(0<q\le q_0).
+$$
+因 $2\rho^{1/16}<1$，迭代至半径不大于一，再用单点上盖，有 $A_0(r)\le C'(q_0)(1+r)^{1/16}$。
+
+回看 (R2)。在把尖片扩大成一只窄口之前，还可按原尖片的面积直接上盖读数。它的两边均为 $O(q^2 r)$，故每笔费用至多
+$$
+ \min\{Cq^4 r^2,C(q_0)(1+r)^{1/16}\}
+ \le C'(q_0)q^{1/4}(1+r)^{47/256}.
+$$
+最后一步取第一项的 $1/16$ 次幂乘第二项的 $15/16$ 次幂。对 (R8) 中其余档的 $\mathsf G$ 先用 $A_0$，总费用至多 $C(q_0)q(1+|\log q|)(1+r)^{1/16}$。
+
+现在在 (R1) 保留同一份实际测试到任意大的 $Q_{2^jr}$。每档移壁、移底只需当前测试的包含，故可把上述估计逐次用于 $r_j=2^jr$ 和 $q_j=2^{-j}q$。由 (R11)，
+$$
+ \mathsf G(r,qr)\le C(q_0)\sum_{j\ge0}q_j^{1/4}(1+r_j)^{47/256}
+    \le C'(q_0)q^{1/4}(1+r)^{47/256}.
+$$
+这里 $47/256<1/5<1/4$。在 (R8) 的吸收中把 $\omega$ 的指数换成 $1/5$，初值仍有限。第一次放大的系数改为 $2^{-1/20}$，四只尖片仍只付 $C q_0^{1/4}M_R$，其余缝端至多 $Cq^{3/4-2/5}q_0^{1/4}M_R$。选 $q_0$ 足够小，仍可吸收。于是 (R9)、(R10)、(W1) 至 (W4) 在这些共同条件下有共同常数。这里 (W3) 中关于 $s_*$ 的比较另用本行的条带率界，(W4) 只指原格估计。
+
 #### 两肩有余量的原格薄带
 
 **数学候选，待复核。** 沿用[两端光滑的薄带](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/secant/rim.md)的框和共同放置。此处只取两肩导数为 Lipschitz 的情形。令 $R>0$，$Q=(-2R,2R)\times(-8R,8R)$，$g$ 为 $(-2R,2R)$ 上的 Borel 函数，$|g|\le R/2$。在 $R\le |x|<2R$ 的每一段上，$g$ 各自为 $C^1$，满足
@@ -971,6 +1002,40 @@ $$
      =\mathcal F(\{0<a-q<a,\ H_a>0\}).
 $$
 给定 $A,B>0$，选 $a\le\min(A,B)$，作推进 $q\mapsto Aq/a,\ v\mapsto av/A$。截断高度变成 $a^2/A\le B$，无上端的锥仍无上端，按包含夹住。平移 $q$ 即给任意 $d$。两份等式始终使用同一真空、局部网和运动群。
+
+#### 相邻开角与双半径
+
+以下写 $\int_I$ 时将时间平移 $s_i$，先固定 $k$ 再对 $i$ 取上极限。令 $\epsilon=\epsilon_k$，$f_k=F_{v_k}-X$。对固定 $0<c_0<C_0<\infty$，在 $c_0\epsilon\le b\le C_0\epsilon$ 上，
+$$
+ \limsup_i\int_I\mathcal U_{2b}\lesssim_I e_k,\qquad
+ \limsup_i\int_I(G_b-f_k)_-\lesssim_I e_k .
+$$
+第一式由单肩估计。远段权 $b\mathbf1_{\theta\ge b/C}/\theta$ 和近段权 $\theta^{1/12}\mathbf1_{\theta\le Cb}$ 分别由 $C'c_\epsilon$ 和 $C'\epsilon^{1/12} c_\epsilon$ 控制。窗口中非负原量的积分由其平滑值在稍大窗中的积分控制。第二式用[角变分式 (3)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/modular/angle.md)，先扣去 $bX+4\mathcal U_{2b}$。余下保留的角区 $\theta\ge b/2$ 可读 $F_{v_k}$，硬截角的损失仍按 (B) 以前的三段估计支付，因为 $\mathbf1_{\theta<b/2}\le b/(2\theta)$。其平滑值在窗内为 $O_I(\epsilon_k^{3/200}/v_k)$，已含在 $O_I(e_k)$ 内。
+
+令 $G=\langle G_b\rangle_\epsilon$。按[同号割线的角序](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/secant/slide.md)，$G_b$ 随角递减，故 $G\ge G_\epsilon$。于是 $(G-f_k)_-$ 的平滑值在稍大固定窗内的积分也由上述两项控制。另一方面，
+$$
+ \int_I(\bar G-\bar f_k)
+    =\pi^{-1}[M_k]_{\partial I}
+       -2\int_I\overline{\mathcal W_\epsilon}
+       -\int_I\bar f_k .
+$$
+右端是 $O_I(e_k)$，故对正部先在稍大窗付费，再去掉平滑，得到 $\int_I|G-f_k|\lesssim_I e_k$。保留角区间 $[0,u\epsilon]$ 的幂平均质量 $u^p$，可同时对任意 $0<u\le1$ 使用
+$$
+ u^p\int_I(G_{u\epsilon}-G_\epsilon)
+  \le\int_I(G-G_\epsilon)\lesssim_I e_k .
+ \tag{9}
+$$
+第一个不等式逐个 $i$ 成立，右边与 $u$ 无关，故可先作无穷加权求和再取上极限。特别地，在任意固定正紧倍数范围有 $\int_I|G_b-f_k|\lesssim_I e_k$。角度大于 $\epsilon$ 时上侧仍用 $G_b\le G_\epsilon$。由 (8)，$G_b$ 在任一子区间的有号积分是 $O_I(e_k^{1/3})$。
+
+令 $U_b$ 为实角势，即 $M_b=b^{-1}\int_0^b U_a\,da$。由 $U$ 不减，对固定 $0<c<C<1$，在对角上有
+$$
+ \sup_{c\epsilon\le b\le C\epsilon}
+ (|U_b-H_\epsilon|+|M_b-H_\epsilon|)
+ \le C_{c,C,p}(M_\epsilon-H_\epsilon).
+$$
+把单调函数写成常数和非负阶跃的积分。对跳点 $w\epsilon$，均匀角和幂平均对跳点左方的质量分别为 $w$ 与 $(w^p-pw)/(1-p)$，$M_{z\epsilon}$ 给 $\min(w/z,1)$。在 $z\in[c,C]$ 上直接以这两个质量的差比较即可。因此 (7) 与核反演在对角给 $U_b-m_i$ 和 $M_b-m_i$ 的紧支光滑试验界 $O_I(e_k)$。
+
+再令两个对数半径都在 $s_i+I$ 内，将 $b$ 在 $[c\epsilon,C\epsilon]$ 按 $db/\epsilon$ 平均。把 $M_b$ 扣去两个 $G_b$ 原函数各乘 $\pi/2$，所得函数在两变量上均不减，偏导为各自的 $\pi W_b^-$，上标表示异号作功。正方形两对角顶点的值差等于 $2\pi\int_I W_b^-(e^{s_i+t},e^{s_i+t})\,dt$。该量按角平均由 (7) 控制在 $O_I(e_k)$ 内。把两份原函数加回，分别只用 $G_b$ 的有号积分，得到 $M_b$ 在整个正方形上的振幅按角平均为 $O_I(e_k^{1/3})$。与对角的一份光滑概率试验合并，就得到 $\sup |M_b-m_i|$ 的同样平均界。再由角序及 $M_b\le U_b\le2M_{2b}-M_b$，两侧各留一段固定角比即可控制内层实角。若需较大倍数，先回退固定档数，$e_k$ 只差固定倍数。
 
 ### 逐聚点共形与热环
 
