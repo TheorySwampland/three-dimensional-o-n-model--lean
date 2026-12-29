@@ -74,8 +74,8 @@ $$
 | --- | --- | --- |
 | 启动 | [条带率](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/guard/strip.md)第一行、[圆盘上界](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/cofinal/bound.md)、真实有隙记录 | 直臂信号有线性前缀积分，指数加权后有限 |
 | 删去小角 | 单肩、公共顶弧和同一个直臂信号 | 在时间平均下把丢失的直臂费用吸回保留项 |
-| 比较相邻开角 | 上一项、[双半径变分](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/modular/angle.md)、[四步词](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/selection/pulse.md)的物理输入 | 迟发下界的误差可和。四步词的输入须另行核对 |
-| 恢复平静窗 | 相邻开角比较、两半径回路、物理有隙极限 | 沿每个平静序列读出同一磁场的绝对势值和取等。此处仍有缺口 |
+| 比较相邻开角 | 上一项、[双半径变分](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/modular/angle.md)、[四步词](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/selection/pulse.md)的物理输入 | 迟发下界的误差可和。候选推导见 (C')、(J) |
+| 恢复平静窗 | 相邻开角比较、两半径回路、物理有隙极限 | 沿每个平静序列读出同一磁场的绝对势值和取等。正在核对两端帽的抵消及实际读数 |
 | 回到全列 | 单个固定角的前缀上盖、平静窗的识别、实际格场平方和 | 全部聚点不动且同势。后续还要用热环排除不同的同势聚点 |
 
 #### 时间平均与短臂
@@ -179,17 +179,13 @@ $$
 
 #### 四步词所需的较弱输入
 
-还需某个 $\gamma>0$ 和与 $v$ 无关的 $C$ 满足
+先记原本想用的下界。对某个 $\gamma>0$ 和与 $v$ 无关的 $C$，
 $$
  \liminf_{t\to\infty}(\bar F_v-\bar X)(t)\ge-Cv^\gamma
  \quad(0<v\le v_0).
  \tag{C}
 $$
-这里可以把额外的有界性要求放到实现下极限的序列上。固定 $v$，取有界上方的实现列 $t_i$，则 $\bar F_v(t_i)$ 有界。若下极限为正无穷便不必取列。给定可数个移时 $h_j$ 和 $\beta>\alpha$，选 $a_j>0$ 使 $\sum_j a_j e^{\alpha|h_j|}\le1$。置
-$$
- D_i(s)=\sum_j a_jF_v(t_i+s+h_j)+(K_\beta*F_v)(t_i+s).
-$$
-由移时估计及 $\int K_\beta(s)e^{\alpha|s|}\,ds<\infty$，$\int K_\alpha(s)D_i(s)\,ds$ 一致有界。对任意 $\delta>0$，逐 $s$ 取 $(F_v-X)(t_i+s)+\delta D_i(s)$ 的有限下极限实现子列。由于 $X$ 有界，其上每个规定的移时和卷积均有界。**若**四步词能在这样的列上给出与这些界无关的 $-Cv^\gamma$ 下界，就可对加了 $\delta D_i$ 的量用 Fatou，再令 $\delta\downarrow0$，得到 (C)。子列选择只用于逐点判定下极限，不需要可测地选择磁场。这仍要求证明物理直臂下传、剖面费用与同列条带率，尚不能引用依赖统一平带的整套结论。
+后面实际只在 $\bar Z_p$ 有界的时刻用它，这一点使得每档开缝时的辅助圆盘可以独立取平均。
 
 取 $\epsilon_k=\epsilon_0e^{-16k}$，$v_k=e^{-k/10}$。在整个角带 $\epsilon_{k+1}\le\epsilon\le\epsilon_k$ 上有 $q\lesssim e^{-0.14 k}$。若 (C) 成立，可选不减的 $T_k$，使 $t\ge T_k$ 时 (B) 的负误差不超过
 $$
@@ -341,6 +337,107 @@ $$
 若有界开形状 $F_s$ 满足 $s<s'$ 时 $\overline F_s$ 紧含于 $F_{s'}$，则由紧集对偶，在右连续点有 $\mathcal R((\overline F_s)^c)'=\mathcal R(F_s)$。也可以在严格包含前将较小闭形状上移任意充分小的距离。对圆盘和中心化的跑道形，取同位伸缩。只用归一化步长 $h=2^{-j}$，水平段长为整数倍，故跑道形长径比只有可数种。删去可数个半径，全部初盘及[水平词起点](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pulserow/capped.md)可同时使用对偶。转动、平移及 Lorentz 变换随后由协变性处理。
 
 平台还用到 $P$ 与 $P\setminus\overline E$。在不损失支撑余量的一个参数区间内，令 $J$ 向两侧扩张，$H_*$ 增大，$I$ 向两侧缩小，$d$ 减小，四者均严格。前一形状闭包稍上移便紧含于后一形状。按[平台式 (3)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pulserow/plateau.md)中的记号，可保持 $3\rho\beta<H_*<4\rho\beta$ 与 $3\rho\beta/2<d<2\rho\beta$。取两族共同右连续点，所需开口和闭包余量仍成立。直缝和圆缝直接使用[去缝](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/armmotion/seam.md)及[弧线](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/guard/arc.md)的结论。以上没有先调用所有形状的完整对偶。
+
+#### 同一条列上的条带与直臂
+
+沿临界实现列取子列，使 $X(t_i+s)\to X_*(s)$ 局部一致。确实 $X(t)=e^t i(2e^t)$，其中[原格条带率](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/guard/strip.md) $i$ 非负、凸且 $i(w)\le C/w$，故在每个正紧区间有统一的重标度斜率界。固定 $s$，写 $r=e^s$、$z_r=X_*(s)/r$。若 $r_i\to r$，也有 $N_i i(2N_i r_i)\to z_r$。以下取这条列的一份自由超滤及物理网。
+
+先记一种只用正距的比较。设两只有限矩形 $F,G$ 有正距，目标 $F^+,G^+$ 分别严格外包它们且仍有正距。固定超滤极限姿态，在 $F,F^+$ 之间取中间矩形 $U$，第二只用 $V_1$。取网宽远小于两片间距的坐标细网，横截边界且避开顶点，删去 $U$ 中距网小于 $\tau$ 的缝 $W$。按[分片开缝](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/guard/slit.md)取端片 $Y$，固定其直径充分小，使 $F\subset U\setminus Y$。在原格纯态上写 $D=(U\cup V_1)^c$，则
+$$
+ I(V_1:Y\mid D)=I(U:V_1)-I(U\setminus Y:V_1).
+$$
+开缝式左侧为 $I(U:V_1)-I(U\setminus W:V_1)$，故**端片的未测费用正好消去**，给出
+$$
+ I(F:G)\le I(U\setminus W:V_1)+I_Y(B:J)+I_Y(T:DV_1).
+$$
+末两项是同一开缝中的测后缝头和中段。先固定端片，由[预读细管](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/guard/line.md)可令这两项在格距上极限中任意小。固定缝宽时，各片各有一只严格扩大的轴向包围矩形，互相正离并同 $V_1$ 正离。略增厚两片、略减缝宽，在有限个链式差的共同连续点用[分片传递](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/comparison/tilted.md)式 (2)、(3)，即得原格读数的超滤上极限至多为目标物理读数。内片若有趋零的姿态误差，先用 $U,V_1$ 的余量吸收。反向只需紧内试验的强实现。
+
+在 $a=2r$ 时记 $J_{\mathcal R}(D,D^2,a)$ 为两片深 $D$、长 $D^2$、间距 $a$ 的物理矩形的互信息。对充分大的 $D$，在其内居中放置深 $D-1$、长 $(D-1)^2$、间距 $a+2/D$ 的内片。先固定 $D$，原格条带式与率的斜率界给均角下界 $z_rD^2-O_a(D)+o_i(1)$。逐格选不低于均值减 $1/i$ 的姿态，按上段传到同一物理网，再旋转复位。因此
+$$
+ J_{\mathcal R}(D,D^2,a)\ge z_r D^2-O_a(D).
+$$
+[平带下界](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/screening/strip.md)在式 (2)、(4)、(5) 之间只需这个方向。其远端上盖先取有界紧内试验，再用[预读矩形界](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Prior/Result.lean)及穷竭。由此可沿用 $z_r$，无需把所有方向的完整条带极限都与磁率等同。
+
+固定上一节的好半径 $r$。任取 $r_i\to_{\mathcal U}r$，只要 $E_{u/r_i}(t_i+\log r_i)$ 在每个正紧 $u$ 段上沿超滤有界，取其超滤极限 $e_r(u)$，并另置 $e_r(0)=0$。单调性和凹性给出正紧段上的一致收敛。对 $u,w>0$，逐格选两臂条件信息不大于平均加 $1/i$ 的放置。右臂的任一固定有限输出强实现于真实右臂。正项再实现左臂及初盘的紧内试验，负项对初盘用紧外对易和所选半径的对偶。按[直臂式 (8)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/armmotion/tube.md)，
+$$
+ d_r(u,w)\le e_r(u)+e_r(w)-e_r(u+w).
+$$
+这里 $d_r$ 是两臂相对于初盘的物理条件信息。移动半径保留每一紧内支撑。各次放置可依测试而定，始终不更换超滤及物理网。
+
+#### 四步词的递推
+
+对每一好半径，将长度除以 $r$，记
+$$
+ e(u)=e_r(ru),\quad q(u)=e(u)/u,\quad z=r z_r,\quad A=C(1+M_0)e^{\alpha|s|}.
+$$
+在[轨道余量](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/screening/rail.md)式 (6) 用 (G)，再按同文式 (5) 的平移求和，横宽 $\rho$ 的费用常数现在可取
+$$
+ G_r(\rho)=A(\rho^\alpha+\rho^{-\alpha}).
+$$
+此处是更换长度单位，未假定伸缩不变。两种背景的比较用 (H)，故[有限词](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/armmotion/finite.md)、[同步替换](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pulserow/replace.md)与[水平拼接](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/armmotion/growth.md)给出非负总量 $C$、拼接差 $d$、轨道修正 $I$ 和 $J=C-I$。
+
+沿用[四步词](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/selection/pulse.md)的两个方向 $X_1,Y_1$，取二进步长 $h$，退让量 $0<\epsilon<1/8$。令 $P_0=X_1Y_1Y_1X_1$、$P_1=Y_1X_1X_1Y_1$、$B_n=X_1^nY_1^{2n}X_1^n$，$D_1$ 为长 $4h$ 的直段。直臂式逐次相加给 $C(D_1^l)\le l e(4h)-e(4lh)$。八段替换给
+$$
+ C(B_n^m)=C(D_1^{nm})+nm J(P_0)+I(B_n^m).
+$$
+先令 $m\to\infty$，再令偶数 $n\to\infty$，最后送平带精度到零。周期 $T=4nh$ 中各档横宽 $\rho_j\asymp\sqrt\epsilon\,2^j$，末档 $2^{j_*}=O(T)$ 对已固定的退让深度和 $\epsilon$ 成立。[主体退让](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/armmotion/period.md)的费用中，近端为 $C\sum_j\epsilon G_r(\rho_j)/\rho_j\lesssim A\epsilon^{(1-\alpha)/2}$，含逆周期的项至多为 $C_\epsilon A(1+j_*)2^{\alpha j_*}/T$，两端的固定费用在第一步已除尽。故
+$$
+ \limsup_n\limsup_m\frac{I(B_n^m)}{4nhm}
+ \le -z+C A\epsilon^{(1-\alpha)/2}.
+$$
+对 $P_0,P_1$ 及任意两份拼接，活动面积 $O(h^3)$，横宽与 $\epsilon h$ 同阶，故 $|I|\lesssim A h^{2-\alpha}\epsilon^{-1-\alpha}$。续臂给
+$$
+ C(P_0)\le d(P_0,P_1)+d(P_1,P_0)+d(P_1,P_1).
+$$
+右侧每项减去相应的三份有号 $I$ 后等于 $d(D_1,D_1)\le 2e(4h)-e(8h)$。用总量非负即得
+$$
+ z\le q(4h)+6[q(4h)-q(8h)]
+     +C A(h^{1-\alpha}\epsilon^{-1-\alpha}+\epsilon^{(1-\alpha)/2}).
+$$
+令 $\epsilon=h^{2(1-\alpha)/(3+\alpha)}$，$D(u)=[z-q(u)]_+$。则
+$$
+ D(4h)\le \tfrac67 D(8h)+C A h^{(1-\alpha)^2/(3+\alpha)} .
+$$
+迭代至固定步长，用 $z\le C$ 支付末项。对一般 $u$ 取 $u\le4h<2u$，用 $q$ 不增，遂得
+$$
+ q(u)\ge z-C A u^{\gamma_0},\qquad
+ 0<\gamma_0<\min\{\log_2(7/6),(1-\alpha)^2/(3+\alpha)\}.
+ \tag{I}
+$$
+
+#### 移动半径与时间平均
+
+固定 $v>0$ 充分小。取任意 $\bar Z_p(t_i)\le M_0$ 的列，按上文取紧收敛子列及共同超滤。对每个好 $s$ 及任意 $s_i\to_{\mathcal U}s$，若 $F_v(t_i+s_i)$ 的超滤极限有限，则由凹性
+$$
+ E_{u/r_i}(t_i+s_i)\le\max(v,u/r_i)F_v(t_i+s_i),\qquad r_i=e^{s_i}.
+$$
+故 (I) 适用，正紧段的共同斜率界允许把 $r_i v$ 换成 $rv$。若极限无穷，下界自动成立。再用 $X\le C$，两种情形都给
+$$
+ \lim_{\mathcal U}(F_v-X)(t_i+s_i)
+ \ge -C\min\{1,(1+M_0)e^{\alpha|s|}v^{\gamma_0}\}
+ \ge -C\sqrt{1+M_0}\,e^{\alpha|s|/2}v^{\gamma_0/2}.
+$$
+末项乘 $K_\alpha$ 后可积。为在同一超滤下积分，先选一个由好点构成的紧集，使补集的核质量任意小。对每一好点，允许上式右端再扣任意 $\delta>0$，则某个邻域内在超滤中的一组指标上同时成立。否则在半径 $1/j$ 的邻域中逐级挑出反例，按 $j\le i$ 的最大可用级数拼成 $s_i\to_{\mathcal U}s$，矛盾。取有限子覆盖，补集上只用 $F_v-X\ge-C$。先令补集核质量再令 $\delta$ 趋零。对下极限实现列这样做，得到
+$$
+ \liminf_{\substack{t\to\infty\\\bar Z_p(t)\le M_0}}
+ (\bar F_v-\bar X)(t)\ge-C_{M_0}v^\gamma,\qquad \gamma=\gamma_0/2 .
+ \tag{C'}
+$$
+若该部分没有任意迟的时刻则略去它。没有对一个未经证明可测的逐点超滤极限使用积分换序。
+
+回到角带。在 $\bar Z_p>M_0$ 时，由 (A) 保留固定正倍数的 $\bar P_\epsilon$，可支付 $|\bar F_{v_k}-\bar X|$。其余时刻用 (B) 与 (C') 控制负部。取不减门槛 $T_k$，则在 $t\ge T_k$、$\epsilon_{k+1}\le\epsilon\le\epsilon_k$ 上，
+$$
+ \partial_t\mathcal M-c A_\epsilon
+ \ge c'\big(\overline{\mathcal W_\epsilon}
+       +p\overline{Z_\epsilon^{\rm ang}}+|\bar F_{v_k}-\bar X|\big)-e_k,\qquad
+ e_k=C_3e^{-\min(\gamma/10,0.14)k}.
+ \tag{J}
+$$
+令 $M_k(t)=\mathcal M(t,\log\epsilon_k)$，取 $L>16/c$。在角带中匀速下降并用 $A_\epsilon\ge0$，得到
+$$
+ M_k'(t)\ge-e_k,\qquad M_{k+1}(t)\le M_k(t)\le M_{k+1}(t+L)+Le_k .
+$$
+至此，临界列上从共同跑道形到角带输运已有候选推导。这里只需 (C')，保留了 $T_k$ 可以任意迟的量词。
 
 ### 逐聚点共形与热环
 
