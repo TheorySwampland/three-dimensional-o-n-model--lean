@@ -1591,6 +1591,77 @@ $$
 $$
 再用同号割线，$D_*(X_o)-D_*(r)$ 正好消去，余下 $2U_{b_n}(r,R)$。按末角取均值后，它与 $2m_i$ 的差同样只付末档 $O(\eta_k)$。先令 $a\downarrow0$ 再令 $u\downarrow0$ 即得 (12)。这里只恢复先取格距极限、再缩实际截角的比较。
 
+### 平静列的短弧试验
+
+**数学候选，待复核。** 在[短弧试验](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/selection/pressure.md)中，直臂的误差仍由角带控制，弯臂改为只扫一只两端半圆的平直管。取上节的紧标签，固定 $0<a<\pi/2$。本节的局部估计允许 $\kappa$ 在 $(1/2,2)$ 的任一固定紧区间。
+
+#### 从直臂到短弧
+
+依[直臂公式 (2)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/modular/sweep.md)，$J_w(r,\theta)$ 为同一前端的盘与向后延长 $wr$ 的平直管的根增量差乘 $2r^2\sin\theta$，$0<\theta<\pi/2$。它随 $w$ 不减。从 $J_\infty$ 减去 $J_w$ 后，在 $w\in[0,h]$ 和整个角区上积分再除以 $h$，得到 $F_h$。给定固定紧时间区间 $I$，记 $I_i=s_i+I$。把 $h$ 夹在相邻两档 $v_k$ 之间，由凹性和 (8) 得
+$$
+ \lim_{h\downarrow0}\limsup_i\left|\int_{I_i}(F_h-X)\,dx\right|=0 .
+$$
+令 $Y^{>\eta}=\int_\eta^{\pi/2}J_\infty\,d\theta$，其中 $0<\eta<a$。以 $L_{\eta,2h}$ 记 $F_{2h}$ 中来自 $0<\theta<\eta$ 的部分。将 $J_\infty-J_h$ 降到臂长 $[h,2h]$ 上的均值，继而把被减项的角下限改为零。再用[半径变分的下界](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/modular/angle.md)，有
+$$
+ \begin{aligned}
+ \int_a^{\pi/2} J_h\,d\theta
+     &\le Y^{>\eta}-2F_{2h}+F_h+2L_{\eta,2h},\\
+ Y^{>\eta}&\le G_{2\eta}+(1+2\eta)X+4\mathcal U_{4\eta}.
+ \end{aligned}
+$$
+在 $I_i$ 上积分。固定 $h$，以 $\mathbf1_{\theta<\eta}\le\min(1,\eta/\theta)$ 用 (B) 前的三段估计。由 (7) 窗口内的平滑费用有界，故 $L_{\eta,2h}$ 的积分上极限为 $O_{I,h}(\eta^{3/200})$。对 $2\eta$ 选其对应的角档，(8)、(9) 后的有号积分界和单肩估计给出 $\limsup_{\eta\downarrow0}\limsup_i\int_{I_i}(Y^{>\eta}-X)\le0$。现在才送 $h\downarrow0$，得到
+$$
+ \lim_{h\downarrow0}\limsup_i
+ \int_{I_i}\int_a^{\pi/2}J_h(e^x,\theta)\,d\theta\,dx=0 .
+ \tag{15}
+$$
+
+要将此式移到弧管，即证
+$$
+ \lim_{h\downarrow0}\limsup_i\sup_{0<u\le2h}
+ \mathbb E_{t,\kappa}\, r^2\int_a^{\pi-a}
+       \sin\theta\,[h_D-h_u(\theta)]\,d\theta=0 .
+ \tag{16}
+$$
+以下在物理坐标中置 $\rho=e^t$，$d_0=(1+\kappa)\rho$，前端盘 $D_\rho$ 共用切点，圆心为 $(0,-\rho)$。取固定 $0<\delta\ll\rho_-$，再取 $h$ 足够小。令
+$$
+ L_\rho=D_\rho+[-\delta,0]e_1,\qquad W=(-Kh,0)\times(0,Kh^2).
+$$
+有 $D_\rho\subset T_u\subset L_\rho\cup W$，且活动前弧不变，$0<u\le 2h$。移动圆心为 $(-d_0\sin v,-\rho+A)$，$A=d_0(1-\cos v)$，$0\le v\le u$。在移动盘内 $y\le A$。当 $x\ge0$，到移动圆心的距离平方减去到初始圆心的距离平方为
+$$
+ 2d_0 x\sin v+2A(d_0-\rho-y)\ge0.
+$$
+当 $x<-\delta$，改减到平直管左端圆心的距离平方，得到至少 $(\delta-d_0\sin v)^2-2A(\rho+A)>0$。中间段 $-\delta\le x<0$ 内，$-2\rho<y\le0$ 属平直管，$y>0$ 时 $(x+d_0\sin v)^2\le2\rho A$，故在 $W$ 中。$K$ 只依赖紧标签。
+
+于是 $h_D-h_u\le h_D-h(L_\rho)+h(L_\rho)-h(L_\rho W)$。第一项对两半弧分别用 (15)，按反射及单调性把相对臂长增至 $\delta/\rho_-$。第二项沿 $\rho$ 递增扫过，保留前弧角 $[a,\pi-a]$，法速至少 $1-\cos a$，其余进入点均给非负差。放置平均下按[格点进入的次序](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/modular/column.md)累加，面积换元给 $N^2$，恰好配上 $r^2=N^2\rho^2$ 中的格距因子。除了只依赖标签和 $a$ 的常数，只须控制
+$$
+ \left\langle I(W:L_{\rho_+}\setminus L_{\rho_-}\mid L_{\rho_-})\right\rangle .
+ \tag{17}
+$$
+
+#### 薄带的局部用法
+
+沿用 (W1) 的框 $Q$、带 $T$、下侧余片 $D$，$Z=Q^c$ 含全部纯化。若 $E\subset T$，$B\subset Z$，当前条件 $C$ 在 $Q$ 内含 $D$，且只多出 $T$ 内部分点，则
+$$
+ I(E:B\mid C)\le I(T:Z\mid D).
+$$
+先将 $C\setminus Q$ 移至 $B$，再把留在 $T$ 内的条件移至 $E$，每步是链式及非负性。最后扩大两测试端。固定格距逐份成立，共同转角、格胞相位不动，故可在一次放置平均下同时支付多次这种比较。取 $\chi=3/128$。
+
+这里 $W$ 与所有平直管不交，整个运动只有有限格点。令 $h\ll b_0\ll\min(\delta,\rho_-)$，例如先固定 $\delta$ 再取 $b_0=\sqrt h$。在 $(-b_0,b_0)^2$ 中，上沿为
+$$
+ f_\rho(x)=
+ \begin{cases}
+ 0 & x\le0,\\
+ -\rho+\sqrt{\rho^2-x^2} & x>0 .
+ \end{cases}
+$$
+因此这里的增量全在 $0<x<b_0$ 的 $f_{\rho_-}$ 和 $f_{\rho_+}$ 之间。
+
+* 先加入这个方框外的增量。以原点为中心用上述比较和 (W1)，框尺度 $R=b_0/12$，图为 $f_{\rho_-}$，$W$ 在中央带内，付 $C(h^2/b_0)^\chi$。
+* 再按从远至近把 $u<x<2u$ 内的增量加入，$u=2^{-j-1}b_0$，$j\ge0$。以 $(3u/2,0)$ 为中心，$R=3u/5$，整个框在 $x>0$。框内原条件的上沿在 $x<2u$ 为 $f_{\rho_-}$，在 $x>2u$ 为 $f_{\rho_+}$，因为更远的增量已全部加入。跳点 $2u$ 在中央区，左右两肩都是真圆。纵向的框虽高，只要 $b_0$ 取得足够小，仍不触平直管底面。归一后图高 $O(u)$，两肩的一阶及 Lipschitz 常数一致有界。当前增量在中央宽 $C u^2$ 的带内，$W$ 在框外。由上述比较和 (W1) 付 $C u^\chi$。
+
+固定格距和放置时，含有新格点的档数有限，求和再平均或用非负收敛均可。合得 (17) 的上盖 $C[(h^2/b_0)^\chi+b_0^\chi]$。于是固定 $a,\delta$ 先送格距再送 $h$，最后送 $\delta$，由 (15) 得 (16)。
+
 ### 逐聚点共形与热环
 
 * [磁核的局部检验](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Rigid/Pair/Ward.lean)（`f6156492`）由一条探针实现列上的高偶阶局部 Ward 检验，给出该聚点的实测指数、齐次性和分离核的共形性。两对磁偶极的上下界先确定轴向二点幂律。还须验证原格 Ward 检验。
