@@ -17,7 +17,7 @@ variable {X K I : Type*} [MeasurableSpace X] {ρ : Measure X}
     {a : X → K} {g : X → I} {w : X → ℝ}
 
 omit [MeasurableSpace X] [MeasurableSpace I] [MeasurableSingletonClass I] in
-theorem mark_sum (g : X → I) (x : X) : ∑ i, mark g i x = 1 := by
+private theorem weighted_mark_total (g : X → I) (x : X) : ∑ i, mark g i x = 1 := by
   classical
   rw [sum_eq_single (g x)]
   · simp [mark]
@@ -52,12 +52,12 @@ theorem weightedMark_probability (ha : Measurable a) (hg : Measurable g) (hw : I
     rw [← integral_finsetSum _ (fun i _ => hInt i)]
     exact integral_congr_ae (.of_forall fun x => by
       change (∑ i, (w x * mark a k x) * mark g i x) = w x * mark a k x
-      rw [← mul_sum,mark_sum,mul_one])
+      rw [← mul_sum,weighted_mark_total,mul_one])
   change (∀ i, 0 ≤ if M = 0 then mark (fun _ : Unit => fallback) i () else N i/M) ∧
     (∑ i, if M = 0 then mark (fun _ : Unit => fallback) i () else N i/M) = 1
   by_cases h : M = 0
   · simp only [ite_eq_left h]
-    exact ⟨fun i => (mark_unit _ i ()).1,mark_sum _ ()⟩
+    exact ⟨fun i => (mark_unit _ i ()).1,weighted_mark_total _ ()⟩
   simp only [ite_eq_right h]
   refine ⟨fun i => div_nonneg (hn i) hm,?_⟩
   rw [← sum_div,hsum,div_self h]
