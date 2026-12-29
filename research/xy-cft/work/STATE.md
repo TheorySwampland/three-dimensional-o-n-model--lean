@@ -1405,6 +1405,192 @@ $$
 
 在整个传递中，场之间只需伸缩时的磁二点比及正热隙下连续的 $A$。同一物理网的要求落实在每一份场内的射线与四角两式。
 
+### 固定开角的端帽匹配
+
+**数学候选，待复核。** 在[回路的分割与两处接点](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/secant/loop.md)中，把实际圆帽和双肩比较时先固定一个正开角。其后的换角只在两份双肩之间进行。这样实际圆帽所需的常数可以依赖开角。(10) 只用原格上的局部估计。从 (11) 到 (12) 还要用平静列上的 (7) 至 (9) 及其双半径推论。
+
+#### 两处接点的读数
+
+设 $N=e^s$，$r=Ne^t$，取相互独立的 $t,\kappa$。前者有紧支的 $C^2$ 概率密度，后者在 $[\kappa_0,\kappa_1]\subset(1,2)$ 有有界概率密度。令 $e^t$ 的支撑落在 $[\rho_-,\rho_+]$，$\rho_+<\kappa_0\rho_-$。记
+$$
+ R=\kappa r,\qquad d=R+r,\qquad X_o=R+2r,\qquad \ell=\pi/8 .
+$$
+长度以格步计。$T_\psi$ 是半径 $d$、圆心角 $\psi$ 的弧的开 $r$ 邻域。记 $h_D$ 为半径 $r$ 的圆盘根增量，$h_\psi(\theta)$ 为 $T_\psi$ 活动端半圆上的根增量，由内圈切点向外圈切点量角。所有读数用[共同转角和格胞平移](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/modular/mean.md)。
+
+沿用[两种力](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/secant/join.md)的局部图形。从左向右先走半径 $r$ 的凸弧，在接点后续半径 $R$ 的反弧或半径 $X_o$ 的凸弧，两头各接切向射线，取全图下方。两开角同为 $b$。记第一段从接点回量 $\theta$ 处的根增量分别为 $p_b^-(\theta),p_b^+(\theta)$。记 $C_J(s)=1+\int_J E_1(s+v)\,dv$，$J$ 是固定紧区间。对充分大的固定 $K$、每一充分小的固定 $b>0$、$Kb\le\psi\le4\ell$ 和 $0<a<c b$，所需的比较为
+$$
+ \mathbb E_{t,\kappa}\left[r^2\int_0^a\sin\theta
+   \big(|h_\psi(\theta)-p_b^-(\theta)|
+       +|h_\psi(\pi-\theta)-p_b^+(\theta)|\big)\,d\theta\right]
+       \le C_b a\,C_{J_b}(s) .
+ \tag{10}
+$$
+$C_b,J_b$ 可在小角的任意正紧段上共同选取。沿 $s=s_i$，由 $E_1\le F_{v_k}$，在 (7) 固定一档，再用卷积核在紧段上有正下界，故 $C_{J_b}(s_i)$ 有共同上界。
+
+#### 固定两个端点和两条切线
+
+把两份图形在接点和切向对齐。记 $\tau=-1$ 时 $y=R$，$\tau=1$ 时 $y=X_o$。在前弧上从接点退 $u$，在后弧上从接点进 $v$，其中
+$$
+ |u-b/2|\le c_0 b,\qquad
+ L=\begin{cases}3b/4&(\tau=1),\\ b/8&(\tau=-1),\end{cases}
+ \qquad v=\tau(L-u).
+$$
+把左端点放在原点，对 $n_\gamma=(\sin\gamma,\cos\gamma)$，两端法向是 $n_0,n_L$，从左端到右端的位移为
+$$
+ w=r(n_u-n_0)+\tau y(n_L-n_u).
+$$
+对每个 $u$，$(r,y)\mapsto w$ 的绝对行列式为 $4\sin(u/2)\sin(v/2)\sin(L/2)\asymp b^3$。固定 $w$ 后有
+$$
+ r'(n_u-n_0)+\tau y'(n_L-n_u)=-(r-\tau y)n'_u,\qquad
+ r'(1-\cos u)=\tau y'(1-\cos v).
+$$
+只要窗中有一点落在试验范围，由 $|r'|+|y'|\lesssim (r+y)/b$ 积分，取 $c_0$ 充分小，整个窗都有 $r,y,|r-\tau y|\asymp N$。由两式得 $|r'|,|y'|\asymp N/b$，各自符号不变。两弧在法向 $n_\gamma$ 的速度分别为 $r'(1-\cos\gamma)$ 和 $\tau y'(1-\cos(\gamma-L))$。两段同向扫过，所读的 $\gamma=u-\theta$ 处速率至少为 $c bN$。
+
+以下用除以 $N$ 的物理坐标。取 $\lambda=c_1 b$，先按半径比选充分小的 $c_1$，再令 $b$ 充分小。写 $(H,k)=w/N$，有 $H\asymp b$。在框 $(-4\lambda,H+4\lambda)\times(-8\lambda,8\lambda)$ 内，两份图形均由同一张图 $z=f_u(x)$ 截出下侧。确实 $u,v$ 到 $0,b$ 的余量均为 $b$ 的固定正倍数，够两端弧各多伸出 $4\lambda$。后端帽距接点至少为 $c'\psi$，另一侧圆边有固定正距。图上 $|f_u|\lesssim bH\ll\lambda$，斜率为 $O(b)$。
+
+#### 整条扫带的条件信息
+
+记框内最低图下方为 $D_0$、最高图上方为 $E_0$，两图之间只取 $0<x<H$ 的部分为 $Y_0$。其余全放进 $P_0$，包括两头外延的图差和框外。在大纯盒中按格点进入 $Y_0$ 的顺序读取，必要时颠倒 $u$ 的方向。每个根处两份条件都包含 $D_0$ 和前驱，都排除 $E_0$ 和后继。由条件熵反单调性及弱单调性，两读数的绝对差至多为给定下侧和前驱的增量加上给定上侧和后继的增量。按进入面积积分，整条带只付
+$$
+ S(D_0Y_0)-S(D_0)+S(E_0Y_0)-S(E_0)=I(Y_0:P_0\mid D_0).
+$$
+这里用[有序通过](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/modular/tent.md)和[无限轮廓的互补增量](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/modular/complement.md)。两弧的并列进入可按[滑动接点的换元](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/secant/slide.md)排除。固定一个非零格位移后，两圆与平移像的交点随参数走过分段光滑曲线，圆重合另删零测转角。外延图差全在 $P_0$，毋须给它们排序。
+
+两层包络 $g_-,g_+$ 各是一份窗端的双弧，接点一阶相切，斜率 $O(b)$，一阶导数的 Lipschitz 常数在物理单位共同有界。端点位置和切向相同，故在 $0<x<H$ 有
+$$
+ 0\le g_+(x)-g_-(x)\le C\min(x,H-x)^2,\qquad H\asymp b.
+$$
+取左半段的区间 $(d,2d)$，$d=2^{-j-2}H$，$j\ge0$，右半段用这些区间的镜像。每段等分为固定 $m$ 片，$m$ 取得使下述框都不触顶底。按从左至右加入。以子段中点 $x_0$ 和高度 $g_-(x_0)$ 为中心，取 $R=3d/(5m)$。框在 $0<x<H$ 内，$P_0$ 全在框外。原条件在子段左侧直到 $g_+$，在右侧直到 $g_-$，分界落在中央区内。中央图在子段内取 $g_-$，其余处取当时的条件分界。给中央带半高 $C d^2$，足以覆盖该子段的扫带，故相对高度为 $O_m(d)$。把框外的条件并给 $P_0$，再补齐框外。带内已有的条件并入第一端，随后把测试补成整条中央带。两次均由链式和非负性给出上界，框内带外余下的条件正是 (W1) 的下侧。$b$ 充分小时 $|g|\le R/2$，两肩满足 (W1)，故取 $\chi=3/128$，每笔按 (W1) 付 $C_m d^\chi$。在固定格距可先把两端各留一枚余段，先读左余段，最后读右余段，以单点上界按格点数支付，余段缩到零时这两笔消失。因而
+$$
+   \big\langle I(Y_0:P_0\mid D_0)\big\rangle
+       \le C\sum_{j\ge0}(2^{-j}H)^\chi\le C H^\chi .
+$$
+回到原单位，所读 $r^2\sin\theta\,d\theta\,du$ 至多为实际面积元 $r|r'|(1-\cos(u-\theta))\,d\theta\,du$ 的 $C a/b$ 倍。$dt\,d\kappa$ 的密度换到 $dr\,dy$ 后为 $O(N^{-2})$，$w$ 落在边长 $O(bN),O(b^2N)$ 的矩形内，面积同换元的 $b^{-3}N^{-2}$ 相消。对 $u$ 平均另除以 $2c_0 b$。用整带信息控制所读部分，得到 (10)。前面的几何换元共付 $O(a/b^2)$，整条扫带的费用是 $O(b^\chi)$。因此 (10) 的右端还可取成 $C_b a$。
+
+#### 回路的精确分割
+
+令 $\mathcal F(\psi)=S(T_\psi)$。取相差 $\pi$ 的两只角长 $4\ell$ 的短管 $U,V$，环 $R<|z|<X_o$ 剩下的两只缺口为 $B,C$，外圆以外记为 $Z_{X_o}$。定义
+$$
+ \begin{aligned}
+ J_0&=I(U:V)+I(D_R:Z_{X_o})-I(B:C\mid UV),\\
+ \delta_j&=2\mathcal F(j\ell)-\mathcal F((j-1)\ell)-\mathcal F((j+1)\ell),\\
+ J&=J_0-2\sum_{j=4}^{11}(12-j)\delta_j .
+ \end{aligned}
+$$
+由 $\arcsin(r/d)<\pi/4$，至 $12\ell$ 的管均无回接。补任一缺口得角长 $12\ell$ 的管，补两只得整环。$\delta_j$ 是给定中段管后两端各延长 $\ell$ 的新增片之间的条件信息。用纯性读出外部项，展开四熵并按相邻差求和，得
+$$
+ D(R)+D(X_o)=2[\mathcal F(12\ell)-\mathcal F(4\ell)]+J_0
+            =16[\mathcal F(4\ell)-\mathcal F(3\ell)]+J .
+$$
+因此 $J$ 的上界只需两对正距区域的互信息，在给定的半径比下有共同常数。
+
+记 $g=Y-X$，$h_\psi^-(\theta)=h_\psi(\theta)$，$h_\psi^+(\theta)=h_\psi(\pi-\theta)$。取 $\mathbb E_\psi$ 为 $[3\ell,4\ell]$ 的均值，令
+$$
+ \begin{aligned}
+ D_a^\pm(\psi)&=r^2\int_0^a\sin\theta\,[h_D-h_\psi^\pm(\theta)]\,d\theta,\\
+ P_a&=2\pi(d/r)\mathbb E_\psi\,r^2\int_a^{\pi-a}
+                     \sin\theta\,[h_D-h_\psi(\theta)]\,d\theta\ge0 .
+ \end{aligned}
+$$
+管包含端盘，故各被积差非负。端半圆的法速为 $d\sin\theta$，因而 $\mathcal F'(\psi)=dr\int_0^\pi\sin\theta\,h_\psi(\theta)\,d\theta$ 几乎处处成立，且可积分还原。由 $2r^2h_D=rs_*+g(\log r)$、$16\ell=2\pi$ 和 $R+X_o=2d$，得[精确分割式 (2)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/secant/loop.md)
+$$
+ D_*(R)+D_*(X_o)
+    =J-P_a+2\pi(d/r)\,[g(\log r)-\mathbb E_\psi(D_a^-+D_a^+)] .
+ \tag{11}
+$$
+记 $j_i,p_{i,a}$ 分别为 $s=s_i$ 时 $J,P_a$ 对 $t,\kappa$ 的期望。下文要推出
+$$
+ \lim_{a\downarrow0}\limsup_i |j_i-p_{i,a}-2m_i|=0 .
+ \tag{12}
+$$
+
+#### 只读双肩的一段
+
+在 $D_a^\pm$ 中以 $p_b^\pm$ 代替 $h_\psi^\pm$ 得 $J_a^\pm(b)$，再把第二臂换成水平射线得共同的 $B_{a,b}$。由[两种力的式 (1)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/secant/join.md)、[反号作功](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/modular/fillet.md)和[同号作功](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/secant/slide.md)，对 $0<2a\le b$ 有
+$$
+ \begin{aligned}
+ J_a^-(b)&=B_{a,b}+r I_b(r,R)-T_b^-,
+ &0\le T_b^-&\le\frac b{\tan(a/2)}W_b(r,R),\\
+ J_a^+(b)&=B_{a,b}-r F^+_{b,b}(r,X_o)+T_b^+,
+ &0\le T_b^+&\le\frac b{\tan(a/2)}W^+_{b,b}(r,X_o).
+ \end{aligned}
+ \tag{13}
+$$
+这里 $I_b=F^-_{b,b}$，$W_b$ 即异号作功 $W^-_b$。余项是左弧余段及其切向射线的贡献，均依赖 $a$。两种号各用包含关系定符号，再在 $\phi\ge a$ 用 $\sin\phi/(1-\cos\phi)\le1/\tan(a/2)$。
+
+以下在同一份读数中省略 $g$ 的自变量时取 $g(\log r)$。对孤立肩，用[同盘两段](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/secant/join.md)及[孤立肩的正弦积分](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/secant/loop.md)得
+$$
+ \begin{aligned}
+ \max\{0,r F^+_{b,b}(r,r)-bW^+_{b,b}(r,r)/\tan(a/2)\}
+       &\le B_{a,b}\le B_{a,2a},\\
+ B_{a,2a}-g/2&=\cos a\,[r F^+_{a,a}(r,r)-g/2].
+ \end{aligned}
+$$
+第一行用孤立肩随开角增大而缩小，且两弧同半径的同号图仍包含整盘，故可留下同号力的首段。末式中两段各转 $a$ 恰为总开角 $2a$ 的孤立肩，把正弦权改从另一端量，用 $\sin(a-\phi)=\sin a\cos\phi-\cos a\sin\phi$ 即得。余弦乘整个差。
+
+以下取 $s=s_i$，故 $N=e^{s_i}$。凡写 $O_I$ 和 $\lesssim_I$ 的窗估计，均先固定 $k$，再对 $i$ 取上极限。角在 $\epsilon_k$ 的固定正紧倍数段内，记 $\eta_k=e_k^{1/3}$。在包含 $\log(r/N),\log(R/N),\log(X_o/N)$ 的固定紧区间 $I$ 上，(8)、(9) 与[同号割线](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/secant/slide.md)给出
+$$
+ \begin{aligned}
+ \sup_{[u,v]\subset I}\left|\int_u^v G_b(Ne^t)\,dt\right|&\lesssim_I\eta_k,\\
+ \int_I|r F^+_{b,b}(r,r)-(g(\log r)-G_b(r))/2|\,dt&\lesssim_I e_k .
+ \end{aligned}
+$$
+为说明这里的角求和，置 $q_c=\int_I(G_c-G_{2c})(Ne^t)\,dt$。若 $2b>\epsilon_k$，先回退有界档。由 (9) 同时对所有 $j$ 取界，
+$$
+ q_{4b}+\sum_{j\ge0}2^{-j}q_{2^{-j}b}
+   \lesssim_I e_k\Big(1+\sum_{j\ge0}2^{-j(1-p)}\Big)
+   \lesssim_I e_k .
+$$
+这里先在同一列的每个窗用幂平均控制加权和，最后取上极限。按割线式 (6)、(8) 得同号力的上述积分误差和 $\int_I W^+_{b,b}(r,r)\,dt\lesssim_I e_k$，第二半径取 $X_o$ 也成立。故只要 $a,b$ 都在这一倍数段中且 $2a\le b$，对每个子区间 $I'\subset I$ 有
+$$
+ \left|\int_{I'} (B_{a,b}-g/2)\,dt\right|\lesssim_I\eta_k .
+$$
+对原函数作一次分部积分即可用固定的 $C^1$ 时间权。特别对 $b\le b'\le 2b$，取 $a=b/2$ 将两角相减，$B_{a,b}-B_{a,b'}\ge0$，故 $\int_I|B_{b/2,b}-B_{b/2,b'}|\,dt\lesssim_I\eta_k$。这一处只用了 $G_b$ 的有号积分。
+
+#### 相邻角的比较
+
+现在允许 $0<a\le b/2$ 任意小。写 $\Delta$ 为 $b'=2b$ 的读数减 $b$ 的读数。同号图两段同时缩小，故 $|\Delta J_a^+|\le|\Delta J_{b/2}^+|$。反号时先只增加右开角。混合图的根增量 $p^-_{b,b'}$ 不大于两个端点的增量。由右侧变化引起的 $J_a^-$ 增量非负，把左侧读数扩到整条左弧和射线，由水平力式得到上界
+$$
+ r\,[F^-_{b,b'}(r,R)-I_b(r,R)]\le r\Delta I_b(r,R).
+$$
+末步用力对左角的单调性。随后增加左开角，使 $J_a^-$ 减小。两次单向差的绝对值都随截角 $a$ 不减，在 $b/2$ 处把两份绝对值之和写成两倍的上升量减去有号总差，即有
+$$
+ |\Delta J_a^-|\le|\Delta J_{b/2}^-|+2r\Delta I_b(r,R).
+$$
+
+在 $b/2$ 处使用 (13)，作功的系数均有共同上界。写 $U_b(r,R)=[D_*(r)+D_*(R)]/2+\pi d I_b(r,R)$，有 $\pi d\Delta I_b=\Delta U_b\ge0$。同号项按[割线式 (1)、(5) 至 (8)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/secant/slide.md)，用上节的
+$$
+ 2\pi d F^+_{b,b}(r,X_o)=D_*(X_o)-D_*(r)+O_I(\eta_k)
+$$
+在两角相减，先消去同一份圆盘差。具体地，将 $F^+_{b,b}$ 换成总开角 $b$ 的分角均力 $\Phi_b$，按上面的 $q_c$ 和式误差为 $O_I(e_k)$。割线式 (1) 给
+$$
+ 2\pi d\Phi_b(r,X_o)
+ =\pi\int_{\log r}^{\log X_o}(g(x)-G_b(e^x))\,dx .
+$$
+第一项是圆盘差，第二项使用子区间有号估计。取 $b$ 在 $[w,2w]$ 上均匀，整段在 $\epsilon_k$ 的固定正紧倍数内。由 $W_b(r,R)\le W_b(r,r)$ 和 (7)，这一档的反号作功积分至多付 $C e_k$。势差则用 $M_b(r,R)\le U_b(r,R)\le 2M_{2b}(r,R)-M_b(r,R)$。两端分别用上节双半径推论，$\mathbb E_b|U_b-m_i|+\mathbb E_b|U_{2b}-m_i|$ 至多付 $C\eta_k$。因此
+$$
+ \limsup_i\mathbb E_b\mathbb E_{t,\kappa}
+        (|\Delta J_a^+|+|\Delta J_a^-|)\le C\eta_k .
+ \tag{14}
+$$
+常数对所有 $0<a\le w/2$ 共同可用。这里允许 $b/2$ 和 $2b$ 各多占一段固定角比。
+
+#### 先作有限次换角
+
+固定充分小的 $u>0$，再取 $0<a\ll u$。取 $b_0$ 在 $[u,2u]$ 均匀，令 $b_j=2^{-j}b_0$，取 $n$ 使 $2a\le2^{-n}u<4a$。在 (11) 中先用 (10) 换为 $J_a^\pm(b_0)$，两端共付 $C_u a$。再按 (14) 逐次换到 $b_n$。把每个 $[w,2w]$ 按 $w\le\epsilon_k<e^{16}w$ 分配，各 $k$ 只用有界次。固定 $u,a$ 后先取 $i$ 的上极限，此时总共只有有限次比较。总误差至多
+$$
+ C_u a+C\sum_{k\ge k(u)}e_k^{1/3},\qquad k(u)\longrightarrow\infty
+                                 \quad(u\downarrow0).
+$$
+
+末角 $2a\le b_n<8a$，(13) 的余项系数有界。孤立肩的有号估计使 $2B_{a,b_n}$ 与 $g$ 在标签均值下抵消，乘子 $d/r=1+\kappa$ 与 $t$ 无关。故在所列误差及末档 $O(\eta_k)$ 内，$j_i-p_{i,a}$ 等于
+$$
+ \mathbb E_{t,\kappa,b_n}
+ \left[D_*(R)+D_*(X_o)+2\pi d I_{b_n}(r,R)
+                             -2\pi d F^+_{b_n,b_n}(r,X_o)\right].
+$$
+再用同号割线，$D_*(X_o)-D_*(r)$ 正好消去，余下 $2U_{b_n}(r,R)$。按末角取均值后，它与 $2m_i$ 的差同样只付末档 $O(\eta_k)$。先令 $a\downarrow0$ 再令 $u\downarrow0$ 即得 (12)。这里只恢复先取格距极限、再缩实际截角的比较。
+
 ### 逐聚点共形与热环
 
 * [磁核的局部检验](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Rigid/Pair/Ward.lean)（`f6156492`）由一条探针实现列上的高偶阶局部 Ward 检验，给出该聚点的实测指数、齐次性和分离核的共形性。两对磁偶极的上下界先确定轴向二点幂律。还须验证原格 Ward 检验。
