@@ -26,8 +26,16 @@ open scoped Classical Topology
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {S : LatticeFamily}
     {p : RealTest} {Q : FieldLaw 2}
 
+private theorem visits_transport {A : Type} [Fintype A] [MeasurableSpace A] [MeasurableSingletonClass A]
+    {b : ℕ} {K J : Channel (width b) A} {u v : Letters A}
+    {hi : Mixing.Interior K} {hj : Mixing.Interior J} {η : ℝ}
+    (hK : K = J) (hq : u = v) (h : Visits ν η hi u) : Visits ν η hj v := by
+  subst J
+  subst v
+  exact h
+
 theorem actual (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
-    (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hw : Equator.Rigid.Measured ν S p) :
+    (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hw : Equator.Rigid.Measured ν S p) {η : ℝ} (hη : 0 < η) :
     let Δ := Equator.Law.dimension p Q
     ∃ (A : Type) (_ : Fintype A) (_ : MeasurableSpace A) (_ : MeasurableSingletonClass A)
       (_ : Nonempty A) (ρ : Group3 →* Equiv.Perm A) (c : Spacing) (ψ : RealTest)
@@ -35,7 +43,7 @@ theorem actual (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
       (q r n : ℕ) (ε d : ℝ) (f : Piece.Row q r → RealTest)
       (R : Tag.Vector (Piece.Row q r) → Law A) (h : Tag.Fits ν ε f R e d)
       (g : ↥(box n) → RealTest),
-      Invariant ψ ∧ Adapted f R ρ ∧ Arranged g ∧ 0 < ξ ∧ 0 < τ ∧ τ ≤ θ/2 ∧ 0 < θ ∧ 0 < δ ∧
+      ε ≤ η ∧ Invariant ψ ∧ Adapted f R ρ ∧ Arranged g ∧ 0 < ξ ∧ 0 < τ ∧ τ ≤ θ/2 ∧ 0 < θ ∧ 0 < δ ∧
       0 < t ∧ t ≤ 1 ∧ (Meet.Restart.joint hν S p Q c).NeBot ∧
       separates hν S p Q ψ e ξ (min τ (δ/2)) ∧
       ∀ᶠ m : ℕ in atTop,
@@ -48,20 +56,20 @@ theorem actual (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
           (∀ L (i : ℤ) V x, Tendsto
             (fun j => entries (letters hν S h ψ ξ g m z t L (move i j)) V x)
             (axis ν S p Q m L) (𝓝 (entries v.q V x))) ∧
-          Low.Inner v ∧ Low.Outer v ∧ ∃ b, Nonempty (Low.Setup v b) := by
+          Visits ν η v.interior v.q ∧ Low.Inner v ∧ Low.Outer v ∧ ∃ b, Nonempty (Low.Setup v b) := by
   intro Δ
   have s := Letter.Packet.Field.Radial.of_measured hν hS hp hw hQ
-  obtain ⟨η,hη,hs⟩ := Letter.Packet.signal hν
+  obtain ⟨η₀,hη₀,hs⟩ := Letter.Packet.signal hν
   obtain ⟨_,hΔ⟩ := Meet.Restart.Tagged.dimension hν hS hp hQ s.covariance
-  obtain ⟨ε,c,q,r,A,fa,ma,sa,na,f,R,e,d,h,ρ,ha,_,_,hc,ψ,hψ,hi,freq₀,hf₀,hf⟩ :=
-    Chain.choose hν hS hp hQ s.covariance hη
+  obtain ⟨ε,c,q,r,A,fa,ma,sa,na,f,R,e,d,h,ρ,ha,_,hε,hc,ψ,hψ,hi,freq₀,hf₀,hf⟩ :=
+    Chain.choose hν hS hp hQ s.covariance (lt_min hη hη₀)
   obtain ⟨freq,τ₀,h₁,h₂,hτ₀,hres,hsep⟩ := parameters hν hS hp hw hQ hc hψ e hf₀
   obtain ⟨θ,hθ,hh'⟩ := hf freq h₁ h₂
   let τ := min τ₀ (θ/2)
   have hτ : 0 < τ := lt_min hτ₀ (half_pos hθ)
   obtain ⟨δ,hδ,t,ht,ht',n,g,hg,hg',hr,hm⟩ := hh' τ hτ
   refine ⟨A,fa,ma,sa,na,ρ,c,ψ,hψ,e,freq,τ,θ,δ,t,q,r,n,ε,d,f,R,h,g,
-    hi,ha,hg,h₁,hτ,min_le_right _ _,hθ,hδ,ht,ht',hc,
+    hε.trans (min_le_left _ _),hi,ha,hg,h₁,hτ,min_le_right _ _,hθ,hδ,ht,ht',hc,
     hsep _ ((min_le_left _ _).trans (min_le_left _ _)),?_⟩
   obtain ⟨a,_,_,hu⟩ := local_reader hν hS hp hQ s.covariance hc h hψ hg'
   have hv := Omit.influence h ψ freq g ht ht' (by linarith only [hΔ] : Δ < 3/2) (16*8^3)
@@ -84,13 +92,16 @@ theorem actual (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
   have hU : U.letter = bits ρ := MonoidHom.ext hletter
   rw [← hU] at he hC
   obtain ⟨V,hK,hq,hW',hU'⟩ := assemble hν hS hp hQ s hw ho hk hh.fixed hh.shift E
-    (hs hk hh.fixed hh.shift E hV) U hsite hW he hC hv
+    (hs hk hh.fixed hh.shift E (fun t j hj =>
+      Meet.Separation.relax (hV t j hj) (min_le_right _ _))) U hsite hW he hC hv
   have hmark : Marked Q V.W ψ e.val (freq*(c.val/gain Q)) τ := by
     rw [hW']
     exact marked s.positive h ((close hν hS hp hQ s.covariance hc hψ.interior hM hx).trans
       ((min_le_right _ _).trans (min_le_left _ _)))
   obtain ⟨hi',he'⟩ := hres V (fun j => (hmark j).trans (min_le_left _ _))
-  refine ⟨hm₀,hrule,hr m 0,V,hK,hU'.trans hU,hmark,?_,hi',he',
+  have hvisit : Visits ν η V.interior V.q := visits_transport (hj := V.interior) hK.symm hq.symm
+    (show Visits ν η hk v from fun t j hj => Meet.Separation.relax (hV t j hj) (min_le_left _ _))
+  refine ⟨hm₀,hrule,hr m 0,V,hK,hU'.trans hU,hmark,?_,hvisit,hi',he',
     Low.setup hν hS hp hQ hi' he'⟩
   intro L i B x
   rw [hq]
