@@ -976,7 +976,7 @@ $$
 $$
 令 $s\downarrow0$，由磁平移强连续性，$jL^2(\mathcal G)$ 在有限物理能量的闭包内。对有界实 $h$，[原格代表](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Embedding/Reading.lean)保留同一界，其[逐点平方](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Embedding/Power.lean)也代表 $jh^2$。
 
-还要验证 $j$ 的值域在局部观测从真空生成的闭空间 $\mathcal K_0$ 中。对有界紧支磁柱，用[带条件的远端估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Remote.lean)在[固定物理大小的窗口](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Embedding/Local/Tail.lean)逼近整面预测，窗口可以依赖误差。仅在这个窗口内提高真角的数字精度。[有限数字乘法](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Hole/Reading/Action.lean)作用在真空后给出局域向量。再用实磁柱的稠密性并分实虚部，得到[整个磁空间的包含](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Embedding/Sector.lean)（`a35fdcfa04`）。[同一个映射](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Embedding.lean)（`19a82c175b`）保持真空及热演化的全部矩阵元。这里没有证明 $j$ 满射。
+为验证 $j$ 的值域在局部观测从真空生成的闭空间 $\mathcal K_0$ 中，先作局域截断。对有界紧支磁柱，用[带条件的远端估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Remote.lean)在[固定物理大小的窗口](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Embedding/Local/Tail.lean)逼近整面预测，窗口可以依赖误差。仅在这个窗口内提高真角的数字精度。[有限数字乘法](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Hole/Reading/Action.lean)作用在真空后给出局域向量。再用实磁柱的稠密性并分实虚部，得到[整个磁空间的包含](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Embedding/Sector.lean)（`a35fdcfa04`）。[同一个映射](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Embedding.lean)（`19a82c175b`）保持真空及热演化的全部矩阵元。这里没有证明 $j$ 满射。
 
 
 #### 闭矩形、分离并和区域信息
@@ -985,11 +985,25 @@ $$
 
 有限分离并还有一步交并换序。[正距联合律](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Contact/Dominated.lean)（`edb02bc7e`）对独立边缘积绝对连续。证明在独立样本律与对角样本律之和下同时恢复两侧的磁事件，把原格密度的 $3/2$ 阶矩传为统一截断界。对[逐级缩小的两族事件](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Contact/Pair.lean)取乘积代表的下极限，在边缘积上交换递减交和乘积，再把零测集送回原律。这里仅需单向绝对连续。[有限归纳和小片极限](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Contact/Piece.lean)（`8dd86e4e3`）由此得到面片信息域 $\mathcal J$ 的上包含准则。
 
-原格恢复的另一个方向仍有两项物理输入。在区域内部，每一只闭小方窗的有界磁芽都要能从稍大的面窗用真角强逼近。在外侧，略放大后的面窗读数与磁场配对的每个弱极限，都要能在一个固定的内开集上用任意小而彼此分离的片逼近。给定这两项，[六个区域的投影输运](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Contact/Collar/Lattice/Transport.lean)（`fc96c77bf`）对共同连续点成立，允许移动网格和边界取整。六族各只排除至多可数个参数值。
+原格恢复的另一个方向用到内外两项物理输入。在区域内部，每一只闭小方窗的有界磁芽都要能从稍大的面窗用真角强逼近。在外侧，略放大后的面窗读数与磁场配对的每个弱极限，都要能在一个固定的内开集上用任意小而彼此分离的片逼近。给定这两项，[六个区域的投影输运](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Contact/Collar/Lattice/Transport.lean)（`fc96c77bf`）对共同连续点成立，允许移动网格和边界取整。六族各只排除至多可数个参数值。[外侧缓冲结论](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Footprint/Exterior.lean)（`2385519697`）已对实际六族成立，证明使用原格的细缝和交点估计。
 
-内侧已有两条进展。[四片的联合重抽](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Hole/Four.lean)（`c346249bd5`）由一个局域自伴算子对真空、一次磁读数的作用，以及分离处的对易和三步同层乘法，推出在内盒、远端及两条细缝上的强逼近。该算子与空间分离的对易及同层乘法尚待接通。[删除两条细缝](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Seam.lean)（`44154038e4`）已直接在原格真角上证明，对有界三维试验一致，已知记录允许包含整个远端。
+内侧分两步。[四片的联合重抽](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Hole/Four.lean)（`c346249bd5`）由一个局域自伴算子对真空、一次磁读数的作用，以及分离处的对易和三步同层乘法，推出在内盒、远端及两条细缝上的强逼近。下文已证前两项，三步同层乘法仍待接通。[删除两条细缝](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Seam.lean)（`44154038e4`）已直接在原格真角上证明，对有界三维试验一致，已知记录允许包含整个远端。
 
 移动半径一侧，[直径处的移除](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Lower/Plane.lean)（`aa2798283c`）已从时间零面的局域化、兼容性和放大等性质导出。[进入移动半径估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Lower/Measured.lean)仍需从实际物理网上给出这些性质及圆周覆盖等输入。
+
+#### 四片重抽与薄带的交换
+
+[薄带算子](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Sheet/Insertion.lean)（`b0972bd760`）先在原格作乘法、沿时间平移到另一个偶高度，再投回整面。两个朝向在整个磁子空间上都实现同一乘法，取平均得到自伴收缩 $L$。对有界实磁芽 $h$，[两次作用](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Sheet/Column.lean)（`222c02b5a7`）分别给出 $L\Omega=jh$ 和 $Ljh=j(h^2)$，其中 $|h|\le1$。
+
+设 $A$ 是原格时间一步转移，$U_i$ 是沿第 $i$ 个空间坐标的一格平移。[整面估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Cone/Bound.lean)（`7a1af9e4f4`）给出
+$$
+   \|(1-U_i^2) A^{16m}\|\le 8192/(m+1),\qquad m\ge1 .
+$$
+证明沿两个对角方向应用反射正性，再作[混合差分的二倍递推](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Cone/Mixed.lean)。正规算子的高次幂消去了依赖测试向量的常数。[带正热隙的两端](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Cone/Ray/Physical.lean)（`8b796e4346`）可分别沿同一空间方向远移。若任意充分大的两次独立位移给出的矩阵元均为零，则原位置的矩阵元也为零。
+
+在嵌套细化上，先固定外行，再取盒及数字精度的共同极限。给四个带缓冲矩形分别选择一个分离方向。[远端比较](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Sheet/Mirror/Piece.lean)（`0aa804ad73`）在该侧的任意有限制备词上比较薄带与重抽的两种次序，先固定中间的正热隙，取整面极限后再令热隙趋零。[投影极限](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Sheet/Exchange/Limit.lean)和[制备词的稠密性](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Sheet/Exchange/Remote.lean)把这个比较转成物理空间的算子等式。[四片逐一交换](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Sheet/Exchange/Piece.lean)（`1680000db6`）成立。要推出[内侧恢复](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Sheet/Interior.lean)，还需要三次指定的同层乘法。后续的[区域放大](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Contact/Outer/Pose/Recovery.lean)还用到分离乘积和空间刚性。
+
+在聚点选择中，[多环有限秩逼近](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Relative/Return/Rank/Fit.lean)已在原格临界自由态上给出。[有限秩返回估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Relative/Return.lean)（`5b4a096c58`）适用任意趋零格距列和符合生成条件的切口，其代价常数随层号至多六次增长。
 
 #### 平静窗中的两种极限
 
