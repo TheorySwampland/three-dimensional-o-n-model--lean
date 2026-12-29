@@ -22,7 +22,7 @@
 
 ### 单盒恢复与应力接续
 
-[二荷接线](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Window/Ramp/Budget/Trial/Wired/Pair.lean)（`b5db18a11`）及[临界态分隔](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Window/Ramp/Shell/Result.lean)（`2d731daf5`）已核编。给定磁场极限，`Recovery.of_nine` 可取 `Shell.nine_free hν`。沿非零磁聚点，[有限磁表](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Strong/Estimate.lean)已给镜盒条件均值的均方逼近。多盒预测、逐聚点角势、热标和真实选择坐标仍待完成。三项应力证明的公开仓结果与待核指纹见[应力记录](stress.md#核验进度)。下文保留阶段记录。
+[二荷接线](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Window/Ramp/Budget/Trial/Wired/Pair.lean)（`b5db18a11`）及[临界态分隔](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Window/Ramp/Shell/Result.lean)（`2d731daf5`）已核编。给定磁场极限，`Recovery.of_nine` 可取 `Shell.nine_free hν`。沿非零磁聚点，[有限磁表](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Strong/Estimate.lean)已给镜盒条件均值的均方逼近。多盒投影的耦合条件见下节。逐聚点角势、热标和真实选择坐标仍待完成。三项应力证明的公开仓结果与待核指纹见[应力记录](stress.md#核验进度)。下文保留阶段记录。
 
 [单盒恢复定义](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Definition/Recovery.lean)（`bd5f8867`）只调整了题面的导入路径。[探针](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Probe.lean)和[生成定理](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Generate.lean)（`85eae451`）已从任意极限律构造单一可数磁探针表，所有阈值避开相应读数的原子。盒内每个光滑磁读数都是该表的可测函数。[反射残差](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Cell.lean)（`c6b7a376`）已由原格盒内条件期望与磁位表预测之间的 $L^1$ 误差控制，保留零测格胞。[磁盒恢复](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Result.lean)（`291e8a3e`）由任意非零磁弱极限和三矩形估计推出。先取格距极限，后增加分箱位数。对每档的所有可测、取值在 $[0,1]$ 的局部读数用相同的格距门槛。
 
@@ -30,6 +30,13 @@
 * [两色保护](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Window/Bridge/Protection/Colour.lean)（`0ba0699b`）对所有有限体积和减弱的半径表给出共用的环宽，两色均无穿越的配置权重至少为配分函数的一半。[短时估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Window/Bridge.lean)（`e8d64bee4`）已直接用于原格抽样。
 * [高斯副本](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Window/Ramp/Budget/Trial/Replica.lean)（`ecfc2fdef`）以多份独立双位报告逼近每个白标签。固定阶矩先按实际自旋复本换序，公平位消去一次项，二次项给出高斯指数矩。旧磁窗可同时保留，减去同一个常数后的偶次矩界也保留原常数。
 * [九矩形预测](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Window/Ramp/Shell/Endpoint.lean)（`2c0a61a5a`）只待完成同一网格上的全格替换估计。`Recovery.of_nine` 在同一磁极限上同时适用。连续和格点应力还需[壳层平均](stress.md#壳层观测)。
+
+### 分隔区域与原格观测
+
+* 在任一非零磁场聚点的共同耦合上，[外部磁观测的单盒投影](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Strong.lean)（`55d5bc8a2`）与[有限个矩形区域的联合投影](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Block/Union.lean)（`b878b43d1`）已有均方收敛。后者要求各区域的闭包两两不交，允许外域。[分隔域上的条件独立](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Separation/Factor.lean)（`521658fda`）同样使用使每个场测试依测度收敛的耦合。下一步由有限记录配对构造这样的耦合，消去三处共同的前提，再作极限读数的条件乘积分解。
+* [平面记录](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Plane/Limit/Measured.lean)（`3424d8cca`）给出固定自由盒内的完整角测量律。[平面事件上的反射估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Plane/Bridge/Positive.lean)和[带连续读数的热力学极限](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Plane/Bridge/Local.lean)已用于[固定位数下的熵收敛](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Plane/Bridge.lean)（`d96234671`）。仍需传递到完整角熵，补齐条带估计、平直薄带的逐尺度界和单肩费用。
+* [强源球面压强](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Source/Sphere.lean)从零曲率的点响应展开提取常数项。[半球](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Source/Hemisphere.lean)保留该常数项，[球帽](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Source/Cap.lean)把同一余量传给三个半径。点响应估计、球帽与半球的比较及有源纬圈的实际极限尚待证明。
+* [热键外部预测上界](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Bond/Single/Barrier/Free.lean)（`c3c9e08a5`）只用临界自由态、原格场和非零探针。还需证明记录半径上预测方向的强预紧与单键混合读数的饱和。[平滑磁词的 Ward 估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Trace/Source/Local/Chain/Shell/Measured.lean)已接到格点应变。速度、相邻深度的选择与低能排除仍需合并实测输入。
 
 ### 逐聚点共形与热环
 
