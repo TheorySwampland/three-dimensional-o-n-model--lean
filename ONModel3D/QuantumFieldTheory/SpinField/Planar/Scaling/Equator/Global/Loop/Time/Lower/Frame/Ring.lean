@@ -26,8 +26,8 @@ variable {H E : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Complet
     {Ω : H} {M : Set ℂ → VonNeumannAlgebra H} {j : E →ₗᵢ[ℂ] H} {D : VonNeumannAlgebra H}
 
 /-- Two positive resets in a two-hole drawing. A phase preserving commutation of the
-algebras of the two control windows also preserves commutation of the resets. -/
-structure Resets {g : Fin 2 → Halo} {t : ℝ} (d : Drawing Ω M j D g t) where
+algebras of the two control windows X and Y also preserves commutation of the resets. -/
+structure Resets {g : Fin 2 → Halo} {t : ℝ} (d : Drawing Ω M j D g t) (X Y : Set ℂ) where
   T : Recovery.Plane.Arm.Product.Reset.Table Code Code Code
   base : T.ρ = d.q.base
   first : T.μ = d.q.slot 0
@@ -37,7 +37,7 @@ structure Resets {g : Fin 2 → Halo} {t : ℝ} (d : Drawing Ω M j D g t) where
   acts_left : T.Acts left T.left
   acts_right : T.Acts right T.right
   compatible : ∀ (F : Code × (Fin 2 → Code) → Circle) (hF : Measurable F),
-    (∀ A ∈ M ((g 0).outer t), ∀ B ∈ M ((g 1).outer t),
+    (∀ A ∈ M X, ∀ B ∈ M Y,
       Commute ((rotate d.e.U F hF).conjStarAlgEquiv A) B) →
     let E := (twoSlots d.q T base first second).trans d.e.U
     Commute ((rotate d.e.U F hF).conjStarAlgEquiv (E.conjStarAlgEquiv left))
@@ -51,10 +51,14 @@ structure Ring (Ω : H) (M : Set ℂ → VonNeumannAlgebra H) (j : E →ₗᵢ[�
   g : Fin 2 → Halo
   t : ℝ
   d : Drawing Ω M j D g t
-  resets : Resets d
+  X : Set ℂ
+  Y : Set ℂ
+  resets : Resets d X Y
   inner : openSquare z a ⊆ (g 0).hole t
-  apart : Disjoint ((g 0).outer t) ((g 1).outer t)
-  inside : ∀ i, (g i).outer t ⊆ openSquare 0 (2*r)
+  open_left : IsOpen X
+  open_right : IsOpen Y
+  apart : Disjoint X Y
+  inside : X ⊆ openSquare 0 (2*r) ∧ Y ⊆ openSquare 0 (2*r)
   splits : ∀ s hs, d.e.U.conjStarAlgEquiv (d.q.side 0 s hs) ∈
     join (M (openSquare z b)) (remote M D r)
 
@@ -74,8 +78,7 @@ theorem Ring.confine {r : ℝ} {z : ℂ} {a b : ℝ} (h : Ring Ω M j D r z a b)
     h.resets.acts_left h.resets.acts_right ?_
   · intro s hs
     exact anti (G.mono h.inner) (h.d.remote 1 0 (by decide) s hs)
-  · have hc := hloc ((h.g 0).outer_open h.t) ((h.g 1).outer_open h.t) (h.inside 0) (h.inside 1)
-      h.apart
+  · have hc := hloc h.open_left h.open_right h.inside.1 h.inside.2 h.apart
     rw [he]
     refine h.resets.compatible F hF fun A hA B hB => ?_
     rw [← he]
