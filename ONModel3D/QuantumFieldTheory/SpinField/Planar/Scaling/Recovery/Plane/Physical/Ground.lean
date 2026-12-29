@@ -1,20 +1,17 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Recovery.Plane.Physical.Generation
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Global.Loop.Time.Lower.Duality.Room
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Global.Loop.Time.Lower.Duality.Parity
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Global.Loop.Time.Lower.Rectangle.Duality.FromFilter
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Global.Loop.Time.Lower.Duality.Result
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Global.Loop.Time.Lower.Surface.Outer
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Global.Loop.Time.Lower.Surface.Section
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Global.Loop.Time.Lower.Isometry.Local
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Global.Loop.Time.Lower.Corner.Result
 
-/-! The rectangular time-filter estimate gives cyclic windows and the physical spacetime ground. -/
+/-! Cyclic windows and the physical ground of every nonzero magnetic limit. -/
 
 @[expose] public section
 noncomputable section
 namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Recovery.Plane.Physical
-
 
 open Critical Scaling Filter MeasureTheory Set StatisticalMechanics
 open NonGaussian (betaChi)
@@ -43,26 +40,22 @@ local notation "N" => localNet hν (nested_le U hW) (ht.mono_left hu)
 
 include hS ha hl hn he
 
-variable (hf : Lower.Duality.FilterEstimate hν)
-
-include hf in
 theorem cyclic (D : Set ℂ) (hd : IsOpen D) (hD : D.Nonempty) : Cyclic (N D) Ω :=
   Protect.cyclic hν hW (ht.mono_left hu)
     (generation hν hS ha hl hn hu hW ht he)
-    (Lower.Duality.room hν hW (ht.mono_left hu) hf.sparse hd hD)
+    (Lower.Duality.room_actual hν hW (ht.mono_left hu) hd hD)
 
-include hf in
 theorem outer : Notch.Outer N :=
   Lower.Surface.outer (generation hν hS ha hl hn hu hW ht he)
-    (Lower.Duality.exterior_test hν hW (ht.mono_left hu) hf.exterior)
-    (cyclic hν hS ha hl hn hu hW ht he hf)
+    (Lower.Duality.exterior_actual hν hW (ht.mono_left hu))
+    (cyclic hν hS ha hl hn hu hW ht he)
 
 def ground : Ground (Hilbert hν (nested_le U hW) (ht.mono_left hu)) :=
   Lower.Surface.openGround <|
     Lower.Surface.ground (Lower.Surface.speed hν hW (ht.mono_left hu))
       (generation hν hS ha hl hn hu hW ht he).generated
       (translation_vacuum hν hW (ht.mono_left hu))
-      (cyclic hν hS ha hl hn hu hW ht he hf)
+      (cyclic hν hS ha hl hn hu hW ht he)
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Recovery.Plane.Physical
 end

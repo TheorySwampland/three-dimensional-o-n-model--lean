@@ -3,12 +3,11 @@ module
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Recovery.Plane.Physical.Split
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Global.Loop.Time.Lower.Surface.Approximation
 
-/-! The moving-window source of a magnetic limit from its rigid motion and time filter. -/
+/-! The moving-window source of a magnetic limit from its kinematics and rigid motion. -/
 
 @[expose] public section
 noncomputable section
 namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Recovery.Plane.Physical
-
 
 open Critical Scaling Filter MeasureTheory Set StatisticalMechanics
 open NonGaussian (betaChi)
@@ -20,7 +19,6 @@ open scoped Topology
 open UniqueCFT.Entropy
 open Lower.Splitting (Product rep)
 open Cone.Physical (translation_vacuum translation_time spatial zero_energy)
-
 
 variable {ν : ProbabilityMeasure Config} {S : LatticeFamily} {z : Spacing → Spacing}
     {a : ℕ → Spacing} {μ : FieldLaw 2}
@@ -39,32 +37,29 @@ include hS ha hl hn he
 
 local notation "H" => Hilbert hν (nested_le U hW) (ht.mono_left hu)
 
-variable (hf : Lower.Duality.FilterEstimate hν)
-include hf
-
 open UniqueCFT.Modular.Inclusion (Kinematics)
 
 theorem approximable (E : Set ℂ) (ho : IsOpen E) (hb : Bornology.IsBounded E) :
     PulseWord.Algebra.Approximable (N E) := by
-  let : TopologicalSpace.SeparableSpace H := separable hν hS ha hl hn hu hW ht he hf
+  let : TopologicalSpace.SeparableSpace H := separable hν hS ha hl hn hu hW ht he
   exact Lower.Surface.window_approximable
       (generation hν hS ha hl hn hu hW ht he)
-      (Lower.Duality.exterior_test hν hW (ht.mono_left hu) hf.exterior)
-      (cyclic hν hS ha hl hn hu hW ht he hf)
+      (Lower.Duality.exterior_actual hν hW (ht.mono_left hu))
+      (cyclic hν hS ha hl hn hu hW ht he)
       (Lower.Surface.speed hν hW (ht.mono_left hu))
       (spatial hν hW (ht.mono_left hu))
       (translation_vacuum hν hW (ht.mono_left hu))
       (translation_time hν hW (ht.mono_left hu))
       (zero_energy hν hW (ht.mono_left hu)) E ho hb
 
-def source (K : Kinematics (ground hν hS ha hl hn hu hW ht he hf))
+def source (K : Kinematics (ground hν hS ha hl hn hu hW ht he))
     (hr : Sweep.PlanarRigid Ω N) :
-    Lower.Source (ground hν hS ha hl hn hu hW ht he hf) t (nested U W) := by
-  letI : TopologicalSpace.SeparableSpace H := separable hν hS ha hl hn hu hW ht he hf
+    Lower.Source (ground hν hS ha hl hn hu hW ht he) t (nested U W) := by
+  letI : TopologicalSpace.SeparableSpace H := separable hν hS ha hl hn hu hW ht he
   exact Lower.Surface.physical_source
       (generation hν hS ha hl hn hu hW ht he)
-      (Lower.Duality.exterior_test hν hW (ht.mono_left hu) hf.exterior)
-      (cyclic hν hS ha hl hn hu hW ht he hf)
+      (Lower.Duality.exterior_actual hν hW (ht.mono_left hu))
+      (cyclic hν hS ha hl hn hu hW ht he)
       (Lower.Surface.speed hν hW (ht.mono_left hu))
       (spatial hν hW (ht.mono_left hu))
       (translation_vacuum hν hW (ht.mono_left hu))

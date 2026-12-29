@@ -12,7 +12,6 @@ public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Recovery.Pla
 noncomputable section
 namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Recovery.Plane.Physical
 
-
 open Critical Scaling Filter MeasureTheory Set StatisticalMechanics
 open NonGaussian (betaChi)
 open Scaling.Equator.Loop.Time
@@ -23,7 +22,6 @@ open scoped Topology
 open UniqueCFT.Entropy
 open Lower.Splitting (Product rep)
 open Cone.Physical (translation_vacuum translation_time spatial zero_energy)
-
 
 variable {ν : ProbabilityMeasure Config} {S : LatticeFamily} {z : Spacing → Spacing}
     {a : ℕ → Spacing} {μ : FieldLaw 2}
@@ -42,17 +40,14 @@ include hS ha hl hn he
 
 local notation "H" => Hilbert hν (nested_le U hW) (ht.mono_left hu)
 
-variable (hf : Lower.Duality.FilterEstimate hν)
-include hf
-
 theorem tensor {D E : Set ℂ} (hd : IsOpen D) (hn' : D.Nonempty) (hE : IsOpen E)
     (hb : Bornology.IsBounded E) (hi : closure D ⊆ E) :
     ∃ e : H ≃ₗᵢ[ℂ] Product H, ∀ a ∈ N D, ∀ b ∈ (N E).commutant,
       ∀ x, e (a (b x)) = rep a b (e x) :=
   Lower.Surface.window_tensor
     (generation hν hS ha hl hn hu hW ht he)
-    (Lower.Duality.exterior_test hν hW (ht.mono_left hu) hf.exterior)
-    (cyclic hν hS ha hl hn hu hW ht he hf)
+    (Lower.Duality.exterior_actual hν hW (ht.mono_left hu))
+    (cyclic hν hS ha hl hn hu hW ht he)
     (Lower.Surface.speed hν hW (ht.mono_left hu))
     (spatial hν hW (ht.mono_left hu))
     (translation_vacuum hν hW (ht.mono_left hu))
@@ -62,18 +57,18 @@ theorem tensor {D E : Set ℂ} (hd : IsOpen D) (hn' : D.Nonempty) (hE : IsOpen E
 
 theorem separable : TopologicalSpace.SeparableSpace H := by
   have hb : (Metric.ball (0 : ℂ) 1).Nonempty := Metric.nonempty_ball.mpr one_pos
-  obtain ⟨e,h⟩ := tensor hν hS ha hl hn hu hW ht he hf (E := Metric.ball 0 2)
+  obtain ⟨e,h⟩ := tensor hν hS ha hl hn hu hW ht he (E := Metric.ball 0 2)
     Metric.isOpen_ball hb Metric.isOpen_ball Metric.isBounded_ball
     (Metric.closure_ball_subset_closedBall.trans (Metric.closedBall_subset_ball (by norm_num)))
   exact separable_of_split (Light.Plane.origin_norm ..)
-    (cyclic hν hS ha hl hn hu hW ht he hf _ Metric.isOpen_ball hb)
+    (cyclic hν hS ha hl hn hu hW ht he _ Metric.isOpen_ball hb)
     e (fun X hX => h X hX 1 (one_mem _) Ω)
 
 theorem irreducible : ∀ A ∈ (N univ).commutant, ∃ c : ℂ, A = c • (1 : H →L[ℂ] H) :=
   Lower.Surface.irreducible
     (generation hν hS ha hl hn hu hW ht he)
-    (Lower.Duality.exterior_test hν hW (ht.mono_left hu) hf.exterior)
-    (cyclic hν hS ha hl hn hu hW ht he hf)
+    (Lower.Duality.exterior_actual hν hW (ht.mono_left hu))
+    (cyclic hν hS ha hl hn hu hW ht he)
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Recovery.Plane.Physical
 end
