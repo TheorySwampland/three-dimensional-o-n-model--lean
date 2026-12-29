@@ -68,7 +68,11 @@ $$
 
 ### 两次移壁与一次移底
 
-**数学候选，待复核。** 取 $\beta_\chi$ 的最近邻自由态。以下在原格上把一段直边中央的薄口同整个框外比较。先用已有的对数粗界启动，移壁时把靠近交点的小片放在最后读，其余部分分别按斜率和底深求平均。所得常数与格长无关。
+**临界平直薄带的结论已通过 Lean。** [`Rim.sharp` 和 `Rim.power`](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Rim.lean)（`a8d171631`）从 `IsFreeBoundaryState betaChi ν` 直接得到下述估计。给定半宽比 $1/8\le\kappa<1$，有 $q_0>0$ 和 $K\ge0$，使任意 $r>0$、$0<q\le q_0$ 都有
+$$
+ \mathfrak G(r,\kappa r,qr)\le Kq(1+|\log q|).
+$$
+这里 $\mathfrak G$ 是[正方框的中央带费用](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Rim/Definition.lean)，三个参数依次为框半宽、带半宽和带高。任意 $0<\kappa<1$ 和 $\alpha<1$ 都能取到 $Kq^\alpha$ 的上界，常数和门槛可依赖自由态及所选参数。证明用[离散的移壁和移底](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Rim/Move.lean)、[有限盒开缝](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Rim/Wide.lean)、[扩框递推](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Rim/Rule.lean)和[实数吸收](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Rim/Rate.lean)。下文保留纸面推导，程序将连续平均换成了有限网格求和。[变温的共同常数](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Rim/Rate/Alternative.lean)还需在各行给出相应的几何和外部估计。旧九格包含反例仍在，未用旧的逐尺度结论。
 
 #### 固定测试的双侧扩张
 
@@ -489,6 +493,8 @@ $$
 
 #### 中央格与任意邻格
 
+**(W2) 与下节两条矩形增量已通过 Lean。** [`Ring.nine`](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Ring/Nine.lean) 与 [`Ring.Nine.apply`、`Ring.short`、`Ring.long`](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Ring.lean)（`9df5d5ebb`）以临界自由态为物理输入。九格允许任意八邻格取舍、固定范围内的长宽比和共同刚体放置。这里核验的是信息上界。两份截断根增量各自同无限角作差的符号仍无原稿所称的包含关系支持。
+
 (R7) 还可直接用来读九格中的条件信息。取中央格 $A=(-m/2,m/2)^2$，$C$ 是其余八格中**任意一组完整方格**的并，$T$ 是九格外的整个纯化，$X$ 为其余格。则
 $$
                   \langle I(A:T\mid C)\rangle\le C_* .
@@ -554,7 +560,7 @@ $$
 
 ### 改在平静窗比较
 
-**以下是补证中的数学推导，尚未闭合。** 目标是绕开逐尺度半圆盘上界，把原来对所有聚点要求的物理比较限制到势变化很小的窗口。若能在这些窗口认出聚点和势值，就可用[实际尺度上两次访问的比较](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/equator/global.md)排除固定高度的下降，再回到任意聚点。这个思路不证明九格原包含。
+**以下记录替代路线的候选证明和已核步骤。** 先把原来对所有聚点要求的物理比较限制到势变化很小的窗口。若能在这些窗口认出聚点和势值，就可用[实际尺度上两次访问的比较](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/equator/global.md)排除固定高度的下降，再回到任意聚点。这个思路不证明九格原包含。
 
 | 环节 | 所用输入 | 所需结论 |
 | --- | --- | --- |
@@ -613,6 +619,8 @@ $$
 这一计算没有得到 $B$ 的全时间一致上界。它允许下游用正的角信号 $\bar Z_p$ 支付同一个误差。
 
 #### 角输运的单半径形式
+
+**固定开角的对角原函数已通过 Lean。** [`Time.plane`](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Plane.lean)（`4ba940640`）对 $0<b\le1/16$ 和任意两个实时间给出下文时间公式在角平均、时间平均以前的积分形式。[证明](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Diagonal.lean)把区间分成长度至多 $d$ 的小段，每一段轮流动两个半径。若 $P(s)=I_b(e^s,e^s)$，两种错位读数的作功之差由 $e^s[P(s-d)-P(s+d)]$ 控制。$P$ 单调，故区间上的积分误差随 $d$ 趋零。这样无须将二维几乎处处成立的公式限制到对角线。[时间与开角的联合微分](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Derivative.lean)（`50dec7883`）另在可积上界下成立。
 
 以下继续上述待复核推导。用[双肩半径变分](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/modular/fillet.md)的 $M_b(R,r),G_b(R),W_b(R,r)$。前者是角度从 $0$ 到 $b$ 的均值，后两者分别为径向项和作功。写 $\langle f\rangle_\epsilon=\int_0^1 pu^{p-1}f_{\epsilon u}\,du$，只取相等的两个半径，定义
 $$
