@@ -197,6 +197,89 @@ $$
 $$
 于是固定角度的下降速率至多为 $e_k$，且在时间 $D\ge16/c$ 内可把对数角从 $\log\epsilon_k$ 降至 $\log\epsilon_{k+1}$，总降幅至多为 $De_k$。这里用的是 $\partial_x\mathcal M\ge0$，故保持同一时刻的角度次序。
 
+#### 平直口的单边估计
+
+**数学候选，待复核。** 下文把 (C) 减弱到 $\bar Z_p(t)\le M_0$ 的时刻，$M_0$ 是大于 $8(1+\sup X)$ 的固定数。在其余时刻直接用 (A)，因为 $\bar P_\epsilon\ge\bar Z_p/2$，误差可由主项吸收。若还须控制 $\bar F_v$，可用 (B) 之前的上界。因此重点是沿 $\bar Z_p(t_i)\le M_0$ 的任意序列，$t_i\to\infty$，令 $N_i=e^{t_i}$，在物理单位下估计平面薄口。
+
+设 $H=\{z<0\}$，$Q_R=(-R,R)\times(0,R)$，$E_h=Q_h$。对 $E\subset P$，以 $P^c$ 表示整个补。在原格的自由纯盒中，记 $J_N(E,P)=I(E:P^c)$，所有长度先乘逆格距 $N$。取盒极限时用
+$$
+ J_N(E,P)=S(E)+S(P)-S(P\setminus E)
+$$
+定义这份读数。以下 $\langle\cdot\rangle$ 是同一次转角与格胞平移的平均。每个有限布局先取盒极限，所有等式只涉及有限区域的熵。设 $B_0$ 为充分大的绝对常数，以下仅本段以 $B_0$ 表示数值门槛。我们要证对 $b=R/h\ge B_0$ 及任意 $L\ge R$，
+$$
+ \limsup_i\langle J_{N_i}(E_h,Q_R)-J_{N_i}(E_h,Q_L)\rangle
+ \ \lesssim_\alpha\ (1+M_0)(R^\alpha+R^{-\alpha})b^{-1/20}.
+ \tag{D}
+$$
+$L$ 在取格距极限时固定。常数不依赖 $L$。
+
+**同一外部条件下的平移。** 取
+$$
+ n=\lfloor b^{1/4}\rfloor,\quad \ell=R/(8n),\quad
+ w=R b^{1/32},\quad r_0=R b^{1/8},\quad r_0\le r\le 2r_0,\quad
+ s=R^2/(2^{17}r_0),\quad \tau=s/16 .
+$$
+把 $n$ 片 $E_h$ 放到 $[-R/16,R/16]$ 的等分段中心 $x_j$，记作 $E_j$，并集记 $E_*$。令 $S$ 为圆心 $(0,r)$、半径 $r$ 的盘沿横向平移 $[-w,w]$ 扫出的开集。固定 $D=S^c$ 与 $T=S\setminus Q_{R/2}$。完整的 $Q_{w/2}(x_j)$ 都在 $S$ 内，且 $Q_{R/2}\subset Q_R(x_j)$。于是对以 $x_j$ 为中心的两个框，读数差至多为 $I(E_j:T\mid D)$。在左端作平移平均后，逐点链式公式给
+$$
+ n\langle J_N(E_h,Q_R)-J_N(E_h,Q_{w/2})\rangle
+ \le \langle I(E_*:T\mid D)\rangle+
+     \sum_j\langle I(E_j:E_{<j}\mid D)\rangle.
+ \tag{E}
+$$
+具体地，给每一项的第二个读数端添入 $E_{<j}$，先读它，余项再对 $j$ 求和。条件 $D$ 在全部项中相同。
+
+**盘心可以移动。** 对任意 $c\in[-w,w]$，令 $D_c$ 为中心 $(c,r)$ 的同半径盘。$S\setminus D_c$ 分成左右新增臂 $A_c,B_c$。两组测试分别在这两臂中时，放大读数端后用纯性，
+$$
+ \langle I(\text{左}:\text{右}\mid D)\rangle
+ \le \langle I(A_c:B_c\mid D_c)\rangle
+ = E_{(w+c)/r}+E_{(w-c)/r}-E_{2w/r}\le E_{2w/r},
+$$
+右侧在 $\log(Nr)$ 处读。对 (E) 的第 $j\ge2$ 项，取 $c=(x_{j-1}+x_j)/2$。盘在高度 $z$ 的横向半宽至多为 $\sqrt{2rz}$。因 $\ell/2-h\ge\ell/4$ 且 $2rh/\ell^2\le256 b^{-3/8}$，两组测试确在两臂中。移动的是用来判定左右臂的圆盘，$S$ 保持不动。
+
+**只为总项开一次缝。** 在 $Q_{R/2}$ 内，取两条竖线 $x=\pm R/4$ 从底边接到 $z=R/4$，再连上水平顶边。以这条折线的最大范数 $\tau$ 邻域为 $W$。缝内侧矩形去掉 $E_*$ 记作 $K_1$，外侧余部为 $K_2$。在测试端添入 $W$ 后，利用 $I(E_*:T\mid DW)=I(E_*:T\mid K_1K_2)$，得到
+$$
+ I(E_*:T\mid D)\le I(E_* K_1:T K_2)+I(E_*:W\mid D).
+$$
+第一项由[矩形分离](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Prior/Result.lean)给 $O(1+R/\tau)$。在两个底端各取高 $2s$、半宽 $2s$ 的半框，扣除 $W$ 记作 $Y_-,Y_+$，合称 $Y$。把 $W$ 在 $z<s$ 的部分记为 $U$，其余记为 $L'$。将 $Y$ 上的真角记录附在测试端，记录本身的费用用未测的量子信息上盖，测后先读 $L'$ 再读 $U$，由纯性得
+$$
+ I(E_*:W\mid D)
+ \le I(E_*:Y\mid D)+I_Y(L':DE_*)+I_Y(U:J).
+$$
+$J$ 是 $D,W,Y$ 以外的全部未测点，含 $E_*$。$I_Y$ 表示对实际测量结果取平均。$L'$ 在 $[-R/3,R/3]\times[s,R/3]$ 内，与 $D,E_*$ 至少隔 $s/2$。$U$ 的两片各在半宽 $\tau$、高 $s$ 的矩形中，离 $J$ 及另一片至少 $s$。故两笔测后费用合计 $O(1+R/s)$。第一笔未测信息至多为
+$$
+ I(E_*:Y_+\mid D)+I(E_*Y_+:Y_-\mid D).
+$$
+切点分别取 $R/8,-R/8$，两侧的水平余量至少为 $R/16$，而 $4rs\le R^2/2^{14}$。两笔各付一次 $E_{2w/r}$。所有矩形分离都在固定几何下先取足够细的格距，缝可以与记录相接。
+
+除以 $n$，(E) 的右边至多为
+$$
+ C b^{-1/8}+(1+1/n)E_{2w/r}(\log(Nr)).
+$$
+这里 $1+1/n$ 来自 $n-1$ 个非空的前片读数与两个端点。上界对 $r\in[r_0,2r_0]$ 都成立，左边与 $r$ 无关。在 $dr/r$ 下平均，用臂长单调性把相对长度换成 $2w/r_0$。因 $K_\alpha$ 在长度 $\log2$ 的区间上有正下界，短臂估计与移时公式给出第二项的上盖
+$$
+ C(1+M_0)(r_0^\alpha+r_0^{-\alpha})(2w/r_0)^{3/4}
+ \le C'(1+M_0)(R^\alpha+R^{-\alpha}) b^{-9/128+\alpha/8}.
+$$
+以 $R'=w/2$ 代替 $R$，保持 $h$ 不变，迭代到首次覆盖 $L$ 即停。第 $j$ 步的 $b_j=R_j/h$ 至少逐次加倍，且 $R_j^\alpha+R_j^{-\alpha}\le(R^\alpha+R^{-\alpha})(b_j/b)^\alpha$。由于 $9/128-9\alpha/8>1/20$，各步上盖可和。原格的中间框读数逐项相消，得到 (D)。
+
+#### 固定比例的矩形
+
+取 $P=J\times(0,H_*)$、$E=I\times(0,d)$，其中 $\overline I\subset J$，$0<d<H_*$。在固定形状下，把所有尺寸再乘 $\rho>0$。记 $Q_L$ 为同中心的大半框。则 (D) 可改为
+$$
+ \limsup_i\langle J_{N_i}(E,P)-J_{N_i}(E,Q_L)\rangle
+ \le C_{P,E}(1+M_0)(\rho^\alpha+\rho^{-\alpha})
+ \tag{F}
+$$
+对足够大的固定 $L$ 成立，常数只取决于放大前的几何和 $\alpha$。
+
+先选固定倍数的 $L_0$，使 $E\subset E_h$ 且 $L_0/h\ge B_0$。从 $Q_{L_0}$ 到 $Q_L$，用条件信息的读数端单调性将 $E$ 放大为 $E_h$，再用 (D)。从 $P$ 到 $Q_{L_0}$ 仍只开一次缝。两竖线取在 $I,J$ 相应端点之间的中点，顶边高度为 $(d+H_*)/2$。取 $\ell_0$ 小于两竖线互距、到 $I$ 及到 $J$ 两端的距离、$H_*-d$ 的十分之一。取 $2s\le\ell_0/B_0$，$\tau=s/16$。两端记录如上。令 $D=Q_{L_0}^c$，则 $I(E:Y_+\mid D)$ 与 $I(EY_+:Y_-\mid D)$ 各自至多为
+$$
+ J_N(Y_\pm,Q_{\ell_0}(x_\pm))-J_N(Y_\pm,Q_{2L_0}(x_\pm)),
+$$
+因另一读数端和 $D$ 都在小框外，且 $Q_{L_0}\subset Q_{2L_0}(x_\pm)$。将 $Y_\pm$ 扩为同心的 $E_{2s}$，即可分别应用 (D)。
+
+这次缝的中段未必能放进一只避开 $E$ 的矩形。此处可用下列较粗的测后分离界。若两端间距至少 $5a$，内端直径为 $D_0$，则任意预先测角后，平均互信息至多为 $C(1+D_0/a)^2$，用于足够大的格点距离 $a$。证明沿用[两次记录](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/guard/square.md)的式 (3)、(5)，把有号矩形距离换成到内端的最大范数距离 $u$。两次记录取 $0<u\le a$ 和 $2a<u\le3a$。将第一次记录的经典信息逐片展开，条件仍在零面。两笔纠缠熵各用一张截面 $|t+u-\lambda-a/2|\le1$，$t$ 是正整数时间，$\lambda=0,2a$。每条从 $u\le\lambda$ 到 $u>\lambda+a$ 的路都撞到记录或截面。截面离两端至少 $a/5$，又在一张 Lipschitz 图的单位邻域内。按边长约 $a/100$ 的格盒逐片展开，横向有 $O((1+D_0/a)^2)$ 片，每片只需有界多个竖向格盒。前面已读的子集总在零面和这张图的单位邻域中，故每片可用同一个[预读分块估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Prior/Sheet.lean)。本次全部正间距与 $\rho$ 成正比，故测后两项仅付固定常数。
+
 ### 逐聚点共形与热环
 
 * [磁核的局部检验](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Rigid/Pair/Ward.lean)（`f6156492`）由一条探针实现列上的高偶阶局部 Ward 检验，给出该聚点的实测指数、齐次性和分离核的共形性。两对磁偶极的上下界先确定轴向二点幂律。还须验证原格 Ward 检验。
