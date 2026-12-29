@@ -1842,7 +1842,7 @@ $$
 
 ## 固定版本
 
-题面取 `constructive-qft-comparator@05dfa3adc480116a0ee90434f7c92ae1ccf74996` 的 `QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Challenge.lean`，任务入口取 [5cb4ab4b](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/5cb4ab4b/research/xy-cft/ENTRY.md)。数学来源为 [ddcdecfa 的归一化与唯一性](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/ddcdecfaf71cca2b2dc1d7171638d3cada91c177/research/ising-to-o-n/work/xy-cft/normalization.md#L3-L46)及其实际引用。以下模块相对 [Scaling](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/)。
+题面取 `constructive-qft--comparator@05dfa3adc480116a0ee90434f7c92ae1ccf74996` 的 `QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Challenge.lean`，任务入口取 [5cb4ab4b](https://github.com/TheorySwampland/three-dimensional-o-n-model--lean/blob/5cb4ab4b/research/xy-cft/ENTRY.md)。数学来源为 [ddcdecfa 的归一化与唯一性](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/ddcdecfaf71cca2b2dc1d7171638d3cada91c177/research/ising-to-o-n/work/xy-cft/normalization.md#L3-L46)及其实际引用。以下模块相对 [Scaling](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/)。
 
 沿用 `Critical/Definition/Lattice.lean` 的 `IsLatticeField` 和 `NonGaussian/Definition.lean` 的 XY 定义。[共用定义](../../../ONModel3D/QuantumFieldTheory/SpinField/Definition/Scaling.lean)按题面顺序引入 `OrthogonalLaw`、`Scales` 和 `Reconstructs`。[本题定义](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Definition.lean)仅映射导入。
 
@@ -2054,7 +2054,7 @@ $$
 
 ## 严格端点交付
 
-[Collision/Result.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Result.lean) 完成 `strict_dimension_and_collisions` 的全部结论。冻结题面为 `constructive-qft-comparator@dc36b749ea1d82faea51a668cc2bc03a4c791b17`。假设为同一自由磁化率阈值下全格自由态、原格场和某一正单位中的非零全弱极限。保留复场二点系数一，同一正单位同时给出 $1/2<\Delta<3/4$、原格二点的局部平方收敛、连续场两组同号点裂的所有高阶消失。
+[Collision/Result.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Result.lean) 完成 `strict_dimension_and_collisions` 的全部结论。冻结题面为 `constructive-qft--comparator@dc36b749ea1d82faea51a668cc2bc03a4c791b17`。假设为同一自由磁化率阈值下全格自由态、原格场和某一正单位中的非零全弱极限。保留复场二点系数一，同一正单位同时给出 $1/2<\Delta<3/4$、原格二点的局部平方收敛、连续场两组同号点裂的所有高阶消失。
 
 * [Projection](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Projection/) 保留两端幂次的完整二项展开，先固定实际剂量，再消去超过最高荷的分配。两种符号和两端的极限共享一张有限壳抽样表。
 * [Probe/Response.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Collision/Probe/Response.lean) 先选外截断和响应参数，再定总剂量和远距，最后才能选内截断。近对角用扣除两条直边后的单边开迹上界，分离区域用转移后只有一枚宏观窗的估计。全程不预设局部平方收敛。
@@ -2064,7 +2064,7 @@ $$
 
 ## 局部首零点判据
 
-严格端点原型已由题面端验收并登记于 `faf42723`。第三批按 [e93dd827](https://github.com/ACACIA0047/constructive-qft-comparator/blob/e93dd8278ab4c193a3861261213a2a5a84f57612/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Challenge.lean) 固定，原名 `full_limit_iff_local_convergence`、`conformal_limit_iff_inversion_test`。只映射定义和共用的换单位分类，第二条保留每个实分量单位二点、球内同一主窗、差的正部和独立趋零的两个格距。
+严格端点原型已由题面端验收并登记于 `faf42723`。第三批按 [e93dd827](https://github.com/ACACIA0047/constructive-qft--comparator/blob/e93dd8278ab4c193a3861261213a2a5a84f57612/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Challenge.lean) 固定，原名 `full_limit_iff_local_convergence`、`conformal_limit_iff_inversion_test`。只映射定义和共用的换单位分类，第二条保留每个实分量单位二点、球内同一主窗、差的正部和独立趋零的两个格距。
 
 * [Limit.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Limit.lean) 已证第一条正向 `local_of_full`，适用于任意非零实探针。原格任意正格距及任意聚点的带号矩表保留半平面正性，有限乘积趋于指数积分。闭球上用阶乘界控制极限，零点只在虚轴上。首参数收敛覆盖极限整函数无根与重根两种情形。`local_iff_common` 把原格条件等价地写为全部聚点在许可增量上首参数相同。
 * [Positive.lean](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/FirstZero/Positive.lean) 在任意主窗两槽加同一枚小窗。已知非高斯子列给出严格二阶系数亏损，无根的整函数只能是平方幅度的一次指数，故有严格正的共同首参数。主窗全零也适用。
@@ -2182,7 +2182,7 @@ $$
 
 ## 第四批交付
 
-题面冻结在 [303f77d0](https://github.com/ACACIA0047/constructive-qft-comparator/blob/303f77d0765103047949a6f852407107f8819ab6/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Growth/Challenge.lean)。[Growth.Result](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Growth/Result.lean) 两条原声明的输入均只有给定的全格概率律和 $β_χ$ 自由态假设。
+题面冻结在 [303f77d0](https://github.com/ACACIA0047/constructive-qft--comparator/blob/303f77d0765103047949a6f852407107f8819ab6/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Growth/Challenge.lean)。[Growth.Result](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Growth/Result.lean) 两条原声明的输入均只有给定的全格概率律和 $β_χ$ 自由态假设。
 
 * `charge_two_power_bound` 的指纹为 `580cf72b64ab38d1`。对每个正整数 $R$，轴向真实二荷核的平方根相对 $X_R/R^3$ 至少衰减一个正幂。
 * `box_and_bubble_growth` 的指纹为 `f52f88ba605a3b78`。对每个 $R\ge2$，前缀最大值 $H_R$ 有正幂下界，在指定半径 $R$ 的平方泡图有两倍指数的下界。没有把前缀最大值替换为末项，泡图用普通点积的平方。
@@ -2195,7 +2195,7 @@ $$
 
 ## 第五批二荷指数
 
-题面冻结在 [f7f5209a](https://github.com/ACACIA0047/constructive-qft-comparator/blob/f7f5209a29900641709cecced7c4045ea35e466d/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Challenge.lean) 的 `Planar.IntegerCharge.Exponent.charge_two_exponent`，指纹 `f8dcf6d2b0ab1a4b`。依[二荷指数与独立宽度](../input/README.md#二荷指数与独立宽度)取 `3b907965` 及实际引用。[Definition](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Definition.lean) 仅衔接前三份已有定义。[Magnetic](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Magnetic.lean) 一次选定复二点系数为一的全弱极限，沿用第二批的严格维数范围。
+题面冻结在 [f7f5209a](https://github.com/ACACIA0047/constructive-qft--comparator/blob/f7f5209a29900641709cecced7c4045ea35e466d/QFTModel/ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Challenge.lean) 的 `Planar.IntegerCharge.Exponent.charge_two_exponent`，指纹 `f8dcf6d2b0ab1a4b`。依[二荷指数与独立宽度](../input/README.md#二荷指数与独立宽度)取 `3b907965` 及实际引用。[Definition](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Definition.lean) 仅衔接前三份已有定义。[Magnetic](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Magnetic.lean) 一次选定复二点系数为一的全弱极限，沿用第二批的严格维数范围。
 
 * [Floor.Result](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Floor/Result.lean) 已证，对每个 $\varepsilon>0$ 有无穷多个 $j$ 使轴向二荷振幅至少为 $2^{-(3/2+\varepsilon)j}$。这里按 t213 提示，将[双臂比较 (2)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/3b907965a663798ffa054ed0b84536da2744d4a2/research/ising-to-o-n/work/embedding/association/endless.md) 用于两个有限体积桥。保留互不相交的词，真空配分比使后读桥的逐词权重不减。两桥相交的损失至多是两份一访读数乘积的和。若否定上述结论，归一化后每份读数均由两个端点平移的同一平方可和函数控制。先取固定大横移使损失小于配对的一半，再把桥长送至无穷。横向的 Ginibre 比较和两端同时远离的访问上界使归一化四点趋零，矛盾。
 * [Log.Result](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Log/Result.lean) 已将任意整数尺度比的一致幂次和所有方向的二荷指数归约到固定二进间距的对数增量估计。固定间距的阈值可以随间距变化。按固定块长拼接后允许小半径有界。正性由第四批给出，上界保留取等。

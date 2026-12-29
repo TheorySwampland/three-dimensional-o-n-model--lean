@@ -11,7 +11,7 @@
 
 ## 固定中心的维数范围
 
-第一题沿用[全分量数声明](https://github.com/ACACIA0047/constructive-qft-comparator/blob/4657b363fac6250829916cfd0125825c4f2b8139/QFTModel/ONModel3D/StatisticalMechanics/Challenge.lean#L10-L14)。已有证明覆盖 [`N.val ≤ 4`](../../ONModel3D/StatisticalMechanics/FixedCenter/Result.lean) 和 [`12 ≤ N.val`](../../ONModel3D/StatisticalMechanics/FixedCenter/Moderate/Result.lean)。[五平面研究稿](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/a1e1c086212e65f56a64230df8893e825b07c0ee/research/phase-diagram/work/centerstep/center.md#L3-L13)将范围推进到 `10 ≤ N.val`，新增的 $N=10,11$ 已在[五平面定理](../../ONModel3D/StatisticalMechanics/FixedCenter/Five/Result.lean#L16-L24)中验收。四平面候选证明新增 $N=8,9$，$5\le N\le7$ 尚待解决。
+第一题沿用[全分量数声明](https://github.com/ACACIA0047/constructive-qft--comparator/blob/4657b363fac6250829916cfd0125825c4f2b8139/QFTModel/ONModel3D/StatisticalMechanics/Challenge.lean#L10-L14)。已有证明覆盖 [`N.val ≤ 4`](../../ONModel3D/StatisticalMechanics/FixedCenter/Result.lean) 和 [`12 ≤ N.val`](../../ONModel3D/StatisticalMechanics/FixedCenter/Moderate/Result.lean)。[五平面研究稿](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/a1e1c086212e65f56a64230df8893e825b07c0ee/research/phase-diagram/work/centerstep/center.md#L3-L13)将范围推进到 `10 ≤ N.val`，新增的 $N=10,11$ 已在[五平面定理](../../ONModel3D/StatisticalMechanics/FixedCenter/Five/Result.lean#L16-L24)中验收。四平面候选证明新增 $N=8,9$，$5\le N\le7$ 尚待解决。
 
 在 `QFTModel.ONModel3D.StatisticalMechanics.FixedCenter` 中已交付[两条完整声明](input/README.md#five-orthogonal-planes)。固定任意 $\beta>0$ 且 $m_*(\beta)=0$，证明普通自由立方盒在原点的任意固定有限窗上沿全部整数半径收敛到 `isotropicState N β`。在 `criticalBeta N` 核对原题，只增加 `10 ≤ N.val`。保留既有版本，分别核对 $N=10$ 和 $N=11$ 的实例。第二题的任意外界唯一性单独处理。
 
