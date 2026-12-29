@@ -29,7 +29,7 @@ private theorem transfer (hν : IsFreeBoundaryState betaChi ν)
       ⌊a * (n:ℝ)⌋₊ = r → ∀ F : Bond.Test, Bond.Annular a F →
       deviation ν hS p n hn a F < δ →
       (∫ σ, max (|wallHeat ν n a σ| - T) 0 ∂(freeCube r).toMeasure) ≤ ε →
-      prediction (residual ν hS p n hn 0 (truncate hT F)) r ≤ ε + ε := by
+      prediction (residual ν hS p n hn 0 (clipAnnular hT F)) r ≤ ε + ε := by
   obtain ⟨δ,hd,hδ⟩ := reverse_small hν ht (add_pos hT hT) hε
   refine ⟨δ,hd,?_⟩
   filter_upwards [hδ] with r hr n hn ha he F hF hf hu

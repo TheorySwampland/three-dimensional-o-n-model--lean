@@ -77,15 +77,15 @@ theorem deviation_integral (ν : Bond.State) (hS : IsRawField S) (p : RealTest)
 
 theorem prediction_trim (ν : Bond.State) (hS : IsRawField S) (p : RealTest)
     (hn : 0 < n) (ha : 16 < a * (n:ℝ)) (hF : Bond.Annular a F) (hT : 0 < T) :
-    prediction (residual ν hS p n hn 0 (truncate hT F)) ⌊a*(n:ℝ)⌋₊ ≤
+    prediction (residual ν hS p n hn 0 (clipAnnular hT F)) ⌊a*(n:ℝ)⌋₊ ≤
       (∫ σ, max (|wallHeat ν n a σ| - T) 0 ∂(freeCube ⌊a*(n:ℝ)⌋₊).toMeasure) +
       ∫ σ, |trim T (wallHeat ν n a σ) -
         trim T (Bond.sample ν hS p (reciprocal n hn) F σ)| ∂(freeCube ⌊a*(n:ℝ)⌋₊).toMeasure := by
-  let G := Bond.sample ν hS p (reciprocal n hn) (truncate hT F)
+  let G := Bond.sample ν hS p (reciprocal n hn) (clipAnnular hT F)
   let t := -(Unit.p ν n)⁻¹
   let H : C(SpinConfiguration 2,ℝ) := t • Unit.U ν 0 - G
   let W : C(SpinConfiguration 2,ℝ) := wallHeat ν n a - G
-  have hH : residual ν hS p n hn 0 (truncate hT F) = H := by
+  have hH : residual ν hS p n hn 0 (clipAnnular hT F) = H := by
     funext σ
     simp only [residual,H,t,G,Unit.U,ContinuousMap.sub_apply,ContinuousMap.const_apply,
       ContinuousMap.smul_apply,smul_eq_mul,neg_mul,← mul_neg,neg_sub]

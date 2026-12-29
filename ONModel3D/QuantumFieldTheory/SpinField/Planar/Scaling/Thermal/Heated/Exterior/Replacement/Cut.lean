@@ -50,13 +50,13 @@ theorem trim_dist (T x y : ℝ) : |trim T x - trim T y| ≤ |x-y| := by
   apply (abs_max_sub_max_le_abs ..).trans
   simpa only [sub_self,abs_zero,max_eq_right (abs_nonneg (x-y))] using abs_min_sub_min_le_max T x T y
 
-def truncate (hT : 0 < T) (F : Bond.Test) : Bond.Test :=
+def clipAnnular (hT : 0 < T) (F : Bond.Test) : Bond.Test :=
   BoundedContinuousFunction.ofNormedAddCommGroup (fun ω => trim T (F ω))
     (continuous_const.max (continuous_const.min F.continuous)) T
     (fun _ => (Real.norm_eq_abs _).trans_le (trim_abs hT _))
 
 theorem truncate_annular (hF : Bond.Annular a F) (hT : 0 < T) :
-    Bond.Annular a (truncate hT F) :=
+    Bond.Annular a (clipAnnular hT F) :=
   fun σ τ hs => congrArg (trim T) (hF σ τ hs)
 
 theorem reverse_small (hν : IsFreeBoundaryState betaChi ν) (ht : Current.BoundedTwist)
