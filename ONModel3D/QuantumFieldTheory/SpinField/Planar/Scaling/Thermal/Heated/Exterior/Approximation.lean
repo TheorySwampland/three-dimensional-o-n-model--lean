@@ -60,13 +60,13 @@ theorem Approx.bounded (ht : Tendsto u atTop atTop) (ha : 0 < a)
 def scoreAt (ν : Bond.State) (z : ℕ → I → Site) (W : I → ℕ → Observable) (n : ℕ) :=
   moment ν (z n) (fun j => W j n)
 
-def cost (I : Type) [Fintype I] (C B ε : ℝ) :=
+def replacementCost (I : Type) [Fintype I] (C B ε : ℝ) :=
   (Fintype.card I : ℝ) * (C * ε * (C * (B+ε)) ^ (Fintype.card I - 1))
 
-theorem tendsto_cost (I : Type) [Fintype I] (C B : ℝ) :
-    Tendsto (cost I C B) (𝓝 0) (𝓝 0) := by
-  have h : Continuous (cost I C B) := by unfold cost; fun_prop
-  simpa [cost] using h.tendsto 0
+theorem tendsto_replacementCost (I : Type) [Fintype I] (C B : ℝ) :
+    Tendsto (replacementCost I C B) (𝓝 0) (𝓝 0) := by
+  have h : Continuous (replacementCost I C B) := by unfold replacementCost; fun_prop
+  simpa [replacementCost] using h.tendsto 0
 
 theorem approximate (hν : IsFreeBoundaryState betaChi ν)
     (ht : Tendsto u atTop atTop) (ha : 0 < a)
@@ -78,7 +78,7 @@ theorem approximate (hν : IsFreeBoundaryState betaChi ν)
       prediction (W j i) ⌊a * (u i : ℝ)⌋₊ ≤ B)
     {Y : I → Bond.Test} (hy : ∀ j, Approx ν hS p u hu a (W j) ε (Y j)) :
     ∀ᶠ i in atTop, |scoreAt ν z W i -
-      scoreAt ν z (fun j => shade ν hS p u hu (Y j)) i| ≤ cost I C B ε := by
+      scoreAt ν z (fun j => shade ν hS p u hu (Y j)) i| ≤ replacementCost I C B ε := by
   filter_upwards [hz,eventually_all.mpr hf,eventually_all.mpr hy,
     (floor_large ht ha).eventually (eventually_ge_atTop 2)] with i hi hj hk hr
   exact replace hν hC (hc _ hr) hi (fun j => (hj j).1) (fun j => (hk j).1) hB hε
