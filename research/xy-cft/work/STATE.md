@@ -126,6 +126,77 @@ $$
 $$
 这一计算没有得到 $B$ 的全时间一致上界。它允许下游用正的角信号 $\bar Z_p$ 支付同一个误差。
 
+#### 角输运的单半径形式
+
+以下继续上述待复核推导。用[双肩半径变分](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/modular/fillet.md)的 $M_b(R,r),G_b(R),W_b(R,r)$。前者是角度从 $0$ 到 $b$ 的均值，后两者分别为径向项和作功。写 $\langle f\rangle_\epsilon=\int_0^1 pu^{p-1}f_{\epsilon u}\,du$，只取相等的两个半径，定义
+$$
+ H_\epsilon(t)=\langle M_b(e^t,e^t)\rangle_\epsilon,\quad
+ \mathcal M(t,x)=\overline{H_{\exp x}}(t),\quad
+ \mathcal W_\epsilon(t)=\langle W_b(e^t,e^t)\rangle_\epsilon.
+$$
+此处幂平均和时间平均是两种不同的积分。[力的粗界](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/modular/pivot.md)和线性前缀上盖给 $|M_b(e^t,e^t)|+W_b(e^t,e^t)\lesssim 1+|t|$，一致于 $0<b\le1/16$。故不需要先知道 $\mathcal M$ 一致有界。按[角变分的式 (3)、(4)、(6)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/modular/angle.md)，在对角沿两半径同时作变分。对固定角先在有限时间段积分，再乘 $K_\alpha$ 并换序。正部用 $G_b\le2Y$，负部用单肩上界。幂平均的角导数为端点减均值，受同一线性增长式支配。因此
+$$
+ \partial_t\mathcal M=\pi\overline{\langle G_b\rangle_\epsilon}
+                     +2\pi\overline{\mathcal W_\epsilon},\qquad
+ A_\epsilon=\partial_x\mathcal M
+    =p\,\overline{M_\epsilon-H_\epsilon}\ge0,\qquad \epsilon=e^x .
+$$
+这里把 $G_b$ 在 $e^t$ 处取值。时间微分也可直接落在核上，离开 $u=t$ 有 $|\partial_t K_\alpha(t-u)|=\alpha K_\alpha(t-u)$。相邻中心的核可互相控制，一阶差商有可积支配。对数角微分用幂积分的上端公式。由支配收敛，两偏导在有限的正开角区间内连续。
+
+令 $q_\epsilon(\theta)=\min((\theta/\epsilon)^p,1)$，$c_\epsilon(\theta)=\min(q_\epsilon(\theta),\epsilon/\theta)$，$Z_\epsilon^{\rm ang}=\int c_\epsilon J_\infty$。上一节的单肩式给
+$$
+ \overline{\langle\mathcal U_b+\mathcal U_{2b}\rangle_\epsilon}
+ \lesssim p\epsilon^{1/8}(1+\bar E_1)
+        +(p+\epsilon^{1/12})\overline{Z_\epsilon^{\rm ang}} .
+$$
+确实，远段权的幂平均至多为 $2p(\epsilon/\theta)\min(1,128\theta/\epsilon)^{1+p}$，近段权用 $\theta^{1/12}\mathbf1_{\theta\le\epsilon/2}\le\epsilon^{1/12}c_\epsilon$。因 $D_b\le\mathcal U_b$，角变分式 (6) 允许选一个固定速度 $c>0$，在扣去 $c A_\epsilon$ 后至少留下 $\pi\overline{\mathcal W_\epsilon}$。式 (3) 的主项经过幂平均后权为 $q_\epsilon(2\theta)\ge q_\epsilon(\theta)$。取充分大的固定 $C_0$，再取充分小的 $p,\epsilon_0$，使 $C_0(p+\epsilon_0^{1/12})\le1/2$。保留
+$$
+ m_\epsilon=q_\epsilon-C_0(p+\epsilon^{1/12})c_\epsilon,\qquad
+ P_\epsilon=\int m_\epsilon J_\infty .
+$$
+则对 $0<\epsilon\le\epsilon_0$ 有 $P_\epsilon\ge Z_p/2$，$1-m_\epsilon\le\epsilon/\theta$，并且
+$$
+ \partial_t\mathcal M-cA_\epsilon\ge
+   \pi(\bar P_\epsilon-\bar X)+\pi\overline{\mathcal W_\epsilon}
+   +p\overline{Z_\epsilon^{\rm ang}}-C\epsilon^{1/8}(1+\bar Z_p).
+ \tag{A}
+$$
+这里直接平均单肩不等式，因而没有把有号原始函数的时间导数估成绝对值。
+
+令 $0<v\le1$，$q=\epsilon^{3/200}/v$。只看 $0<w\le v$ 的积分即得 $F_v\le P_\epsilon+L_\epsilon/v$，故
+$$
+ \bar F_v\le(1+Cq)\bar P_\epsilon+Cq .
+$$
+在 (A) 中先用 $Z_p\le2P_\epsilon$，再用上式换去 $\bar P_\epsilon$。由于 $\bar X$ 有统一上界，得到
+$$
+ \partial_t\mathcal M-cA_\epsilon\ge
+ \lambda_{\epsilon,v}(\bar F_v-\bar X)
+ +\pi\overline{\mathcal W_\epsilon}+p\overline{Z_\epsilon^{\rm ang}}-C' q,\qquad
+ \lambda_{\epsilon,v}=\frac{\pi-C_1\epsilon^{1/8}}{1+C_2 q}.
+ \tag{B}
+$$
+缩小 $\epsilon_0$ 后，当 $q\le1$ 时 $\lambda_{\epsilon,v}$ 有严格正的统一下界。这一步保留了 $\bar F_v-\bar X$ 的符号，未要求 $\bar F_v$ 有统一上界。
+
+#### 四步词所需的较弱输入
+
+还需某个 $\gamma>0$ 和与 $v$ 无关的 $C$ 满足
+$$
+ \liminf_{t\to\infty}(\bar F_v-\bar X)(t)\ge-Cv^\gamma
+ \quad(0<v\le v_0).
+ \tag{C}
+$$
+这里可以把额外的有界性要求放到实现下极限的序列上。固定 $v$，取有界上方的实现列 $t_i$，则 $\bar F_v(t_i)$ 有界。若下极限为正无穷便不必取列。给定可数个移时 $h_j$ 和 $\beta>\alpha$，选 $a_j>0$ 使 $\sum_j a_j e^{\alpha|h_j|}\le1$。置
+$$
+ D_i(s)=\sum_j a_jF_v(t_i+s+h_j)+(K_\beta*F_v)(t_i+s).
+$$
+由移时估计及 $\int K_\beta(s)e^{\alpha|s|}\,ds<\infty$，$\int K_\alpha(s)D_i(s)\,ds$ 一致有界。对任意 $\delta>0$，逐 $s$ 取 $(F_v-X)(t_i+s)+\delta D_i(s)$ 的有限下极限实现子列。由于 $X$ 有界，其上每个规定的移时和卷积均有界。**若**四步词能在这样的列上给出与这些界无关的 $-Cv^\gamma$ 下界，就可对加了 $\delta D_i$ 的量用 Fatou，再令 $\delta\downarrow0$，得到 (C)。子列选择只用于逐点判定下极限，不需要可测地选择磁场。这仍要求证明物理直臂下传、剖面费用与同列条带率，尚不能引用依赖统一平带的整套结论。
+
+取 $\epsilon_k=\epsilon_0e^{-16k}$，$v_k=e^{-k/10}$。在整个角带 $\epsilon_{k+1}\le\epsilon\le\epsilon_k$ 上有 $q\lesssim e^{-0.14 k}$。若 (C) 成立，可选不减的 $T_k$，使 $t\ge T_k$ 时 (B) 的负误差不超过
+$$
+ e_k=C_3(e^{-\gamma k/10}+e^{-0.14 k}).
+$$
+于是固定角度的下降速率至多为 $e_k$，且在时间 $D\ge16/c$ 内可把对数角从 $\log\epsilon_k$ 降至 $\log\epsilon_{k+1}$，总降幅至多为 $De_k$。这里用的是 $\partial_x\mathcal M\ge0$，故保持同一时刻的角度次序。
+
 ### 逐聚点共形与热环
 
 * [磁核的局部检验](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Rigid/Pair/Ward.lean)（`f6156492`）由一条探针实现列上的高偶阶局部 Ward 检验，给出该聚点的实测指数、齐次性和分离核的共形性。两对磁偶极的上下界先确定轴向二点幂律。还须验证原格 Ward 检验。
