@@ -25,7 +25,8 @@ variable {H E : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Complet
     [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     {Ω : H} {M : Set ℂ → VonNeumannAlgebra H} {j : E →ₗᵢ[ℂ] H} {D : VonNeumannAlgebra H}
 
-/-- Two positive resets in a two-hole drawing, each in the algebra of its control window. -/
+/-- Two positive resets in a two-hole drawing. A phase preserving commutation of the
+algebras of the two control windows also preserves commutation of the resets. -/
 structure Resets {g : Fin 2 → Halo} {t : ℝ} (d : Drawing Ω M j D g t) where
   T : Recovery.Plane.Arm.Product.Reset.Table Code Code Code
   base : T.ρ = d.q.base
@@ -35,10 +36,12 @@ structure Resets {g : Fin 2 → Halo} {t : ℝ} (d : Drawing Ω M j D g t) where
   right : Lp ℂ 2 T.law →L[ℂ] Lp ℂ 2 T.law
   acts_left : T.Acts left T.left
   acts_right : T.Acts right T.right
-  local_left : ((twoSlots d.q T base first second).trans d.e.U).conjStarAlgEquiv left ∈
-    M ((g 0).outer t)
-  local_right : ((twoSlots d.q T base first second).trans d.e.U).conjStarAlgEquiv right ∈
-    M ((g 1).outer t)
+  compatible : ∀ (F : Code × (Fin 2 → Code) → Circle) (hF : Measurable F),
+    (∀ A ∈ M ((g 0).outer t), ∀ B ∈ M ((g 1).outer t),
+      Commute ((rotate d.e.U F hF).conjStarAlgEquiv A) B) →
+    let E := (twoSlots d.q T base first second).trans d.e.U
+    Commute ((rotate d.e.U F hF).conjStarAlgEquiv (E.conjStarAlgEquiv left))
+      (E.conjStarAlgEquiv right)
 
 /-- A two-hole drawing for a square inside a frame. Its first hole contains the
 square, the control windows stay disjoint inside the doubled frame, and the
@@ -73,10 +76,12 @@ theorem Ring.confine {r : ℝ} {z : ℂ} {a b : ℝ} (h : Ring Ω M j D r z a b)
     exact anti (G.mono h.inner) (h.d.remote 1 0 (by decide) s hs)
   · have hc := hloc ((h.g 0).outer_open h.t) ((h.g 1).outer_open h.t) (h.inside 0) (h.inside 1)
       h.apart
+    rw [he]
+    refine h.resets.compatible F hF fun A hA B hB => ?_
+    rw [← he]
     exact (VonNeumannAlgebra.mem_commutant_iff.mp
       (hc (UniqueCFT.Geometry.Wedge.mem_conjugate.mpr (by
-        rw [StarAlgEquiv.symm_apply_apply]
-        exact h.resets.local_left))) _ h.resets.local_right).symm
+        rwa [StarAlgEquiv.symm_apply_apply]))) _ hB).symm
 
 /-- Four-hole drawings, their refinements and the annular resets supply the frames. -/
 theorem frames_of_drawings (G : Generated M)
