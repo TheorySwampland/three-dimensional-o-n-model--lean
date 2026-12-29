@@ -19,6 +19,8 @@ open Selection.Speed (spacing)
 open Equator.Quiet (centres width)
 open scoped Topology
 
+universe u
+
 variable {ν : Mesh.Grid.Law} {S : LatticeFamily} {p : RealTest}
     {M : ℕ → ℝ → ℝ} {T w : ℕ → ℝ} {D : ℝ}
     {E : FieldLaw 2 → Type*} [∀ Q, NormedAddCommGroup (E Q)]
@@ -51,7 +53,7 @@ theorem physical_quiet_subset (hν : IsFreeBoundaryState betaChi ν) (hS : IsRaw
         (∀ {μ : FieldLaw 2} {t : ℕ → ℝ}, Tendsto t atTop atTop →
           Tendsto (law ν S (probeUnit ν S p) ∘ spacing ∘ t) atTop (𝓝 μ) →
           Tendsto (raw ν V j ∘ t) atTop (𝓝 (R μ))) ∧
-        ((∀ Q ∈ F, Nonempty (Divergence R p Q (N Q))) → F ⊆ primaryLaws ν S p) := by
+        ((∀ Q ∈ F, HasDivergence.{u} R p Q) → F ⊆ primaryLaws ν S p) := by
   obtain ⟨k,hk,d,α,κ,A,ξ,hd,hκ,hA,hsmall,hξ,hξ',hwin,hselect⟩ := Pair.Physical.primary hν
   obtain ⟨U,K,hU,_,hselect⟩ := hselect j
   obtain ⟨_,_,htables⟩ := hselect hS hp

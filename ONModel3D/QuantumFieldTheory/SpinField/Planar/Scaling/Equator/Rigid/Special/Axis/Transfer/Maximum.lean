@@ -28,16 +28,22 @@ structure Divergence (R : FieldLaw 2 → ℝ) (p : RealTest) (Q : FieldLaw 2)
   reads : ∀ v, R (timeAct p v Q) = target 8 1 spectrum v
   windows : Windows spectrum N vector
 
-variable {E : FieldLaw 2 → Type*} [∀ Q, NormedAddCommGroup (E Q)]
-    [∀ Q, InnerProductSpace ℂ (E Q)] [∀ Q, CompleteSpace (E Q)]
-    {N : ∀ Q, ℝ → Network (E Q)}
+universe u
+
+/-- The divergence response of the law has a spectrum on some physical network. -/
+def HasDivergence (R : FieldLaw 2 → ℝ) (p : RealTest) (Q : FieldLaw 2) : Prop :=
+  ∃ (E : Type u) (_ : NormedAddCommGroup E) (_ : InnerProductSpace ℂ E) (_ : CompleteSpace E)
+    (N : ℝ → Network E), Nonempty (Divergence R p Q N)
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
+    {N : ℝ → Network E}
 
 local notation "F" => centres (law ν S (probeUnit ν S p) ∘ spacing) M T (width D)
 
 /-- At a maximum on a dilation orbit, the divergence response is constant along that orbit. -/
 theorem Divergence.constant_at_max {Q : FieldLaw 2}
     (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S) (hp : p ≠ 0)
-    (hQ : Q ∈ clusterLaws ν S p) (h : Divergence R p Q (N Q))
+    (hQ : Q ∈ clusterLaws ν S p) (h : Divergence R p Q N)
     (hm : ∀ v, R (timeAct p v Q) ≤ R Q) (v : ℝ) :
     R (timeAct p v Q) = R Q := by
   obtain ⟨C,hC⟩ := h.cap
@@ -57,13 +63,13 @@ theorem quiet_subset (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S) 
     (hz : ∀ Q ∈ clusterLaws ν S p, 0 ≤ R Q ∧ (R Q = 0 ↔ Q ∈ primaryLaws ν S p))
     (ho : ∀ P ∈ F, ∃ Q ∈ primaryLaws ν S p, ∃ s : ℕ → ℝ,
       Tendsto (fun i => timeAct p (s i) P) atTop (𝓝 Q))
-    (hd : ∀ P ∈ F, Nonempty (Divergence R p P (N P))) :
+    (hd : ∀ P ∈ F, HasDivergence.{u} R p P) :
     F ⊆ primaryLaws ν S p := by
   intro P hP
   have hsub := centres_subset (probe_trajectory hν hS hp) (M := M) (T := T) (L := width D)
   have hcompact := Equator.Quiet.centres_compact hν hS hp hb ht (Equator.Quiet.room ht.nonneg)
   obtain ⟨B,hB,hmax⟩ := hcompact.exists_isMaxOn ⟨P,hP⟩ (hc.mono hsub)
-  obtain ⟨hW⟩ := hd B hB
+  obtain ⟨_,_,_,_,_,⟨hW⟩⟩ := hd B hB
   have hquiet (v : ℝ) := Equator.Quiet.timeAct_mem hν hS hp ht hB v
   have hconst := hW.constant_at_max hν hS hp (hsub hB) (fun v => hmax (hquiet v))
   obtain ⟨Q,hQ,s,hs⟩ := ho B hB

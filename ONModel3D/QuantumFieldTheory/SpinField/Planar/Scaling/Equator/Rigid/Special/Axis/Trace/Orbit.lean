@@ -18,6 +18,8 @@ open Equator.Quiet (centres width centres_subset)
 open Selection.Speed (spacing)
 open scoped Topology
 
+universe u
+
 variable {ν : State} {S : LatticeFamily} {p : RealTest} {P Q : FieldLaw 2}
 
 /-- The physical chart is required on one mesh realizing the field law. -/
@@ -53,9 +55,6 @@ theorem primary_in_closure (hP : P ∈ clusterLaws ν S p)
   exact ⟨Q,h.primary hν hS hp hlo hhi hy hd,s,hs⟩
 
 variable {M : ℕ → ℝ → ℝ} {T w : ℕ → ℝ} {D : ℝ} {R : FieldLaw 2 → ℝ}
-    {E : FieldLaw 2 → Type*} [∀ Q, NormedAddCommGroup (E Q)]
-    [∀ Q, InnerProductSpace ℂ (E Q)] [∀ Q, CompleteSpace (E Q)]
-    {N : ∀ Q, ℝ → Network (E Q)}
 
 local notation "F" => centres (law ν S (probeUnit ν S p) ∘ spacing) M T (width D)
 
@@ -64,7 +63,7 @@ theorem quiet_primary (hb : Equator.Quiet.Bounded M) (ht : Window.Transport M T 
       (∀ r > (0:ℝ), line Q r ≤ line Q 1 * r ^ (-q)) → SurfaceLaw hν S p Q)
     (hc : ContinuousOn R (clusterLaws ν S p))
     (hz : ∀ Q ∈ clusterLaws ν S p, 0 ≤ R Q ∧ (R Q = 0 ↔ Q ∈ primaryLaws ν S p))
-    (hd : ∀ P ∈ F, Nonempty (Transfer.Divergence R p P (N P))) :
+    (hd : ∀ P ∈ F, Transfer.HasDivergence.{u} R p P) :
     F ⊆ primaryLaws ν S p := by
   refine Transfer.quiet_subset hν hS hp hb ht hc hz ?_ hd
   intro P hP
