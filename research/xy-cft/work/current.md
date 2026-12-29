@@ -2,7 +2,16 @@
 
 [形式化路线图](../formalization.md) · [应力记录](stress.md) · [定义](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Current/Definition)
 
-固定同一个 `IsConformalScalingLimit ν S z μ M W K Δ`。目标是四条声明：`Continuum.exists_conformal_current`、`Lattice.exists_lattice_current`、`Lattice.exists_critical_xy_current`、`Lattice.PointSplitting.current_point_splitting`，题面类型指纹依次为 `e78228cb5cac94a8`、`8b0d552982c9a5e8`、`ff90953e1a2999d7`、`9f8865821b8caca4`。**前三条已无前提成立，陈述与题面逐字一致，只用标准公理。第四条只余磁极限与竞争极限分类一条前提。** 数学依据是题源 `d07ea4c` 的 `xy-stress/{noether,splitting,insertion}.md` 及其引用。
+固定同一个 `IsConformalScalingLimit ν S z μ M W K Δ`。目标是四条声明，数学依据是题源 `d07ea4c` 的 `xy-stress/{noether,splitting,insertion}.md` 及其引用。
+
+| 声明 | 题面类型指纹 | 状态 |
+| --- | --- | --- |
+| 连续流 `Continuum.exists_conformal_current` | `e78228cb5cac94a8` | 已证，只用题面原有的假设 |
+| 格点流 `Lattice.exists_lattice_current` | `8b0d552982c9a5e8` | 已证，只用题面原有的假设 |
+| 点裂 `Lattice.PointSplitting.current_point_splitting` | `9f8865821b8caca4` | 已证，只用题面原有的假设 |
+| 模型总题 `Lattice.exists_critical_xy_current` | `ff90953e1a2999d7` | 未证。现有 `Lattice.exists_critical_xy_current_of_limit`，另需前提 `Lattice.HasMagneticLimit` |
+
+已证三条的陈述与题面逐字一致，只用标准公理。**在题面固定的环境内按完整类型与证明项的正式验收尚未完成。**
 
 模块在 [Planar/Current](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Current) 下。其中 `Field`、`Twist` 两个目录属于柱扭转曲率上界，不在本页。
 
@@ -10,10 +19,10 @@
 
 | 前提 | 用于 | 状态 |
 | --- | --- | --- |
-| `Displacement.NineStep hν` | 四条 | 已证，`Scaling.Equator.Window.Ramp.Shell.nine_free`。由它得 `Recovery.of_nine` 与 `NineStep.singleBox` |
+| `Displacement.NineStep hν` | 四条声明 | 已证，`Scaling.Equator.Window.Ramp.Shell.nine_free`。由它得 `Recovery.of_nine` 与 `NineStep.singleBox` |
 | 磁极限与竞争极限分类 | 只有 `exists_critical_xy_current` | 上游，未证 |
 
-前三条在各目录的 `Existence.lean`，磁极限改用联合分布重建接口 `Planar.Joint.Limit` 的版本在同目录的 `Joint.lean`，名称加 `_of_joint`，其余不变。第四条的现状是 `Lattice.exists_critical_xy_current_of_limit`，前提为 `Lattice.HasMagneticLimit`。柱扭转曲率上界 `Current.bounded_twist` 已无前提成立。
+连续流、格点流、点裂三条在各自目录的 `Existence.lean`，磁极限改用联合分布重建接口 `Planar.Joint.Limit` 的版本在同目录的 `Joint.lean`，名称加 `_of_joint`，其余不变。模型总题的条件版本也在 `Lattice/Existence.lean`。柱扭转曲率上界 `Current.bounded_twist` 已无前提成立。
 
 ## 已证
 
@@ -33,4 +42,4 @@
 ## 剩余步骤
 
 1. 得到同一组见证上的磁极限与竞争极限分类（`Lattice.HasMagneticLimit`）后，由 `exists_critical_xy_current_of_limit` 去前提，改用题面名称 `exists_critical_xy_current`，并给出联合分布接口的版本。
-2. 在题面固定的环境内按完整类型核对四条声明与证明项。
+2. 在题面固定的环境内按完整类型核对声明与证明项：连续流、格点流、点裂三条现在即可进行，模型总题待前提去除。
