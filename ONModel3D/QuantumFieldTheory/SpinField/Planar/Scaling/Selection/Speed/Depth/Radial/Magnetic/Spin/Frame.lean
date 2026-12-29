@@ -1,7 +1,7 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Relative.Packet.Field.Low.Span.Range
-import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Relative.Packet.Field.Low.Average
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Radial.Magnetic.Spin.Source
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 
@@ -39,7 +39,7 @@ private theorem half_commutes (g : Group3) : halfTurn * g = g * halfTurn := by
     change (g.2.flip i ^^ true) = (true ^^ g.2.flip i)
     exact Bool.xor_comm _ _
 
-private theorem action_magnet (v : Model Q Δ m A) (u : Internal) (i : Fin 2) :
+private theorem action_magnet (v : Source Q Δ m A) (u : Internal) (i : Fin 2) :
     action v.system v.orthogonal (1,u) (Magnet.state (normalizedKernel Q) Δ i) =
       u.sign i • Magnet.state (normalizedKernel Q) Δ (u.perm i) := by
   let T := action v.system v.orthogonal (1,u)
@@ -65,27 +65,7 @@ private theorem action_magnet (v : Model Q Δ m A) (u : Internal) (i : Fin 2) :
       (T (Magnet.base (normalizedKernel Q) Δ i)) from action_flow v.system v.orthogonal ht _ _,
     hbase,map_smul,smul_comm]
 
-private def readLinear (v : Model Q Δ m A) (n : ℕ) :
-    ((↥(box n) → A) → ℝ) →ₗ[ℝ] space Q Δ :=
-  (Letter.Packet.Field.Radial.inward v.system 0 (Model.ball n)).toLinearMap.comp
-    (Low.Span.linear v (T := box n) (Letter.Packet.Field.Radial.interior Q 0 (Model.ball n))
-      (fun f => (v.cylinder f).vector v.system) (fun f => ⟨(v.cylinder f).mem _ 2,rfl⟩))
-
-private theorem readLinear_apply (v : Model Q Δ m A) (f : (↥(box n) → A) → ℝ) :
-    readLinear v n f = (v.cylinder f).read v.system := rfl
-
-private theorem pattern_eq (v : Model Q Δ m A) (v' : Model Q' Δ' m A)
-    (h : v'.U.letter = v.U.letter) (g : Group3) :
-    v'.U.pattern g n = v.U.pattern g n := by
-  funext x i
-  have hsite : v'.U.index g n i = v.U.index g n i := by
-    apply Subtype.ext
-    change v'.U.site g i.val = v.U.site g i.val
-    rw [v'.sites,v.sites]
-  unfold Meet.Restart.Layer.Cubic.pattern
-  rw [hsite,h]
-
-private theorem apply_mul (v : Model Q Δ m A) (g h : Group3) (x : space Q Δ) :
+private theorem apply_mul (v : Source Q Δ m A) (g h : Group3) (x : space Q Δ) :
     action v.system v.orthogonal (g*h) x =
       action v.system v.orthogonal g (action v.system v.orthogonal h x) :=
   DFunLike.congr_fun (map_mul (action v.system v.orthogonal) g h) x
@@ -93,11 +73,11 @@ private theorem apply_mul (v : Model Q Δ m A) (g h : Group3) (x : space Q Δ) :
 /-- A finite box carries two half-turn odd tables with a common magnetic
 coefficient in each model sharing the alphabet action. The initial model
 has magnetic coefficient one. -/
-theorem frame_of_nonzero (v : Model Q Δ m A)
+theorem Source.frame_of_nonzero (v : Source Q Δ m A)
     (h : ∃ (n : ℕ) (g : (↥(box n) → A) → ℝ),
       ⟪(v.cylinder g).read v.system,Magnet.state (normalizedKernel Q) Δ 0⟫ ≠ 0) :
     ∃ (n : ℕ) (f : Fin 2 → ((↥(box n) → A) → ℝ)),
-      (∀ {Q' : FieldLaw 2} {Δ' : ℝ} (v' : Model Q' Δ' m A),
+      (∀ {Q' : FieldLaw 2} {Δ' : ℝ} (v' : Source Q' Δ' m A),
         v'.U.letter = v.U.letter →
         let x := fun i => (v'.cylinder (f i)).read v'.system
         (∀ i, action v'.system v'.orthogonal halfTurn (x i) = -x i) ∧
@@ -109,27 +89,27 @@ theorem frame_of_nonzero (v : Model Q Δ m A)
   let c := ⟪(v.cylinder g₀).read v.system,Magnet.state (normalizedKernel Q) Δ 0⟫
   let g := c⁻¹ • g₀
   have hone : ⟪(v.cylinder g).read v.system,Magnet.state (normalizedKernel Q) Δ 0⟫ = 1 := by
-    rw [← readLinear_apply]
-    change ⟪readLinear v n (c⁻¹ • g₀),Magnet.state (normalizedKernel Q) Δ 0⟫ = 1
-    rw [map_smul,real_inner_smul_left,readLinear_apply]
+    rw [← Source.readLinear_apply]
+    change ⟪v.readLinear n (c⁻¹ • g₀),Magnet.state (normalizedKernel Q) Δ 0⟫ = 1
+    rw [map_smul,real_inner_smul_left,Source.readLinear_apply]
     exact inv_mul_cancel₀ hg
   let F := (1/2 : ℝ) • (g - g ∘ v.U.pattern firstFlip n)
   let H := (1/2 : ℝ) • (F - F ∘ v.U.pattern halfTurn n)
   let f (i : Fin 2) := if i = 0 then H else H ∘ v.U.pattern swap n
   refine ⟨n,f,?_⟩
-  have claim {Q' : FieldLaw 2} {Δ' : ℝ} (v' : Model Q' Δ' m A)
+  have claim {Q' : FieldLaw 2} {Δ' : ℝ} (v' : Source Q' Δ' m A)
       (hv : v'.U.letter = v.U.letter) :
       let x := fun i => (v'.cylinder (f i)).read v'.system
       let M' := Magnet.state (normalizedKernel Q') Δ'
       (∀ i, action v'.system v'.orthogonal halfTurn (x i) = -x i) ∧
         ∀ i j, ⟪x i,M' j⟫ = if j = i then ⟪(v'.cylinder g).read v'.system,M' 0⟫ else 0 := by
     let T := action v'.system v'.orthogonal
-    let L := readLinear v' n
+    let L := v'.readLinear n
     let M' := Magnet.state (normalizedKernel Q') Δ'
     have hread (r : (↥(box n) → A) → ℝ) (a : Group3) :
         L (r ∘ v.U.pattern a n) = T a (L r) := by
       dsimp only [L,T]
-      rw [← pattern_eq v v' hv a,readLinear_apply,readLinear_apply,Low.rotated]
+      rw [← v.pattern_eq v' hv a,Source.readLinear_apply,Source.readLinear_apply,Source.rotated]
     have hF : L F = (1/2 : ℝ) • (L g - T firstFlip (L g)) := by
       change L ((1/2 : ℝ) • (g - g ∘ v.U.pattern firstFlip n)) = _
       rw [map_smul,map_sub,hread]
@@ -187,6 +167,26 @@ theorem frame_of_nonzero (v : Model Q Δ m A)
   refine ⟨fun v' hv => ⟨(claim v' hv).1,_,(claim v' hv).2⟩,?_⟩
   intro i j
   simpa only [hone] using (claim v rfl).2 i j
+
+
+/-- The finite magnetic frame for a full packet model depends only on its
+realized table and its symmetry action. -/
+theorem frame_of_nonzero (v : Model Q Δ m A)
+    (h : ∃ (n : ℕ) (g : (↥(box n) → A) → ℝ),
+      ⟪(v.cylinder g).read v.system,Magnet.state (normalizedKernel Q) Δ 0⟫ ≠ 0) :
+    ∃ (n : ℕ) (f : Fin 2 → ((↥(box n) → A) → ℝ)),
+      (∀ {Q' : FieldLaw 2} {Δ' : ℝ} (v' : Model Q' Δ' m A),
+        v'.U.letter = v.U.letter →
+        let x := fun i => (v'.cylinder (f i)).read v'.system
+        (∀ i, action v'.system v'.orthogonal halfTurn (x i) = -x i) ∧
+          ∃ c : ℝ, ∀ i j, ⟪x i,Magnet.state (normalizedKernel Q') Δ' j⟫ =
+            if j = i then c else 0) ∧
+      ∀ i j, ⟪(v.cylinder (f i)).read v.system,Magnet.state (normalizedKernel Q) Δ j⟫ =
+        if j = i then 1 else 0 := by
+  obtain ⟨n,f,hf,hv⟩ := (Source.ofModel v).frame_of_nonzero h
+  refine ⟨n,f,?_,hv⟩
+  intro Q' Δ' v' h'
+  exact hf (Source.ofModel v') h'
 
 /-- A full inner realization supplies a finite table with a nonzero magnetic
 pairing whenever the magnetic energy belongs to its band. -/
