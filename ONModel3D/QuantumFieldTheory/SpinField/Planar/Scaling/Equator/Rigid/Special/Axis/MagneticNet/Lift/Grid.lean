@@ -2,6 +2,9 @@ module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.MagneticNet.Lift.Physical
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.MagneticNet.Lift.Frame
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.MagneticNet.Lift.Normal
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.MagneticNet.Lift.Time
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.MagneticNet.Null.Spectrum
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.Transfer.Growth.Pair
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Global.Loop.Time.Lower.Surface.Section
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Global.Loop.Time.Lower.Corner.Result
@@ -23,6 +26,7 @@ open Recovery.Plane (Realization space)
 open Recovery.Plane.Embedding (j)
 open Recovery.Plane.Cone.Physical (translation translation_vacuum translation_time)
 open UniqueCFT.Modular.Inclusion (Kinematics)
+open UniqueCFT.Geometry.Wedge (ofSpaceTime)
 open UniqueCFT.GNS.Spectrum.Completion (Generated)
 open UniqueCFT.Entropy.PulseWord.Algebra (Cyclic)
 open UniqueCFT.Geometry.Pulse (plane_develop isOpen_develop)
@@ -54,12 +58,19 @@ theorem on_grid
     (hd : ∀ y > (0:ℝ), line Q y ≤ line Q 1 * y ^ (-q))
     (hr : A.IsRegular) (had : ∀ i, A.adjoint i = i) (hA : A.IsLocal) (hw : A.Represents W) :
     ∃ (D : Projection.Entire.System A (windows (5/4))) (I : E →ₗᵢ[ℂ] space Q),
+      let hn := (cluster_competes hν hS hp (show Q ∈ clusterLaws ν S p from ⟨a,ha,hl⟩)).1
+      let J := (j r hν hS ha hl hn hu (nested_le U hv) ht he).comp I
+      let Tm := Transfer.translation hr had hw hM.2.2.2.1
+      let T := translation hν hv (ht.mono_left hu)
       Nonempty (Kinematics (ground D hA hw hM.2.2.2.1)) ∧
       LocalEmbedding (ground D hA hw hM.2.2.2.1)
         (Lower.Surface.openGround (Lower.Surface.ground (Lower.Surface.speed hν hv (ht.mono_left hu))
-          hg (translation_vacuum hν hv (ht.mono_left hu)) hc))
-        ((j r hν hS ha hl (cluster_competes hν hS hp (show Q ∈ clusterLaws ν S p from
-          ⟨a,ha,hl⟩)).1 hu (nested_le U hv) ht he).comp I) := by
+          hg (translation_vacuum hν hv (ht.mono_left hu)) hc)) J ∧
+      (∀ s x, J (Tm.op (ofSpaceTime s 0 0) x) = T.op (ofSpaceTime s 0 0) (J x)) ∧
+      (∀ s x, J (Tm.op (s,0,s) x) = T.op (s,0,s) (J x)) ∧
+      ∃ P : Probe.Traces hM.1, ∀ w : List Probe.Letter, Tendsto
+        (fun n => P.product (Probe.physical_clock r hν hS ha hl hn hu (nested_le U hv) ht he)
+          n w (Recovery.Plane.vacuum Q)) atTop (𝓝 (I (A.vector (w.map Probe.Letter.entry)))) := by
   have hQ : Q ∈ clusterLaws ν S p := ⟨a,ha,hl⟩
   have hn := (cluster_competes hν hS hp hQ).1
   have h₂ : q < 2 := by linarith only [hhi]
@@ -68,13 +79,28 @@ theorem on_grid
   let G := Lower.Surface.openGround (Lower.Surface.ground (Lower.Surface.speed hν hv (ht.mono_left hu))
     hg (translation_vacuum hν hv (ht.mono_left hu)) hc)
   have hT := (Recovery.Plane.Cone.Physical.spatial hν hv (ht.mono_left hu)).covariant hg
-  obtain ⟨I,hI,_⟩ := local_embedding r hν hS ha hl hn hu (nested_le U hv) ht he hp hM hq h₂ hy hd
+  obtain ⟨I,hI,hlim⟩ := local_embedding r hν hS ha hl hn hu (nested_le U hv) ht he hp hM hq h₂ hy hd
     (G := G) rfl hT (translation_time hν hv (ht.mono_left hu)) (by
       intro y d _
       rw [planeNet_open _ Metric.isOpen_ball]
       exact Lower.Surface.open_compatible (translation hν hv (ht.mono_left hu)) hg
         Metric.isOpen_ball (isOpen_develop Metric.isOpen_ball)
         (image_subset_iff.mpr (plane_develop _).ge)) D hA hw P
-  exact ⟨D,I,kinematics D hA hw hM,hI⟩
+  let J := (j r hν hS ha hl hn hu (nested_le U hv) ht he).comp I
+  let Tm := Transfer.translation hr had hw hM.2.2.2.1
+  let T := translation hν hv (ht.mono_left hu)
+  have heq (s : ℝ) (x : E) :
+      J (Tm.op (ofSpaceTime s 0 0) x) = T.op (ofSpaceTime s 0 0) (J x) := by
+    have hclock := Probe.physical_clock r hν hS ha hl hn hu (nested_le U hv) ht he
+    have ht' : T.op (ofSpaceTime s 0 0) = Light.Plane.time hν (nested_le U hv)
+        (ht.mono_left hu) s := translation_time hν hv (ht.mono_left hu) s
+    rw [ht']
+    change j r hν hS ha hl hn hu (nested_le U hv) ht he
+      (I ((Transfer.translation hr had hw hM.2.2.2.1).op (ofSpaceTime s 0 0) x)) = _
+    rw [time_intertwines P hclock I hlim hr had hw hM.2.2.2.1]
+    exact Margin.clock_intertwines r hν hS ha hl hn hu (nested_le U hv) ht he (by simp) _
+  have hnormal := normal_translation D hA hw hM hI hT
+    (translation_vacuum hν hv (ht.mono_left hu)) (Null.spectrum hν hv (ht.mono_left hu)) heq
+  exact ⟨D,I,kinematics D hA hw hM,hI,heq,hnormal,P,hlim⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.MagneticNet
