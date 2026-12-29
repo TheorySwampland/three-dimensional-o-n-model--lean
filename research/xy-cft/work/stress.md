@@ -2,13 +2,15 @@
 
 [形式化路线图](../formalization.md#应力张量) · [连续定义](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Definition/Continuum.lean) · [格点定义](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Fixed/Construction/Definition.lean)
 
-固定同一个 `IsConformalScalingLimit ν S z μ M W K Δ`。三个目标依次是 `exists_stress_tensor`、`exists_lattice_stress_tensor`、`exists_constant_normalization`，题面类型指纹为 `29bce82407c747e8`、`917e47575f11a90f`、`13421a59a3cbb6e3`。三条证明已在公开解答仓的接口下通过核编和三项标准公理审计。冻结定义下的验收仍待完成。下文保留各阶段所用输入。
+固定同一个 `IsConformalScalingLimit ν S z μ M W K Δ`。三个目标依次是 `exists_stress_tensor`、`exists_lattice_stress_tensor`、`exists_constant_normalization`，题面类型指纹为 `29bce82407c747e8`、`917e47575f11a90f`、`13421a59a3cbb6e3`。三项定理已在冻结定义下通过本机 Lean 内核核验。每一项都以给定的共形磁极限为前提。[无前提总定理](STATE.md#条件总装)还须构造这一极限并完成分类。
 
 ## 核验进度
 
 [临界态分隔](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Window/Ramp/Shell/Result.lean)（`2d731daf5`）给出 `nine_free`、`average_free` 和 `single_free`。[连续应力](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Continuum/Existence.lean)（`2d33155d7`）与[固定格步及常数定标](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Fixed/Construction/Existence.lean)（`17ce35100`）已消去题面外的估计。给定共形磁场极限，每组充分大的固定半径都可取同一份定标，适用于该磁场的全部连续应力代表。
 
-公开仓的旧重构使用另一组定义，连续应力的递归指纹与冻结版本有差异。[联合重构转换](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Definition/Joint.lean)及[连续](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Continuum/Joint.lean)、[格点与常数定标](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Fixed/Construction/Joint.lean)入口保留同一份见证。将三条 `_of_joint` 的类型放回冻结定义，以原声明名核对，三条均为命题，递归类型指纹逐一相符。证明项在冻结环境中的内核重放尚未完成。
+公开仓的旧重构使用另一组定义，连续应力的递归指纹与冻结版本有差异。[联合重构转换](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Definition/Joint.lean)及[连续](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Continuum/Joint.lean)、[格点与常数定标](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Fixed/Construction/Joint.lean)入口保留同一份见证。以冻结定义为基底，将三条 `_of_joint` 及其依赖分成 36 段，依次送入 Lean 内核。12,207 个项目模块中用到的 111,597 个声明有 471 个已由基底提供，另 111,126 个经内核检查后写入分段文件。核验时另给七条中间引理提供同型的精简证明，以控制内存。替换前逐条核对完整类型和宇宙参数，精简证明也在原声明名下经过内核检查。
+
+读回全部分段后，按原名复查三条定理的证明项，递归类型指纹均相符。另从冻结源码提取三条声明原文，以已验定理逐条证明，并核对完整类型表达式相同。三项的公理依赖均为 `propext`、`Classical.choice` 和 `Quot.sound`。检查没有导入题面中的待证声明。
 
 ## 连续插入
 
