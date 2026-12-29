@@ -1021,6 +1021,25 @@ $$
 
 [四片重抽所需的三次乘法](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Sheet/Exchange/Band.lean)均可归入两个坐标方向的空带检验。这里还需证明带分隔时的压缩乘法。以上真空分离也未给出任意开窗本身的循环性或对无界外部的局域性。
 
+[单位速度的局部对易](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Lower/Corner/Result.lean)（`eba699cf22`）已推广到所有欧氏方向。只要 $|s-r|<|x-y|$，两点就各有一个开邻域，在时刻 $s,r$ 的相应代数逐元对易。[小窗的真空循环性](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Protect/Cyclic.lean)（`31203d45db`）还需小窗生成和短时间包含。前者已由[空带上的乘法](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Contact/Outer/Multiply/Global/FromStrip.lean)归约到薄带估计，后者要求一张内球的所有充分短时间平移都留在给定开窗代数中。
+
+#### 四孔的共同权
+
+在有限角格上，把四柱和补集分别沿时间分半，记归一化的两份正矩阵为 $P,Q$。两个时间空段均长 $g$，其余两段均长 $L$，周期 $t=2L+2g$。[三份迹](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Pressure/Thermal/Joint/Four/Trace.lean)分别给出内双面、外双面和未切环面的配分。由[两份振幅的重叠](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Pressure/Thermal/Joint/Four/Overlap.lean)得到保真度下界。两份双面的总面积恰为原面积的两倍，所以配分比中体积项相消。[消去体积项后的估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Pressure/Thermal/Joint/Four.lean)（`e44841a682`）为
+$$
+     F(P,Q) \ge \exp(-Kt-\varepsilon R).
+$$
+其中 $K$ 与比例无关。给定 $C,\varepsilon>0$，取充分大的尺度 $R$，各段空间宽度与周期 $t$ 在 $[R,CR]$ 内，再取足够细的角格。结论同时适用于所有满足上述关系的 $L,g$。
+
+[共同权比较](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Balance/Common.lean)（`4f8b64f7b5`）适用于任意有限维的迹一正矩阵。设 $F(P,Q)\ge e^{-Mr}$，取 $M>0$ 和 $C\ge 8M$。先给定损失 $\eta>0$，即可选出一个正指数 $s$。对所有充分大的 $r$，若两矩阵按四种镜像方向都满足[热模估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Balance/Turn.lean) $\mathrm{Faces}(C,r,s,\eta/680)$，则有一个正定权 $e^{-Mr}1\le h\le e^{Mr}1$。在十六份上放同一个 $h$，记所得张量积为 $H$。对每个正定联合权 $J$ 都有
+$$
+  \sqrt{\operatorname{Tr}(PH)\operatorname{Tr}(QH^{-1})}
+  \le e^{\eta r}\sqrt{\operatorname{Tr}(PJ)\operatorname{Tr}(QJ^{-1})}.
+$$
+这里的维数可以在选定 $s$ 和尺度阈值以后再定。
+
+[时间两端的分离](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Balance/Joint/Ends/Compare.lean)（`c87db6fea0`）和[空段的剩余热幂](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Balance/Joint/Slab/Weight.lean)（`8b6125d422`）把联合权的代价归到一个开口矩阵的[三因子展开](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Balance/Joint/Ends/Projective/Bound.lean)。还需在真实格点上估计这个展开的系数和，验证所有镜像方向的热模估计，再接两次反射与任意外部观测。
+
 #### 平静窗中的两种极限
 
 设 $L_k=(2L+10)(k+1)$。称 $s_i\to\infty$ 与严格递增的 $k_i$ 构成平静列，若 $s_i\ge T_{k_i}+2L_{k_i}$，且写 $m_i=M_{k_i}(s_i)$ 时
