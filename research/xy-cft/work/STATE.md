@@ -59,6 +59,73 @@ $$
 
 **剩余的统一估计。** [半圆盘预算](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Variation/Wedge/Growth.lean)现有对数上界。要消去 $w$，一个充分条件是[固定角在一段尺度上的积分估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Variation/Wedge/Span.lean) `Wedge.Span`。该式允许在窗口两端各付一次当地的尾积分，逐档出现的 $w$ 项需要任意小的系数。[可调深度的开缝](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Arm/Slot/Step/Jump/Flat/Force/Depth.lean)（`3479551b1`）把深端余项改为 $2r\int_{Mr}^\infty B_0(l)\,dl$，$M\ge1$ 可预先选定。若取得 `Span`，则[窗口迭代](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Variation/Wedge/Control.lean)（`d76d7cd63`）与 `Envelope.plane` 给出统一臂费用和 $r^2B_0(r)$ 上界。此条件尚未从原格得到。
 
+[直角的水平力](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Variation/Wedge/Right/Series.lean)已核验到
+$$
+ \int_r^{2^n r} F_{90}(u)\,du \le n\bigl(C_\delta+\delta w(2^n r)\bigr)
+ \quad(\delta>0).
+$$
+这里 $F_{90}$ 在两外射线上读。沿中段的竖直力还含 $Q_b(R/2)=\int_0^{R/2}[K_b(l)-p_{b,R}(l)]\,dl$，其中 $K_b$ 是孤立角读数，$p_{b,R}$ 是相隔 $R$ 的两折点之间的读数。[两端削平](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/secant/platform.md)可把 $Q_b$ 转到小角，系数没有严格收缩。另试过平移两只同侧缺口的共同水平线。中缝长度为 $R$ 时，两个孤立角在缝内的总量是 $2c_b-2T_b(R)$，其中 $c_b=\int_0^\infty K_b$、$T_b(R)=\int_R^\infty K_b$。联合凸图的总量上界为 $2c_b$。缝内少的 $2T_b(R)$ 正好抵消两侧补读所得的尾项，仅凭此上界不能取得需要的角矩。
+
+### 改在平静窗比较
+
+**以下是补证中的数学推导，尚未闭合。** 目标是绕开逐尺度半圆盘上界，把原来对所有聚点要求的物理比较限制到势变化很小的窗口。若能在这些窗口认出聚点和势值，就可用[实际尺度上两次访问的比较](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/equator/global.md)排除固定高度的下降，再回到任意聚点。这个思路不证明九格原包含。
+
+| 环节 | 所用输入 | 所需结论 |
+| --- | --- | --- |
+| 启动 | [条带率](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/guard/strip.md)第一行、[圆盘上界](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/cofinal/bound.md)、真实有隙记录 | 直臂信号有线性前缀积分，指数加权后有限 |
+| 删去小角 | 单肩、公共顶弧和同一个直臂信号 | 在时间平均下把丢失的直臂费用吸回保留项 |
+| 比较相邻开角 | 上一项、[双半径变分](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/modular/angle.md)、[四步词](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/selection/pulse.md)的物理输入 | 迟发下界的误差可和。四步词的输入须另行核对 |
+| 恢复平静窗 | 相邻开角比较、两半径回路、物理有隙极限 | 沿每个平静序列读出同一磁场的绝对势值和取等。此处仍有缺口 |
+| 回到全列 | 单个固定角的前缀上盖、平静窗的识别、实际格场平方和 | 全部聚点不动且同势。后续还要用热环排除不同的同势聚点 |
+
+#### 时间平均与短臂
+
+沿用[圆盘和直臂](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/modular/sweep.md)及[多边形比较](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/action/polygon.md)。以 $t=\log r$ 计时，记 $X=r(s_*-s(2r))$、$Y=\int_0^{\pi/2}J_\infty(r,\theta)\,d\theta$，$E_v$ 为相对长度 $v$ 的直臂费用。记
+$$
+ R_\eta(v,t)=\int_0^\eta (J_\infty-J_v)(r,\theta)\,d\theta,\quad
+ R=R_{\pi/2},\quad E_v(t)=\int_0^v R(u,t)\,du,\quad F_v=E_v/v .
+$$
+$0\le R\le Y$ 且 $R$ 随 $v$ 不增。由 $D_*'=\pi(Y-X)$、$0\le X\le C$ 和 $D_*\le C$，有 $\int_0^T Y\le C'(1+T)$。负半轴用单点界 $Y(t)\lesssim e^{2t}$。取 $0<\alpha<1/64$，记 $\bar f=K_\alpha*f$，$K_\alpha(s)=\alpha e^{-\alpha |s|}/2$。于是每处 $\bar Y$ 有限。对非负 $f$，
+$$
+ e^{-\alpha|h|}\bar f(t)\le\bar f(t+h)\le e^{\alpha|h|}\bar f(t).
+$$
+特别地，长度 $\ell=\log 2$ 的积分 $\int_x^{x+\ell}f$ 经同一平均后至少是 $\ell e^{-\alpha\ell}\bar f$。这是把每个半径区间上的费用移入时间平均所需的下界。
+
+取 $0<p\le 1/384$，再按角输运所需缩小。写 $Z_p=\int\min(\theta^p,1)J_\infty\,d\theta$ 和
+$$
+ B(t)=\sup_{0<w\le1}w^{1/4}\overline{R(w,\cdot)}(t).
+$$
+这里 $B\le\bar Y$，并有 $\bar E_v\le(4/3)v^{3/4}B$。以下保留实际出现的臂长，避免把 $\bar E_1$ 换成全轴上确界。
+
+* 在[侧栏估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Probe/Straight/Side/Column/Side.lean)及[费用合并](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Probe/Straight/Side/Collect.lean)中，设 $N=e^x$，$\rho=Nb^{3/4}/10000$。侧栏的两次接触只用半径 $N/1000,\rho$ 的 $E_2$，系数为 $O(b^{1/4})$。不含接触的侧栏费用另乘 $b^{-1/8}$。底栏付 $O(b^{1/3})$，终端按凹性只用半径 $2N$ 的 $O(b^{2/3})E_8$。由 $E_a\le aE_1$（$a\ge1$），移时后最小半径的这一项至多为 $C b^{1/4-3\alpha/4}\bar E_1$。因此按[单肩式 (2)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/modular/solo.md)以 $db/b$ 积分，记单肩误差为 $\mathcal U_\lambda$，得到
+    $$
+    \overline{\mathcal U_\lambda}\lesssim
+      \lambda^{1/8}(1+\bar E_1)+
+      \overline{\int_{\lambda/128}^{\pi/2}(\lambda/\theta)J_\infty\,d\theta}+
+      \overline{\int_0^{\lambda/4}\theta^{1/12}J_\infty\,d\theta}.
+    $$
+* 在[公共顶弧](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Probe/Straight/Crown/Reading.lean)中，两次接触取同一个半径 $d=N/(1000n)$，与横向切点无关。保留 $2E_8(\log d)$ 至[切点交换](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Probe/Straight/Crown/Exchange.lean)结束。于是多边形公共弧的无权费用平均至多为 $C n^{4+2\alpha}(1+\bar E_1)$。这里放宽了幂次，供下步乘 $\eta=n^{-6}$。
+
+在多边形比较的式 (4) 至 (7) 中，一端用 $\overline{\mathcal U_{4\phi}}\lesssim 1+B+n^p\bar Z_p$，另一端保留 $R(l/r,t)$。在 $z<\log q$ 时，$l/e^z\gtrsim n^{-1}(\log q-z)$，故移到时间平均后只付 $C n^{1/4}[1+(\log q-z)^{-1/4}]B$，另乘移时因子。由 $\int_0^L e^{\alpha u}(1+(L-u)^{-1/4})\,du\lesssim_\alpha e^{\alpha L}$，得横向延长项
+$$
+ \bar G_{n,w}\lesssim_\alpha(nw)^{\alpha-1}n^{1/4}(1+B+\bar Z_p).
+$$
+取 $n=\lceil Qw^{-8}\rceil$，$Q$ 为足够大的固定整数，$\eta=n^{-6}$。由 $nw\ge n^{7/8}$ 及公共弧估计，式 (10) 给
+$$
+ \overline{R_\eta(w,\cdot)}\le C_\alpha Q^{-1/2}w^4(1+B+\bar Z_p).
+$$
+其余角度至多为 $n^{6p}\bar Z_p$。乘 $w^{1/4}$ 取上确界，因 $48p<1/4$，可先固定 $Q$ 吸收 $B$，得到 $B\lesssim 1+\bar Z_p$。这个吸收只在一个观测时刻进行。
+
+对 $0\le m_\epsilon\le1$、$1-m_\epsilon(\theta)\le\epsilon/\theta$，令 $L_\epsilon$ 为把 $E_1$ 的被积函数乘 $1-m_\epsilon$ 后得到的量。按式 (12)，
+$$
+ L_\epsilon\le E_w+R_\eta(w,\cdot)+(\epsilon/\eta)E_1.
+$$
+取 $w=\epsilon^{1/50}$，有 $\epsilon/\eta\lesssim_Q\epsilon^{1/25}$。合并得
+$$
+ \bar L_\epsilon\lesssim\epsilon^{3/200}(1+\bar Z_p).
+$$
+这一计算没有得到 $B$ 的全时间一致上界。它允许下游用正的角信号 $\bar Z_p$ 支付同一个误差。
+
 ### 逐聚点共形与热环
 
 * [磁核的局部检验](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Rigid/Pair/Ward.lean)（`f6156492`）由一条探针实现列上的高偶阶局部 Ward 检验，给出该聚点的实测指数、齐次性和分离核的共形性。两对磁偶极的上下界先确定轴向二点幂律。还须验证原格 Ward 检验。
