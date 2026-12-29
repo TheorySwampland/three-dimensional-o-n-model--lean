@@ -647,6 +647,84 @@ $$
 $$
 至此，临界列上从共同跑道形到角带输运已有候选推导。这里只需 (C')，保留了 $T_k$ 可以任意迟的量词。
 
+#### 平静窗中的两种极限
+
+设 $L_k=(2L+10)(k+1)$。称 $s_i\to\infty$ 与严格递增的 $k_i$ 构成平静列，若 $s_i\ge T_{k_i}+2L_{k_i}$，且写 $m_i=M_{k_i}(s_i)$ 时
+$$
+ \sup_{|u|\le L_{k_i}}|M_{k_i}(s_i+u)-m_i|\longrightarrow0 .
+$$
+同列的方差单位磁场设已收敛到 $P$。$I$ 为固定紧区间。以下所有积分的时间变量平移 $s_i$。沿 (J) 的相邻角不等式迭代，固定 $k$ 后有
+$$
+ \limsup_i\sup_{u\in I}|M_k(s_i+u)-m_i|\le C e_k .
+$$
+下界在同一时刻直接用角序。上界只需向前走 $L(k_i-k)$，最终仍在平静窗内，损失至多 $L\sum_{j\ge k}e_j$。故对 (J) 在稍大区间积分，
+$$
+ \limsup_i\int_I\bigl(A_{\epsilon_k}+\overline{\mathcal W_{\epsilon_k}}
+       +\overline{Z_{\epsilon_k}^{\rm ang}}+|\bar F_{v_k}-\bar X|\bigr)
+                             (s_i+u)\,du\lesssim_I e_k .
+ \tag{7}
+$$
+在对角 $k=k_i$，同一积分趋零，此时不指定速度。由 (A) 还得 $\limsup_i\int_I\bar P_{\epsilon_{k_i}}(s_i+u)\,du\lesssim1+|I|$。小误差项用 $\bar Z_p\le2\bar P_{\epsilon_{k_i}}$ 吸收。取任意固定的单位区间，右边常数与它的位置无关。按核移时比较，对每个固定 $u\in\mathbb R$，
+$$
+ \limsup_i(\bar Z_p+B)(s_i+u)\le C .
+$$
+
+这里对 $u$ 先固定再取上极限。因而 (D) 逐有限档使用时，每个辅助尺度可直接用同一常数。每档求和后再送末框至无穷，(G) 对固定形状的所有放大比例可取共同常数。这允许在平静列上把上段的轨道费用 $G_r(\rho)$ 取成常数。也可直接用 (R10) 在所需固定比例的小高度上取有限上盖。
+
+若 $\psi\in C_c^2(\mathbb R)$，则
+$$
+ \int \psi f=\int(\psi-\alpha^{-2}\psi'')\bar f .
+$$
+把指数核在零点左右分开，导数的跳跃为 $-\alpha^2$，分部积分即得。这里的各项按所给指数核绝对可积，所以紧支试验可与核交换。令 $f_k=F_{v_k}-X$。由 (7)，平移后的 $f_k$ 对 $\psi$ 的积分，其绝对值的上极限至多为 $C_I e_k\|\psi\|_{C^2}$。再用 $f_k\ge-C$，对 $f_k+C$ 以两层宽 $\tau$ 的光滑示性函数作夹逼。短于 $2\tau$ 的区间下界直接用 $-C$。取 $\tau=e_k^{1/3}$ 得
+$$
+ \limsup_i\sup_{[a,b]\subset I}
+    \left|\int_a^b f_k(s_i+u)\,du\right|
+ \le C_I(\tau+e_k\tau^{-2})\le C'_I e_k^{1/3}.
+ \tag{8}
+$$
+对角仍只取趋零。对 $H_{\epsilon_k}-m_i$ 作核反演，同一份常数 $m_i$ 不变，因 $\int\psi''=0$。
+
+取 $X(s_i+\cdot)\to X_*$ 局部一致。先固定这条列的一份超滤与物理网。对**每个** $r>0$ 可各自选 $r_i\to r$，使
+$$
+ \limsup_i F_{v_{k_i}}(s_i+\log r_i)\le X_*(\log r).
+$$
+对任意固定邻域在其中取非负光滑概率密度，对角的弱收敛给平均值上界。让邻域半径充分慢地趋零即可。对任意固定 $u>0$，最终 $r_i v_{k_i}\le u$，故
+$$
+ E_{u/r_i}(s_i+\log r_i)\le
+  (u/r_i)F_{v_{k_i}}(s_i+\log r_i).
+$$
+由此取上文的 $e_r$，有 $0\le e_r(u)\le uz_r$，$z_r=X_*(\log r)/r$。正紧段上一致收敛，近零用单调性补齐。对每个好半径，式 (I) 反向给 $e_r'(0+)\ge z_r$，故初斜率取等。不对不可数多个半径同时抽普通子列，也不要求 $r\mapsto e_r$ 可测。所有半径先在一份网上可用，再移去每种额外形状的可数个坏半径。
+
+#### 同一物理网上的两种取等
+
+固定好半径，沿用除以 $r$ 后的归一化。记 $s_D=\sup_{n\ge1} C(D^n)/(nh)$，$D$ 取 $X_1,Y_1$ 两种同向步。四步词中，当 $B_n=P Q$、$P=X_1^n$、$Q=Y_1^{2n}X_1^n$ 时，
+$$
+ C(B_n^m)\ge m\max\{2C(X_1^n)+C(Y_1^{2n}),d(P,Q)\}.
+$$
+
+在 (I) 之前的两项上界中保留这份下界，先送 $m$ 再送偶数 $n$。由超可加性，
+$$
+ \max\left\{\frac{s_{X_1}+s_{Y_1}}2,\
+   \limsup_{2\mid n,\ n\to\infty}\frac{d(P,Q)}{4nh}\right\}
+ \le q(4h)-z+6[q(4h)-q(8h)]+C(h/\epsilon+\sqrt\epsilon).
+$$
+两种用法的参数次序不同。
+
+* 固定 $\epsilon$，令 $h\downarrow0$。同向拼接差 $C(D^{n+1})-C(D^n)$ 不减，所以上确界等于 $h s_D$，$d(D^m,D^m)\le mh s_D$。固定物理时长 $T$，取 $m=\lceil T/(rh)\rceil$。步进斜率与累积高度在固定紧区间上一致逼近严格速度 $\mu=(1-\epsilon)/r$ 的直线和抛物线。因而恒速臂的每份紧内试验最终都落在对应步进臂内，初盘不变。由[运动管的有限试验](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/armmotion/tube.md)得
+    $$
+       \delta_{\mathcal D_r}(X_\mu^-:X_\mu^+)
+                 \le C(T/r)\sqrt\epsilon .
+    $$
+    这里 $\delta$ 表示两端相对初盘的条件信息。送 $\epsilon\downarrow0$，按[四角的内部耗尽](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/armmotion/end.md)取得同一物理网上的圆盘四角模群等式。
+* 取 $\epsilon=h^{2/3}$，沿二进 $h\downarrow0$。上式右端趋零，因为 $q(0+)=z$。在[标记试验](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/surplus/trial.md)中，固定平台半宽 $B_*$。从中间三分之一的标记里每隔 $2B_*$ 以上选一份，至少有 $cnh/(B_*+h)$ 份。它们在同一后继臂上的单侧费用之和，由同向增量单调性及链式控制在共同退让费用加 $d(P,Q)$ 以内。退让的低层费用除以 $nh$ 后为 $O(\sqrt\epsilon)$，高层先送总长度、再送层数后消失。因此最小费用的上极限至多是上式右边的 $C(B_*+h)$ 倍。每个 $h$ 之后才选足够大的偶数 $n$，使 $nh\to\infty$ 且当选费用趋零。这给[射线判别](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/surplus/ray.md)所需的同一份试验和完整后继臂。
+
+对每一族递增角区，另删可数个右跳仍有任意小的好半径。以 $a=2r$，$H_d=v-x^2/(d-q)$，后一结论先给
+$$
+ \mathcal F(\{0<a-q<a,\ 0<H_a<a\})
+     =\mathcal F(\{0<a-q<a,\ H_a>0\}).
+$$
+给定 $A,B>0$，选 $a\le\min(A,B)$，作推进 $q\mapsto Aq/a,\ v\mapsto av/A$。截断高度变成 $a^2/A\le B$，无上端的锥仍无上端，按包含夹住。平移 $q$ 即给任意 $d$。两份等式始终使用同一真空、局部网和运动群。
+
 ### 逐聚点共形与热环
 
 * [磁核的局部检验](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Rigid/Pair/Ward.lean)（`f6156492`）由一条探针实现列上的高偶阶局部 Ward 检验，给出该聚点的实测指数、齐次性和分离核的共形性。两对磁偶极的上下界先确定轴向二点幂律。还须验证原格 Ward 检验。
