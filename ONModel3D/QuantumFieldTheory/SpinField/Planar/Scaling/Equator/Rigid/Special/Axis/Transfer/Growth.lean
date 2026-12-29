@@ -45,12 +45,12 @@ private theorem spaced_bound
   rw [← kernel_permute (Q := Q) l (x := x) (fun _ _ he => hi (congrFun he 0)) π]
   exact hb n (l ∘ π) (x ∘ π) h hh hg
 
-private theorem tube_bound (hm : Reconstructs Q M W) (hc : Chart (kernel Q)) (hC : 0 < C)
+private theorem tube_bound_near (hm : Reconstructs Q M W) (hc : Chart (kernel Q)) (hC : 0 < C)
     (hb : ∀ (n : ℕ) (l : Fin n → Fin 2) (x : Config 2 n) (h : ℝ),
-      0 < h → (∀ i j, i ≠ j → h ≤ |x i 0 - x j 0|) → |kernel Q n l x| ≤ (C * h ^ (-Δ)) ^ n) :
+      0 < h → h ≤ 1 → (∀ i j, i ≠ j → h ≤ |x i 0 - x j 0|) → |kernel Q n l x| ≤ (C * h ^ (-Δ)) ^ n) :
     ∃ A : ℝ, 1 ≤ A ∧ ∀ n : ℕ, 0 < n → ∀ l : Fin n → Fin 2,
       ∃ F : ComplexConfig 2 n → ℂ, DifferentiableOn ℂ F (forwardTube 2 n) ∧
-        HasBoundaryValue F (W n l) ∧ ∀ t : ℝ, 0 < t → ∀ x : Config 2 n,
+        HasBoundaryValue F (W n l) ∧ ∀ t : ℝ, 0 < t → t ≤ 1 → ∀ x : Config 2 n,
           ‖F (approach x (steps n) t)‖ ≤ A^n * t^(-(Δ*n)) := by
   let A := max 1 (C * (2:ℝ)^Δ)
   refine ⟨A,le_max_left _ _,?_⟩
@@ -58,7 +58,7 @@ private theorem tube_bound (hm : Reconstructs Q M W) (hc : Chart (kernel Q)) (hC
   · exact (lt_irrefl 0 hn).elim
   obtain ⟨F,hf,_,hlim,hF⟩ := hm.2.2.1 _ l
   have hs := ordered_slice (l := l) (intrinsic hm).1 hf (fun f => (hF f).2)
-  refine ⟨F,hf,hlim,fun t ht x => ?_⟩
+  refine ⟨F,hf,hlim,fun t ht ht₁ x => ?_⟩
   let R := C * (t/2)^(-Δ)
   have hR : 0 < R := mul_pos hC (Real.rpow_pos_of_pos (half_pos ht) _)
   have hR' : R ≤ A * t^(-Δ) := by
@@ -66,18 +66,19 @@ private theorem tube_bound (hm : Reconstructs Q M W) (hc : Chart (kernel Q)) (hC
     rw [Real.div_rpow ht.le zero_le_two,div_eq_mul_inv,
       ← Real.rpow_neg zero_le_two,neg_neg,mul_comm (t^(-Δ)),← mul_assoc]
     exact mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.rpow_nonneg ht.le _)
-  have h := Ordered.read hc ht hR (fun n l x => hb n l x _ (half_pos ht)) l hf hs x
+  have h := Ordered.read hc ht hR (fun n l x => hb n l x _ (half_pos ht)
+    (by linarith only [ht₁])) l hf hs x
   refine h.trans ((pow_le_pow_left₀ hR.le hR' _).trans_eq ?_)
   rw [mul_pow,← Real.rpow_mul_natCast ht.le,neg_mul]
 
-/-- A uniform Euclidean bound supplies the same Gevrey window growth for all component words. -/
-theorem growth_of_wick_bound (hm : Reconstructs Q M W) (hc : Chart (kernel Q)) (hhi : Δ < 3/4)
+/-- The short-distance Wick bound suffices for Gevrey growth at the real boundary. -/
+theorem growth_of_wick_near (hm : Reconstructs Q M W) (hc : Chart (kernel Q)) (hhi : Δ < 3/4)
     (hb : ∃ C > (0:ℝ), ∀ (n : ℕ) (l : Fin n → Fin 2) (x : Config 2 n) (h : ℝ),
-      0 < h → (∀ i j, i < j → ((j.val - i.val : ℕ) : ℝ) * h ≤ x j 0 - x i 0) →
+      0 < h → h ≤ 1 → (∀ i j, i ≠ j → h ≤ |x i 0 - x j 0|) →
       |kernel Q n l x| ≤ (C * h ^ (-Δ)) ^ n) :
     Entire.Growth W (Gevrey.windows (5/4)) := by
   obtain ⟨C,hC,hb⟩ := hb
-  obtain ⟨A,hA,hF⟩ := tube_bound hm hc hC (spaced_bound hb)
+  obtain ⟨A,hA,hF⟩ := tube_bound_near hm hc hC hb
   refine growth_of_bound hm ?_
   intro B hB
   obtain ⟨D,hD,hbound⟩ := factorial_bound hA hB hhi
@@ -95,9 +96,18 @@ theorem growth_of_wick_bound (hm : Reconstructs Q M W) (hc : Chart (kernel Q)) (
   have hlim : Tendsto (Interior.reading F (steps n) G 0) (𝓝[>] 0) (𝓝 (W n l g)) := by
     refine (hl g _ hy).congr fun t => ?_
     simp only [Interior.reading,pow_zero,one_mul,jet,hg,G]
-  refine (edge_bound (M := budget A B n) hk hak ?_ ?_ hlim).trans (hbound n hn)
+  refine (edge_bound_near (M := budget A B n) hk hak ?_ ?_ hlim).trans (hbound n hn)
   · exact fun j _ _ ht => Interior.reading_deriv hd hy h₁ h₂ j ht
-  exact fun j _ t ht => Interior.reading_bound hA hB ht f hf hb (hK t ht) j
+  exact fun j _ t ht ht₁ => Interior.reading_bound hA hB ht f hf hb (hK t ht ht₁) j
+
+/-- A uniform Euclidean bound supplies the same Gevrey window growth for all component words. -/
+theorem growth_of_wick_bound (hm : Reconstructs Q M W) (hc : Chart (kernel Q)) (hhi : Δ < 3/4)
+    (hb : ∃ C > (0:ℝ), ∀ (n : ℕ) (l : Fin n → Fin 2) (x : Config 2 n) (h : ℝ),
+      0 < h → (∀ i j, i < j → ((j.val - i.val : ℕ) : ℝ) * h ≤ x j 0 - x i 0) →
+      |kernel Q n l x| ≤ (C * h ^ (-Δ)) ^ n) :
+    Entire.Growth W (Gevrey.windows (5/4)) := by
+  obtain ⟨C,hC,hb⟩ := hb
+  exact growth_of_wick_near hm hc hhi ⟨C,hC,fun n l x h hh _ => spaced_bound hb n l x h hh⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.Transfer
 end
