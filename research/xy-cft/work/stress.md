@@ -8,7 +8,7 @@
 
 [临界态分隔](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Window/Ramp/Shell/Result.lean)（`2d731daf5`）给出 `nine_free`、`average_free` 和 `single_free`。[连续应力](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Continuum/Existence.lean)（`2d33155d7`）与[固定格步及常数定标](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Fixed/Construction/Existence.lean)（`17ce35100`）已消去题面外的估计。给定共形磁场极限，每组充分大的固定半径都可取同一份定标，适用于该磁场的全部连续应力代表。
 
-公开仓的旧重构使用另一组定义，连续应力的递归指纹与冻结版本有差异。[联合重构转换](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Definition/Joint.lean)及两个应力入口的同级 `Joint.lean` 保留见证，尚须把证明项放回冻结类型逐条核对。
+公开仓的旧重构使用另一组定义，连续应力的递归指纹与冻结版本有差异。[联合重构转换](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Definition/Joint.lean)及[连续](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Continuum/Joint.lean)、[格点与常数定标](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Stress/Fixed/Construction/Joint.lean)入口保留同一份见证。将三条 `_of_joint` 的类型放回冻结定义，以原声明名核对，三条均为命题，递归类型指纹逐一相符。证明项在冻结环境中的内核重放尚未完成。
 
 ## 连续插入
 
