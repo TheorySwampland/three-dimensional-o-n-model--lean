@@ -6,12 +6,12 @@
 
 | 声明 | 题面类型指纹 | 状态 |
 | --- | --- | --- |
-| 连续流 `Continuum.exists_conformal_current` | `e78228cb5cac94a8` | 已证，只用题面原有的假设 |
-| 格点流 `Lattice.exists_lattice_current` | `8b0d552982c9a5e8` | 已证，只用题面原有的假设 |
-| 点裂 `Lattice.PointSplitting.current_point_splitting` | `9f8865821b8caca4` | 已证，只用题面原有的假设 |
+| 连续流 `Continuum.exists_conformal_current` | `e78228cb5cac94a8` | 已证并核验，只用题面原有的假设 |
+| 格点流 `Lattice.exists_lattice_current` | `8b0d552982c9a5e8` | 已证并核验，只用题面原有的假设 |
+| 点裂 `Lattice.PointSplitting.current_point_splitting` | `9f8865821b8caca4` | 已证并核验，只用题面原有的假设 |
 | 模型总题 `Lattice.exists_critical_xy_current` | `ff90953e1a2999d7` | 未证。现有 `Lattice.exists_critical_xy_current_of_limit`，另需前提 `Lattice.HasMagneticLimit` |
 
-已证三条的陈述与题面逐字一致，只用标准公理。**在题面固定的环境内按完整类型与证明项的正式验收尚未完成。**
+已证三条的陈述与题面逐字一致，只用标准公理，并已在题面版本 `077107901c073a37` 的定义下通过本机 Lean 内核[核验](#核验)。模型总题尚未核验。
 
 模块在 [Planar/Current](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Current) 下。其中 `Field`、`Twist` 两个目录属于柱扭转曲率上界，不在本页。
 
@@ -23,6 +23,20 @@
 | 磁极限与竞争极限分类 | 只有 `exists_critical_xy_current` | 上游，未证 |
 
 连续流、格点流、点裂三条在各自目录的 `Existence.lean`，磁极限改用联合分布重建接口 `Planar.Joint.Limit` 的版本在同目录的 `Joint.lean`，名称加 `_of_joint`，其余不变。模型总题的条件版本也在 `Lattice/Existence.lean`。柱扭转曲率上界 `Current.bounded_twist` 已无前提成立。
+
+## 核验
+
+题面的 `IsConformalScalingLimit` 用联合分布重建，对应本仓的 `Planar.Joint.Limit`。所以核验取连续流、格点流、点裂的 `_of_joint` 版本，放回题面的定义，并改用题面名称。[联合欧氏极限](joint.md)同批核验。
+
+* **内核检查。** 四条定理的依赖共 12,946 个项目模块、119,106 个声明。其中 523 个由题面环境提供，其余 118,583 个分 29 段依次送入 Lean 内核，全部通过。
+* **类型与公理。** 读回全部分段后，四条的类型指纹与题面相符。再从题面源码取出声明原文，用已核验的定理证明，两边的类型表达式相同。公理只有 `propext`、`Classical.choice` 和 `Quot.sound`，没有导入题面中的待证声明。
+* **换用的证明。** 有 21 条中间引理在核验时换用了同一类型的另一份证明，内核检查的是换用后的证明。题面和本仓源码都没有改动。
+
+| 换用的引理 | 条数 | 原因 |
+| --- | --- | --- |
+| 应力及其依赖中的引理 | 7 | 沿用[应力核验](stress.md#核验进度)的精简证明，以控制内存 |
+| `Lattice/Sector` 中的引理 | 11 | 控制内存 |
+| `Lattice/Unique` 的 `exists_majorant`、`exists_symmetric_bump`、`front_zero` | 3 | 本地编译文件与 `exists_plateau` 现有的隐含参数次序不合。所在的三个源文件已按现有源码重新编译通过 |
 
 ## 已证
 
@@ -42,4 +56,4 @@
 ## 剩余步骤
 
 1. 得到同一组见证上的磁极限与竞争极限分类（`Lattice.HasMagneticLimit`）后，由 `exists_critical_xy_current_of_limit` 去前提，改用题面名称 `exists_critical_xy_current`，并给出联合分布接口的版本。
-2. 在题面固定的环境内按完整类型核对声明与证明项：连续流、格点流、点裂三条现在即可进行，模型总题待前提去除。
+2. 模型总题去前提后，按[同样的办法](#核验)核验。
