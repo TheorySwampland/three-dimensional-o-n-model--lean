@@ -1037,6 +1037,374 @@ $$
 
 再令两个对数半径都在 $s_i+I$ 内，将 $b$ 在 $[c\epsilon,C\epsilon]$ 按 $db/\epsilon$ 平均。把 $M_b$ 扣去两个 $G_b$ 原函数各乘 $\pi/2$，所得函数在两变量上均不减，偏导为各自的 $\pi W_b^-$，上标表示异号作功。正方形两对角顶点的值差等于 $2\pi\int_I W_b^-(e^{s_i+t},e^{s_i+t})\,dt$。该量按角平均由 (7) 控制在 $O_I(e_k)$ 内。把两份原函数加回，分别只用 $G_b$ 的有号积分，得到 $M_b$ 在整个正方形上的振幅按角平均为 $O_I(e_k^{1/3})$。与对角的一份光滑概率试验合并，就得到 $\sup |M_b-m_i|$ 的同样平均界。再由角序及 $M_b\le U_b\le2M_{2b}-M_b$，两侧各留一段固定角比即可控制内层实角。若需较大倍数，先回退固定档数，$e_k$ 只差固定倍数。
 
+### 从两种取等到单个共形场
+
+**数学候选，待复核。** 设 $P$ 是上一段平静列的方差单位磁场极限。目标是证明 $P$ 的全部磁矩共形，且对每个实数 $s$ 都有 $S_sP=P$。这里 $S_s$ 先将位置换成 $e^s x$，再按原约定重作归一。在 $P$ 的伸缩轨道闭包中选出一个共形场 $Q$，用它判定 $P$ 自身的应力迹。
+
+#### 同网输入及伸缩闭包
+
+沿用上一段固定的实现列、自由超滤、物理真空 $\Omega$ 及局部网 $\mathcal F$。在物理真空生成空间 $\mathcal K$ 中记磁子空间为 $\mathcal H$。由[同盒四阶亏损](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/aperture/drift.md)所得的普通增长、二荷估计及柱曲率给出[共同压强界](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/cofinal/bound.md)。对每个 $\alpha>0$，$\sum_{i\ge2}2^{-\alpha|i-j|}\Pi_{2^i}\le C_\alpha$ 直接由 $\sup_n\Pi_n<\infty$ 及两条几何级数得到。[内矩阵因子](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/screening/matrix.md)、[紧内物理实现](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pulserow/physical.md)和[开盒循环](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/cofinal/open.md)给出真空生成空间上的局部网。其可分性由单只开盒的真空循环及逐整数能带的核分解得到。用[物理楔推进](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/armmotion/boost.md)的平移正谱、Poincaré 协变及真楔的几何模作用。记 $H$ 为时间生成元，$U(t,0)=e^{itH}$。
+
+上一段在这同一份网上给出[去掉射线高度的等式 (2)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/surplus/ray.md)和[圆盘四角的模群等式 (8)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/armmotion/end.md)。前者用于把有界剖面的高度限制撤去，后者给分处左右角的两个改动取等。两者均在同一个真空上使用。先为每个固定半径选择相应的移动半径，再由可分性删去各递增族至多可数个右跳。对固定的四份连续角表，取共同的好直径从下趋向目标值，紧内片有严格余量，递增代数的真空图给模酉强收敛。再用紧内截断的角改动穷竭全部开角区，因而四角式可用于任意正直径。各族所用的好半径允许不同。
+
+每个 $Q\in\overline{\{S_uP:u\in\mathbb R\}}$ 也由一条平静列实现。取 $S_{u_j}P\to Q$，将第 $i$ 个中心的场律记为 $\mathcal Y_{s_i}$。按[有界时移的收敛](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/normalization.md)，固定 $j$ 后选严格递增的 $i=i(j)$，使 $\mathcal Y_{s_i+u_j}$ 与 $S_{u_j}P$ 距离小于 $1/j$，$|u_j|\le L_{k_i}/4$，且 $h_j=\lfloor k_i/2\rfloor$ 严格递增。由 (J) 后的相邻角不等式，在 $|v|\le L_{h_j}$，写 $t=s_i+u_j+v$，有
+$$
+ M_{k_i}(t)\le M_{h_j}(t)
+ \le M_{k_i}\bigl(t+(k_i-h_j)L\bigr)
+             +L\sum_{\nu=h_j}^{k_i-1} e_\nu .
+ \tag{Ax1}
+$$
+确实 $L_{h_j}+(k_i-h_j)L+L_{k_i}/4\le L_{k_i}$ 对充分大 $i$ 成立，故两端都在原窗内。$T_k$ 不减，新中心仍满足 $s_i+u_j\ge T_{h_j}+2L_{h_j}$。指数尾和及原窗振幅均趋零，于是新窗振幅趋零。下文对 $P,Q$ 分别使用各自平静列上的两种取等。伸缩连续性来自固定 Schwartz 测试上的场律收敛、测试的尺度变换连续性和归一分母严格正。由 (Ax1) 重选的列只在每个固定 $u_j$ 上用一次这条连续性。
+
+#### 抛物截锥的模对数矩
+
+对含开盒且有开类空补的区域 $D$，置 $K_D=-(2\pi)^{-1}\log\Delta_{\mathcal F(D),\Omega}$。以 $|B|[\eta]$ 表自伴生成元 $B$ 的谱绝对一阶矩。这里补出[截锥一阶矩](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/armmotion/moment.md)所需的半侧包含和形式域计算。
+
+取 $q=z-t,v=z+t$，横坐标为 $x$。令
+$$
+ W_0=\{q>0,\ v>0\},\qquad
+ W_\lambda=\{0<q<1/\lambda,\ v>x^2/(1/\lambda-q)\},\qquad
+ K_\lambda=K_{W_\lambda}\quad(\lambda>0),
+$$
+并记 $K_0=K_{W_0}$。各代数有循环分离真空。$e^{itK_0}$ 将 $(q,v)$ 送为 $(e^{-t}q,e^tv)$，因而把 $W_\lambda$ 送入 $W_{e^t\lambda}$，当 $t\ge0$ 时后者含于 $W_\lambda$。对 $W_1\subset W_0$ 用[半侧模包含公式 (4)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/energy/horizon.md)的负模时间版本，再按楔推进共轭，得到同一个 $Q_0\ge0$ 满足
+$$
+ e^{itK_\lambda}=e^{i\lambda(1-e^t)Q_0}e^{itK_0},\qquad
+ e^{itK_0}Q_0e^{-itK_0}=e^tQ_0 .
+ \tag{Ax2}
+$$
+这里用该页所引的 Araki 与 Zsidó 的半侧模包含定理 2.1。它还给 $\mathcal F(W_1)=\operatorname{Ad}e^{iQ_0}\mathcal F(W_0)$，$e^{isQ_0}$ 在 $s\ge0$ 时将楔代数送入自身。由 Borchers 关系，$W_0$ 的模共轭 $J$ 满足 $JQ_0J=Q_0$。
+
+若 $U_v(h)$ 增加 $v$，则楔 $W_-=\{q>0,v>-1\}$ 的模酉为 $U_v(e^t-1)e^{itK_0}$，把 $v$ 送为 $e^tv+e^t-1$。当 $t\ge0$ 时也把 $W_1$ 送入自身。对 $W_1\subset W_-$ 再用同一定理，比较 (Ax2) 在 $\lambda=1$ 的值，得到 $e^{isQ_0}=e^{isQ_-}U_v(-s)$，其中 $s=1-e^t$，$Q_-\ge0$。对 $s_1+s_2$ 既用此式又用两个小参数的乘积，消去左端 $e^{is_1Q_-}$ 和右端 $U_v(-s_2)$，可知 $U_v(-s_1)$ 与 $e^{is_2Q_-}$ 对易。由群律 $Q_0$ 与 $U_v$ 强对易。
+
+谱定理给 $\int_{\mathbb R}\|(e^{itB}-1)\eta\|^2\,dt/t^2=2\pi |B|[\eta]$。在 $|K_0|[\eta]<\infty$ 时，用 (Ax2) 的乘积及反向分解，零点附近 $\lambda(1-e^t)$ 与 $t$ 的换元有有界双向导数，远端的积分由范数控制。于是 $|K_\lambda|[\eta]<\infty$ 当且仅当 $Q_0[\eta]<\infty$。有限时两项酉增量的范数均为 $o(\sqrt{|t|})$，这是用 $|e^{ix}-1|^2\le C|x|$ 作支配收敛。矩阵元差商中的交叉项遂趋零，给出
+$$
+ K_\lambda[\eta]=K_0[\eta]-\lambda Q_0[\eta].
+ \tag{Ax3}
+$$
+
+记增加 $q$ 的平移为 $T(u)=e^{-iuP_0}$，$P_0\ge0$。设 $|K_0|[\eta]+P_0[\eta]+Q_0[\eta]<\infty$。对 $u>0$ 取 $\lambda'=\lambda/(1+u\lambda)$。由开集公式，
+$$
+ \operatorname{Ad}T(u)\mathcal F(W_\lambda)
+       \subset\mathcal F(W_{\lambda'})\subset\mathcal F(W_0).
+$$
+在 $T(u)\eta$ 上，第一项有有限绝对一阶矩。末项用 $T(-u)e^{itK_0}T(u)=T((e^{-t}-1)u)e^{itK_0}$ 作相同的积分和差商，得绝对一阶矩有限，且 $K_0[T(u)\eta]=K_0[\eta]+uP_0[\eta]$。对标准代数的包含 $D_1\subset D_2$，Tomita 图包含给 $(s+\Delta_1)^{-1}\le(s+\Delta_2)^{-1}$。积分 $0<s<1$ 得 $\log(1+\Delta_1^{-1})\le\log(1+\Delta_2^{-1})$。对对易代数反用得 $\log(1+\Delta_2)\le\log(1+\Delta_1)$。因此中项也有有限绝对一阶矩，模读数按包含不减。代入 (Ax3) 后
+$$
+ \begin{aligned}
+  \lambda'Q_0[T(u)\eta]&\le\lambda Q_0[\eta]+uP_0[\eta],\\
+  \sqrt{Q_0[T(u)\eta]}&\le\sqrt{Q_0[\eta]}+|u|\sqrt{P_0[\eta]} .
+ \end{aligned}
+ \tag{Ax4}
+$$
+第二行由第一行除以 $\lambda'$ 后对 $\lambda>0$ 取下确界得到。零项按极限读取。由 $JP_0J=P_0$、$JQ_0J=Q_0$、$JK_0J=-K_0$，对 $J\eta$ 用正向估计便覆盖 $u<0$。
+
+设 $\xi$ 是 Poincaré 光滑向量，且属于某个有界开区的真空 Tomita 图，亦即局部算子和其伴随的真空像同时逼近 $\xi$ 和某个 $\xi^\sharp$。沿 $q,v$ 先后平移将开区送入一只 $W_{\lambda_0}$。在平移后的向量上，Tomita 图控制 $\log(1+\Delta)$，外楔推进的光滑性控制 $\log(1+\Delta^{-1})$。故 $Q_0$ 的矩有限。撤去 $v$ 平移用强对易，撤去 $q$ 平移用 (Ax4)。任取标架和锥尖可先对向量及局部图作逆变换。因
+$$
+ C(c)=T(-1/c)W_c
+   =\{0<t-z<1/c,\ z+t>x^2/(t-z)\},
+$$
+全部常数剖面 $C(c)$ 的模对数在 $\xi$ 上都有有限绝对一阶矩。
+
+#### 同区真空向量与轴平均
+
+先把所需的磁向量放回物理网。对紧凸片 $D$ 和包含它的任一开半面，取[凸片提升](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pulserow/convex.md)的半面同构。用[标准楔的有序词](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/action/pair.md)和[整向量](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/fixed/entire.md)取得磁楔对偶，见[两份相反楔](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/fixed/edge.md)中标准楔对偶的一步。半面同构的像与磁投影对易且限制为原磁作用。若一个算子属于所有这些磁楔的交，任意两只法向不反向的半面外都有共同小开盒。两份提升对小开盒代数对易且真空像相同，由开盒循环性相同。法向反向时插入第三只半面。共同提升与 $D$ 外每个紧内矩形上的物理算子对易，因为矩形和 $D$ 可严格线性分离。由[开盘留隙对偶及其发展式 (1)、(2)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/armmotion/boost.md)，在两只盘间插入有界格形，按[远端因子](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pulserow/far.md)去掉无穷远因子，可把提升放入任一留正余量的外盘。严格紧内双锥可先搬至该标架再搬回。对生成代数取弱闭包，限制是正规表示，真空分离保证忠实。这给[连通开区压缩 (4)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/fixed/lift.md)中所需的同区包含。此步只用留正余量的开盘。
+
+记
+$$
+ O(a,b)=\{(t,y):|y|<\min(a+t,b-t)\},\qquad
+ M(a,b)=\overline{\mathcal F(O(a,b))_{\rm sa}\Omega}^{\,\mathbb R}.
+$$
+这里 $M(a,b)$ 是物理空间中的标准实子空间。由[整向量与局部磁代数](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/fixed/entire.md)，同区形式自伴磁词的真空实闭包 $E_{\rm mag}(a,b)$ 等于相应磁指数代数的自伴真空实闭包。对有界代表取提升的自伴部分即可，故 $E_{\rm mag}(a,b)\subset M(a,b)$。取标准实空间 $E$ 的读数
+$$
+ k_E(\xi)=-\frac1{2\pi}\langle\xi,\log\Delta_E\,\xi\rangle .
+$$
+内积取第二槽线性。即使 $E$ 只在小的复闭包内标准，也能用[双槽图投影](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/equality/mean.md)比较。赋直和两槽权 $s,1$，将 $(\xi/s,0)$ 投到 $\{(u+iv,u-iv):u,v\in E\}$，第一投影分量是 $(s+\Delta_E)^{-1}\xi$。对 $E\subset M$，两图投影之差的平方范数关于 $s>0$ 的积分为 $2\pi(k_M-k_E)$。在公共实向量上 $\|\Delta_E^{1/2}\xi\|=\|\xi\|$，故读数负部由 Tomita 图控制，Jensen 不等式给 $k_E(\xi)\ge0$。以下用此单调性及固定实空间上的下半连续性。
+
+现取局部实向量 $\xi\in M(R_0,R_0)$，对物理 Poincaré 群光滑，置 $\mathcal E=\langle\xi,H\xi\rangle$。固定 $a,Y>R_0$，过去尖端在 $(-a,0)$。对
+$$
+ 0<d<t,\quad t+d<1/(a+R_0)
+$$
+取 $0<\mu<t-d<t+d<M_*<1/(a+R_0)$。以过去尖端为坐标原点，常数角表 $M_*$ 给出时长 $1/M_*$ 的轴双锥，包含原局部区。Tomita 图给模对数的正部矩，外楔推进在光滑向量上的绝对一阶矩控制负部，所有常数截锥用 (Ax2) 至 (Ax4)。
+
+由[有界逆剖面的模等式](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/fixed/ceiling.md)及[二次剖面的裁剪极限 (2)、(7)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/fixed/height.md)，在 $\mu\le\ell\le M_*$ 的连续圆周表上有有限反单调读数 $k(\ell)$，且
+$$
+ k(\ell)+k(\ell')=k(\ell\vee\ell')+k(\ell\wedge\ell').
+ \tag{Ax5}
+$$
+具体把 $n(y)=(2y,y^2-1)/(1+y^2)$ 代入 $(1+y^2)\ell(n(y))$，先按共同常数上盖裁剪，再送上盖到无穷。用射线式和类空薄图传播去掉有界表的高度，用圆盘四角取得两侧改动的加性。四角模酉在零点作矩阵元差商，有限矩使交叉增量为 $o(|t|)$。两块抛物线的比较将实际双锥读数与其裁剪极限相连。因此 $\ell(n)=t-p\cdot n$ 给到达 $(-a,0)+(t,p)/(t^2-|p|^2)$ 的真实双锥，排序途中一般剖面只取裁剪得到的标量。
+
+取 $m\ge2$ 个等距方向 $n_j$，同时考虑 $\ell_j(n)=t-dn_j\cdot n$。这只双锥含在楔
+$$
+ u+n_j\cdot y>-a,\qquad u-n_j\cdot y<1/(t+d)-a
+$$
+中。两光坐标分别用过去、未来尖端控制。故由楔模几何，
+$$
+ k(\ell_j)\le\langle\xi,(B_{n_j}+aP_{+,n_j}
+                  +(1/(t+d)-a)P_{-,n_j})\xi\rangle ,
+$$
+其中 $B_n$ 是原点推进生成元，$P_{\pm,n}$ 分别生成 $u\pm n\cdot y$ 的正向单位平移。$\sum n_j=0$ 使推进平均为零，两平移生成元平均各为 $H/2$，于是 $\sum_j k(\ell_j)/m\le\mathcal E/(2(t+d))$。
+
+用有限次逐点最大最小把这些表降序排列，排序前后各表读数之和由 (Ax5) 保持。任一圆弧所含等距点数与弧占比乘 $m$ 相差至多二，故第 $j$ 表同常数 $t+d\cos(\pi j/m)$ 的一致距离至多 $Cd/m$。由反单调性用上下平移该常数的读数夹住。常数读数在这条带内有界单调，只有可数多个跳点，故按 $j/m$ 作阶梯函数后用支配收敛得
+$$
+ \frac1\pi\int_0^\pi k_{M(a,\,1/(t+d\cos v)-a)}(\xi)\,dv
+                  \le \frac{\mathcal E}{2(t+d)} .
+$$
+取 $d=1/(2(a+Y))$，送 $t\downarrow d$。轴读数随未来尖端单调，极限只可能在可数个 $b$ 上有歧义。由非负性及 Fatou，令 $b=2(a+Y)/(1+\cos v)-a$，得
+$$
+ \boxed{\displaystyle
+  \int_Y^\infty k_{M(a,b)}(\xi)
+         \frac{\sqrt{a+Y}\,db}{\pi(a+b)\sqrt{b-Y}}
+           \le\frac{a+Y}{2}\mathcal E .}
+ \tag{Ax6}
+$$
+此处[角排序](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/equality/angle.md)只用有限次排序和切楔，全部方向共用 (Ax5) 的一张表。
+
+对第一实分量磁场取实时间光滑紧支窗 $f$，支于 $(-R,R)$，先在空间用实光滑近似单位核。固定 $a,Y>R$ 后选 $R<R_0<\min(a,Y)$，充分窄时所有测试都在 $O(R_0,R_0)$ 内。其真空像属于上述实空间，且对物理群光滑，因群在磁空间上限制为原几何作用，微分落在测试上。正频率谱支于闭未来锥，时间轴谱在 $[0,L]$ 内的质量随 $L$ 至多多项式增长，故空间核缩点时向量和 $H^{1/2}$ 像均范数收敛。先对每个 $b>Y$ 应用实图下半连续，再以 Fatou 得 (Ax6) 对轴窗 $\xi_f$ 成立。左边还可换为 $E_{\rm mag}(a,b)$ 的读数。同理每个实光滑窗只要紧支于 $(-a,b)$，其轴真空向量便在 $M(a,b)$。
+
+#### 任意幂上界下的带试验
+
+此处单列磁场及应力迹共用的计算。设一个实标量的时间轴真空向量为 $\xi_f$，正频轴谱为 $\sigma$，约定 $\widehat f(\omega)=\int f(u)e^{i\omega u}\,du$。假定对某个 $q>0$，
+$$
+ \|\xi_f\|^2=\int_0^\infty|\widehat f(\omega)|^2\,d\sigma(\omega),
+ \qquad d\sigma(\omega)\le C\omega^{q-1}\,d\omega .
+ \tag{Ax7}
+$$
+每个支在 $(-a,b)$ 内的实光滑紧支窗都给 $M(a,b)$ 内的实向量。每个实偶窗对所有严格大于其支撑半径的 $a,Y$ 满足 (Ax6)。在 $L^2(d\sigma)$ 中把 Fourier 窗认成轴真空向量，可先对复窗作等距延拓。实时间复测试的 Fourier 像稠密，因为与全部像正交的谱向量所乘的测度是温和分布，逆变换为零。
+
+取任意实偶 $g\in C_c^\infty(\mathbb R)$，置 $g_s(u)=e^{-s}g(e^{-s}u)$。定义
+$$
+ G_g(s)=e^{qs}\int_0^\infty|\widehat g(e^s\omega)|^2\,d\sigma(\omega).
+$$
+把任意阶 $(q+y\partial_y)$ 作用在 $|\widehat g(y)|^2$ 上再按 $y=e^s\omega$ 换元，(Ax7) 给 $G_g$ 及每阶导数的全轴界。下面证明有一个与 $q$ 及场无关的非负可积函数 $K$，使 $s\mapsto\int K(u)G_g(s+u)\,du$ 凸。
+
+固定 $s$，令 $f=g_s$，支在 $(-R,R)$，$a,Y>R$，$b>Y$。按[轴上试轨道](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/fixed/axis.md)及[应力迹的解析曲线](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pairsector/flat.md)，记
+$$
+ r(u)=\frac{a+u}{b-u},\qquad
+ m_z(u)=\frac{bzr(u)-a}{1+zr(u)},\qquad z=e^\zeta.
+$$
+在 $0<\Im\zeta<\pi$ 中取
+$$
+ \begin{aligned}
+ X(\zeta,\omega)&=\int f(u)m_z'(u)^{q/2}e^{i\omega m_z(u)}\,du,\\
+ m_z'(u)^{q/2}
+    &=\big[(a+b)r'(u)\big]^{q/2}e^{q\zeta/2}(1+e^\zeta r(u))^{-q}.
+ \end{aligned}
+ \tag{Ax8}
+$$
+撇号表示 $u$ 导数。末项的底数辐角取在 $(0,\pi)$。对实 $t$，$m_{e^t}$ 保持 $(-a,b)$ 且导数为正。换元给实光滑紧支轴窗，权为 $f(u)m'_{e^t}(u)^{q/2-1}$ 在新坐标的表示，故 $X(t)\in M(a,b)$，$X(0)=\xi_f$。
+
+先在 $\omega^{q-1}d\omega$ 上计算开带内积。指数向量的核为 $\Gamma(q)[-i(w-\overline{w'})]^{-q}$，括号在右半面。分式变换 $\psi(w)=(bw-a)/(1+w)$ 满足
+$$
+ \psi(w)-\overline{\psi(w')}
+   =\frac{(a+b)(w-\overline{w'})}{(1+w)(1+\overline{w'})}.
+$$
+两槽各自乘 $\psi'$ 的 $q/2$ 次幂，核保持。一般实幂时先在 $w=w'$ 上检查正值，离开对角后两表达之比连续，局部常值且定义域连通，故相位一致。因此 (Ax8) 的全部 Gram 等于把 $m_z$ 换成 $zr$ 后的 Gram。后一曲线为
+$$
+ e^{q\zeta/2}\int_0^\infty h(y)e^{i\omega z y}\,dy,\qquad
+ h(r(u))=f(u)r'(u)^{q/2-1}.
+$$
+$h$ 实光滑且紧支于正半轴。对任意整数 $j\ge0$ 分部积分，绝对值至多 $C_{a,b,f,j}|z|^{q/2}(1+|z|\omega)^{-j}$，给闭带局部强连续。底边和顶边的范数相同，因 $h$ 实，且在各自边上由换元 $y=|z|\omega$ 得范数恒定。在带内，按同一换元，齐次谱的范数平方仅依赖 $\Im\zeta$。全纯向量的范数平方次调和，故它是该变量的凸函数，整个闭带都受两边共同值控制。这一步的边界等式只用于齐次比较谱。由 Gram 等式，(Ax8) 在开带点对的距离也相同，因而强连续延至闭带，包含上边极点落在支撑内的情形。底边原点给共同的界 $\|\widehat f\|_{L^2(\omega^{q-1}d\omega)}$，故界可独立于 $a,b$。开带全纯由紧内正虚部及指数衰减得到。用 (Ax7) 的有界嵌入，实际谱空间的曲线满足同样的闭带条件。在零点附近底边对 $t$ 的两次微分也可在谱范数中进行，变量替换后的实窗及其导数有共同紧支和各阶测试界。
+
+令 $N_s=\|\xi_f\|^2$，$\mathcal E_s=\int\omega|\widehat f(\omega)|^2d\sigma$，$V(u)=\partial_t m_{e^t}(u)|_{t=0}$。有
+$$
+ \begin{aligned}
+ V(u)&=\frac{ab+(b-a)u-u^2}{a+b},\\
+ X'(0,\omega)&=\int f(u)\left(\tfrac q2 V'(u)+i\omega V(u)\right)e^{i\omega u}\,du,\\
+ \Im\langle X(0),X'(0)\rangle
+     &=\frac{ab}{a+b}\mathcal E_s+O_{f,q}((a+b)^{-1}).
+ \end{aligned}
+ \tag{Ax9}
+$$
+确实 $\widehat f$ 实，$u f$ 的变换纯虚，故速度中一次项和导数权中常数项对虚部均为零。余项由 (Ax7) 和测试的快速衰减控制。用[模能量带下界 (1)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/modular/strip.md)，将两个边界项保留，得
+$$
+ \begin{aligned}
+ k_{M(a,b)}(\xi_f)\ge {}&
+   \Im\langle X(0),X'(0)\rangle\\
+ &+\frac1{2\pi}\operatorname{pv}\int_{\mathbb R}
+                  \frac{N_s-\|X(t)\|^2}{4\sinh^2(t/2)}\,dt\\
+ &+\frac1{2\pi}\int_{\mathbb R}
+                  \frac{N_s-\|X(t+i\pi)\|^2}{4\cosh^2(t/2)}\,dt .
+ \end{aligned}
+ \tag{Ax10}
+$$
+在 (Ax6) 令 $c=(a+Y)/(a+b)$，权变为反正弦概率 $d\gamma=dc/(\pi\sqrt{c(1-c)})$。因 $\int c\,d\gamma=1/2$，
+$$
+ \frac{a+Y}2-\int\frac{ab}{a+b}\,d\gamma
+       =\frac{Y^2}{2(a+Y)}.
+$$
+故 (Ax10) 末两项之和对 $d\gamma$ 的平均上界趋于零。以下固定 $Y$，先送 $a\to\infty$。
+
+写 $z=\pm e^t$，将共同实平移 $m_z(0)$ 从平方范数中消去，有
+$$
+ m_z(u)-m_z(0)=\frac{zu}{C_z(C_z+D_z u)},\qquad
+ C_z=\frac{az+b}{a+b},\quad D_z=\frac{z-1}{a+b}.
+$$
+对固定 $c,t$，$C_z\to1-c+cz$，$D_z\to0$。除每个 $c$ 对应的一个上边参数外，充分大的 $a$ 使 $1+zr(u)$ 在支撑上严格同号。上边相位为 $e^{i\pi q/2}$ 或 $e^{-i\pi q/2}$，在整窗上相同。去平移后相位坐标收敛到 $zu/(1-c+cz)^2$。实窗在负频率的 Fourier 值取共轭。对 $u$ 分部积分控制尾部，因而
+$$
+ v=\log\frac{|z|}{(1-c+cz)^2},\qquad
+ \|X\|^2\longrightarrow
+     e^{qv}\int|\widehat g(e^{s+v}\omega)|^2d\sigma(\omega)
+     = e^{-qs} G_g(s+v).
+ \tag{Ax11}
+$$
+在底边 $|t|\le1$ 上，$C_z$ 在 $1,z$ 之间，$|D_z|\le C/(a+Y)$。充分大的 $a$ 使 $|C_z+D_z u|$ 有共同严格正下界，去平移的坐标及其前两阶 $t$ 导数在支撑上一致有界，$u$ 导数 $z/(C_z+D_z u)^2$ 有共同正下界。将 $t$ 导数带出的频率幂用 $u$ 分部积分吸收，底边平方范数的二阶导数一致有界。配对 $t,-t$ 后分子为 $O(t^2)$。底边其余处和顶边用共同范数界，故可以对 $c,t$ 一起作支配收敛。
+
+#### 零漂移和正核
+
+把以下两份测度按 (Ax11) 的 $v$ 合并推前，去掉零点，记为 $\rho$，
+$$
+ \frac{d\gamma(c)\,dt}{4\sinh^2(t/2)}\quad (z=e^t),\qquad
+ \frac{d\gamma(c)\,dt}{4\cosh^2(t/2)}\quad (z=-e^t).
+$$
+按 $h=(z-1)/(1-c+cz)$ 换元。对固定 $0<c<1$，两边合成整实轴上的 $dh/h^2$，因为 $dh=dz/(1-c+cz)^2$，原权即 $|dz|/(z-1)^2$。逆式是 $z=(1+(1-c)h)/(1-ch)$，从而
+$$
+ v=\log|1+(1-c)h|+\log|1-ch|.
+$$
+对任何 $d\in\mathbb R$ 有
+$$
+ \operatorname{pv}\int_{\mathbb R}\frac{\log|1+dh|}{h^2}\,dh=0,\qquad
+ \int_{\mathbb R}\frac{\log^2|1+dh|}{h^2}\,dh=C_2|d|,\qquad 0<C_2<\infty .
+ \tag{Ax12}
+$$
+第一式在 $d\ne0$ 时于零点和 $-1/d$ 对称挖口，分部积分，边项在零点两侧相消，另一口的差为 $O(\epsilon|\log\epsilon|)$。余项是 $d/h-d^2/(1+dh)$，各自的全轴主值为零。第二式由缩放得到，在零点用线性展开，在 $-1$ 用对数平方可积，在无穷远用 $h^{-2}$。$h=t+O(t^2)$ 在底边对 $c$ 一致，故对称截断的主值不变。还可直接用 $v=(1-2c)t+O(t^2)$ 将小口两边配对，余项一致可积。于是 $v$ 的合并主值为零，且 $0<\int v^2d\rho<\infty$。每个非空实开区间均有正质量，因为每个固定 $0<c<1$ 的 $h>1/c$ 上，连续的 $v$ 从负无穷取到正无穷。
+
+在 (Ax10) 的边界极限中扣去这一份零漂移，将差反号并乘 $2\pi e^{qs}$，得到
+$$
+ \int [G_g(s+v)-G_g(s)-vG_g'(s)]\,d\rho(v)\ge0 .
+ \tag{Ax13}
+$$
+令
+$$
+ K(u)=\int_{\{uv>0,\ |v|>|u|\}}(|v|-|u|)\,d\rho(v),\qquad
+ B_g(s)=\int_{\mathbb R}K(u)G_g(s+u)\,du .
+$$
+$K$ 在零点的取值任意。按非负积分 $\int K=\frac12\int v^2d\rho(v)$，其值有限且正。对 $v>0$ 用 $\int_0^v(v-u)G_g''(s+u)\,du$，对 $v<0$ 用 $\int_v^0(u-v)G_g''(s+u)\,du$，即得
+$$
+ B_g''(s)=\int [G_g(s+v)-G_g(s)-vG_g'(s)]\,d\rho(v)\ge0 .
+ \tag{Ax14}
+$$
+二阶导数的统一上界给绝对可积性，保证换序和微分。$B_g$ 在整条实轴有界且凸，因而是常数。带试验中的 $q/2$ 是所选解析权，全程只用 (Ax6)、(Ax7) 和底边实局部性。
+
+#### 在闭包中选出一个共形场
+
+对方差单位聚点 $\Phi$，记实分量的分离二点为 $\delta_{ij}k_\Phi(r)$。这里取[连续检验的二点比较 (2)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/fixed/continuous.md)及其前面的无接触结论。由[普通增长和二荷区间比较](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/aperture/drift.md)及[全尺度两核比较](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/aperture/history.md)，存在固定 $1<p<3/2$ 使
+$$
+ k_\Phi(1)\asymp1,\qquad
+ c_0\,t/r\le k_\Phi(r)/k_\Phi(t)\le C_0(t/r)^p\qquad(0<r\le t).
+ \tag{Ax15}
+$$
+在任一固定物理盒内，格胞延拓的二点由 $C(1+|x-y|^{-p})$ 控制，配对支配给所有阶均无额外接触质量。场律收敛时可先用分离小球平均读二点，再由径向单调和极限连续性夹逼任一正距离的点值。
+
+取 $\epsilon_j\downarrow0$。在整实轴上取 $s_j$ 使 $\log k_P(e^s)-\epsilon_js^2$ 最大，存在性由 (Ax15) 的两向线性上界。令 $q_j=-2\epsilon_j s_j$，则
+$$
+ \log\frac{k_P(e^{s_j+u})}{k_P(e^{s_j})}
+       \le -q_j u+\epsilon_j u^2\qquad(u\in\mathbb R).
+$$
+代 $u=1,-1$，由 (Ax15) 得 $q_j$ 有界。按[单位方差场的紧性](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/normalization.md)取子列 $q_j\to q$、$S_{s_j}P\to Q$。比值中重作归一的因子相消，正距二点收敛给
+$$
+             k_Q(e^u)\le k_Q(1)e^{-qu}\qquad(u\in\mathbb R).
+ \tag{Ax16}
+$$
+对 $u\to+\infty$ 用 (Ax15) 的远端下界 $C^{-1}e^{-pu}$，对 $u\to-\infty$ 用近端下界 $C^{-1}e^{-u}$，得 $1\le q\le p$。由 (Ax1)，$Q$ 有自己的平静实现，因而可在它的网上用 (Ax6)。
+
+按[时间轴谱公式](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/fixed/axis.md)，第一实分量有 $k_Q(r)=\int_0^\infty e^{-r\omega}m_Q(\omega)\,d\omega$，其中 $m_Q(\omega)$ 是正质量平方谱在 $[0,\omega^2]$ 上的质量乘常数，故非减。对 $\omega>0$ 有
+$$
+ e^{-2}\omega m_Q(\omega)
+ \le \int_\omega^{2\omega}e^{-E/\omega}m_Q(E)\,dE
+ \le k_Q(1/\omega)\le k_Q(1)\omega^q .
+$$
+这给 (Ax7)。对所有实偶 $g$ 用 (Ax14)。可取 $\widehat g_j\to e^{-|\omega|/2}$ 于 $L^2(\omega^{q-1}d\omega)$ 的正半轴。先在频率侧取实偶光滑紧支逼近，零附近质量有限，两端误差可任意小。再将每份实偶 Schwartz 逆变换乘逐次放大的光滑偶截断，截断误差在 Schwartz 拓扑下趋零。对任意频率窗 $h$ 有
+$$
+ e^{qs}\int |h(e^s\omega)|^2\,d\sigma_Q(\omega)
+             \le C\int_0^\infty |h(y)|^2 y^{q-1}\,dy .
+$$
+对平方范数差用 Cauchy 不等式，得到 $G_{g_j}$ 在整轴上一致收敛于 $G(s)=e^{qs}k_Q(e^s)$。于是 $B(s)=\int K(u)G(s+u)\,du$ 仍有界凸，必为常数。对 $G$ 直接微分 Laplace 公式，$j=0,1,2$ 阶导数皆由 $C\int_0^\infty(1+y^2)e^{-y}y^{q-1}\,dy$ 控制，故仍有 (Ax14) 的二阶恒等式。
+
+由 (Ax16)，$G$ 在零点达到全局最大值，$G'(0)=0$。于是
+$$
+ 0=B''(0)=\int [G(v)-G(0)]\,d\rho(v),\qquad G(v)\le G(0).
+$$
+被积项连续，$\rho$ 给每个非空开区间正质量，故 $G$ 恒为 $k_Q(1)$。这在 $Q$ 上给出纯幂二点 $k_Q(r)=k_Q(1)r^{-q}$。对任一非零均值的实光滑紧支偶窗，(Ax6) 换成 $E_{\rm mag}$ 的版本正满足[全词单窗判据 (1)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/fixed/word.md)，误差为零。其输入是无接触、$\Delta_Q=q/2\in[1/2,3/4)$ 及同一窗在所有相关双锥中的上界。该判据把一次模轨道取等传给全磁词，给出 $Q$ 的所有磁矩共形和 $S_uQ=Q$。在 $q=1$ 时使用该判据的调和分支会给出自由高斯场，与同盒四阶亏损矛盾。因此 $1<q\le p$。
+
+#### 原场的应力迹和时间轴谱
+
+回到 $P$ 的同一物理网。下列应力输入用于任一磁聚点 $\Phi$。从[磁聚点的二阶插入](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pairsector/sensor.md)、[刚性运动的有限表公式](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pairsector/chain.md)、[无散 Ward 式](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pairsector/shear.md)及[局部代表](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pairsector/germ.md)取对称无迹部分 $T^0$。无散 Ward 式给分离处 $\int\partial_iw_j T^0_{ij}=0$ 对全部无散 $w$ 成立。取 $w_j=\partial_k f$、$w_k=-\partial_jf$，其余分量为零，实时间延拓给其散度 $V_j=\partial^iT^0_{ij}$ 满足闭性 $\partial_kV_j=\partial_jV_k$，[三次能量界](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pulse/critical.md)和[空间圆盘平均](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pulse/disk.md)使[实时间原函数](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pulse/trace.md)可用。即沿射线积分 $u^j V_j(x-ru)$，再以积分为一的实光滑紧支函数 $\chi$ 平均 $u$。具体令
+$$
+ \Theta_R(x)=\int \chi(u)\int_0^R u^j V_j(x-ru)\,dr\,d^3u .
+$$
+闭性给 $\partial_k\Theta_R=V_k-\int\chi(u)V_k(x-Ru)\,d^3u$。在双侧留隙 $a$ 的板上，后项分部积分把一次导数转给 $\chi$，付 $R^{-1}$，再用空间平均得到 $C a^{-3}R^{-1}(a/R)^\delta$，$R\ge a$。同理射线平均的尾付 $C a^{-3}\int_R^\infty (a/r)^\delta dr/r$。因此热板按算子范数收敛。再把原函数与尺度 $L$ 的光滑平均配对，分 $0<r<L$ 和 $r\ge L$，首段把微分转给尺度 $L$ 的平均窗，末段用前式，合计 $O(a^{-3}(a/L)^\delta)$。所以原函数在无穷远平均为零。两种窗给相同梯度，它们的差为常数，此平均使差为零。得到
+$$
+ \partial_j\Theta=V_j,\qquad
+ T_{ij}=T^0_{ij}-\eta_{ij}\Theta,\qquad
+ \partial^i T_{ij}=0,\qquad \theta=\operatorname{tr}T=-3\Theta .
+$$
+$\eta=\operatorname{diag}(-1,1,1)$。这些构造使用共同能量光滑域、镜奇预测、分离的真实小盒磁矩和正热隙转移。球面读数取[尖锥的条件投影](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pairsector/cusp.md)及[标量迹的球面原函数](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pairsector/primitive.md)，面芽的配对由[整面与局部记录](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/fixed/sheet.md)和[平面芽的磁乘子](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/comparison/germ.md)辨认。
+
+用[跨场尺度与连续性 (6)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pairsector/orbit.md)，记 $H_0$ 为磁时间生成元，$\sigma_\Phi^\theta$ 为迹真空正谱推至时间轴的测度。$\theta$ 的单点热板尺度为三，归一磁场乘子在这份内部单态的尺度换元中消去，故
+$$
+ \begin{aligned}
+ A(\Phi)&=\|e^{-H_0/2}\theta(0)\Omega\|^2,\\
+ \int_0^\infty e^{-r\omega}\,d\sigma_\Phi^\theta(\omega)
+             &=r^{-6}A(S_{\log r}\Phi),\qquad r>0 .
+ \end{aligned}
+ \tag{Ax17}
+$$
+$A$ 在磁聚点紧集上连续有界，因留出固定正热隙的板及其伴随随场律强连续。取 $r=1/L$ 得 $\sigma_\Phi^\theta([0,L])\le e L^6\sup A$，故零点无原子。实标量正谱的 Lorentz 不变性把闭未来锥除原点外的测度分解为各质量面上 $d^2p/(2\sqrt{m^2+|p|^2})$ 的正混合，包含零质量开锥。极坐标令 $\omega=\sqrt{m^2+|p|^2}$，每一面推前为 $\pi\mathbf1_{\omega>m}d\omega$。混合后密度 $m_\Phi^\theta$ 非减。于是
+$$
+ Lm_\Phi^\theta(L)\le \sigma_\Phi^\theta([L,2L])\le C(2L)^6,\qquad
+             d\sigma_\Phi^\theta(\omega)\le C'\omega^5d\omega .
+ \tag{Ax18}
+$$
+这里谱分解只在真空正频率上作，离点 Laplace 公式不涉及欧氏原点的延拓。
+
+对实光滑紧支时空测试 $f$，按[同区从属 (2)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pulse/domain.md)，$B=\overline{\theta(f)|_{\mathcal D_\infty}}$ 在相同区域内从属，且闭对称。$E_n=\mathbf1_{[0,n]}(|B|)$ 给局部有界 $B E_n$，在真空上 $BE_n\Omega\to B\Omega$，$(BE_n)^*\Omega=E_nB^*\Omega\to B\Omega$。取自伴部分再用上述同区提升，得 $\theta(f)\Omega$ 属于相应物理实闭空间。标量协变使群微分作用在测试上，故仍为 Poincaré 光滑向量。由 (Ax18)、正谱锥和窗的衰减，空间核缩到零点时在 $H^{1/2}$ 图范数中收敛。固定双锥先留余量，以实图读数的下半连续性和 Fatou 引理得 (Ax6) 对 $P$ 的迹轴窗成立，所有紧支于 $(-a,b)$ 内的变形实窗也在 $M(a,b)$。这给 $q=6$ 时的全部带试验条件。
+
+#### 从所选场的零值回到原场
+
+先在已经共形的 $Q$ 上用[迹判据 (7)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pairsector/orbit.md)中由共形到零值的一向。为列明依赖，取该场的球反射空间。[球面代表 (1)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pairsector/germ.md)给 $T^0$ 在任一严格内球中的同一个径向态，因各份代表与球外全部磁读数配对相同。球反射不等式将普通 $L^2$ 逼近传入径向范数。由[跨场伸缩 (4)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pairsector/shear.md)和真代表的相容性，它有能量三、自旋二，空间中心反演偶，且为内部单态。
+
+对紧支于单位球内的有界磁读数取内部单态和空间反演奇投影，所得态记为 $\psi$。缩小 $r$ 倍与球反演像配对，得 $\int r^E\,d\mu_\psi(E)$。由[原格镜奇增益](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/oddgain/mirror.md)此量至多为 $C_\psi r^{2+\epsilon}$，其中 $\epsilon>0$ 可固定。因 $r^E\ge r^2$ 于 $[0,2]$，按 $r\downarrow0$ 得 $\mu_\psi([0,2])=0$。稠密性把此结论传给整个空间奇、内部单态扇区。[截能共形生成元](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/stress/radial.md)将该自旋二态的每个降算子像送到此扇区的能量二处，故降算子全为零。能量三的自旋二初级态由[短化关系](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/stress/diagonal.md)有零散度。这给全部分离外测上的 $\nabla\Theta=0$，热隙三次上界在热隙送无穷时排掉常数，故 $A(Q)=0$。球反射只在已由磁窗判据取得的 $Q$ 上使用。
+
+由 (Ax18)，在 $P$ 上取 $q=6$，对任意实偶光滑紧支窗 $g$，(Ax14) 使 $B_g$ 为常数。令 $\nu_s$ 为 $e^{6s}\sigma_P^\theta$ 经 $\omega\mapsto e^s\omega$ 的推前。则
+$$
+  d\nu_s(y)\le C y^5\,dy,\qquad
+  G_g(s)=\int|\widehat g(y)|^2d\nu_s(y),\qquad
+  \int e^{-y}d\nu_s(y)=A(S_sP).
+ \tag{Ax19}
+$$
+用选出 $Q$ 的同一列 $s_j$。固定 $u$ 后，$S_{s_j+u}P\to S_uQ=Q$。由 (Ax17) 的连续性，(Ax19) 末项在 $s=s_j+u$ 上趋零。对任意 $L>0$，
+$$
+ 0\le G_g(s_j+u)\le
+       e^L\|\widehat g\|_\infty^2 A(S_{s_j+u}P)
+            +C\int_L^\infty|\widehat g(y)|^2y^5\,dy .
+$$
+先送 $j$ 再送 $L$，得每个固定 $u$ 上 $G_g(s_j+u)\to0$。由 $K\in L^1$ 和 $G_g$ 的整轴界，
+$$
+                  B_g(s)=\lim_j B_g(s_j)=0\qquad(s\in\mathbb R).
+$$
+若 $G_g$ 在某一段严格正，取 $K$ 有正质量的一只短区间，平移到该段内即得矛盾。故 $G_g\equiv0$。固定一份均值非零的实偶窗，其 Fourier 变换整且零点离散，(Ax18) 又给绝对连续性。因此 $G_g(0)=0$ 迫使 $\sigma_P^\theta=0$，进而 $A(P)=0$。
+
+最后对 $P$ 用[同一迹判据 (2)、(4)、(7)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pairsector/orbit.md)的另一向。先投任意有限能带，热因子单射给涂抹迹消去真空。对与涂抹支撑类空分离的小球中磁多项式用共同域局域性，移迹到真空，稠密性及形式伴随消去全部分离迹配对。以 $F$ 表 $m$ 个互离磁点的乘积，磁矩记作 $M_F$。记单磁腿的球面径向系数为 $\kappa_P(r)$，则
+$$
+ r^3\langle\theta(x_j+rn)F\rangle
+         =r\kappa_P'(r)M_F+O_F(r^\zeta)
+$$
+对某个 $\zeta>0$ 成立。取一份非零二点配对，积分 $|r\kappa_P'(r)|\lesssim r^\zeta$ 得 $\kappa_P(0+)$ 存在。对 $w(x)=x$ 和 $w(x)=2(l\cdot x)x-|x|^2l$，在全部磁点周围挖去同半径小球。按守恒式，外球项由 $O_F(|x|^{-4-\zeta})$ 消失，体项是 $\operatorname{div}w/3$ 乘迹，亦为零。内球常速度由平移 Ward 式给 $w(x_j)\cdot\partial_{x_j}M_F$。对一次速度，临近项的径向收缩为 $\kappa_P(r)n\,M_F/r^3$。由 $\int_{S^2}n_i n_j\,d\Omega=(4\pi/3)\delta_{ij}$，按挖孔的负法向，得到 $-4\pi \kappa_P(r)M_F\operatorname{div}w(x_j)/3$。二次余项含 $r^2$，乘面积 $4\pi r^2$ 与应力界 $O_F(r^{-3})$ 后趋零。令 $r\downarrow0$，
+$$
+ \sum_{j=1}^m\left(w(x_j)\cdot\partial_{x_j}
+         +\Delta_P\,\frac{\operatorname{div}w(x_j)}{3}\right)M_F=0,
+      \qquad \Delta_P=-4\pi\kappa_P(0+).
+ \tag{Ax20}
+$$
+于是膨胀和特殊共形两份 Ward 式同时成立。在两点上积分确定纯幂指数，由 (Ax15) 与同盒四阶亏损得 $1/2<\Delta_P<3/4$。沿任一不穿过极点的特殊共形流 $x_j(\tau)$，(Ax20) 使
+$$
+ \prod_j\exp\!\left(\Delta_P\int_0^\tau
+               \frac{\operatorname{div}w(x_j(t))}{3}\,dt\right)
+                         M_F\bigl(x_1(\tau),\ldots,x_m(\tau)\bigr)
+$$
+恒定。特殊共形参数可在三维中绕开把任一给定点送往无穷的有限个参数，沿参数路径分成有限小段。特殊共形子群按参数相加，每一小段都给一次 (Ax20) 的积分。再合并平移、旋转、反射，得到全部分离磁矩共形。配对支配排去碰撞集质量，每个紧支磁窗的偶矩有高斯矩上盖，故联合矩确定其场律。重作方差归一后 $S_sP=P$ 对全部实 $s$ 成立。
+
+在整个传递中，场之间只需伸缩时的磁二点比及正热隙下连续的 $A$。同一物理网的要求落实在每一份场内的射线与四角两式。
+
 ### 逐聚点共形与热环
 
 * [磁核的局部检验](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Rigid/Pair/Ward.lean)（`f6156492`）由一条探针实现列上的高偶阶局部 Ward 检验，给出该聚点的实测指数、齐次性和分离核的共形性。两对磁偶极的上下界先确定轴向二点幂律。还须验证原格 Ward 检验。
