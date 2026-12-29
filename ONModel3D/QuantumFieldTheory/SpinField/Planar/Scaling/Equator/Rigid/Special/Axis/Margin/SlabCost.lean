@@ -20,7 +20,7 @@ open scoped ContDiff Topology
 variable {Ξ : Type*} [MeasurableSpace Ξ] {ρ : Measure Ξ}
     {ν : State} {S : LatticeFamily} {p : RealTest} {Q : FieldLaw 2} {a : ℕ → Spacing}
     {π : ℕ → Ξ → SpinConfiguration 2} {G : Ξ → Field 2}
-    {q : ℝ} {M : MomentFamily 2} {ψ : Plane → ℝ}
+    {M : MomentFamily 2} {ψ : Plane → ℝ}
 
 theorem slab_sample_cost
     (r : Recovery.Plane.Realization ρ ν.toMeasure Q π G
@@ -28,8 +28,6 @@ theorem slab_sample_cost
     (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S) (hp : p ≠ 0) (ha : Vanishing a)
     (hl : Tendsto (fun j => law ν S (probeUnit ν S p) (a j)) atTop (𝓝 Q))
     (hQ : Q ∈ clusterLaws ν S p) (hm : RepresentsMoments Q M)
-    (hq : 0 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ t > (0 : ℝ), line Q t ≤ line Q 1 * t ^ (-q))
     (hψ : ContDiff ℝ ∞ ψ) (hc : HasCompactSupport ψ) {Y : Recovery.Plane.space Q}
     (hY : Tendsto (fun n => fieldLeg hm (slabTest n hψ hc)) atTop (𝓝 Y.val))
     {X : Field 2 → ℝ} (hX : ⇑Y.val =ᵐ[Q.toMeasure] fun w => (X w : ℂ))
@@ -61,7 +59,7 @@ theorem slab_sample_cost
     rw [← V.dist_map]
     exact Recovery.Plane.Embedding.Local.cost (hRead n) hReal
   have hsmall : 0 < ε / 9 := by positivity
-  have hpin := Trace.pin_cost hν hS hp ha hl hQ hq h₂ hy hd hψ hc hsmall
+  have hpin := Trace.pin_cost hν hS hp ha hl hQ hψ hc hsmall
   filter_upwards [hpin, hClose.eventually_lt_const hsmall] with n hn hclose
   have hmesh := slab_mesh_tendsto r hν hS hp ha hl (F n)
   filter_upwards [hn, hmesh.eventually_lt_const hsmall, ha.eventually_le_const zero_lt_one]

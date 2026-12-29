@@ -75,13 +75,11 @@ theorem chain_inner_ordered {k : ℕ} (B : Fin k → Reading Q zeroRecord) (u : 
   rw [hw, Transfer.value_orderedSteps, Complex.ofReal_prod, hone, Complex.ofReal_one, mul_one]
   rfl
 
-variable {M : MomentFamily 2} {W : JointDistribution 2 (Fin 2)} {q : ℝ}
+variable {M : MomentFamily 2} {W : JointDistribution 2 (Fin 2)}
     (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p)
-    (hq : 1 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ x > (0:ℝ), line Q x ≤ line Q 1 * x ^ (-q))
     (hM : Reconstructs Q M W) (T : Traces hM.1)
 
-include hp hQ hq h₂ hy hd
+include hp hQ
 
 theorem ordered_product_inner_zero (u : space Q)
     (hraw : ∀ (k : ℕ) (b : Fin k → Letter) (d : Fin k → ℝ), (∀ i, 0 < d i) →
@@ -96,7 +94,7 @@ theorem ordered_product_inner_zero (u : space Q)
     (((T.measurable (b i).color (b i).level (b i).point.2).mono zeroRecord_le le_rfl).comp
       (stationary hν hS ha hl (Pi.single 0 (s i))).measurable).aestronglyMeasurable
   have hG : MemLp (fun w => ∏ i, g i w) 2 Q.toMeasure :=
-    product_memLp hν hS ha hl hp hQ hM.1 (zero_lt_one.trans hq) h₂ hy hd T b s
+    product_memLp hν hS ha hl hp hQ hM.1 T b s
   have hlim := (weighted_product_clip_limit (Lp.memLp u.val) hm hG).comp level_top
   have hz := hraw k b (increments s) (ordered_increments_pos hs hmono)
   have hze (n : ℕ) : ⟪u, chain C (vacuum Q) k (fun i => Complex.I * ((increments s i : ℝ) : ℂ))

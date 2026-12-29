@@ -36,13 +36,12 @@ variable {Ξ : Type*} [MeasurableSpace Ξ] {ρ : Measure Ξ} [IsProbabilityMeasu
     {U : Ultrafilter ℕ} (hu : (U : Filter ℕ) ≤ atTop)
     {V : Ultrafilter Light.Index} (hv : (V : Filter Light.Index) ≤ Light.mesh U)
     {t : ℕ → ℝ} (ht : Tendsto t atTop atTop) (he : ∀ n, (a n).val = (Real.exp (t n))⁻¹)
-    {q : ℝ} {σ : Measure EnergyPoint}
+    {σ : Measure EnergyPoint}
 
 local notation "j₀" => j r hν hS ha hl hn hu hv ht he
 
 theorem local_slab (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p)
-    (hm : RepresentsMoments Q M) (hq : 0 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ x > (0:ℝ), line Q x ≤ line Q 1 * x ^ (-q))
+    (hm : RepresentsMoments Q M)
     {ψ : Plane → ℝ} (hψ : ContDiff ℝ ∞ ψ) (hc : HasCompactSupport ψ)
     {Y : space Q} (hY : Tendsto (fun n => fieldLeg hm (slabTest n hψ hc)) atTop (𝓝 Y.val))
     {d e : ℂ} (hs : Transfer.planeComplex '' tsupport ψ ⊆ rectangle d e) :
@@ -51,7 +50,7 @@ theorem local_slab (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p)
   obtain ⟨X,_,hX⟩ := slab_trace_real hm hψ hc hY
   refine Transfer.plane_local_of_approximants r hν hS ha hl hn hu hv ht he Y hX ?_
   intro ε hε
-  obtain ⟨m,hcst⟩ := (slab_sample_cost r hν hS hp ha hl hQ hm hq h₂ hy hd hψ hc hY hX hε).exists
+  obtain ⟨m,hcst⟩ := (slab_sample_cost r hν hS hp ha hl hQ hm hψ hc hY hX hε).exists
   obtain ⟨A,hA,hdep⟩ := Transfer.slab_sample_inRect (V := V) hS (probeUnit ν S p) he
     (Set.Subset.refl _) hψ hc (Set.Subset.refl _) hs m
   exact ⟨A,fun j => sample S (probeUnit ν S p) (a j) (slabTest m hψ hc) true,
@@ -59,8 +58,6 @@ theorem local_slab (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p)
 
 include hS ha hl he in
 theorem local_readings (hp : p ≠ 0)
-    (hq : 0 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ x > (0:ℝ), line Q x ≤ line Q 1 * x ^ (-q))
     (h : Law (spatial Q) σ) :
     ∃ Z : ℕ → Plane → Hilbert hν hv (ht.mono_left hu), HeatPairs σ Z ∧
       ∀ n y (d e : ℂ),
@@ -72,10 +69,10 @@ theorem local_readings (hp : p ≠ 0)
   have hn := (cluster_competes hν hS hp hQ).1
   obtain ⟨ρ,hρ,π,G,r⟩ := exists_realization hS hl
   choose Y hY using fun n x => slab_trace_exists hν hS ha hl hp hQ hM.1
-    (chartSmooth n x) (chartCompact n x) hq h₂ hy hd
-  refine ⟨_,Transfer.heatPairs_chart r hν hS ha hl hn hu hv ht he hp hQ hM.1 hq h₂ hy hd h hY,?_⟩
+    (chartSmooth n x) (chartCompact n x)
+  refine ⟨_,Transfer.heatPairs_chart r hν hS ha hl hn hu hv ht he hp hQ hM.1 h hY,?_⟩
   intro n x d e hs
-  exact local_slab r hν hS ha hl hn hu hv ht he hp hQ hM.1 hq h₂ hy hd
+  exact local_slab r hν hS ha hl hn hu hv ht he hp hQ hM.1
     (chartSmooth n x) (chartCompact n x) (hY n x) (chartInside n x d e hs)
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.Trace

@@ -52,9 +52,9 @@ theorem comparison {ν : State} {U : Ultrafilter ℕ} {V : Ultrafilter Index} {t
   obtain ⟨ρ,hρ,π,X,r⟩ := Recovery.Plane.exists_realization hS hl
   have hq' := zero_lt_one.trans hq
   obtain ⟨σ,h⟩ := joint_energy hν hS hp hQ
-  obtain ⟨B⟩ := Probe.traces hν hS hp hQ hM.1 hq' h₂ hy hd
+  obtain ⟨B⟩ := Probe.traces hν hS hp hQ hM.1
   obtain ⟨J,hJ,hm,hx⟩ :=
-    B.physical r hν hS ha hl hn hu hv ht he hΩ hT htime hball hp hQ hq' h₂ hy hd h
+    B.physical r hν hS ha hl hn hu hv ht he hΩ hT htime hball hp hQ h
   have hline := Crossing.InNet.power K hD hP hY hV hR hν hS hp hQ h hJ hq' hy hd
   have hΩ' (s : ℝ) : T.op (ofSpaceTime s 0 0) G.vacuum = G.vacuum := by
     rw [htime,hΩ]
@@ -62,7 +62,7 @@ theorem comparison {ν : State} {U : Ultrafilter ℕ} {V : Ultrafilter Index} {t
   have hf (f : RealTest) (hf : Projection.Inside Projection.Inversion.future f) :=
     Angle.phase hν hS hp hQ hq' h₂ hy h hline K hD hP hY hV hR hJ hT hΩ' hm hf
   have hex :=
-    B.word_exchange r hν hS ha hl hn hu hv ht he hΩ hT htime hball hp hQ hM hq h₂ hy hd hx hf
+    B.word_exchange r hν hS ha hl hn hu hv ht he hΩ hT htime hball hp hQ hM hx hf
   exact ⟨hline,Probe.comparison_of_exchange hν hS hp hQ hM h hq' h₂ hy hline hex⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.Trace

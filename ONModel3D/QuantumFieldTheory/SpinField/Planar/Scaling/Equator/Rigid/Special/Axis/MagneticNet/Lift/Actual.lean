@@ -30,7 +30,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteS
     {Ξ : Type*} [MeasurableSpace Ξ] {ρ : Measure Ξ} [IsProbabilityMeasure ρ]
     {ν : ProbabilityMeasure (SpinConfiguration 2)} {Q : FieldLaw 2} {M : MomentFamily 2}
     {π : ℕ → Ξ → SpinConfiguration 2} {X : Ξ → Field 2}
-    {S : LatticeFamily} {p : RealTest} {a : ℕ → Spacing} {q : ℝ}
+    {S : LatticeFamily} {p : RealTest} {a : ℕ → Spacing}
     {U : Ultrafilter ℕ} {V : Ultrafilter (ℕ × ℕ)} {t : ℕ → ℝ}
 
 theorem Trace.actual_grid {z : Spacing → Spacing}
@@ -55,8 +55,6 @@ theorem on_physical
     (hv : (V : Filter (ℕ × ℕ)) ≤ atTop.curry atTop)
     (ht : Tendsto t atTop atTop) (he : ∀ n, (a n).val = (Real.exp (t n))⁻¹)
     (hp : p ≠ 0) (hM : Reconstructs Q M W)
-    (hq : 1 < q) (hhi : q < 3/2) (hy : 0 < line Q 1)
-    (hd : ∀ y > (0:ℝ), line Q y ≤ line Q 1 * y ^ (-q))
     (hr : A.IsRegular) (had : ∀ i, A.adjoint i = i) (hA : A.IsLocal) (hw : A.Represents W) :
     ∃ (D : Projection.Entire.System A (windows (5/4)))
       (J : E →ₗᵢ[ℂ] Hilbert hν (nested_le U hv) (ht.mono_left hu)),
@@ -73,10 +71,9 @@ theorem on_physical
   have hn := (cluster_competes hν hS hp hQ).1
   have g := Trace.actual_grid hν hS ha hl hn hu hv ht he
   obtain ⟨D,I,hK,hL,hT,hN,P,hP⟩ := on_grid r hν hS ha hl hu hv ht he
-    g.generation.generated g.cyclic hp hM hq hhi hy hd hr had hA hw
-  have h₂ : q < 2 := by linarith only [hhi]
+    g.generation.generated g.cyclic hp hM hr had hA hw
   have hs := magnetic_surjective r hν hS ha hl hn hu (nested_le U hv) ht he
-    hp hQ hq h₂ hy hd hM P hr had hw I hP
+    hp hQ hM P hr had hw I hP
   refine ⟨D,(j r hν hS ha hl hn hu (nested_le U hv) ht he).comp I,?_,hK,hL,hT,hN⟩
   exact hs.range_comp (j r hν hS ha hl hn hu (nested_le U hv) ht he)
 

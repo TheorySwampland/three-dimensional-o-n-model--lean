@@ -79,20 +79,18 @@ open Probe (Letter Traces)
 open Selection.Letter.Packet.Field.Annulus (move)
 
 variable {ν : State} {S : LatticeFamily} {p : RealTest} {a : ℕ → Spacing}
-    {z : Spacing → Spacing} {Q : FieldLaw 2} {M : MomentFamily 2} {q : ℝ}
+    {z : Spacing → Spacing} {Q : FieldLaw 2} {M : MomentFamily 2}
     (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (ha : Vanishing a) (hl : Tendsto (fun n => law ν S z (a n)) atTop (𝓝 Q))
     (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hm : RepresentsMoments Q M)
-    (hq : 0 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ s > (0:ℝ), line Q s ≤ line Q 1 * s ^ (-q))
 
-include hν hS ha hl hp hQ hq h₂ hy hd
+include hν hS ha hl hp hQ
 
 theorem product_memLp (T : Traces hm) {k : ℕ} (b : Fin k → Letter) (s : Fin k → ℝ) :
     MemLp (fun w => ∏ i, T.read (b i).color (b i).level (b i).point.2
       (move (Pi.single 0 (s i)) w)) 2 Q.toMeasure := by
   let l (i : Fin k) := (b i).color
-  obtain ⟨R,hR⟩ := PlaneWord.placed_square_bound hν hS ha hl hp hQ hm hq h₂ hy hd l s
+  obtain ⟨R,hR⟩ := PlaneWord.placed_square_bound hν hS ha hl hp hQ hm l s
     (fun i => (b i).plane_smooth) (fun i => (b i).plane_compact) (fun i => (b i).plane_nonneg)
   exact product_memLp_of_square (fun n i => (continuous_eval_const _).aestronglyMeasurable)
     (fun i => PlaneWord.placed_inMeasure hν hS ha hl hm (l i) (s i)

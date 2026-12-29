@@ -106,22 +106,20 @@ variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
     (hn : Q.toMeasure ≠ Measure.dirac (0 : Field 2))
     (hu : (U : Filter ℕ) ≤ atTop) (hv : (V : Filter Light.Index) ≤ Light.mesh U)
     (ht : Tendsto t atTop atTop) (he : ∀ n, (a n).val = (Real.exp (t n))⁻¹)
-    {M : MomentFamily 2} {hm : RepresentsMoments Q M} (T : Traces hm) {q : ℝ}
+    {M : MomentFamily 2} {hm : RepresentsMoments Q M} (T : Traces hm)
     (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p)
-    (hq : 1 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ x > (0:ℝ), line Q x ≤ line Q 1 * x ^ (-q))
 
 local notation "C" => clock r hν hS ha hl hn hu hv ht he
 local notation "H" => physical_clock r hν hS ha hl hn hu hv ht he
 
-include hp hQ hq h₂ hy hd
+include hp hQ
 
 theorem translated_norm_bound {k : ℕ} (b : Fin k → Letter) (τ : Fin k → ℝ → ℝ)
     (hτ : ∀ i, ContDiff ℝ ∞ (τ i)) (hτc : ∀ i, HasCompactSupport (τ i)) :
     ∃ R : ℝ, ∀ n (u : Fin k → ℝ), ‖(List.ofFn (fun i =>
       C (u i : ℂ) * average H (hτ i).continuous (hτc i) (T.op (b i) (level_pos n)) *
         C (-(u i : ℂ)))).prod (vacuum Q)‖ ≤ R := by
-  obtain ⟨A,hA⟩ := T.controlled r hν hS ha hl hn hu hv ht he hp hQ hq h₂ hy hd b
+  obtain ⟨A,hA⟩ := T.controlled r hν hS ha hl hn hu hv ht he hp hQ b
     (fun n _ => (n:ℝ)+1) (fun n _ => level_pos n)
     (fun n _ => le_add_of_nonneg_left (Nat.cast_nonneg n))
   simpa only [realConjugate] using

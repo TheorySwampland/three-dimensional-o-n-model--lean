@@ -67,10 +67,9 @@ variable {Ξ : Type*} [MeasurableSpace Ξ] {ρ : Measure Ξ} [IsProbabilityMeasu
 local notation "j₀" => j r hν hS ha hl hn hu hv ht he
 local notation "htU" => ht.mono_left hu
 
-theorem clipped_slab {M : MomentFamily 2} {q : ℝ}
+theorem clipped_slab {M : MomentFamily 2}
     (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p)
-    (hm : RepresentsMoments Q M) (hq : 0 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ y > (0:ℝ), line Q y ≤ line Q 1 * y ^ (-q))
+    (hm : RepresentsMoments Q M)
     {ψ : Plane → ℝ} (hψ : ContDiff ℝ ∞ ψ) (hψc : HasCompactSupport ψ)
     {Y : space Q} (hY : Tendsto (fun k => fieldLeg hm (slabTest k hψ hψc)) atTop (𝓝 Y.val))
     (hX : Measurable[zeroRecord] X) (hx : ⇑Y.val =ᵐ[Q.toMeasure] fun w => (X w : ℂ))
@@ -82,7 +81,7 @@ theorem clipped_slab {M : MomentFamily 2} {q : ℝ}
       ∃ b, Fits t (rectangle d e) n b ∧ (∫ ξ,
         (b.value (π n ξ) - (box c ∘ X) (G ξ))^2 ∂ρ) ≤ ε := by
     intro ε hε
-    obtain ⟨m,hm'⟩ := (slab_sample_cost r hν hS hp ha hl hQ hm hq h₂ hy hd hψ hψc hY hx
+    obtain ⟨m,hm'⟩ := (slab_sample_cost r hν hS hp ha hl hQ hm hψ hψc hY hx
       (show 0 < ε/9*c^2 by positivity)).exists
     filter_upwards [hm'] with n hn'
     obtain ⟨A,⟨u,v,hsub,hA⟩,hdep⟩ :=

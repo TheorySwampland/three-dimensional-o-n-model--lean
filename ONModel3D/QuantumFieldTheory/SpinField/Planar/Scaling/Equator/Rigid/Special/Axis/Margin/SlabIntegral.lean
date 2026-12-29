@@ -18,7 +18,7 @@ open Recovery.Plane (stationary)
 open Recovery.Plane.Embedding (pull)
 open scoped ContDiff InnerProductSpace Topology
 
-variable {Q : FieldLaw 2} {M : MomentFamily 2} {q : ℝ}
+variable {Q : FieldLaw 2} {M : MomentFamily 2}
     {ν : ProbabilityMeasure (SpinConfiguration 2)} {S : LatticeFamily} {p : RealTest}
     {a : ℕ → Spacing} {z : Spacing → Spacing} {f g : Plane → ℝ}
 
@@ -26,9 +26,7 @@ theorem fieldLeg_slab_timeShift_pair (hν : IsFreeBoundaryState betaChi ν) (hS 
     (ha : Vanishing a) (hl : Tendsto (fun i => law ν S z (a i)) atTop (𝓝 Q))
     (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hm : RepresentsMoments Q M)
     (hf : ContDiff ℝ ∞ f) (hfc : HasCompactSupport f)
-    (hg : ContDiff ℝ ∞ g) (hgc : HasCompactSupport g) (s : ℝ) (n m : ℕ)
-    (hq : 0 < q) (h2 : q < 2) (hy : 0 < line Q 1)
-    (hmajor : ∀ r > (0 : ℝ), line Q r ≤ line Q 1 * r ^ (-q)) :
+    (hg : ContDiff ℝ ∞ g) (hgc : HasCompactSupport g) (s : ℝ) (n m : ℕ) :
     ⟪fieldLeg hm (slabTest n hf hfc),
       pull (stationary hν hS ha hl (Pi.single 0 s)) (fieldLeg hm (slabTest m hg hgc))⟫_ℂ =
       ((∫ p : ℝ × ℝ, slabTime n p.1 * slabTime m p.2 *
@@ -46,7 +44,7 @@ theorem fieldLeg_slab_timeShift_pair (hν : IsFreeBoundaryState betaChi ν) (hS 
     rw [Measure.volume_eq_prod, integral_prod _ hj]
     refine integral_congr_ae (.of_forall fun p => ?_)
     dsimp only [A]
-    have hi' := Transfer.planePair_integrable hν hS hp hQ hq h2 hy hmajor
+    have hi' := Transfer.planePair_integrable hν hS hp hQ
       hf.continuous hg.continuous hfc hgc p.1 p.2
     rw [integral_const_mul_of_integrable hi', Transfer.planePair_translate hν hS hp hQ]
   · let : (volume : Measure (ℝ × ℝ)).IsAddRightInvariant := by
@@ -61,9 +59,7 @@ theorem fieldLeg_slab_pair (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawFie
     (ha : Vanishing a) (hl : Tendsto (fun i => law ν S z (a i)) atTop (𝓝 Q))
     (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hm : RepresentsMoments Q M)
     (hf : ContDiff ℝ ∞ f) (hfc : HasCompactSupport f)
-    (hg : ContDiff ℝ ∞ g) (hgc : HasCompactSupport g) (n m : ℕ)
-    (hq : 0 < q) (h2 : q < 2) (hy : 0 < line Q 1)
-    (hmajor : ∀ r > (0 : ℝ), line Q r ≤ line Q 1 * r ^ (-q)) :
+    (hg : ContDiff ℝ ∞ g) (hgc : HasCompactSupport g) (n m : ℕ) :
     ⟪fieldLeg hm (slabTest n hf hfc), fieldLeg hm (slabTest m hg hgc)⟫_ℂ =
       ((∫ p : ℝ × ℝ, slabTime n p.1 * slabTime m p.2 *
         Transfer.planePair Q f g (p.2 - p.1) ∂volume : ℝ) : ℂ) := by
@@ -71,6 +67,6 @@ theorem fieldLeg_slab_pair (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawFie
     ext x
     simp only [SchwartzMap.compSubConstCLM_apply, Pi.single_zero, sub_zero]
   simpa only [fieldLeg_timeShift hν hS ha hl hm, htest, zero_add] using
-    fieldLeg_slab_timeShift_pair hν hS ha hl hp hQ hm hf hfc hg hgc 0 n m hq h2 hy hmajor
+    fieldLeg_slab_timeShift_pair hν hS ha hl hp hQ hm hf hfc hg hgc 0 n m
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.Margin

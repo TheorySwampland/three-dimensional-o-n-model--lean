@@ -19,7 +19,7 @@ open scoped ContDiff Topology
 
 variable {Q : FieldLaw 2} {M : MomentFamily 2}
     {ν : ProbabilityMeasure (SpinConfiguration 2)} {S : LatticeFamily} {p : RealTest}
-    {a : ℕ → Spacing} {z : Spacing → Spacing} {ψ : Plane → ℝ} {q : ℝ}
+    {a : ℕ → Spacing} {z : Spacing → Spacing} {ψ : Plane → ℝ}
 
 private theorem component_memLp (hm : RepresentsMoments Q M) (i : Fin (2 : ℕ+)) (F : RealTest) :
     MemLp (fun w : Field 2 => (w (componentTest i F) : ℂ)) 2 Q.toMeasure := by
@@ -74,13 +74,11 @@ theorem trace_rotate (hm : RepresentsMoments Q M) (ho : OrthogonalLaw Q)
 theorem slab_trace (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (ha : Vanishing a) (hl : Tendsto (fun j => law ν S z (a j)) atTop (𝓝 Q))
     (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hm : RepresentsMoments Q M)
-    (hq : 0 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ t > (0 : ℝ), line Q t ≤ line Q 1 * t ^ (-q))
     (i : Fin (2 : ℕ+)) (hψ : ContDiff ℝ ∞ ψ) (hc : HasCompactSupport ψ) :
     ∃ (Y : space Q) (X : Field 2 → ℝ), Measurable[zeroRecord] X ∧
       (⇑Y.val =ᵐ[Q.toMeasure] fun w => (X w : ℂ)) ∧
       Tendsto (fun n => fieldLeg hm i (slabTest n hψ hc)) atTop (𝓝 Y.val) := by
-  obtain ⟨Y,hY⟩ := slab_trace_exists hν hS ha hl hp hQ hm hψ hc hq h₂ hy hd
+  obtain ⟨Y,hY⟩ := slab_trace_exists hν hS ha hl hp hQ hm hψ hc
   obtain ⟨X,hX,hR⟩ := slab_trace_real hm hψ hc hY
   obtain ⟨Z,hZ,hM,hV⟩ := trace_rotate hm (cluster_orthogonal hν hS hQ) i hψ hc hY hX.measurable hR
   exact ⟨Z,_,hM,hV,hZ⟩

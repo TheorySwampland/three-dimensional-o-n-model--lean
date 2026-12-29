@@ -25,7 +25,7 @@ open scoped Topology
 variable {Ξ : Type*} [MeasurableSpace Ξ] {ρ : Measure Ξ} [IsProbabilityMeasure ρ]
     {ν : ProbabilityMeasure (SpinConfiguration 2)} {Q : FieldLaw 2} {M : MomentFamily 2}
     {π : ℕ → Ξ → SpinConfiguration 2} {X : Ξ → Field 2}
-    {S : LatticeFamily} {p : RealTest} {a : ℕ → Spacing} {q : ℝ}
+    {S : LatticeFamily} {p : RealTest} {a : ℕ → Spacing}
     {U : Ultrafilter ℕ} {V : Ultrafilter Light.Index} {t : ℕ → ℝ}
 
 theorem local_pulse
@@ -37,8 +37,6 @@ theorem local_pulse
     (ht : Tendsto t atTop atTop) (he : ∀ n, (a n).val = (Real.exp (t n))⁻¹)
     (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p)
     {hm : RepresentsMoments Q M} (T : Traces hm)
-    (hq : 0 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ y > (0:ℝ), line Q y ≤ line Q 1 * y ^ (-q))
     {G : Ground (Hilbert hν hv (ht.mono_left hu))}
     {T₀ : Translation (Hilbert hν hv (ht.mono_left hu))}
     (hT : T₀.Covariant G.net.alg)
@@ -52,7 +50,7 @@ theorem local_pulse
   rw [Letter.Local] at hb
   obtain ⟨d,e,y,R,hR,hinside,hrect,hdev⟩ := hb
   have hchart := Transfer.chartInside b.level b.point.2 d e hinside
-  obtain ⟨A,hA,hself,hact⟩ := clipped_slab_color r hν hS ha hl hn hu hv ht he hp hQ hm hq h₂ hy hd
+  obtain ⟨A,hA,hself,hact⟩ := clipped_slab_color r hν hS ha hl hn hu hv ht he hp hQ hm
     b.color b.plane_smooth b.plane_compact (T.limit b.color b.level b.point.2)
     (T.measurable b.color b.level b.point.2) (T.real b.color b.level b.point.2) hc hchart
   let H := time_clock hν hv (ht.mono_left hu)

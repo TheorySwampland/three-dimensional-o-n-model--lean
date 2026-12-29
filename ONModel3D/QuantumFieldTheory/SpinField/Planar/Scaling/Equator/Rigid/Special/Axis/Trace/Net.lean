@@ -52,7 +52,7 @@ theorem HeatPairs.disks {hν : IsFreeBoundaryState betaChi ν}
   rw [show hg.isometry hd (shift p (X n)) = _ from hg.isometry_apply hd (n,p)]
   exact Transfer.local_disk hΩ hT he hD hr hrect hsub (hl n p.2 d e hb)
 
-variable {Q : FieldLaw 2} {S : LatticeFamily} {p : RealTest} {a : ℕ → Spacing} {q : ℝ}
+variable {Q : FieldLaw 2} {S : LatticeFamily} {p : RealTest} {a : ℕ → Spacing}
     (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (ha : Vanishing a) (hl : Tendsto (fun n => law ν S (probeUnit ν S p) (a n)) atTop (𝓝 Q))
     (hu : (U : Filter ℕ) ≤ atTop) (hv : (V : Filter Index) ≤ mesh U)
@@ -65,20 +65,18 @@ local notation "H" => Hilbert hν hv hU
 
 include hS ha hl he
 
-theorem physical (hp : p ≠ 0) (hq : 0 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ x > (0:ℝ), line Q x ≤ line Q 1 * x ^ (-q))
+theorem physical (hp : p ≠ 0)
     (h : Law (spatial Q) σ) (hΩ : G.vacuum = origin hν hv hU)
     (hT : T.Covariant G.net.alg) (htime : ∀ s : ℝ, T.op (ofSpaceTime s 0 0) = time hν hv hU s)
     (hD : ∀ y : ℂ, ∀ r > 0, localNet hν hv hU (Metric.ball y r) ≤ planeNet G.net (Metric.ball y r)) :
     ∃ J : Lp ℂ 2 σ →ₗᵢ[ℂ] H, Crossing.InNet G J := by
-  obtain ⟨_,hh,hlocal⟩ := local_readings hν hS ha hl hu hv ht he hp hq h₂ hy hd h
+  obtain ⟨_,hh,hlocal⟩ := local_readings hν hS ha hl hu hv ht he hp h
   exact hh.disks h hΩ hT htime hD hlocal
 
-theorem physical_of_rectangles (hp : p ≠ 0) (hq : 0 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ x > (0:ℝ), line Q x ≤ line Q 1 * x ^ (-q))
+theorem physical_of_rectangles (hp : p ≠ 0)
     (h : Law (spatial Q) σ) (hΩ : G.vacuum = origin hν hv hU) (htime : ContainsTime G) :
     ∃ J : Lp ℂ 2 σ →ₗᵢ[ℂ] H, Crossing.InNet G J := by
-  obtain ⟨_,hh,hlocal⟩ := local_readings hν hS ha hl hu hv ht he hp hq h₂ hy hd h
+  obtain ⟨_,hh,hlocal⟩ := local_readings hν hS ha hl hu hv ht he hp h
   exact hh.rectangles h hΩ htime hlocal
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.Trace

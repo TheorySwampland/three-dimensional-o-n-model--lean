@@ -21,7 +21,7 @@ open scoped ContDiff Topology InnerProductSpace
 
 variable {Q : FieldLaw 2} {M : MomentFamily 2}
     {ν : ProbabilityMeasure (SpinConfiguration 2)} {S : LatticeFamily} {p : RealTest}
-    {a : ℕ → Spacing} {z : Spacing → Spacing} {ψ : Plane → ℝ} {q : ℝ}
+    {a : ℕ → Spacing} {z : Spacing → Spacing} {ψ : Plane → ℝ}
 
 def placed (F : RealTest) (t : ℝ) : RealTest := F.compSubConstCLM ℝ (Pi.single 0 t)
 
@@ -56,18 +56,16 @@ theorem placed_pair (hm : RepresentsMoments Q M) (F : RealTest) (s t : ℝ) :
     LinearIsometry.inner_map_map,fieldLeg_timeShift hν hS ha hl hm F (t-s)]
 
 theorem slab_cov (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hm : RepresentsMoments Q M)
-    (hq : 0 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ t > (0:ℝ), line Q t ≤ line Q 1 * t ^ (-q))
     (hψ : ContDiff ℝ ∞ ψ) (hc : HasCompactSupport ψ)
     {k : ℕ} (t : Fin k → ℝ) (i j : Fin k) :
     Tendsto (fun m => axisKernel Q (fun r => placed (slabTest m hψ hc) (t r)) i j)
       atTop (𝓝 (Transfer.planePair Q ψ ψ (t j - t i))) := by
-  have ht := (Transfer.planePair_slab_limit hν hS hp hQ hq h₂ hy hd
+  have ht := (Transfer.planePair_slab_limit hν hS hp hQ
     hψ.continuous hψ.continuous hc hc (t j - t i)).comp tendsto_atTop_diagonal
   refine ht.congr fun m => ?_
   apply Complex.ofReal_injective
   exact (fieldLeg_slab_timeShift_pair hν hS ha hl hp hQ hm hψ hc hψ hc
-    (t j - t i) m m hq h₂ hy hd).symm.trans (placed_pair hν hS ha hl hm _ (t i) (t j)).symm
+    (t j - t i) m m).symm.trans (placed_pair hν hS ha hl hm _ (t i) (t j)).symm
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.Probe
 end

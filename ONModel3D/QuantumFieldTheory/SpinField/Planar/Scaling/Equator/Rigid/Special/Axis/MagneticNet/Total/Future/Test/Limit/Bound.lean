@@ -61,17 +61,15 @@ private theorem eighth_norm_eq (v : ℝ) : ‖v‖ ^ (8 : ℝ) = v^8 := by
     abs_of_nonneg ((show Even (8 : ℕ) from by decide).pow_nonneg v)]
 
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {S : LatticeFamily} {p : RealTest}
-    {a : ℕ → Spacing} {z : Spacing → Spacing} {Q : FieldLaw 2} {M : MomentFamily 2} {q : ℝ}
+    {a : ℕ → Spacing} {z : Spacing → Spacing} {Q : FieldLaw 2} {M : MomentFamily 2}
 
 theorem independentSlab_eighth_bound (hν : IsFreeBoundaryState betaChi ν)
     (hS : IsRawField S) (ha : Vanishing a)
     (hl : Tendsto (fun n => law ν S z (a n)) atTop (𝓝 Q))
-    (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hm : RepresentsMoments Q M)
-    (hq : 0 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ s > (0 : ℝ), line Q s ≤ line Q 1 * s ^ (-q)) (i : Fin 2) (k : ℕ) :
+    (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hm : RepresentsMoments Q M) (i : Fin 2) (k : ℕ) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ n t y, MemLp (slabObservation i n k t y) 8 Q.toMeasure ∧
       eLpNorm (slabObservation i n k t y) 8 Q.toMeasure ≤ C := by
-  obtain ⟨R,hR⟩ := Margin.PlaneWord.placed_square_bound hν hS ha hl hp hQ hm hq h₂ hy hd
+  obtain ⟨R,hR⟩ := Margin.PlaneWord.placed_square_bound hν hS ha hl hp hQ hm
     (fun _ : Fin 4 => i) (fun _ => 0) (fun _ => Transfer.chartSmooth k 0)
     (fun _ => Transfer.chartCompact k 0) (fun _ x => Margin.spatialWindow_nonneg k _)
   let B (n : ℕ) (ω : Field 2) := ω (componentTest (N := 2) i (mixedKernel n k))
@@ -96,12 +94,10 @@ theorem independentSlab_eighth_bound (hν : IsFreeBoundaryState betaChi ν)
 theorem independentSlab_fourth_bound (hν : IsFreeBoundaryState betaChi ν)
     (hS : IsRawField S) (ha : Vanishing a)
     (hl : Tendsto (fun n => law ν S z (a n)) atTop (𝓝 Q))
-    (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hm : RepresentsMoments Q M)
-    (hq : 0 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ s > (0 : ℝ), line Q s ≤ line Q 1 * s ^ (-q)) (i : Fin 2) (k : ℕ) :
+    (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hm : RepresentsMoments Q M) (i : Fin 2) (k : ℕ) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ n t y, MemLp (slabObservation i n k t y) 4 Q.toMeasure ∧
       eLpNorm (slabObservation i n k t y) 4 Q.toMeasure ≤ C := by
-  obtain ⟨C,hC,hb⟩ := independentSlab_eighth_bound hν hS ha hl hp hQ hm hq h₂ hy hd i k
+  obtain ⟨C,hC,hb⟩ := independentSlab_eighth_bound hν hS ha hl hp hQ hm i k
   refine ⟨C,hC,fun n t y => ?_⟩
   have h := hb n t y
   exact ⟨h.1.mono_exponent (by norm_num),

@@ -54,16 +54,14 @@ variable {Ξ : Type*} [MeasurableSpace Ξ] {ρ : Measure Ξ} [IsProbabilityMeasu
     (ht : Tendsto t atTop atTop) (he : ∀ n, (a n).val = (Real.exp (t n))⁻¹)
 
 
-variable {M : MomentFamily 2} {W : JointDistribution 2 (Fin 2)} {q : ℝ}
+variable {M : MomentFamily 2} {W : JointDistribution 2 (Fin 2)}
     (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hM : Reconstructs Q M W)
-    (hq : 1 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ x > (0:ℝ), line Q x ≤ line Q 1 * x ^ (-q))
     (T : Traces hM.1)
 
 local notation "C" => clock r hν hS ha hl hn hu hv ht he
 local notation "H" => physical_clock r hν hS ha hl hn hu hv ht he
 
-include hp hQ hq h₂ hy hd
+include hp hQ
 
 theorem Traces.pair_limit (j : space Q →ₗᵢ[ℂ] E) (w : List Letter) (b : Letter) {x : E}
     (hx : Tendsto (fun n => j (T.pulse H b (level_pos n) (vacuum Q))) atTop (𝓝 x)) :
@@ -72,9 +70,9 @@ theorem Traces.pair_limit (j : space Q →ₗᵢ[ℂ] E) (w : List Letter) (b : 
       (𝓝 (moment W (b.entry :: w.map Letter.entry),
         moment W (w.map Letter.entry ++ [b.entry]))) := by
   have hnorm (u : List Letter) :=
-    T.product_norm_limit r hν hS ha hl hn hu hv ht he hp hQ hM hq h₂ hy hd u
+    T.product_norm_limit r hν hS ha hl hn hu hv ht he hp hQ hM u
   have hlim (u : List Letter) :=
-    T.product_limit r hν hS ha hl hn hu hv ht he hp hQ hM hq h₂ hy hd u
+    T.product_limit r hν hS ha hl hn hu hv ht he hp hQ hM u
   have hbound (u : List Letter) :
       Tendsto (fun n => ‖j (T.product H n u (vacuum Q))‖) atTop
         (𝓝 (Real.sqrt (moment W ((u.reverse ++ u).map Letter.entry)).re)) := by

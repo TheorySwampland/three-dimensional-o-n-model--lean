@@ -26,15 +26,13 @@ variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
     (hn : Q.toMeasure ≠ Measure.dirac (0 : Field 2))
     (hu : (U : Filter ℕ) ≤ atTop) (hv : (V : Filter Light.Index) ≤ Light.mesh U)
     (ht : Tendsto t atTop atTop) (he : ∀ n, (a n).val = (Real.exp (t n))⁻¹)
-    {M : MomentFamily 2} {W : JointDistribution 2 (Fin 2)} {q : ℝ}
+    {M : MomentFamily 2} {W : JointDistribution 2 (Fin 2)}
     (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p)
-    (hq : 1 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ x > (0:ℝ), line Q x ≤ line Q 1 * x ^ (-q))
     (hM : Reconstructs Q M W) (T : Traces hM.1)
 
 local notation "C" => clock r hν hS ha hl hn hu hv ht he
 
-include hp hQ hq h₂ hy hd
+include hp hQ
 
 theorem injective_product_inner_zero (u : space Q)
     (hraw : ∀ (k : ℕ) (b : Fin k → Letter) (d : Fin k → ℝ), (∀ i, 0 < d i) →
@@ -46,7 +44,7 @@ theorem injective_product_inner_zero (u : space Q)
   let e := Tuple.sort s
   have hmono : StrictMono (s ∘ e) :=
     (Tuple.monotone_sort s).strictMono_of_injective (hi.comp e.injective)
-  have hz := ordered_product_inner_zero r hν hS ha hl hn hu hv ht he hp hQ hq h₂ hy hd
+  have hz := ordered_product_inner_zero r hν hS ha hl hn hu hv ht he hp hQ
     hM T u hraw k (b ∘ e) (s ∘ e) (fun i => hs (e i)) hmono
   have heq (w : Field 2) :
       (∏ i, T.read (b (e i)).color (b (e i)).level (b (e i)).point.2

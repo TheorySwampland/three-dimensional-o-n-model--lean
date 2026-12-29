@@ -37,14 +37,12 @@ theorem integral_product_clip_variable {Ω I : Type*} [MeasurableSpace Ω] [Fint
 
 variable {Q : FieldLaw 2} {M : MomentFamily 2} {W : JointDistribution 2 (Fin 2)}
     {ν : State} {S : LatticeFamily} {p : RealTest} {a : ℕ → Spacing}
-    {z : Spacing → Spacing} {q : ℝ} {k : ℕ}
+    {z : Spacing → Spacing} {k : ℕ}
 
 theorem separated_moment_clip_variable
     (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (ha : Vanishing a) (hl : Tendsto (fun n => law ν S z (a n)) atTop (𝓝 Q))
     (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hm : Reconstructs Q M W)
-    (hq : 0 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ s > (0 : ℝ), line Q s ≤ line Q 1 * s ^ (-q))
     (l : Fin k → Fin 2) {t : Fin k → ℝ} (ht : StrictMono t)
     {ψ : Fin k → Plane → ℝ} (hψ : ∀ i, ContDiff ℝ ∞ (ψ i)) (hψc : ∀ i, HasCompactSupport (ψ i))
     (hn : ∀ i x, 0 ≤ ψ i x) {Y : Fin k → space Q} {X : Fin k → Field 2 → ℝ}
@@ -56,7 +54,7 @@ theorem separated_moment_clip_variable
     Tendsto (fun n => ∫ w, ∏ i, clip (c n i) (X i (move (Pi.single 0 (t i)) w)) ∂Q.toMeasure)
       atTop (𝓝 (∫ x : Fin k → Plane,
         Equator.Magnetic.kernel Q k l (fun i => Reading.event.symm (t i,x i)) * ∏ i, ψ i (x i))) := by
-  obtain ⟨hi,he⟩ := separated_moment hν hS ha hl hp hQ hm hq h₂ hy hd l ht hψ hψc hn hY hX
+  obtain ⟨hi,he⟩ := separated_moment hν hS ha hl hp hQ hm l ht hψ hψc hn hY hX
   rw [← he]
   refine integral_product_clip_variable (fun i => ?_) hi c hc hc'
   have hh := placed_inMeasure hν hS ha hl hm.1 (l i) (t i) (hY i) (hX i)

@@ -25,7 +25,7 @@ open scoped Topology InnerProductSpace
 variable {Ξ : Type*} [MeasurableSpace Ξ] {ρ : Measure Ξ} [IsProbabilityMeasure ρ]
     {ν : ProbabilityMeasure (SpinConfiguration 2)} {Q : FieldLaw 2} {M : MomentFamily 2}
     {π : ℕ → Ξ → SpinConfiguration 2} {X : Ξ → Field 2}
-    {S : LatticeFamily} {p : RealTest} {a : ℕ → Spacing} {q : ℝ}
+    {S : LatticeFamily} {p : RealTest} {a : ℕ → Spacing}
     {U : Ultrafilter ℕ} {V : Ultrafilter Light.Index} {t : ℕ → ℝ}
     (r : Realization ρ ν.toMeasure Q π X (fun n => Recovery.Strong.Mesh.field S (probeUnit ν S p) (a n)))
     (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
@@ -42,8 +42,6 @@ local notation "H" => physical_clock r hν hS ha hl hn hu hv ht he
 include hp hQ
 
 theorem local_product {hm : RepresentsMoments Q M} (T : Traces hm)
-    (hq : 0 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ y > (0:ℝ), line Q y ≤ line Q 1 * y ^ (-q))
     {G : Ground K} {T₀ : Translation K} (hT : T₀.Covariant G.net.alg)
     (htime : ∀ s : ℝ, T₀.op (ofSpaceTime s 0 0) = time hν hv (ht.mono_left hu) s)
     (hball : ∀ y : ℂ, ∀ r > 0, localNet hν hv (ht.mono_left hu) (Metric.ball y r) ≤
@@ -63,7 +61,7 @@ theorem local_product {hm : RepresentsMoments Q M} (T : Traces hm)
       rfl
   | cons b w ih =>
     obtain ⟨A,hA,hself,hhead⟩ := T.local_pulse r hν hS ha hl hn hu hv ht he hp hQ
-      hq h₂ hy hd hT htime hball (hw b (List.mem_cons_self)) (level_pos n)
+      hT htime hball (hw b (List.mem_cons_self)) (level_pos n)
     obtain ⟨B,hB,htail,hrev⟩ := ih (fun a ha => hw a (List.mem_cons_of_mem _ ha))
     refine ⟨A * B,mul_mem hA hB,?_,?_⟩
     · intro x
@@ -76,8 +74,7 @@ theorem local_product {hm : RepresentsMoments Q M} (T : Traces hm)
       rfl
 
 theorem readings_mem {W : JointDistribution 2 (Fin 2)} (hM : Reconstructs Q M W)
-    (T : Traces hM.1) (hq : 1 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ y > (0:ℝ), line Q y ≤ line Q 1 * y ^ (-q))
+    (T : Traces hM.1)
     {G : Ground K} {T₀ : Translation K} (hT : T₀.Covariant G.net.alg)
     (htime : ∀ s : ℝ, T₀.op (ofSpaceTime s 0 0) = time hν hv (ht.mono_left hu) s)
     (hball : ∀ y : ℂ, ∀ r > 0, localNet hν hv (ht.mono_left hu) (Metric.ball y r) ≤
@@ -87,13 +84,13 @@ theorem readings_mem {W : JointDistribution 2 (Fin 2)} (hM : Reconstructs Q M W)
     (hx : Tendsto (fun n => ι (T.pulse H b (level_pos n) (vacuum Q))) atTop (𝓝 x)) :
     (moment W (b.entry :: w.map Letter.entry),moment W (w.map Letter.entry ++ [b.entry])) ∈
       readings (G.net.alg (wedgeCoordinates '' Transfer.past 1)) G.vacuum x := by
-  have hlim := T.pair_limit r hν hS ha hl hn hu hv ht he hp hQ hM hq h₂ hy hd ι w b hx
+  have hlim := T.pair_limit r hν hS ha hl hn hu hv ht he hp hQ hM ι w b hx
   have hΩ' : G.vacuum = ι (vacuum Q) :=
     hΩ.trans (j_vacuum r hν hS ha hl hn hu hv ht he).symm
   apply (closed _ _ _).mem_of_tendsto hlim
   filter_upwards [] with n
   obtain ⟨B,hB,hf,hr⟩ := T.local_product r hν hS ha hl hn hu hv ht he hp hQ
-    (zero_lt_one.trans hq) h₂ hy hd hT htime hball w hw n
+    hT htime hball w hw n
   exact ⟨B,hB,by rw [hΩ',hf,hr]⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.Probe.Traces

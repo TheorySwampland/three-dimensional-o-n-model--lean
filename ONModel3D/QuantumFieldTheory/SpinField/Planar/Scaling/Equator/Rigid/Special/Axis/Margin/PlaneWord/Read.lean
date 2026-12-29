@@ -21,7 +21,7 @@ open Probe (placed placed_apply placed_nonneg copies)
 open scoped ContDiff Topology InnerProductSpace BigOperators
 
 variable {ν : State} {S : LatticeFamily} {p : RealTest} {a : ℕ → Spacing}
-    {z : Spacing → Spacing} {Q : FieldLaw 2} {M : MomentFamily 2} {q : ℝ}
+    {z : Spacing → Spacing} {Q : FieldLaw 2} {M : MomentFamily 2}
 
 variable (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (ha : Vanishing a) (hl : Tendsto (fun n => law ν S z (a n)) atTop (𝓝 Q))
@@ -66,19 +66,17 @@ private theorem word_square (hm : RepresentsMoments Q M) (hw : WordBound Q)
   exact ⟨hi,he⟩
 
 variable (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hm : RepresentsMoments Q M)
-    (hq : 0 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ s > (0 : ℝ), line Q s ≤ line Q 1 * s ^ (-q))
     {k : ℕ} (l : Fin k → Fin 2) (t : Fin k → ℝ)
     {ψ : Fin k → Plane → ℝ} (hψ : ∀ i, ContDiff ℝ ∞ (ψ i)) (hc : ∀ i, HasCompactSupport (ψ i))
 
-include hν hS ha hl hp hQ hm hq h₂ hy hd in
+include hν hS ha hl hp hQ hm in
 theorem placed_square_bound (hn : ∀ i x, 0 ≤ ψ i x) :
     ∃ R : ℝ, ∀ n,
       Integrable (fun w : Field 2 => (∏ i, w (componentTest (l i)
         (placed (slabTest n (hψ i) (hc i)) (t i))))^2) Q.toMeasure ∧
       (∫ w, (∏ i, w (componentTest (l i)
         (placed (slabTest n (hψ i) (hc i)) (t i))))^2 ∂Q.toMeasure) ≤ R := by
-  choose Y hY using fun i => slab_trace_exists hν hS ha hl hp hQ hm (hψ i) (hc i) hq h₂ hy hd
+  choose Y hY using fun i => slab_trace_exists hν hS ha hl hp hQ hm (hψ i) (hc i)
   let F (n : ℕ) (i : Fin k) := placed (slabTest n (hψ i) (hc i)) (t i)
   let V (i : Fin k) := pull (stationary hν hS ha hl (Pi.single 0 (t i)))
   have ht (i : Fin k) : Tendsto (fun n => fieldLeg hm (F n i)) atTop (𝓝 (V i (Y i).val)) := by
@@ -98,7 +96,7 @@ theorem placed_square_bound (hn : ∀ i x, 0 ≤ ψ i x) :
     (fun i => placed_nonneg (hψ i) (hc i) (hn i) n (t i))
   exact ⟨hi,hb.trans (hR (Set.mem_range_self n))⟩
 
-include hν hS ha hl hp hQ hq h₂ hy hd in
+include hν hS ha hl hp hQ in
 /-- Raw Euclidean words with arbitrarily chosen spin components converge to the actual translated time-zero readings. -/
 theorem placed_moment_limit (hn : ∀ i x, 0 ≤ ψ i x)
     {Y : Fin k → space Q} {X : Fin k → Field 2 → ℝ}
@@ -109,7 +107,7 @@ theorem placed_moment_limit (hn : ∀ i x, 0 ≤ ψ i x)
     Tendsto (fun n => ∫ w, ∏ i, w (componentTest (l i)
       (placed (slabTest n (hψ i) (hc i)) (t i))) ∂Q.toMeasure) atTop
       (𝓝 (∫ w, ∏ i, X i (move (Pi.single 0 (t i)) w) ∂Q.toMeasure)) := by
-  obtain ⟨R,hR⟩ := placed_square_bound hν hS ha hl hp hQ hm hq h₂ hy hd l t hψ hc hn
+  obtain ⟨R,hR⟩ := placed_square_bound hν hS ha hl hp hQ hm l t hψ hc hn
   exact integral_product_limit (fun n i => (continuous_eval_const _).aestronglyMeasurable)
     (fun i => placed_inMeasure hν hS ha hl hm (l i) (t i) (hY i) (hX i)) hR
 

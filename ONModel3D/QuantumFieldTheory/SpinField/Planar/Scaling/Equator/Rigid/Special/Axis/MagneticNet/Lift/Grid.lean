@@ -39,7 +39,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteS
     {Ξ : Type*} [MeasurableSpace Ξ] {ρ : Measure Ξ} [IsProbabilityMeasure ρ]
     {ν : ProbabilityMeasure (SpinConfiguration 2)} {Q : FieldLaw 2} {M : MomentFamily 2}
     {π : ℕ → Ξ → SpinConfiguration 2} {X : Ξ → Field 2}
-    {S : LatticeFamily} {p : RealTest} {a : ℕ → Spacing} {q : ℝ}
+    {S : LatticeFamily} {p : RealTest} {a : ℕ → Spacing}
     {U : Ultrafilter ℕ} {V : Ultrafilter (ℕ × ℕ)} {t : ℕ → ℝ}
 
 theorem on_grid
@@ -54,8 +54,6 @@ theorem on_grid
       Cyclic (localNet hν (nested_le U hv) (ht.mono_left hu) D)
         (origin hν (nested_le U hv) (ht.mono_left hu)))
     (hp : p ≠ 0) (hM : Reconstructs Q M W)
-    (hq : 1 < q) (hhi : q < 3/2) (hy : 0 < line Q 1)
-    (hd : ∀ y > (0:ℝ), line Q y ≤ line Q 1 * y ^ (-q))
     (hr : A.IsRegular) (had : ∀ i, A.adjoint i = i) (hA : A.IsLocal) (hw : A.Represents W) :
     ∃ (D : Projection.Entire.System A (windows (5/4))) (I : E →ₗᵢ[ℂ] space Q),
       let hn := (cluster_competes hν hS hp (show Q ∈ clusterLaws ν S p from ⟨a,ha,hl⟩)).1
@@ -73,13 +71,12 @@ theorem on_grid
           n w (Recovery.Plane.vacuum Q)) atTop (𝓝 (I (A.vector (w.map Probe.Letter.entry)))) := by
   have hQ : Q ∈ clusterLaws ν S p := ⟨a,ha,hl⟩
   have hn := (cluster_competes hν hS hp hQ).1
-  have h₂ : q < 2 := by linarith only [hhi]
-  obtain ⟨P⟩ := Probe.traces hν hS hp hQ hM.1 (zero_lt_one.trans hq) h₂ hy hd
-  have D := system hr had hw hM.2.2.2.1 (Transfer.growth_of_support hν hS hp hQ hM hq hhi hy hd)
+  obtain ⟨P⟩ := Probe.traces hν hS hp hQ hM.1
+  have D := system hr had hw hM.2.2.2.1 (Transfer.growth_of_cluster hν hS hp hQ hM)
   let G := Lower.Surface.openGround (Lower.Surface.ground (Lower.Surface.speed hν hv (ht.mono_left hu))
     hg (translation_vacuum hν hv (ht.mono_left hu)) hc)
   have hT := (Recovery.Plane.Cone.Physical.spatial hν hv (ht.mono_left hu)).covariant hg
-  obtain ⟨I,hI,hlim⟩ := local_embedding r hν hS ha hl hn hu (nested_le U hv) ht he hp hM hq h₂ hy hd
+  obtain ⟨I,hI,hlim⟩ := local_embedding r hν hS ha hl hn hu (nested_le U hv) ht he hp hM
     (G := G) rfl hT (translation_time hν hv (ht.mono_left hu)) (by
       intro y d _
       rw [planeNet_open _ Metric.isOpen_ball]

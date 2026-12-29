@@ -1,6 +1,7 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.Transfer.Plane
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.Transfer.Plane.Major
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Line
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.Margin.Slab
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Hankel
@@ -67,10 +68,22 @@ private theorem slice_aestronglyMeasurable (hf : Continuous f) (hg : Continuous 
   exact (hk.mul (hf.comp continuous_fst).measurable.aestronglyMeasurable).mul
     (hg.comp continuous_snd).measurable.aestronglyMeasurable
 
-private theorem slice_bound (hq : 0 < q) (hy : 0 < line Q 1)
-    (hmajor : ∀ r > (0:ℝ), line Q r ≤ line Q 1 * r ^ (-q)) (u v : ℝ) :
-    ∀ᵐ z : Plane × Plane, ‖sliceKernel Q u v z * f z.1 * g z.2‖ ≤
-      line Q 1 * (‖z.1-z.2‖ ^ (-q) * |f z.1| * |g z.2|) := by
+/-- The local plane singularity and the remaining bounded part share one constant. -/
+private def envelope (B : ℝ) (f g : Plane → ℝ) (z : Plane × Plane) : ℝ :=
+  B * (‖z.1-z.2‖ ^ (-(3/2:ℝ)) * |f z.1| * |g z.2|) + B * (|f z.1| * |g z.2|)
+
+omit hν hS hp hQ in
+private theorem envelope_integrable (B : ℝ) (hf : Continuous f) (hg : Continuous g)
+    (hfK : HasCompactSupport f) (hgK : HasCompactSupport g) : Integrable (envelope B f g) := by
+  have h₁ := plane_weighted_integrable (q := 3/2) (by norm_num) hf hg hfK hgK
+  have h₀ := plane_weighted_integrable (q := 0) (by norm_num) hf hg hfK hgK
+  simp only [neg_zero,Real.rpow_zero,one_mul] at h₀
+  exact (h₁.const_mul B).add (h₀.const_mul B)
+
+private theorem slice_bound (f g : Plane → ℝ) : ∃ B : ℝ, ∀ u v : ℝ,
+    ∀ᵐ z : Plane × Plane, ‖sliceKernel Q u v z * f z.1 * g z.2‖ ≤ envelope B f g z := by
+  obtain ⟨B,_,hb⟩ := line_major hν hS hp hQ
+  refine ⟨B,fun u v => ?_⟩
   filter_upwards [plane_ae_ne] with z hz
   have hd : ‖z.1-z.2‖ ≤ sliceRadius u v z := norm_sub_le_event_radius u v z.1 z.2
   have ht : 0 < ‖z.1-z.2‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hz)
@@ -79,20 +92,19 @@ private theorem slice_bound (hq : 0 < q) (hy : 0 < line Q 1)
   have hk : sliceKernel Q u v z = line Q (sliceRadius u v z) :=
     Rigid.radial hν hS hp hQ (slice_separated u v hz)
   rw [Real.norm_eq_abs,abs_mul,abs_mul,hk,abs_of_nonneg hn]
-  have hdec := Real.rpow_le_rpow_of_nonpos ht hd (neg_nonpos.mpr hq.le)
   calc
-    _ ≤ (line Q 1 * ‖z.1-z.2‖ ^ (-q)) * |f z.1| * |g z.2| :=
+    _ ≤ (B * (‖z.1-z.2‖ ^ (-(3/2:ℝ)) + 1)) * |f z.1| * |g z.2| :=
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-        ((hmajor _ hr).trans (mul_le_mul_of_nonneg_left hdec hy.le)) (abs_nonneg _)) (abs_nonneg _)
-    _ = _ := by ring
+        ((line_order hν hS hp hQ ht hd).2.trans (hb _ ht)) (abs_nonneg _)) (abs_nonneg _)
+    _ = _ := by unfold envelope; ring
 
-theorem planePair_integrable (hq : 0 < q) (hq' : q < 2) (hy : 0 < line Q 1)
-    (hmajor : ∀ r > (0:ℝ), line Q r ≤ line Q 1 * r ^ (-q))
-    (hf : Continuous f) (hg : Continuous g) (hfK : HasCompactSupport f) (hgK : HasCompactSupport g)
+theorem planePair_integrable (hf : Continuous f) (hg : Continuous g)
+    (hfK : HasCompactSupport f) (hgK : HasCompactSupport g)
     (u v : ℝ) : Integrable (fun z : Plane × Plane =>
-      kernel Q 2 ![0,0] ![Reading.event.symm (u,z.1),Reading.event.symm (v,z.2)] * f z.1 * g z.2) :=
-  ((plane_weighted_integrable hq' hf hg hfK hgK).const_mul _).mono'
-    (slice_aestronglyMeasurable hν hS hp hQ hf hg u v) (slice_bound hν hS hp hQ hq hy hmajor u v)
+      kernel Q 2 ![0,0] ![Reading.event.symm (u,z.1),Reading.event.symm (v,z.2)] * f z.1 * g z.2) := by
+  obtain ⟨B,hb⟩ := slice_bound hν hS hp hQ f g
+  exact (envelope_integrable B hf hg hfK hgK).mono'
+    (slice_aestronglyMeasurable hν hS hp hQ hf hg u v) (hb u v)
 
 theorem planePair_translate (u v : ℝ) :
     (∫ z : Plane × Plane, kernel Q 2 ![0,0]
@@ -112,17 +124,16 @@ theorem planePair_translate (u v : ℝ) :
     Rigid.radial hν hS hp hQ (slice_separated 0 (v-u) hz)
   rw [h₁,h₂,hr]
 
-theorem planePair_continuous (hq : 0 < q) (hq' : q < 2) (hy : 0 < line Q 1)
-    (hmajor : ∀ r > (0:ℝ), line Q r ≤ line Q 1 * r ^ (-q))
+theorem planePair_continuous
     (hf : Continuous f) (hg : Continuous g) (hfK : HasCompactSupport f) (hgK : HasCompactSupport g) :
     Continuous (planePair Q f g) := by
+  obtain ⟨B,hb⟩ := slice_bound hν hS hp hQ f g
   apply continuous_iff_continuousAt.mpr
   intro s
-  refine tendsto_integral_filter_of_dominated_convergence
-    (fun z : Plane × Plane => line Q 1 * (‖z.1-z.2‖ ^ (-q) * |f z.1| * |g z.2|))
+  refine tendsto_integral_filter_of_dominated_convergence (envelope B f g)
     (Eventually.of_forall (slice_aestronglyMeasurable hν hS hp hQ hf hg 0))
-    (Eventually.of_forall (slice_bound hν hS hp hQ hq hy hmajor 0))
-    ((plane_weighted_integrable hq' hf hg hfK hgK).const_mul _) ?_
+    (Eventually.of_forall (hb 0))
+    (envelope_integrable B hf hg hfK hgK) ?_
   filter_upwards [plane_ae_ne] with z hz
   have hR : Continuous (fun s => sliceRadius 0 s z) := Collision.radius_continuous.comp
     (continuous_const.sub (Reading.event.symm.continuous.comp (continuous_id.prodMk continuous_const)))
@@ -195,14 +206,13 @@ private theorem slab_average_tendsto {F : ℝ → ℝ} (hF : Continuous F) (s : 
         exact mul_le_mul_of_nonneg_left hc hw₀))
     _ < ε := by rw [integral_mul_const,hmass,one_mul]; exact half_lt_self hε
 
-theorem planePair_slab_limit (hq : 0 < q) (hq' : q < 2) (hy : 0 < line Q 1)
-    (hmajor : ∀ r > (0:ℝ), line Q r ≤ line Q 1 * r ^ (-q))
+theorem planePair_slab_limit
     (hf : Continuous f) (hg : Continuous g) (hfK : HasCompactSupport f) (hgK : HasCompactSupport g)
     (s : ℝ) :
     Tendsto (fun nm : ℕ × ℕ => ∫ z : ℝ × ℝ,
       slabTime nm.1 z.1 * slabTime nm.2 z.2 * planePair Q f g (s + z.2 - z.1))
       atTop (𝓝 (planePair Q f g s)) :=
-  slab_average_tendsto (planePair_continuous hν hS hp hQ hq hq' hy hmajor hf hg hfK hgK) s
+  slab_average_tendsto (planePair_continuous hν hS hp hQ hf hg hfK hgK) s
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.Transfer
 end

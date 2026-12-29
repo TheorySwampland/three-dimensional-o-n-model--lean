@@ -27,15 +27,13 @@ variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
     (hn : Q.toMeasure ≠ Measure.dirac (0 : Field 2))
     (hu : (U : Filter ℕ) ≤ atTop) (hv : (V : Filter Light.Index) ≤ Light.mesh U)
     (ht : Tendsto t atTop atTop) (he : ∀ n, (a n).val = (Real.exp (t n))⁻¹)
-    {M : MomentFamily 2} {W : JointDistribution 2 (Fin 2)} {q : ℝ}
+    {M : MomentFamily 2} {W : JointDistribution 2 (Fin 2)}
     (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hM : Reconstructs Q M W)
-    (hq : 1 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ x > (0:ℝ), line Q x ≤ line Q 1 * x ^ (-q))
     (T : Traces hM.1)
 
 local notation "H" => physical_clock r hν hS ha hl hn hu hv ht he
 
-include hp hQ hq h₂ hy hd
+include hp hQ
 
 private theorem productWindow_pair_schedules (u v : List Slice) {j k : ℕ → ℕ}
     (hj : Tendsto j atTop atTop) (hk : Tendsto k atTop atTop) :
@@ -53,7 +51,7 @@ private theorem productWindow_pair_schedules (u v : List Slice) {j k : ℕ → �
     induction i using Fin.addCases <;> simp only [c,Fin.append_left,Fin.append_right]
     · exact level_top.comp hj
     · exact level_top.comp hk
-  have hlim := T.window_word_limit r hν hS ha hl hn hu hv ht he hp hQ hM hq h₂ hy hd b c hc h₁ htop
+  have hlim := T.window_word_limit r hν hS ha hl hn hu hv ht he hp hQ hM b c hc h₁ htop
   have hb : (List.ofFn fun i => (b i).entry) = (u.reverse ++ v).map Slice.entry := by
     change List.ofFn (Slice.entry ∘ b) = _
     rw [← List.map_ofFn]
@@ -84,13 +82,13 @@ theorem productWindow_pair_limit (u v : List Slice) :
       atTop (𝓝 (moment W ((u.reverse ++ v).map Slice.entry))) := by
   apply tendsto_iff_seq_tendsto.mpr
   intro j hj
-  exact T.productWindow_pair_schedules r hν hS ha hl hn hu hv ht he hp hQ hM hq h₂ hy hd u v
+  exact T.productWindow_pair_schedules r hν hS ha hl hn hu hv ht he hp hQ hM u v
     (Margin.natPair_fst_tendsto.comp hj) (Margin.natPair_snd_tendsto.comp hj)
 
 theorem productWindow_cauchy (w : List Slice) : CauchySeq (fun n => T.productWindow H n w (vacuum Q)) := by
   apply Margin.cauchy_of_inner_limit
   exact (Complex.continuous_re.tendsto _).comp
-    (T.productWindow_pair_limit r hν hS ha hl hn hu hv ht he hp hQ hM hq h₂ hy hd w w)
+    (T.productWindow_pair_limit r hν hS ha hl hn hu hv ht he hp hQ hM w w)
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.Probe.Traces
 end

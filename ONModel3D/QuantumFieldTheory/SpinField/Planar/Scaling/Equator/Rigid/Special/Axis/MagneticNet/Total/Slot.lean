@@ -23,7 +23,7 @@ open scoped ENNReal Topology
 local instance : Fact (1 ≤ (4 : ℝ≥0∞)) := ⟨by norm_num⟩
 
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {S : LatticeFamily} {p : RealTest}
-    {a : ℕ → Spacing} {z : Spacing → Spacing} {Q : FieldLaw 2} {M : MomentFamily 2} {q : ℝ}
+    {a : ℕ → Spacing} {z : Spacing → Spacing} {Q : FieldLaw 2} {M : MomentFamily 2}
     {g : Field 2 → ℝ}
 
 theorem weighted_evaluation (hm : RepresentsMoments Q M) (u : space Q)
@@ -40,8 +40,6 @@ theorem weighted_evaluation (hm : RepresentsMoments Q M) (u : space Q)
 theorem future_slot (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S) (ha : Vanishing a)
     (hl : Tendsto (fun n => law ν S z (a n)) atTop (𝓝 Q)) (hp : p ≠ 0)
     (hQ : Q ∈ clusterLaws ν S p) {hm : RepresentsMoments Q M} (T : Traces hm)
-    (hq : 0 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ s > (0:ℝ), line Q s ≤ line Q 1 * s ^ (-q))
     (u : space Q) (hg : MemLp g 4 Q.toMeasure) (E : Finset ℝ)
     (hz : ∀ (i : Fin 2) (k : ℕ) (t : ℝ), 0 < t → t ∉ E → ∀ y : Plane,
       (∫ w, star (u.val w) * ((g w * T.read i k y (move (Pi.single 0 t) w) : ℝ) : ℂ)
@@ -58,7 +56,7 @@ theorem future_slot (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S) (
   · intro k t ht he y
     let X (w : Field 2) := T.read i k y (move (Pi.single 0 t) w)
     obtain ⟨ha₄,hX,hlim⟩ :=
-      independentSlab_fourth_limit hν hS ha hl hp hQ T hq h₂ hy hd i k t y
+      independentSlab_fourth_limit hν hS ha hl hp hQ T i k t y
     have hX₄ : MemLp X 4 Q.toMeasure := hX.mono_exponent (by norm_num)
     have ht₄ := (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' _ ha₄ X hX₄).mpr hlim
     have hl₄ := ((weighted u hg).continuous.tendsto _).comp ht₄
@@ -69,7 +67,7 @@ theorem future_slot (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S) (
     rw [evaluation_component]
     rfl
   · intro k
-    obtain ⟨C,hC,hb⟩ := independentSlab_fourth_bound hν hS ha hl hp hQ hm hq h₂ hy hd i k
+    obtain ⟨C,hC,hb⟩ := independentSlab_fourth_bound hν hS ha hl hp hQ hm i k
     refine ⟨‖weighted u hg‖ * C.toReal,fun n t _ _ y => ?_⟩
     change ‖weighted u hg (evaluation hm (componentTest i (independentSlab n k t y)))‖ ≤ _
     refine ((weighted u hg).le_opNorm _).trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))

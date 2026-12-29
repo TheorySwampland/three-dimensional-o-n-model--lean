@@ -22,7 +22,7 @@ open scoped ContDiff Topology
 variable {Ξ : Type*} [MeasurableSpace Ξ] {ρ : Measure Ξ}
     {ν : State} {Q : FieldLaw 2} {M : MomentFamily 2} {S : LatticeFamily}
     {π : ℕ → Ξ → SpinConfiguration 2} {G : Ξ → Field 2} {a : ℕ → Spacing}
-    {p : RealTest} {ψ : Plane → ℝ} {q : ℝ}
+    {p : RealTest} {ψ : Plane → ℝ}
 
 /-- Read one magnetic component of the pinned or ordinary lattice field. -/
 @[expose] def sample (S : LatticeFamily) (z : UnitFn) (a : Spacing) (i : Fin (2 : ℕ+))
@@ -46,8 +46,6 @@ theorem slab_sample_cost
     (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S) (hp : p ≠ 0) (ha : Vanishing a)
     (hl : Tendsto (fun j => law ν S (probeUnit ν S p) (a j)) atTop (𝓝 Q))
     (hQ : Q ∈ clusterLaws ν S p) (hm : RepresentsMoments Q M)
-    (hq : 0 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ t > (0 : ℝ), line Q t ≤ line Q 1 * t ^ (-q))
     (i : Fin (2 : ℕ+)) (hψ : ContDiff ℝ ∞ ψ) (hc : HasCompactSupport ψ)
     {Y : space Q} (hY : Tendsto (fun m => fieldLeg hm i (slabTest m hψ hc)) atTop (𝓝 Y.val))
     {X : Field 2 → ℝ} (hX : ⇑Y.val =ᵐ[Q.toMeasure] fun w => (X w : ℂ))
@@ -58,7 +56,7 @@ theorem slab_sample_cost
       (∫ ξ, (sample S (probeUnit ν S p) (a n) i (slabTest m hψ hc) true
         (π n ξ) - X (G ξ)) ^ 2 ∂ρ) ≤ ε := by
   have ho := cluster_orthogonal hν hS hQ
-  obtain ⟨Y₀,hY₀⟩ := slab_trace_exists hν hS ha hl hp hQ hm hψ hc hq h₂ hy hd
+  obtain ⟨Y₀,hY₀⟩ := slab_trace_exists hν hS ha hl hp hQ hm hψ hc
   obtain ⟨X₀,hM₀,hX₀⟩ := slab_trace_real hm hψ hc hY₀
   obtain ⟨Z,hZ,_,hXZ⟩ := trace_rotate hm ho i hψ hc hY₀ hM₀.measurable hX₀
   rw [tendsto_nhds_unique hZ hY] at hXZ
@@ -67,7 +65,7 @@ theorem slab_sample_cost
     exact Complex.ofReal_injective (h₁.symm.trans h₂')
   have hG := r.field.quasiMeasurePreserving.ae_eq_comp he
   let r' := realization_rotate hν hS ho (frame i) r
-  have hcost := Margin.slab_sample_cost r' hν hS hp ha hl hQ hm hq h₂ hy hd hψ hc hY₀ hX₀ hε
+  have hcost := Margin.slab_sample_cost r' hν hS hp ha hl hQ hm hψ hc hY₀ hX₀ hε
   filter_upwards [hcost] with m hm'
   filter_upwards [hm'] with n hn
   have hE : (fun ξ => (Trace.sample S (probeUnit ν S p) (a n) (slabTest m hψ hc) true
@@ -85,8 +83,6 @@ theorem slab_local
     (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S) (hp : p ≠ 0) (ha : Vanishing a)
     (hl : Tendsto (fun j => law ν S (probeUnit ν S p) (a j)) atTop (𝓝 Q))
     (hQ : Q ∈ clusterLaws ν S p) (hm : RepresentsMoments Q M)
-    (hq : 0 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ t > (0 : ℝ), line Q t ≤ line Q 1 * t ^ (-q))
     (i : Fin (2 : ℕ+)) (hψ : ContDiff ℝ ∞ ψ) (hc : HasCompactSupport ψ)
     {Y : space Q} (hY : Tendsto (fun m => fieldLeg hm i (slabTest m hψ hc)) atTop (𝓝 Y.val))
     {X : Field 2 → ℝ} (hX : ⇑Y.val =ᵐ[Q.toMeasure] fun w => (X w : ℂ))
@@ -99,7 +95,7 @@ theorem slab_local
         Integrable (fun ξ => (W (π n ξ) - X (G ξ)) ^ 2) ρ ∧
         (∫ ξ, (W (π n ξ) - X (G ξ)) ^ 2 ∂ρ) ≤ ε := by
   intro ε hε
-  obtain ⟨m,hm'⟩ := (slab_sample_cost r hν hS hp ha hl hQ hm hq h₂ hy hd i hψ hc hY hX hε).exists
+  obtain ⟨m,hm'⟩ := (slab_sample_cost r hν hS hp ha hl hQ hm i hψ hc hY hX hε).exists
   filter_upwards [hm'] with n hn
   obtain ⟨A,⟨u,v,hsub,hA⟩,hdep⟩ :=
     Transfer.slab_sample_inRect (V := pure (n,0,0)) hS (probeUnit ν S p) he

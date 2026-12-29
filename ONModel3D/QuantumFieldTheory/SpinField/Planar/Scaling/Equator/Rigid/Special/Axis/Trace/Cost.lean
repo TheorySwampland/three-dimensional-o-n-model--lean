@@ -16,13 +16,12 @@ open Critical.Rotation (Plane)
 open scoped Topology ContDiff
 
 variable {ν : State} {S : LatticeFamily} {p : RealTest} {Q : FieldLaw 2} {a : ℕ → Spacing}
-    {q : ℝ} {ψ : Plane → ℝ}
+    {ψ : Plane → ℝ}
 
 theorem pin_cost (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (hp : p ≠ 0) (ha : Vanishing a)
     (hl : Tendsto (fun j => law ν S (probeUnit ν S p) (a j)) atTop (𝓝 Q))
-    (hQ : Q ∈ clusterLaws ν S p) (hq : 0 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ r > (0:ℝ), line Q r ≤ line Q 1 * r ^ (-q))
+    (hQ : Q ∈ clusterLaws ν S p)
     (hψ : ContDiff ℝ ∞ ψ) (hc : HasCompactSupport ψ) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n in atTop, ∀ᶠ j in atTop,
       (∫ σ, (sample S (probeUnit ν S p) (a j) (slabTest n hψ hc) true σ -
@@ -31,7 +30,7 @@ theorem pin_cost (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
   let K (b c : Bool) (n : ℕ) := ∫ u : Point 2 × Point 2, Magnetic.kernel Q 2 ![0,0]
     ![pinPoint b u.1,pinPoint c u.2] * F n u.1 * F n u.2
   have he (b c : Bool) : Tendsto (K b c) atTop (𝓝 (Transfer.planePair Q ψ ψ 0)) :=
-    slab_pin_integral_tendsto hν hS hp hQ hq h₂ hy hd hψ hc hψ hc b c
+    slab_pin_integral_tendsto hν hS hp hQ hψ hc hψ hc b c
   have hz := ((he true true).sub ((he true false).const_mul 2)).add (he false false)
   rw [show ∀ x : ℝ, x - 2*x + x = 0 by intro x; ring] at hz
   filter_upwards [hz.eventually_lt_const hε] with n hn

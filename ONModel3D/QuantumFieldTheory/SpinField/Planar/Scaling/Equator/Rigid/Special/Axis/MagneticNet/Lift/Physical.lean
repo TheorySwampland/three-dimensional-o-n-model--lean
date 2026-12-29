@@ -48,7 +48,7 @@ private theorem local_of_weak {H : Type*} [NormedAddCommGroup H] [InnerProductSp
 variable {Ξ : Type*} [MeasurableSpace Ξ] {ρ : Measure Ξ} [IsProbabilityMeasure ρ]
     {ν : ProbabilityMeasure (SpinConfiguration 2)} {Q : FieldLaw 2} {M : MomentFamily 2}
     {π : ℕ → Ξ → SpinConfiguration 2} {X : Ξ → Field 2}
-    {S : LatticeFamily} {p : RealTest} {a : ℕ → Spacing} {q : ℝ}
+    {S : LatticeFamily} {p : RealTest} {a : ℕ → Spacing}
     {U : Ultrafilter ℕ} {V : Ultrafilter Light.Index} {t : ℕ → ℝ}
 
 theorem local_embedding
@@ -59,8 +59,6 @@ theorem local_embedding
     (hu : (U : Filter ℕ) ≤ atTop) (hv : (V : Filter Light.Index) ≤ Light.mesh U)
     (ht : Tendsto t atTop atTop) (he : ∀ n, (a n).val = (Real.exp (t n))⁻¹)
     (hp : p ≠ 0) (hM : Reconstructs Q M W)
-    (hq : 1 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ y > (0:ℝ), line Q y ≤ line Q 1 * y ^ (-q))
     {G : Ground (Hilbert hν hv (ht.mono_left hu))}
     {T : Translation (Hilbert hν hv (ht.mono_left hu))}
     (hΩ : G.vacuum = origin hν hv (ht.mono_left hu))
@@ -77,13 +75,13 @@ theorem local_embedding
         atTop (𝓝 (I (A.vector (w.map Letter.entry)))) := by
   have hQ : Q ∈ clusterLaws ν S p := ⟨a,ha,hl⟩
   obtain ⟨I,hv₀,hI⟩ := P.strong_lift r hν hS ha hl hn hu hv ht he hp hQ hM
-    hq h₂ hy hd D.regular D.adjoint hw hM.2.2.2.1
+    D.regular D.adjoint hw hM.2.2.2.1
   refine ⟨I,local_of_weak D hA hw hM.2.2.2.1 _ ?_ ?_,hI⟩
   · change j r hν hS ha hl hn hu hv ht he (I A.vacuum.val) = _
     rw [hv₀,j_vacuum,hΩ]
   intro O B hB u v b hb
   exact P.lifted_weak r hν hS ha hl hn hu hv ht he hp hQ
-    (zero_lt_one.trans hq) h₂ hy hd (G := G) (T₀ := T) hT htime hball I
+    (G := G) (T₀ := T) hT htime hball I
     (A := A) hI hB u v b hb
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.MagneticNet

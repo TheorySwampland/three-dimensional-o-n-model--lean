@@ -67,21 +67,19 @@ variable {Ξ : Type*} [MeasurableSpace Ξ] {ρ : Measure Ξ} [IsProbabilityMeasu
     (ht : Tendsto t atTop atTop) (he : ∀ n, (a n).val = (Real.exp (t n))⁻¹)
 
 
-variable {M : MomentFamily 2} {W : JointDistribution 2 (Fin 2)} {q : ℝ}
+variable {M : MomentFamily 2} {W : JointDistribution 2 (Fin 2)}
     (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hM : Reconstructs Q M W)
-    (hq : 1 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ x > (0:ℝ), line Q x ≤ line Q 1 * x ^ (-q))
     (T : Traces hM.1)
 
 local notation "C" => clock r hν hS ha hl hn hu hv ht he
 local notation "H" => physical_clock r hν hS ha hl hn hu hv ht he
 
-include hp hQ hq h₂ hy hd
+include hp hQ
 
 theorem Traces.product_limit (w : List Letter) :
     Tendsto (fun n => ⟪vacuum Q,T.product H n w (vacuum Q)⟫_ℂ)
       atTop (𝓝 (moment W (w.map Letter.entry))) := by
-  have hlim := T.word_limit r hν hS ha hl hn hu hv ht he hp hQ hM hq h₂ hy hd
+  have hlim := T.word_limit r hν hS ha hl hn hu hv ht he hp hQ hM
     w.get (fun n _ => (n:ℝ)+1) (fun n _ => level_pos n)
     (fun n _ => le_add_of_nonneg_left (Nat.cast_nonneg n)) (fun _ => level_top)
   rw [← List.ofFn_get w]
@@ -90,7 +88,7 @@ theorem Traces.product_limit (w : List Letter) :
 theorem Traces.product_norm_limit (w : List Letter) :
     Tendsto (fun n => ‖T.product H n w (vacuum Q)‖)
       atTop (𝓝 (Real.sqrt (moment W ((w.reverse ++ w).map Letter.entry)).re)) := by
-  have hlim := T.product_limit r hν hS ha hl hn hu hv ht he hp hQ hM hq h₂ hy hd
+  have hlim := T.product_limit r hν hS ha hl hn hu hv ht he hp hQ hM
     (w.reverse ++ w)
   refine ((Complex.continuous_re.tendsto _).comp hlim).sqrt.congr fun n => ?_
   rw [Function.comp_apply,T.product_append,← T.product_star,ContinuousLinearMap.star_eq_adjoint,

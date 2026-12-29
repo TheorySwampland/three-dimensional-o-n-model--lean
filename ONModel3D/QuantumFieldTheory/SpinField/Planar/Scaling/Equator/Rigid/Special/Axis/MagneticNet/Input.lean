@@ -61,7 +61,7 @@ theorem primary_of_calm (hf : Framed hν hS p Q) (ht : Tendsto t atTop atTop)
   have hn := (cluster_competes hν hS hp (show Q ∈ clusterLaws ν S p from ⟨_,ha,hl⟩)).1
   obtain ⟨ρ,_,π,X,r,U,hu,W,hW,D,hm,hf⟩ := hf t ht hl hn
   have he (n : ℕ) : ((spacing ∘ t) n).val = (Real.exp (t n))⁻¹ := Real.exp_neg (t n)
-  obtain ⟨K⟩ := physical_kinematics r hν hS ha hl hn hu hW ht he hp hlo hhi hy hd hm hf
+  obtain ⟨K⟩ := physical_kinematics r hν hS ha hl hn hu hW ht he hp hm hf
   obtain ⟨hD,hR⟩ := quiet_laws hν hS ha hl hn hu hW ht he K hc
   exact (Trace.Grid.primary hν hS hu hW ht hl (Trace.actual_grid hν hS ha hl hn hu hW ht he)
     K hD hR hp hlo hhi hy hd).2.2.2.2

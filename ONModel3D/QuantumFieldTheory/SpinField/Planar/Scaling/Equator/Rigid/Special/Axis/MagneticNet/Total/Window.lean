@@ -27,10 +27,8 @@ variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
     (hn : Q.toMeasure ≠ Measure.dirac (0 : Field 2))
     (hu : (U : Filter ℕ) ≤ atTop) (hv : (V : Filter Light.Index) ≤ Light.mesh U)
     (ht : Tendsto t atTop atTop) (he : ∀ n, (a n).val = (Real.exp (t n))⁻¹)
-    {M : MomentFamily 2} {W : JointDistribution 2 (Fin 2)} {q : ℝ}
+    {M : MomentFamily 2} {W : JointDistribution 2 (Fin 2)}
     (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hM : Reconstructs Q M W)
-    (hq : 1 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ x > (0:ℝ), line Q x ≤ line Q 1 * x ^ (-q))
     (T : Traces hM.1)
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
     {A : JointField 2 E (Fin 2)} (hr : A.IsRegular) (had : ∀ i, A.adjoint i = i)
@@ -45,7 +43,7 @@ private theorem reverse_entry (w : List Slice) :
   funext b
   exact Prod.ext rfl (SchwartzMap.ext fun x => Complex.conj_ofReal (b.test x))
 
-include hp hQ hq h₂ hy hd hr had hw hW
+include hp hQ hr had hw hW
 
 /-- Independent time windows have strong limits under the same isometry as the original letters. -/
 theorem strong_window_limit (I : E →ₗᵢ[ℂ] space Q)
@@ -55,11 +53,11 @@ theorem strong_window_limit (I : E →ₗᵢ[ℂ] space Q)
     Tendsto (fun n => T.productWindow H n w (vacuum Q)) atTop
       (𝓝 (I (A.vector (w.map Slice.entry)))) := by
   choose X hX using fun u => cauchySeq_tendsto_of_complete
-    (T.productWindow_cauchy r hν hS ha hl hn hu hv ht he hp hQ hM hq h₂ hy hd u)
+    (T.productWindow_cauchy r hν hS ha hl hn hu hv ht he hp hQ hM u)
   let a (u : List Slice) := A.vector (u.map Slice.entry)
   have hGram : SameGram a X := by
     intro u v
-    have h := (T.productWindow_pair_limit r hν hS ha hl hn hu hv ht he hp hQ hM hq h₂ hy hd u v).comp
+    have h := (T.productWindow_pair_limit r hν hS ha hl hn hu hv ht he hp hQ hM u v).comp
       tendsto_atTop_diagonal
     have he : moment W ((u.reverse ++ v).map Slice.entry) = ⟪a u,a v⟫_ℂ := by
       change _ = ⟪A.vector (u.map Slice.entry),A.vector (v.map Slice.entry)⟫_ℂ

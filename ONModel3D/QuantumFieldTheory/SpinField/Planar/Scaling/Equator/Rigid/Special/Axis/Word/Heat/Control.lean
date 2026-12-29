@@ -62,22 +62,20 @@ theorem trim_norm (Q : FieldLaw 2) (hX : Measurable[zeroRecord] X) (hc : 0 < c) 
   exact mul_le_mul_of_nonneg_right (NonGaussian.Charge.Truncation.abs_clip hc.le _) (norm_nonneg _)
 
 variable (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hm : RepresentsMoments Q M)
-    (hq : 1 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ x > (0:ℝ), line Q x ≤ line Q 1 * x ^ (-q))
     (hψ : ContDiff ℝ ∞ ψ) (hc : HasCompactSupport ψ) (hf : ∀ x, 0 ≤ ψ x)
     (hY : Tendsto (fun n => Color.fieldLeg hm i (slabTest n hψ hc)) atTop (𝓝 Y.val))
     (hX : Measurable[zeroRecord] X) (hx : ⇑Y.val =ᵐ[Q.toMeasure] fun w => (X w : ℂ))
 
-include r hn hu hv ht he hp hQ hq h₂ hy hd hf hY hx
+include r hn hu hv ht he hp hQ hf hY hx
 
 theorem trim_gap (hs : 0 < s) (h₁ : 0 < c) (h₀ : 0 < d) :
     ‖T s * (trim Q hX h₁).multiplier * T s - T s * (trim Q hX h₀).multiplier * T s‖ ≤
-      (c⁻¹+d⁻¹) * rate Q ψ q s := by
-  have hR := rate_nonneg hν hS hp hQ hy hf hs q
+      (c⁻¹+d⁻¹) * rate Q ψ s := by
+  have hR := rate_nonneg hν hS hp hQ hf hs
   have hL : 0 ≤ c⁻¹+d⁻¹ := by positivity
   have hg := Transfer.plane_sandwich_norm r hν hS ha hl hn hu hv ht he hs
     (mul_nonneg hL hR) (trimDifference Q hX h₁ h₀)
-  have hw := absolute_moments hν hS ha hl hp hQ hy hf hs hm hq h₂ hd hψ hc hY hx
+  have hw := absolute_moments hν hS ha hl hp hQ hf hs hm hψ hc hY hx
     (continuous_clipDifference c d) (abs_clipDifference_le h₁.le h₀.le) hL
     (abs_clipDifference_le_sq h₁ h₀)
   have hz := hg hw
@@ -88,7 +86,7 @@ theorem trim_gap (hs : 0 < s) (h₁ : 0 < c) (h₀ : 0 < d) :
   exact (map_sub (T s) _ _).symm
 
 theorem trim_bound (hs : 0 < s) (h₁ : 0 < c) (hc' : 1 ≤ c) :
-    ‖T s * (trim Q hX h₁).multiplier * T s‖ ≤ 1+2*rate Q ψ q s := by
+    ‖T s * (trim Q hX h₁).multiplier * T s‖ ≤ 1+2*rate Q ψ s := by
   let B := (trim Q hX one_pos).multiplier
   have ht' := heat_norm hν hS ha hl s
   have hB : ‖B‖ ≤ 1 := trim_norm Q hX one_pos
@@ -96,9 +94,9 @@ theorem trim_bound (hs : 0 < s) (h₁ : 0 < c) (hc' : 1 ≤ c) :
     refine ((T s * B).opNorm_comp_le (T s)).trans ?_
     refine (mul_le_of_le_one_right (norm_nonneg _) ht').trans ?_
     exact ((T s).opNorm_comp_le B).trans ((mul_le_of_le_one_right (norm_nonneg _) hB).trans ht')
-  have hgap := trim_gap r hν hS ha hl hn hu hv ht he hp hQ hm hq h₂ hy hd hψ hc hf hY hX hx
+  have hgap := trim_gap r hν hS ha hl hn hu hv ht he hp hQ hm hψ hc hf hY hX hx
     hs h₁ one_pos
-  have hR := rate_nonneg hν hS hp hQ hy hf hs q
+  have hR := rate_nonneg hν hS hp hQ hf hs
   have hw : c⁻¹+(1:ℝ)⁻¹ ≤ 2 := by
     rw [inv_one]
     linarith only [inv_le_one_of_one_le₀ hc']

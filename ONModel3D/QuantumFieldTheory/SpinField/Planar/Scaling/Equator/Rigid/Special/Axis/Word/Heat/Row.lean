@@ -2,7 +2,6 @@ module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Projection.Energy.Insertion.Wick.Row
 import all ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Projection.Energy.Insertion.Wick.Row
-import Mathlib.Analysis.PSeries
 import Mathlib.Tactic.Linarith
 
 /-! A time-zero square contributes two copies of the same time slot.
@@ -18,35 +17,27 @@ open Projection.Entire.Energy.Insertion.Wick (pairSum_le_pow)
 
 def copies (k : ℕ) : Fin (k+k) → Fin k := Fin.append id id
 
-def series (q : ℝ) : ℝ := ∑' m : ℤ, |(m:ℝ)| ^ (-q)
+variable {k : ℕ} {C : Fin k → Fin k → ℝ} {A B R : ℝ}
 
-theorem series_nonneg (q : ℝ) : 0 ≤ series q :=
-  tsum_nonneg fun _ => Real.rpow_nonneg (abs_nonneg _) _
-
-variable {k : ℕ} {C : Fin k → Fin k → ℝ} {A B q R : ℝ}
-
-theorem row_bound (hq : 1 < q) (hB : 0 ≤ B)
+theorem row_bound {w : ℤ → ℝ} (hw : Summable w) (hp : ∀ m, 0 ≤ w m) (hB : 0 ≤ B)
     (hd : ∀ i, C i i ≤ A)
-    (hg : ∀ i j, i ≠ j → C i j ≤ B * |(j.val:ℝ) - i.val| ^ (-q))
-    (i : Fin k) : ∑ j, C i j ≤ A + B * series q := by
+    (hg : ∀ i j, i ≠ j → C i j ≤ B * w ((j.val:ℤ) - i.val))
+    (i : Fin k) : ∑ j, C i j ≤ A + B * ∑' m, w m := by
   let f (j : Fin k) : ℤ := (j.val:ℤ) - i.val
   have hf : Function.Injective f := by
     intro j l hj
     apply Fin.ext
     simp only [f,sub_left_inj,Int.ofNat_inj] at hj
     exact hj
-  have hp (m : ℤ) : 0 ≤ |(m:ℝ)| ^ (-q) := Real.rpow_nonneg (abs_nonneg _) _
   rw [← add_sum_erase _ _ (mem_univ i)]
   refine add_le_add (hd i) ?_
   calc
-    _ ≤ ∑ j ∈ univ.erase i, B * |(f j : ℝ)| ^ (-q) := by
-      apply sum_le_sum
-      intro j hj
-      simpa only [f,Int.cast_sub,Int.cast_natCast] using hg i j (mem_erase.mp hj).1.symm
-    _ = B * ∑ m ∈ (univ.erase i).image f, |(m:ℝ)| ^ (-q) := by
+    _ ≤ ∑ j ∈ univ.erase i, B * w (f j) :=
+      sum_le_sum fun j hj => hg i j (mem_erase.mp hj).1.symm
+    _ = B * ∑ m ∈ (univ.erase i).image f, w m := by
       rw [sum_image hf.injOn,mul_sum]
     _ ≤ _ := mul_le_mul_of_nonneg_left
-      ((Real.summable_abs_int_rpow hq).sum_le_tsum _ fun m _ => hp m) hB
+      (hw.sum_le_tsum _ fun m _ => hp m) hB
 
 theorem squared_wick (hC : ∀ i j, 0 ≤ C i j) (hR : 0 ≤ R)
     (hr : ∀ i, ∑ j, C i j ≤ R) :

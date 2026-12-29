@@ -44,13 +44,12 @@ variable {Ξ : Type*} [MeasurableSpace Ξ] {ρ : Measure Ξ} [IsProbabilityMeasu
     {U : Ultrafilter ℕ} (hu : (U : Filter ℕ) ≤ atTop)
     {V : Ultrafilter Light.Index} (hv : (V : Filter Light.Index) ≤ Light.mesh U)
     {t : ℕ → ℝ} (ht : Tendsto t atTop atTop) (he : ∀ n, (a n).val = (Real.exp (t n))⁻¹)
-    {p : RealTest} {q : ℝ} {σ : Measure EnergyPoint}
+    {p : RealTest} {σ : Measure EnergyPoint}
 
 local notation "j₀" => j r hν hS ha hl hn hu hv ht he
 
 theorem heatPairs_chart (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p)
-    (hm : RepresentsMoments Q M) (hq : 0 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ a > (0:ℝ), line Q a ≤ line Q 1 * a ^ (-q))
+    (hm : RepresentsMoments Q M)
     (h : Law (spatial Q) σ) {Y : ℕ → Plane → space Q}
     (hY : ∀ n x, Tendsto (fun k => fieldLeg hm (slabTest k (chartSmooth n x) (chartCompact n x)))
       atTop (𝓝 (Y n x).val)) :
@@ -58,7 +57,7 @@ theorem heatPairs_chart (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p)
   intro n m x y s hs
   rw [j_heat_inner r hν hS ha hl hn hu hv ht he hs,
     slab_trace_timeShift_pair hν hS ha hl hp hQ hm (chartSmooth n x) (chartCompact n x)
-      (chartSmooth m y) (chartCompact m y) hq h₂ hy hd (hY n x) (hY m y)]
+      (chartSmooth m y) (chartCompact m y) (hY n x) (hY m y)]
   simpa only [chartBump,planePair_swap hν hS hp hQ] using Trace.plane_spectrum hν hS hp hQ h hs n m x y
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.Transfer

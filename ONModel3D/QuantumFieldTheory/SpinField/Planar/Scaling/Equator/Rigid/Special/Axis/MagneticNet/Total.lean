@@ -22,7 +22,7 @@ variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
     {Ξ : Type*} [MeasurableSpace Ξ] {ρ : Measure Ξ} [IsProbabilityMeasure ρ]
     {Q : FieldLaw 2} {π : ℕ → Ξ → SpinConfiguration 2} {G : Ξ → Field 2}
     {S : LatticeFamily} {p : RealTest} {z : Spacing → Spacing} {a : ℕ → Spacing}
-    {M : MomentFamily 2} {W : JointDistribution 2 (Fin 2)} {q : ℝ}
+    {M : MomentFamily 2} {W : JointDistribution 2 (Fin 2)}
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
     {A : JointField 2 E (Fin 2)}
 
@@ -34,8 +34,6 @@ theorem magnetic_surjective
     (hu : (U : Filter ℕ) ≤ atTop) (hv : (V : Filter Light.Index) ≤ Light.mesh U)
     (ht : Tendsto t atTop atTop) (he : ∀ n, (a n).val = (Real.exp (t n))⁻¹)
     (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p)
-    (hq : 1 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ x > (0:ℝ), line Q x ≤ line Q 1 * x ^ (-q))
     (hM : Reconstructs Q M W) (T : Traces hM.1)
     (hr : A.IsRegular) (had : ∀ i, A.adjoint i = i) (hw : A.Represents W)
     (I : E →ₗᵢ[ℂ] space Q)
@@ -53,11 +51,11 @@ theorem magnetic_surjective
     rw [Submodule.mem_bot]
     have ho : ∀ x, ⟪u,I x⟫_ℂ = 0 :=
       fun x => (L.mem_orthogonal' u).mp hu' _ ⟨x,rfl⟩
-    have hraw := bare_word r hν hS ha hl hn hu hv ht he hp hQ hq h₂ hy hd
+    have hraw := bare_word r hν hS ha hl hn hu hv ht he hp hQ
       hM T hr had hw I hI u ho
-    have hz := injective_product_inner_zero r hν hS ha hl hn hu hv ht he hp hQ hq h₂ hy hd
+    have hz := injective_product_inner_zero r hν hS ha hl hn hu hv ht he hp hQ
       hM T u hraw
-    exact trace_total hν hS ha hl hp hQ T (zero_lt_one.trans hq) h₂ hy hd u hz hn
+    exact trace_total hν hS ha hl hp hQ T u hz hn
   intro v
   change v ∈ L
   rw [hL]

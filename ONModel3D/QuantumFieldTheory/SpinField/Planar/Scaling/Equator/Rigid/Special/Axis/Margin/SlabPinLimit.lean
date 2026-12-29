@@ -44,23 +44,22 @@ theorem slab_time_average_tendsto {F : ℝ × ℝ → ℝ} (hF : Continuous F) :
   simpa only [convolution_def, ContinuousLinearMap.lsmul_apply, zero_sub, neg_neg, smul_eq_mul, w]
     using h
 
-variable {ν : State} {S : LatticeFamily} {p : RealTest} {Q : FieldLaw 2} {q : ℝ} {f g : Plane → ℝ}
+variable {ν : State} {S : LatticeFamily} {p : RealTest} {Q : FieldLaw 2} {f g : Plane → ℝ}
 
 theorem slab_pin_integral_tendsto (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
-    (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hq : 0 < q) (h2 : q < 2)
-    (hy : 0 < line Q 1) (hmajor : ∀ r > (0 : ℝ), line Q r ≤ line Q 1 * r ^ (-q))
+    (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p)
     (hf : ContDiff ℝ ∞ f) (hfc : HasCompactSupport f)
     (hg : ContDiff ℝ ∞ g) (hgc : HasCompactSupport g) (b c : Bool) :
     Tendsto (fun n => ∫ x : Point 2 × Point 2,
       Magnetic.kernel Q 2 ![0,0] ![pinPoint b x.1,pinPoint c x.2] *
         slabTest n hf hfc x.1 * slabTest n hg hgc x.2) atTop (𝓝 (Transfer.planePair Q f g 0)) := by
-  have ht := Transfer.planePair_continuous hν hS hp hQ hq h2 hy hmajor
+  have ht := Transfer.planePair_continuous hν hS hp hQ
     hf.continuous hg.continuous hfc hgc
   have hh : Continuous (fun p : ℝ × ℝ => pinTime c p.2 - pinTime b p.1) :=
     ((continuous_pinTime c).comp continuous_snd).sub ((continuous_pinTime b).comp continuous_fst)
   have ha := slab_time_average_tendsto (ht.comp hh)
   have hzero (e : Bool) : pinTime e 0 = 0 := by cases e <;> rfl
   simp only [Function.comp_def, Prod.fst_zero, Prod.snd_zero, hzero, sub_zero] at ha
-  exact ha.congr fun n => (slab_pin_integral hν hS hp hQ hq h2 hy hmajor hf hfc hg hgc b c n n).symm
+  exact ha.congr fun n => (slab_pin_integral hν hS hp hQ hf hfc hg hgc b c n n).symm
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.Margin

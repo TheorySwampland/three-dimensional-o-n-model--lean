@@ -28,17 +28,15 @@ variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
     (hn : Q.toMeasure ≠ Measure.dirac (0 : Field 2))
     (hu : (U : Filter ℕ) ≤ atTop) (hv : (V : Filter Light.Index) ≤ Light.mesh U)
     (ht : Tendsto t atTop atTop) (he : ∀ n, (a n).val = (Real.exp (t n))⁻¹)
-    {M : MomentFamily 2} {hm : RepresentsMoments Q M} (T : Traces hm) {q : ℝ}
+    {M : MomentFamily 2} {hm : RepresentsMoments Q M} (T : Traces hm)
     (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p)
-    (hq : 1 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ s > (0:ℝ), line Q s ≤ line Q 1 * s ^ (-q))
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     {A : JointField 2 E (Fin 2)}
 
 local notation "C" => clock r hν hS ha hl hn hu hv ht he
 local notation "H" => Probe.physical_clock r hν hS ha hl hn hu hv ht he
 
-include hp hQ hq h₂ hy hd
+include hp hQ
 
 theorem euclidean_chain_inner_zero (I : E →ₗᵢ[ℂ] space Q)
     (hI : ∀ w : List Slice, Tendsto (fun n => T.productWindow H n w (vacuum Q)) atTop
@@ -48,7 +46,7 @@ theorem euclidean_chain_inner_zero (I : E →ₗᵢ[ℂ] space Q)
     Tendsto (fun n => ⟪u, chain C (vacuum Q) k (fun i => Complex.I * (d i : ℂ))
       (fun i => T.pulseWindow H (w i) (level_pos n))⟫_ℂ) atTop (𝓝 0) := by
   let B (n : ℕ) (i : Fin k) := T.pulseWindow H (w i) (level_pos n)
-  obtain ⟨R,hR⟩ := T.translated_norm_bound r hν hS ha hl hn hu hv ht he hp hQ hq h₂ hy hd
+  obtain ⟨R,hR⟩ := T.translated_norm_bound r hν hS ha hl hn hu hv ht he hp hQ
     (fun i => (w i).b) (fun i => (w i).temporal) (fun i => (w i).smooth) (fun i => (w i).compact)
   refine ray_chain_inner_zero H B d hpos (R := R) ?_ u ?_
   · simpa only [B, realConjugate, Traces.pulseWindow] using hR
@@ -69,8 +67,8 @@ theorem euclidean_chain_inner_zero_of_letters [CompleteSpace E]
       (fun i => T₀.pulseWindow H (w i) (level_pos n))⟫_ℂ) atTop (𝓝 0) := by
   have hwin (v : List Slice) : Tendsto (fun n => T₀.productWindow H n v (vacuum Q)) atTop
       (𝓝 (I (A.vector (v.map Slice.entry)))) :=
-    T₀.strong_window_limit r hν hS ha hl hn hu hv ht he hp hQ hM hq h₂ hy hd hr had hw hW I hI v
-  exact euclidean_chain_inner_zero r hν hS ha hl hn hu hv ht he T₀ hp hQ hq h₂ hy hd I hwin
+    T₀.strong_window_limit r hν hS ha hl hn hu hv ht he hp hQ hM hr had hw hW I hI v
+  exact euclidean_chain_inner_zero r hν hS ha hl hn hu hv ht he T₀ hp hQ I hwin
     u hU w d hpos
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.MagneticNet

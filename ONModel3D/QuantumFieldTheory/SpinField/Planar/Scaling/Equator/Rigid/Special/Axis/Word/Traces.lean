@@ -28,14 +28,12 @@ structure Traces (hm : RepresentsMoments Q M) where
   limit : ∀ i n y, Tendsto (fun m => Color.fieldLeg hm i
     (slabTest m (chartSmooth n y) (chartCompact n y))) atTop (𝓝 (vector i n y).val)
 
-theorem traces {ν : State} {S : LatticeFamily} {p : RealTest} {q : ℝ}
+theorem traces {ν : State} {S : LatticeFamily} {p : RealTest}
     (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S) (hp : p ≠ 0)
-    (hQ : Q ∈ clusterLaws ν S p) (hm : RepresentsMoments Q M)
-    (hq : 0 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ x > (0:ℝ), line Q x ≤ line Q 1 * x ^ (-q)) : Nonempty (Traces hm) := by
+    (hQ : Q ∈ clusterLaws ν S p) (hm : RepresentsMoments Q M) : Nonempty (Traces hm) := by
   obtain ⟨a,ha,hl⟩ := hQ
   choose Y X hX hx hY using fun (i : Fin 2) n y => Color.slab_trace hν hS ha hl hp
-    (show Q ∈ clusterLaws ν S p from ⟨a,ha,hl⟩) hm hq h₂ hy hd i
+    (show Q ∈ clusterLaws ν S p from ⟨a,ha,hl⟩) hm i
     (chartSmooth n y) (chartCompact n y)
   exact ⟨⟨Y,X,hX,hx,hY⟩⟩
 

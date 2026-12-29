@@ -39,12 +39,12 @@ theorem power {ν : State} {U : Ultrafilter ℕ} {V : Ultrafilter Index} {t : �
     (hV : ∀ θ, R θ G.vacuum = G.vacuum)
     (hR : ∀ θ (O : Region), IsOpen O →
       conjugate (R θ) (G.net.alg O) = G.net.alg (UniqueCFT.Cap.rotate θ '' O))
-    (hp : p ≠ 0) (hq : 0 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
+    (hp : p ≠ 0) (hq : 0 < q) (hy : 0 < line Q 1)
     (hd : ∀ x > (0:ℝ), line Q x ≤ line Q 1 * x ^ (-q)) :
     (∀ r > (0:ℝ), line Q r = line Q 1 * r ^ (-q)) ∧ Calibrated Q (q/2) := by
   have hQ : Q ∈ clusterLaws ν S p := ⟨a,ha,hl⟩
   obtain ⟨σ,h⟩ := joint_energy hν hS hp hQ
-  obtain ⟨J,hJ⟩ := physical hν hS ha hl hu hv ht he hp hq h₂ hy hd h hΩ hT htime hball
+  obtain ⟨J,hJ⟩ := physical hν hS ha hl hu hv ht he hp h hΩ hT htime hball
   have hline := Crossing.InNet.power K hD hP hY hV hR hν hS hp hQ h hJ hq hy hd
   exact ⟨hline,Transfer.calibrated_of_power hν hS hp hQ hy hline⟩
 

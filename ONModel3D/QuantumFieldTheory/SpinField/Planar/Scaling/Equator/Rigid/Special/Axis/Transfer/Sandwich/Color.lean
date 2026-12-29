@@ -31,8 +31,7 @@ theorem clipped_slab_color
     (hu : (U : Filter ℕ) ≤ atTop) (hv : (V : Filter Light.Index) ≤ Light.mesh U)
     (ht : Tendsto t atTop atTop) (he : ∀ n, (a n).val = (Real.exp (t n))⁻¹)
     (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p)
-    (hm : RepresentsMoments Q M) (hq : 0 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ y > (0:ℝ), line Q y ≤ line Q 1 * y ^ (-q))
+    (hm : RepresentsMoments Q M)
     (i : Fin (2 : ℕ+)) {ψ : Plane → ℝ} (hψ : ContDiff ℝ ∞ ψ) (hψc : HasCompactSupport ψ)
     {Y : space Q} (hY : Tendsto (fun k => Color.fieldLeg hm i (slabTest k hψ hψc)) atTop (𝓝 Y.val))
     (hX : Measurable[zeroRecord] X) (hx : ⇑Y.val =ᵐ[Q.toMeasure] fun w => (X w : ℂ))
@@ -45,7 +44,7 @@ theorem clipped_slab_color
       ∃ b, Fits t (rectangle d e) n b ∧ (∫ ξ,
         (b.value (π n ξ) - (box c ∘ X) (G ξ))^2 ∂ρ) ≤ ε := by
     intro ε hε
-    filter_upwards [Color.slab_local r hν hS hp ha hl hQ hm hq h₂ hy hd i hψ hψc hY hx he hs _
+    filter_upwards [Color.slab_local r hν hS hp ha hl hQ hm i hψ hψc hY hx he hs _
       (show 0 < ε/9*c^2 by positivity)] with n hn'
     obtain ⟨A,W,hW,hrect,hdep,hi,hcost⟩ := hn'
     exact fitted_digit (r.mesh n) ((hX.mono zeroRecord_le le_rfl).comp r.field.measurable)

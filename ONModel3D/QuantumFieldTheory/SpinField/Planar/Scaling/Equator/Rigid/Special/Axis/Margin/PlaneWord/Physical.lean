@@ -26,7 +26,7 @@ open scoped ContDiff Topology BigOperators
 variable {Ξ : Type*} [MeasurableSpace Ξ] {ρ : Measure Ξ} [IsProbabilityMeasure ρ]
     {Q : FieldLaw 2} {M : MomentFamily 2} {W : JointDistribution 2 (Fin 2)}
     {ν : State} {S : LatticeFamily} {p : RealTest} {a : ℕ → Spacing} {z : Spacing → Spacing}
-    {π : ℕ → Ξ → SpinConfiguration 2} {G : Ξ → Field 2} {q : ℝ} {k : ℕ}
+    {π : ℕ → Ξ → SpinConfiguration 2} {G : Ξ → Field 2} {k : ℕ}
 
 theorem amplitude_clip_limit
     (r : Realization ρ ν.toMeasure Q π G (fun n => Recovery.Strong.Mesh.field S z (a n)))
@@ -38,8 +38,6 @@ theorem amplitude_clip_limit
     {t : ℕ → ℝ} (ht : Tendsto t atTop atTop)
     (he : ∀ n, (a n).val = (Real.exp (t n))⁻¹)
     (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hm : Reconstructs Q M W)
-    (hq : 0 < q) (h₂ : q < 2) (hy₁ : 0 < line Q 1)
-    (hd : ∀ s > (0 : ℝ), line Q s ≤ line Q 1 * s ^ (-q))
     (l : Fin k → Fin 2) {y : Config 2 k} (hy : y ∈ orderedPositiveTimeRegion 2 k)
     {ψ : Fin k → Plane → ℝ} (hψ : ∀ i, ContDiff ℝ ∞ (ψ i)) (hψc : ∀ i, HasCompactSupport (ψ i))
     (hn : ∀ i x, 0 ≤ ψ i x) {Y : Fin k → space Q} {X : Fin k → Field 2 → ℝ}
@@ -54,7 +52,7 @@ theorem amplitude_clip_limit
       (𝓝 (∫ x : Fin k → Plane, (Equator.Magnetic.kernel Q k l (Probe.spatialAt y x) : ℂ) *
         ((∏ i, ψ i (x i) : ℝ) : ℂ))) := by
   have hmono : StrictMono (fun i => y i 0) := fun i j hij => (hy i).2 j hij
-  have hclip := separated_moment_clip_variable hν hS ha hl hp hQ hm hq h₂ hy₁ hd l
+  have hclip := separated_moment_clip_variable hν hS ha hl hp hQ hm l
     hmono hψ hψc hn hY hX c hc hc'
   have hcplx := (Complex.continuous_ofReal.tendsto _).comp hclip
   simp only [Probe.spatialAt,← Complex.ofReal_mul,integral_complex_ofReal]

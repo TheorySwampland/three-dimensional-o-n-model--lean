@@ -18,15 +18,14 @@ open Critical Critical.Interaction Collision MeasureTheory NonGaussian QFTInfra.
 open Critical.Rotation (Plane)
 open scoped ContDiff
 
-variable {ν : State} {S : LatticeFamily} {p : RealTest} {Q : FieldLaw 2} {q : ℝ} {f g : Plane → ℝ}
+variable {ν : State} {S : LatticeFamily} {p : RealTest} {Q : FieldLaw 2} {f g : Plane → ℝ}
 
 private theorem pinPoint_event_symm (b : Bool) (t : ℝ) (y : Plane) :
     pinPoint b (Reading.event.symm (t,y)) = Reading.event.symm (pinTime b t,y) := by
   simp only [pinPoint, Reading.event.apply_symm_apply]
 
 theorem slab_pin_integrable (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
-    (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hq : 0 < q) (h2 : q < 2)
-    (hy : 0 < line Q 1) (hmajor : ∀ r > (0 : ℝ), line Q r ≤ line Q 1 * r ^ (-q))
+    (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p)
     (hf : ContDiff ℝ ∞ f) (hfc : HasCompactSupport f)
     (hg : ContDiff ℝ ∞ g) (hgc : HasCompactSupport g) (b c : Bool) (n m : ℕ) :
     Integrable (fun x : Point 2 × Point 2 =>
@@ -74,26 +73,29 @@ theorem slab_pin_integrable (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawFi
     change |F x.1| * |G x.2| ≠ 0 at hx
     exact ⟨subset_tsupport _ (abs_ne_zero.mp (left_ne_zero_of_mul hx)),
       subset_tsupport _ (abs_ne_zero.mp (right_ne_zero_of_mul hx))⟩
-  have hi : Integrable (fun x => line Q 1 * (d x ^ (-q) * w x)) := by
-    have h := (slab_spatial_weight_locallyIntegrable h2).integrable_smul_left_of_hasCompactSupport hw hwc
-    simpa only [d, space₁, space₂, smul_eq_mul, mul_comm (w _)] using h.const_mul (line Q 1)
+  obtain ⟨B,_,hB⟩ := Transfer.line_major hν hS hp hQ
+  have hi : Integrable (fun x => B * (d x ^ (-(3/2:ℝ)) * w x) + B * w x) := by
+    have h := (slab_spatial_weight_locallyIntegrable (q := 3/2)
+      (by norm_num)).integrable_smul_left_of_hasCompactSupport hw hwc
+    have h' : Integrable (fun x => d x ^ (-(3/2:ℝ)) * w x) := by
+      simpa only [d, space₁, space₂, smul_eq_mul, mul_comm (w _)] using h
+    exact (h'.const_mul B).add ((hw.integrable_of_hasCompactSupport hwc).const_mul B)
   refine hi.mono' ((hkm.mul (F.continuous.comp continuous_fst).aestronglyMeasurable).mul
     (G.continuous.comp continuous_snd).aestronglyMeasurable) ?_
   filter_upwards [slab_spatial_ae_ne] with x hx
   have hr := (hpos hx).trans_le (hle x)
-  have hd := Real.rpow_le_rpow_of_nonpos (hpos hx) (hle x) (neg_nonpos.mpr hq.le)
   have hnon := (line_order hν hS hp hQ hr le_rfl).1
   change ‖K x * F x.1 * G x.2‖ ≤ _
   rw [Real.norm_eq_abs, abs_mul, abs_mul, hk x hx, abs_of_nonneg hnon]
   calc
-    _ ≤ (line Q 1 * d x ^ (-q)) * |F x.1| * |G x.2| :=
+    _ ≤ (B * (d x ^ (-(3/2:ℝ)) + 1)) * |F x.1| * |G x.2| :=
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-        ((hmajor _ hr).trans (mul_le_mul_of_nonneg_left hd hy.le)) (abs_nonneg _)) (abs_nonneg _)
+        ((line_order hν hS hp hQ (hpos hx) (hle x)).2.trans (hB _ (hpos hx)))
+        (abs_nonneg _)) (abs_nonneg _)
     _ = _ := by dsimp only [w]; ring
 
 theorem slab_pin_integral (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
-    (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hq : 0 < q) (h2 : q < 2)
-    (hy : 0 < line Q 1) (hmajor : ∀ r > (0 : ℝ), line Q r ≤ line Q 1 * r ^ (-q))
+    (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p)
     (hf : ContDiff ℝ ∞ f) (hfc : HasCompactSupport f)
     (hg : ContDiff ℝ ∞ g) (hgc : HasCompactSupport g) (b c : Bool) (n m : ℕ) :
     (∫ x : Point 2 × Point 2, Magnetic.kernel Q 2 ![0,0] ![pinPoint b x.1,pinPoint c x.2] *
@@ -101,7 +103,7 @@ theorem slab_pin_integral (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawFiel
     ∫ p : ℝ × ℝ, slabTime n p.1 * slabTime m p.2 *
       Transfer.planePair Q f g (pinTime c p.2 - pinTime b p.1) := by
   let K (x y : Point 2) := Magnetic.kernel Q 2 ![0,0] ![pinPoint b x,pinPoint c y]
-  have hi := slab_pin_integrable hν hS hp hQ hq h2 hy hmajor hf hfc hg hgc b c n m
+  have hi := slab_pin_integrable hν hS hp hQ hf hfc hg hgc b c n m
   obtain ⟨hj,he⟩ := slab_integral_group K hf hfc hg hgc n m 0
     (by simpa only [K, Pi.single_zero, sub_zero] using hi)
   simp only [K, Pi.single_zero, sub_zero, pinPoint_event_symm] at hj he
@@ -110,7 +112,7 @@ theorem slab_pin_integral (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawFiel
   rw [integral_prod _ hj]
   refine integral_congr_ae (.of_forall fun p => ?_)
   dsimp only
-  have hi' := Transfer.planePair_integrable hν hS hp hQ hq h2 hy hmajor
+  have hi' := Transfer.planePair_integrable hν hS hp hQ
     hf.continuous hg.continuous hfc hgc (pinTime b p.1) (pinTime c p.2)
   rw [integral_const_mul_of_integrable hi', Transfer.planePair_translate hν hS hp hQ]
 

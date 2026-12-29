@@ -83,8 +83,6 @@ include hΩ hT htime hball hp hQ
 
 theorem Traces.word_exchange {W : JointDistribution 2 (Fin 2)}
     (hM : Reconstructs Q M W) (T : Traces hM.1)
-    (hq : 1 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ x > (0:ℝ), line Q x ≤ line Q 1 * x ^ (-q))
     {J : Lp ℂ 2 σ →ₗᵢ[ℂ] E₀} {d : ℂ}
     (hx : ∀ b : Letter, b.color = 0 →
       Tendsto (fun n => j₀ (T.pulse H b (level_pos n) (vacuum Q))) atTop
@@ -97,7 +95,7 @@ theorem Traces.word_exchange {W : JointDistribution 2 (Fin 2)}
   apply exchange
   intro w hw b hb hF
   exact pair_phase
-    (T.readings_mem r hν hS ha hl hn hu hv ht he hp hQ hM hq h₂ hy hd hT htime hball
+    (T.readings_mem r hν hS ha hl hn hu hv ht he hp hQ hM hT htime hball
       hΩ w hw b (hx b hb)) (hf _ hF)
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.Probe

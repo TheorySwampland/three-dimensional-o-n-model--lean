@@ -28,15 +28,13 @@ variable {ν : ProbabilityMeasure (SpinConfiguration 2)}
     (hn : Q.toMeasure ≠ Measure.dirac (0 : Field 2))
     (hu : (U : Filter ℕ) ≤ atTop) (hv : (V : Filter Light.Index) ≤ Light.mesh U)
     (ht : Tendsto t atTop atTop) (he : ∀ n, (a n).val = (Real.exp (t n))⁻¹)
-    {M : MomentFamily 2} {q : ℝ}
+    {M : MomentFamily 2}
     (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p)
-    (hq : 1 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ s > (0:ℝ), line Q s ≤ line Q 1 * s ^ (-q))
 
 local notation "C" => clock r hν hS ha hl hn hu hv ht he
 local notation "H" => Probe.physical_clock r hν hS ha hl hn hu hv ht he
 
-include hp hQ hq h₂ hy hd
+include hp hQ
 
 theorem damp_limit {hm : RepresentsMoments Q M} (T : Traces hm) (b : Letter)
     {s : ℝ} (hs : 0 < s) :
@@ -44,12 +42,12 @@ theorem damp_limit {hm : RepresentsMoments Q M} (T : Traces hm) (b : Letter)
   apply cauchySeq_tendsto_of_complete
   apply Metric.cauchySeq_iff.mpr
   intro ε hε
-  have hl₀ : Tendsto (fun n : ℕ => ((n:ℝ)+1)⁻¹ * rate Q b.plane q s) atTop (𝓝 0) := by
+  have hl₀ : Tendsto (fun n : ℕ => ((n:ℝ)+1)⁻¹ * rate Q b.plane s) atTop (𝓝 0) := by
     simpa only [Function.comp_def,zero_mul] using
-      (tendsto_inv_atTop_zero.comp level_top).mul_const (rate Q b.plane q s)
+      (tendsto_inv_atTop_zero.comp level_top).mul_const (rate Q b.plane s)
   obtain ⟨N,hN⟩ := eventually_atTop.mp (hl₀.eventually (gt_mem_nhds (half_pos hε)))
   refine ⟨N, fun m hm' n hn' => ?_⟩
-  have hg := trim_gap r hν hS ha hl hn hu hv ht he hp hQ hm hq h₂ hy hd
+  have hg := trim_gap r hν hS ha hl hn hu hv ht he hp hQ hm
     b.plane_smooth b.plane_compact b.plane_nonneg (T.limit b.color b.level b.point.2)
     (T.measurable b.color b.level b.point.2) (T.real b.color b.level b.point.2)
     hs (level_pos m) (level_pos n)
@@ -71,11 +69,11 @@ theorem bare_word {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [
       (fun i => T.op (b i) (level_pos n))⟫_ℂ) atTop (𝓝 0) := by
   apply (H).remove_average (z := fun i => Complex.I * (d i : ℂ))
     (B := fun n i => T.op (b i) (level_pos n)) (fun i => by simpa using hpos i)
-    (fun i _ hs => damp_limit r hν hS ha hl hn hu hv ht he hp hQ hq h₂ hy hd T (b i) hs)
+    (fun i _ hs => damp_limit r hν hS ha hl hn hu hv ht he hp hQ T (b i) hs)
   intro m
   let w (i : Fin k) : Slice :=
     ⟨b i, slabTime m, Probe.slab_smooth_time m, Probe.slab_compact_time m⟩
-  exact euclidean_chain_inner_zero_of_letters r hν hS ha hl hn hu hv ht he hp hQ hq h₂ hy hd
+  exact euclidean_chain_inner_zero_of_letters r hν hS ha hl hn hu hv ht he hp hQ
     hM T hr had hw hM.2.2.2.1 I hI u hU w d hpos
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.MagneticNet

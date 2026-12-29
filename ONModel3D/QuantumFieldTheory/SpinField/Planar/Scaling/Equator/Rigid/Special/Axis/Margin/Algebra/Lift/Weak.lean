@@ -67,7 +67,7 @@ private theorem clipped_weak_limit {E : Type*} [NormedAddCommGroup E] [InnerProd
 variable {Ξ : Type*} [MeasurableSpace Ξ] {ρ : Measure Ξ} [IsProbabilityMeasure ρ]
     {ν : ProbabilityMeasure (SpinConfiguration 2)} {Q : FieldLaw 2} {M : MomentFamily 2}
     {π : ℕ → Ξ → SpinConfiguration 2} {X : Ξ → Field 2}
-    {S : LatticeFamily} {p : RealTest} {a : ℕ → Spacing} {q : ℝ}
+    {S : LatticeFamily} {p : RealTest} {a : ℕ → Spacing}
     {U : Ultrafilter ℕ} {V : Ultrafilter Light.Index} {t : ℕ → ℝ}
 
 /-- Commutation with a local letter persists in the strong isometric lift of words. -/
@@ -80,8 +80,6 @@ theorem lifted_weak
     (ht : Tendsto t atTop atTop) (he : ∀ n, (a n).val = (Real.exp (t n))⁻¹)
     (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p)
     {hm : RepresentsMoments Q M} (T : Traces hm)
-    (hq : 0 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ y > (0:ℝ), line Q y ≤ line Q 1 * y ^ (-q))
 
     {G : Ground (Hilbert hν hv (ht.mono_left hu))}
     {T₀ : Translation (Hilbert hν hv (ht.mono_left hu))}
@@ -105,7 +103,7 @@ theorem lifted_weak
     (j r hν hS ha hl hn hu hv ht he) B b u v (fun w => I (A.vector (w.map Letter.entry))) hI ?_
   intro n
   obtain ⟨D,hD,hself,hact⟩ := T.local_pulse_in r hν hS ha hl hn hu hv ht he hp hQ
-    hq h₂ hy hd (G := G) (T₀ := T₀) hT htime hball (O := O) hb (level_pos n)
+    (G := G) (T₀ := T₀) hT htime hball (O := O) hb (level_pos n)
   exact ⟨D,hself,VonNeumannAlgebra.mem_commutant_iff.mp hB D hD,hact⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.Probe.Traces

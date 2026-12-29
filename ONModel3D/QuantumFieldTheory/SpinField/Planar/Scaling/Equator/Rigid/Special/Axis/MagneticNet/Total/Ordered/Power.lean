@@ -44,22 +44,20 @@ theorem spin_product_memLp_eight {Q : FieldLaw 2} (hQ : RegularLaw Q)
     Stress.Shear.Net.Law.memLp_product hQ.products (Fin.append f₂ f₂)
 
 variable {ν : State} {S : LatticeFamily} {p : RealTest} {a : ℕ → Spacing}
-    {z : Spacing → Spacing} {Q : FieldLaw 2} {M : MomentFamily 2} {q : ℝ}
+    {z : Spacing → Spacing} {Q : FieldLaw 2} {M : MomentFamily 2}
     (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (ha : Vanishing a) (hl : Tendsto (fun n => law ν S z (a n)) atTop (𝓝 Q))
     (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hm : RepresentsMoments Q M)
-    (hq : 0 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ s > (0:ℝ), line Q s ≤ line Q 1 * s ^ (-q))
 
-include hν hS ha hl hp hQ hq h₂ hy hd
+include hν hS ha hl hp hQ
 
 theorem product_memLp_eight (T : Traces hm) {k : ℕ} (b : Fin k → Letter) (s : Fin k → ℝ) :
     MemLp (fun w => ∏ i, T.read (b i).color (b i).level (b i).point.2
       (move (Pi.single 0 (s i)) w)) 8 Q.toMeasure := by
   let b₂ := Fin.append b b
   let s₂ := Fin.append s s
-  apply memLp_eight_of_square_square (product_memLp hν hS ha hl hp hQ hm hq h₂ hy hd T b s)
+  apply memLp_eight_of_square_square (product_memLp hν hS ha hl hp hQ hm T b s)
   simpa only [b₂, s₂, Fin.prod_univ_add, Fin.append_left, Fin.append_right, ← pow_two] using
-    product_memLp hν hS ha hl hp hQ hm hq h₂ hy hd T (Fin.append b₂ b₂) (Fin.append s₂ s₂)
+    product_memLp hν hS ha hl hp hQ hm T (Fin.append b₂ b₂) (Fin.append s₂ s₂)
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.MagneticNet

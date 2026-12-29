@@ -31,24 +31,22 @@ variable {Ξ : Type*} [MeasurableSpace Ξ] {ρ : Measure Ξ} [IsProbabilityMeasu
     (hu : (U : Filter ℕ) ≤ atTop) (hv : (V : Filter Light.Index) ≤ Light.mesh U)
     (ht : Tendsto t atTop atTop) (he : ∀ n, (a n).val = (Real.exp (t n))⁻¹)
 
-variable {W : JointDistribution 2 (Fin 2)} {q : ℝ}
+variable {W : JointDistribution 2 (Fin 2)}
     (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hM : Reconstructs Q M W)
-    (hq : 1 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ x > (0:ℝ), line Q x ≤ line Q 1 * x ^ (-q))
     (T : Traces hM.1)
 
 local notation "C" => clock r hν hS ha hl hn hu hv ht he
 local notation "H" => physical_clock r hν hS ha hl hn hu hv ht he
 
-include hp hQ hq h₂ hy hd
+include hp hQ
 
 theorem window_word_limit {k : ℕ} (b : Fin k → Slice) (c : ℕ → Fin k → ℝ)
     (hc : ∀ n i, 0 < c n i) (h₁ : ∀ n i, 1 ≤ c n i)
     (htop : ∀ i, Tendsto (fun n => c n i) atTop atTop) :
     Tendsto (fun n => ⟪vacuum Q,(List.ofFn (fun i => T.pulseWindow H (b i) (hc n i))).prod
       (vacuum Q)⟫_ℂ) atTop (𝓝 (moment W (List.ofFn fun i => (b i).entry))) := by
-  obtain ⟨A,hA⟩ := T.controlled r hν hS ha hl hn hu hv ht he hp hQ hq h₂ hy hd (fun i => (b i).b) c hc h₁
-  have ho := ordered r hν hS ha hl hn hu hv ht he hp hQ hM hq h₂ hy hd T (fun i => (b i).b) c hc htop
+  obtain ⟨A,hA⟩ := T.controlled r hν hS ha hl hn hu hv ht he hp hQ (fun i => (b i).b) c hc h₁
+  have ho := ordered r hν hS ha hl hn hu hv ht he hp hQ hM T (fun i => (b i).b) c hc htop
   obtain ⟨hs,hsc,hsm⟩ := Transfer.separated_plane_test
     (fun i => (b i).b.spatial_smooth) (fun i => (b i).b.spatial_compact)
     (fun i => (b i).b.spatial_mass)

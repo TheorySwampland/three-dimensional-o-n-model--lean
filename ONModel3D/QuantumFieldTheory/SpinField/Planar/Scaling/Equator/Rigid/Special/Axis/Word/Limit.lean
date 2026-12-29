@@ -45,16 +45,14 @@ variable {Ξ : Type*} [MeasurableSpace Ξ] {ρ : Measure Ξ} [IsProbabilityMeasu
     (ht : Tendsto t atTop atTop) (he : ∀ n, (a n).val = (Real.exp (t n))⁻¹)
 
 
-variable {W : JointDistribution 2 (Fin 2)} {q : ℝ}
+variable {W : JointDistribution 2 (Fin 2)}
     (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hM : Reconstructs Q M W)
-    (hq : 1 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ x > (0:ℝ), line Q x ≤ line Q 1 * x ^ (-q))
     (T : Traces hM.1)
 
 local notation "C" => clock r hν hS ha hl hn hu hv ht he
 local notation "H" => physical_clock r hν hS ha hl hn hu hv ht he
 
-include hp hQ hq h₂ hy hd
+include hp hQ
 
 
 theorem ordered {k : ℕ} (b : Fin k → Letter) (c : ℕ → Fin k → ℝ)
@@ -63,7 +61,7 @@ theorem ordered {k : ℕ} (b : Fin k → Letter) (c : ℕ → Fin k → ℝ)
       (fun x => ∏ i, (b i).spatial (x i)) := by
   intro y hy'
   have hu := PlaneWord.amplitude_clip_limit r hν hS ha hl hn hu hv ht he hp hQ hM
-    (zero_lt_one.trans hq) h₂ hy hd (fun i => (b i).color) hy'
+    (fun i => (b i).color) hy'
     (fun i => (b i).plane_smooth) (fun i => (b i).plane_compact)
     (fun i => (b i).plane_nonneg)
     (fun i => T.limit (b i).color (b i).level (b i).point.2)
@@ -78,8 +76,8 @@ theorem word_limit {k : ℕ} (b : Fin k → Letter) (c : ℕ → Fin k → ℝ)
     (htop : ∀ i, Tendsto (fun n => c n i) atTop atTop) :
     Tendsto (fun n => ⟪vacuum Q,(List.ofFn (fun i => T.pulse H (b i) (hc n i))).prod
       (vacuum Q)⟫_ℂ) atTop (𝓝 (moment W (List.ofFn fun i => (b i).entry))) := by
-  obtain ⟨A,hA⟩ := T.controlled r hν hS ha hl hn hu hv ht he hp hQ hq h₂ hy hd b c hc h₁
-  have ho := ordered r hν hS ha hl hn hu hv ht he hp hQ hM hq h₂ hy hd T b c hc htop
+  obtain ⟨A,hA⟩ := T.controlled r hν hS ha hl hn hu hv ht he hp hQ b c hc h₁
+  have ho := ordered r hν hS ha hl hn hu hv ht he hp hQ hM T b c hc htop
   obtain ⟨hs,hsc,hsm⟩ := Transfer.separated_plane_test
     (fun i => (b i).spatial_smooth) (fun i => (b i).spatial_compact)
     (fun i => (b i).spatial_mass)

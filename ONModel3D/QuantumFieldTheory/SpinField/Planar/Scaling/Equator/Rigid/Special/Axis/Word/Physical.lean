@@ -40,7 +40,7 @@ local notation "htU" => ht.mono_left hu
 local notation "E₀" => Hilbert hν hv (ht.mono_left hu)
 local notation "H" => physical_clock r hν hS ha hl hn hu hv ht he
 
-variable {M : MomentFamily 2} {q : ℝ} {σ : Measure EnergyPoint}
+variable {M : MomentFamily 2} {σ : Measure EnergyPoint}
     {D : Ground (Hilbert hν hv (ht.mono_left hu))} {U₀ : Translation (Hilbert hν hv (ht.mono_left hu))}
     (hΩ : D.vacuum = origin hν hv (ht.mono_left hu)) (hT : U₀.Covariant D.net.alg)
     (htime : ∀ s : ℝ, U₀.op (ofSpaceTime s 0 0) = time hν hv (ht.mono_left hu) s)
@@ -51,8 +51,6 @@ variable {M : MomentFamily 2} {q : ℝ} {σ : Measure EnergyPoint}
 include hΩ hT htime hball hp hQ
 
 theorem physical {hm : RepresentsMoments Q M} (T : Traces hm)
-    (hq : 0 < q) (h₂ : q < 2) (hy : 0 < line Q 1)
-    (hd : ∀ x > (0:ℝ), line Q x ≤ line Q 1 * x ^ (-q))
     (h : Law (spatial Q) σ) :
     ∃ J : Lp ℂ 2 σ →ₗᵢ[ℂ] E₀, Crossing.InNet D J ∧
       (∀ (s : ℝ) x, J (timePhase s x) = U₀.op (ofSpaceTime s 0 0) (J x)) ∧
@@ -60,7 +58,7 @@ theorem physical {hm : RepresentsMoments Q M} (T : Traces hm)
         Tendsto (fun n => j₀ (T.pulse H b (level_pos n) (vacuum Q))) atTop
           (𝓝 (J (spectralLeg σ b.test))) := by
   have := h.locallyFinite
-  obtain ⟨J,X,hX,hj⟩ := T.placement r hν hS ha hl hn hu hv ht he hp hQ hq h₂ hy hd h
+  obtain ⟨J,X,hX,hj⟩ := T.placement r hν hS ha hl hn hu hv ht he hp hQ h
   have heq (n) (z : Event) :
       J (Trace.shift z (X n)) = time hν hv htU z.1 (j₀ (T.vector 0 n z.2)) :=
     (hj n z).trans (clock_intertwines r hν hS ha hl hn hu hv ht he (by simp) _)
@@ -72,7 +70,7 @@ theorem physical {hm : RepresentsMoments Q M} (T : Traces hm)
     obtain ⟨d,e,y,R,hR,hb,hrect,hsub⟩ := hn' z hz
     rw [heq]
     exact Transfer.local_disk hΩ hT htime hball hR hrect hsub
-      (Trace.local_slab r hν hS ha hl hn hu hv ht he hp hQ hm hq h₂ hy hd
+      (Trace.local_slab r hν hS ha hl hn hu hv ht he hp hQ hm
         (Transfer.chartSmooth n z.2) (Transfer.chartCompact n z.2) (T.reference n z.2)
         (Transfer.chartInside n z.2 d e hb))
   intro s x

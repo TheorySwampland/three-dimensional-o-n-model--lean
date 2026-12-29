@@ -24,7 +24,7 @@ open scoped Topology
 variable {Ξ : Type*} [MeasurableSpace Ξ] {ρ : Measure Ξ} [IsProbabilityMeasure ρ]
     {ν : ProbabilityMeasure (SpinConfiguration 2)} {Q : FieldLaw 2}
     {π : ℕ → Ξ → SpinConfiguration 2} {X : Ξ → Field 2}
-    {S : LatticeFamily} {p : RealTest} {a : ℕ → Spacing} {q : ℝ}
+    {S : LatticeFamily} {p : RealTest} {a : ℕ → Spacing}
     {U : Ultrafilter ℕ} {V : Ultrafilter (ℕ × ℕ)} {t : ℕ → ℝ}
     (r : Realization ρ ν.toMeasure Q π X (fun n => Recovery.Strong.Mesh.field S (probeUnit ν S p) (a n)))
     (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
@@ -33,8 +33,7 @@ variable {Ξ : Type*} [MeasurableSpace Ξ] {ρ : Measure Ξ} [IsProbabilityMeasu
     (hu : (U : Filter ℕ) ≤ atTop)
     (hv : (V : Filter (ℕ × ℕ)) ≤ atTop.curry atTop)
     (ht : Tendsto t atTop atTop) (he : ∀ n, (a n).val = (Real.exp (t n))⁻¹)
-    (hp : p ≠ 0) (hq : 1 < q) (hhi : q < 3/2) (hy : 0 < line Q 1)
-    (hd : ∀ y > (0:ℝ), line Q y ≤ line Q 1 * y ^ (-q))
+    (hp : p ≠ 0)
 
 local notation "Ω" => origin hν (nested_le U hv) (ht.mono_left hu)
 local notation "N" => localNet hν (nested_le U hv) (ht.mono_left hu)
@@ -42,11 +41,11 @@ local notation "H" => Hilbert hν (nested_le U hv) (ht.mono_left hu)
 local notation "J" => j r hν hS ha hl hn hu (nested_le U hv) ht he
 local notation "G" => Recovery.Plane.Physical.ground hν hS ha hl hn hu hv ht he
 
-include hp hq hhi hy hd in
+include hp in
 theorem physical_kinematics {D : VonNeumannAlgebra H}
     (m : Light.Symmetry.Magnetic Ω N J D) (f : Frames Ω N J D) :
     Nonempty (Kinematics G) :=
   Shear.actual (Trace.actual_grid hν hS ha hl hn hu hv ht he)
-    (physical_modular r hν hS ha hl hn hu hv ht he hp hq hhi hy hd m f)
+    (physical_modular r hν hS ha hl hn hu hv ht he hp m f)
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.MagneticNet

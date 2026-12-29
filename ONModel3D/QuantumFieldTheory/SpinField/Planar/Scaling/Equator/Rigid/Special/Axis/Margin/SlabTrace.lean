@@ -42,27 +42,25 @@ private theorem cauchy_of_inner_limit {H : Type*} [NormedAddCommGroup H] [InnerP
   simpa only [Function.comp_def, Real.sqrt_sq_eq_abs, abs_of_nonneg dist_nonneg, Real.sqrt_zero]
     using (Real.continuous_sqrt.tendsto 0).comp hsq
 
-variable {Q : FieldLaw 2} {M : MomentFamily 2} {q : ℝ}
+variable {Q : FieldLaw 2} {M : MomentFamily 2}
     {ν : ProbabilityMeasure (SpinConfiguration 2)} {S : LatticeFamily} {p : RealTest}
     {a : ℕ → Spacing} {z : Spacing → Spacing} {f g : Plane → ℝ}
 
 theorem slab_trace_exists (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (ha : Vanishing a) (hl : Tendsto (fun i => law ν S z (a i)) atTop (𝓝 Q))
     (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hm : RepresentsMoments Q M)
-    (hf : ContDiff ℝ ∞ f) (hfc : HasCompactSupport f)
-    (hq : 0 < q) (h2 : q < 2) (hy : 0 < line Q 1)
-    (hmajor : ∀ r > (0 : ℝ), line Q r ≤ line Q 1 * r ^ (-q)) :
+    (hf : ContDiff ℝ ∞ f) (hfc : HasCompactSupport f) :
     ∃ Y : Recovery.Plane.space Q,
       Tendsto (fun n => fieldLeg hm (slabTest n hf hfc)) atTop (𝓝 Y.val) := by
   let v (n : ℕ) := fieldLeg hm (slabTest n hf hfc)
-  have ht := Transfer.planePair_slab_limit hν hS hp hQ hq h2 hy hmajor
+  have ht := Transfer.planePair_slab_limit hν hS hp hQ
     hf.continuous hf.continuous hfc hfc 0
   have hc : CauchySeq v := by
     apply cauchy_of_inner_limit
     refine ht.congr fun nm => ?_
     change _ = (⟪v nm.1,v nm.2⟫_ℂ).re
     rw [show ⟪v nm.1,v nm.2⟫_ℂ = _ from
-      fieldLeg_slab_pair hν hS ha hl hp hQ hm hf hfc hf hfc nm.1 nm.2 hq h2 hy hmajor,
+      fieldLeg_slab_pair hν hS ha hl hp hQ hm hf hfc hf hfc nm.1 nm.2,
       Complex.ofReal_re]
     simp only [zero_add]
   obtain ⟨Y,hY⟩ := cauchySeq_tendsto_of_complete hc
@@ -73,8 +71,6 @@ theorem slab_trace_timeShift_pair (hν : IsFreeBoundaryState betaChi ν) (hS : I
     (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hm : RepresentsMoments Q M)
     (hf : ContDiff ℝ ∞ f) (hfc : HasCompactSupport f)
     (hg : ContDiff ℝ ∞ g) (hgc : HasCompactSupport g)
-    (hq : 0 < q) (h2 : q < 2) (hy : 0 < line Q 1)
-    (hmajor : ∀ r > (0 : ℝ), line Q r ≤ line Q 1 * r ^ (-q))
     {Y Z : Recovery.Plane.space Q}
     (hY : Tendsto (fun n => fieldLeg hm (slabTest n hf hfc)) atTop (𝓝 Y.val))
     (hZ : Tendsto (fun n => fieldLeg hm (slabTest n hg hgc)) atTop (𝓝 Z.val)) (s : ℝ) :
@@ -84,9 +80,9 @@ theorem slab_trace_timeShift_pair (hν : IsFreeBoundaryState betaChi ν) (hS : I
   have hi := (hY.comp natPair_fst_tendsto).inner (𝕜 := ℂ)
     ((U.continuous.tendsto _).comp (hZ.comp natPair_snd_tendsto))
   have ht := (Complex.continuous_ofReal.tendsto _).comp
-    (Transfer.planePair_slab_limit hν hS hp hQ hq h2 hy hmajor
+    (Transfer.planePair_slab_limit hν hS hp hQ
       hf.continuous hg.continuous hfc hgc s)
   exact tendsto_nhds_unique hi (ht.congr fun nm =>
-    (fieldLeg_slab_timeShift_pair hν hS ha hl hp hQ hm hf hfc hg hgc s nm.1 nm.2 hq h2 hy hmajor).symm)
+    (fieldLeg_slab_timeShift_pair hν hS ha hl hp hQ hm hf hfc hg hgc s nm.1 nm.2).symm)
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.Margin
