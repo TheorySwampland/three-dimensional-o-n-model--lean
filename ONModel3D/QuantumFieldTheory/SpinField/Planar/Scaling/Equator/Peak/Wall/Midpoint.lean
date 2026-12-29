@@ -22,22 +22,23 @@ variable {V : ℝ → Raw} {t₀ α κ ξ β γ ν ν₀ K C : ℝ} {T : Templat
   {μ : ProbabilityMeasure (SpinConfiguration 2)}
   {Z : Type*} [TopologicalSpace Z] {Y : ℝ → Z} {F : Set Z}
 
-/-- The physical midpoint test. The other two readings are at fixed
-inverse radii. They need not have separately defined limits. -/
+/-- The physical midpoint test. The other two readings are at inverse
+radii up to a common shift. The constant and the shift compare a plane
+mirror with the radial norm and do not depend on the peak or its rate. -/
 def Balanced (μ : ProbabilityMeasure (SpinConfiguration 2))
     (T : Template (signal V)) (Y : ℝ → Z) (F : Set Z) (t₀ β : ℝ) : Prop :=
-  ∀ ν ∈ Ioc (0:ℝ) 1, ∀ s : ℕ → ℝ, Tendsto s atTop atTop →
+  ∃ A > (0:ℝ), ∃ e ≥ (0:ℝ), ∀ ν ∈ Ioc (0:ℝ) 1, ∀ s : ℕ → ℝ, Tendsto s atTop atTop →
     (∀ i, exponential (signal V) t₀ ν (s i) ≤ 2 * signal V (s i)) →
     (∀ i, error β (s i) ≤ signal V (s i)) →
     ∀ P ∈ F, Tendsto (Y ∘ s) atTop (𝓝 P) →
     ∀ y : ℝ, ∃ᶠ i in atTop,
       Shell.mirror μ (T.X (s i)) (terminal (s i)) ^ 2 ≤
-        2 * Shell.mirror μ (T.X (s i)) (terminal (s i + y)) *
-          Shell.mirror μ (T.X (s i)) (terminal (s i - y))
+        A * Shell.mirror μ (T.X (s i)) (terminal (s i + y)) *
+          Shell.mirror μ (T.X (s i)) (terminal (s i - y - e))
 
-private theorem product_price {x y d : ℝ} (h : |x-y| ≤ 1) (c : ℝ) :
-    2 * (c * exp (-(4*x))) * (c * exp (-(4*(-(y + 2*d + 1))))) ≤
-      2 * c^2 * exp (8*d+8) := by
+private theorem product_price {A x y d : ℝ} (hA : 0 < A) (h : |x-y| ≤ 1) (c : ℝ) :
+    A * (c * exp (-(4*x))) * (c * exp (-(4*(-(y + 2*d + 1))))) ≤
+      A * c^2 * exp (8*d+8) := by
   rw [mul_assoc,mul_mul_mul_comm, ← exp_add, ← mul_assoc, ← sq]
   apply mul_le_mul_of_nonneg_left _ (by positivity)
   exact exp_le_exp.mpr (by linarith only [(abs_le.mp h).1])
@@ -54,20 +55,20 @@ private theorem far (hν : ν ∈ Ioc (0:ℝ) 1) {u : ℝ}
   linarith only [mul_le_mul_of_nonneg_left hb hν.1.le,h,
     mul_le_of_le_one_left hd hν.2,hν.2]
 
-private theorem recover {a b c P D G m M N : ℝ}
+private theorem recover {A a b c P D G m M N : ℝ} (hA : 0 < A)
     (ha : 0 < a) (hb : 0 ≤ b) (hc : 0 < c)
     (hP : 0 < P) (hD : 0 < D)
-    (hm : c * a ≤ m) (hN : 0 ≤ N) (h : m^2 ≤ 2*M*N)
+    (hm : c * a ≤ m) (hN : 0 ≤ N) (h : m^2 ≤ A*M*N)
     {x y e : ℝ} (he : 0 < e) (hx : 0 < x) (_hy : 0 < y)
-    (hp : 2*x*y ≤ D) (hs : M ≤ x * (b+e)) (ht : N ≤ y * (P*a))
+    (hp : A*x*y ≤ D) (hs : M ≤ x * (b+e)) (ht : N ≤ y * (P*a))
     (hg : e ≤ G * a) (hg' : 2 * D * P * G = c^2) :
     G * a ≤ b := by
   apply le_of_mul_le_mul_left _ (show 0 < D * P * a by positivity)
   have hh := (pow_le_pow_left₀ (by positivity) hm 2).trans h
   have hl : (c*a)^2 ≤ D * P * a * (b+e) := by
-    refine hh.trans ((mul_le_mul (mul_le_mul_of_nonneg_left hs two_pos.le) ht
+    refine hh.trans ((mul_le_mul (mul_le_mul_of_nonneg_left hs hA.le) ht
       hN (by positivity)).trans ?_)
-    exact (show _ = (2*x*y) * (P*a*(b+e)) from by ring).le.trans
+    exact (show _ = (A*x*y) * (P*a*(b+e)) from by ring).le.trans
       ((mul_le_mul_of_nonneg_right hp (by positivity)).trans_eq (by ring))
   rw [mul_pow, ← hg'] at hl
   linarith only [hl,mul_le_mul_of_nonneg_left hg (by positivity : (0:ℝ) ≤ D * P * a)]
@@ -82,9 +83,11 @@ theorem Table.width_of_balance (h : Table V T α κ ξ t₀ K)
         Width (signal V) t₀ β ν l r G := by
   obtain ⟨c,hc',hpeak⟩ := h.peak_unit hμ hc hβ hβξ
   obtain ⟨C,hC,hshift⟩ := h.shift hμ hc
-  let δ := log 16
-  have hd : 0 < δ := log_pos (by norm_num)
-  let D := 2 * C^2 * exp (8*δ+8)
+  obtain ⟨A,hA,e₀,he₀,hp⟩ := hp
+  have hlog : 0 < log (16:ℝ) := log_pos (by norm_num)
+  let δ := log 16 + e₀/2
+  have hd : 0 < δ := by unfold δ; positivity
+  let D := A * C^2 * exp (8*δ+8)
   let P := 2 * exp (5+2*δ) + 1
   have hD : 0 < D := by unfold D; positivity
   have hP : 0 < P := by unfold P; positivity
@@ -113,7 +116,7 @@ theorem Table.width_of_balance (h : Table V T α κ ξ t₀ K)
     have hpk (i : ℕ) : exponential (signal V) t₀ ν (a i) ≤ 2 * signal V (a i) := (hz _).1
     obtain ⟨γ,hγ,hγ'⟩ := exists_between hβξ
     let q := u+2*δ+1
-    have hpair := hp ν hν a ha hpk hpe p hF (hlim.comp hk.tendsto_atTop) (u + (δ+1))
+    have hpair := hp ν hν a ha hpk hpe p hF (hlim.comp hk.tendsto_atTop) (u + (log 16+1))
     have hfrac := error_fraction ha hβ hpe hγ
     obtain ⟨i,hpair',h₁,h₂,h₃,h₄,h₅,h₆⟩ := (hpair.and_eventually
       ((ha.eventually hpeak).and ((ha.eventually (hshift _ γ (hβ.trans hγ) hγ')).and
@@ -121,11 +124,11 @@ theorem Table.width_of_balance (h : Table V T α κ ξ t₀ K)
          ((hfrac.eventually_lt_const hG).and
           (hu'.eventually (Metric.ball_mem_nhds _ one_pos)))))))).exists
     rw [Real.dist_eq] at h₆
-    have h₇ : b i + log 16 ≤ a i + (u + (δ+1)) := by
-      unfold δ; linarith only [(abs_lt.mp h₆).2]
+    have h₇ : b i + log 16 ≤ a i + (u + (log 16+1)) := by
+      linarith only [(abs_lt.mp h₆).2]
     have hnow := h₂ (b i) (hz (k i)).2.2 _ h₇
     have hthen := h₃ (a i - q) (by rw [sub_sub_cancel_left,abs_neg])
-      (a i - (u + (δ+1))) (by unfold q δ; linarith)
+      (a i - (u + (log 16+1)) - e₀) (by unfold q δ; linarith)
     rw [sub_sub_cancel_left] at hthen
     have ha' := (Speed.error_pos _ _).trans_le (hpe i)
     have hprice := (Speed.le_exponential hν.1.le (b := signal V)
@@ -137,10 +140,10 @@ theorem Table.width_of_balance (h : Table V T α κ ξ t₀ K)
       unfold P
       linarith only [hprice,hpe i,mul_le_mul_of_nonneg_right he ha'.le]
     have hl := (le_div_iff₀ ha').mp (h₁ _ hν.1 hν.2 (hpk i) (hpe i))
-    refine ⟨k i,recover ha' (signal_nonneg V (b i)) hc' hP hD hl
+    refine ⟨k i,recover hA ha' (signal_nonneg V (b i)) hc' hP hD hl
       (Shell.mirror_nonneg ..) hpair'
       (Speed.error_pos γ _) (by positivity) (by positivity)
-      (product_price h₆.le C) hnow ?_ ((div_lt_iff₀ ha').mp h₅).le hG'⟩
+      (product_price hA h₆.le C) hnow ?_ ((div_lt_iff₀ ha').mp h₅).le hG'⟩
     exact hthen.trans (mul_le_mul_of_nonneg_left hcost (by positivity))
   obtain ⟨U,hU,hF,T',η,hη,hgood⟩ := d.uniform hY Prod.fst Prod.fst (fun _ => 0)
     valid good (fun _ _ => le_rfl) (fun _ _ => le_rfl)
