@@ -1005,6 +1005,22 @@ $$
 
 在聚点选择中，[多环有限秩逼近](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Relative/Return/Rank/Fit.lean)已在原格临界自由态上给出。[有限秩返回估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Relative/Return.lean)（`5b4a096c58`）适用任意趋零格距列和符合生成条件的切口，其代价常数随层号至多六次增长。
 
+#### 临界环面的配分函数
+
+令 $Z_L$ 是边长 $L$ 的三维周期盒在 $\beta_\chi$ 的配分函数。对全部偶数 $L\ge32$，[倍增差估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Pressure.lean)（`0ab4915f51`）给出同一个常数 $C$，使得
+$$
+   |\log Z_{2L}-8\log Z_L|\le C .
+$$
+[局部比较](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Pressure/Block.lean)把每一块新增铁磁边带来的对数增量夹在自由小盒的增量与该增量加一个常数之间。下界用铁磁单调性，上界用边界角分布的交叉估计。边长加倍后，每一块有[八个互不相交的提升](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Pressure/Grid/Jump.lean)，其自由小盒增量相同。取 $r=\lfloor L/32\rfloor$，至多用 $64^3$ 块即可覆盖全盒。另一侧不等式来自压强的单调性。沿倍增尺度求和得到斜向转移所需的[体积项余量](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Pressure/Asymptotic.lean)，即 $\log Z_L-L^3 p_\infty=o(L)$。
+
+#### 物理平面的平移和真空分离
+
+[空间平移](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Cone/Physical.lean)（`ebc93cf530`）已在同一个嵌套细化的物理 Hilbert 空间上实现。两个空间方向的平移与时间演化合成强连续平移群，保持真空，协变地搬移局部代数。时间平移不变向量也在所有空间平移下不变。
+
+设两矩形之间沿第一空间坐标有间隔 $d>0$。[水平分离的短时间对易](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Lower/Axial/Result.lean)（`229666ebff`）对 $|u|<\min(d/40000000,1/2)$ 成立。若有界区域中的算子 $X$ 满足 $X\Omega=0$，则它消去移至足够远处的每个有限制备词。证明在每次插入时用[时间解析延拓](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Protect/Time.lean)，再以正热隙下的[空间差分估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Cone/Physical/Reach.lean)将零矩阵元传回原处。因此 [真空分离有界区域的代数](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Protect/Bounded.lean)（`b2d4edb6c3`），并对其对易代数循环。
+
+[四片重抽所需的三次乘法](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Sheet/Exchange/Band.lean)均可归入两个坐标方向的空带检验。这里还需证明带分隔时的压缩乘法。以上真空分离也未给出任意开窗本身的循环性或对无界外部的局域性。
+
 #### 平静窗中的两种极限
 
 设 $L_k=(2L+10)(k+1)$。称 $s_i\to\infty$ 与严格递增的 $k_i$ 构成平静列，若 $s_i\ge T_{k_i}+2L_{k_i}$，且写 $m_i=M_{k_i}(s_i)$ 时
