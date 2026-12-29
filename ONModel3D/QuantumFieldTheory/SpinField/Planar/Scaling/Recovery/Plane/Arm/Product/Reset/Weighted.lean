@@ -17,7 +17,7 @@ variable {H K : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Complet
     [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
     {p : H →ₗᵢ[ℂ] K} {M D E : VonNeumannAlgebra H} {X Y R S : K →L[ℂ] K}
 
-theorem weighted (h : Local p M Y X) (hr : Reduces p D R) (hs : Reduces p E S)
+theorem weighted_product (h : Local p M Y X) (hr : Reduces p D R) (hs : Reduces p E S)
     (hry : Commute R Y) (hsx : Commute S X) (hrs : Commute R S) :
     pullback p ((R * X * R) * (S * Y * S)) =
       pullback p (R * X * R) * pullback p (S * Y * S) := by
@@ -48,7 +48,7 @@ theorem weighted_inner (h : Local p M Y X) (hr : Reduces p D R) (hs : Reduces p 
     rw [star_mul, star_mul, hx.star_eq, hr'.star_eq, mul_assoc]
   rw [← ContinuousLinearMap.adjoint_inner_right,
     ← ContinuousLinearMap.star_eq_adjoint, ha, ← mul_apply_eq_comp,
-    ← pullback_inner, weighted h hr hs hry hsx hrs,
+    ← pullback_inner, weighted_product h hr hs hry hsx hrs,
     mul_apply_eq_comp, ← ContinuousLinearMap.adjoint_inner_right,
     ← ContinuousLinearMap.star_eq_adjoint, ← pullback_star, ha]
 
