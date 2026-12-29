@@ -280,6 +280,68 @@ $$
 
 这次缝的中段未必能放进一只避开 $E$ 的矩形。此处可用下列较粗的测后分离界。若两端间距至少 $5a$，内端直径为 $D_0$，则任意预先测角后，平均互信息至多为 $C(1+D_0/a)^2$，用于足够大的格点距离 $a$。证明沿用[两次记录](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/guard/square.md)的式 (3)、(5)，把有号矩形距离换成到内端的最大范数距离 $u$。两次记录取 $0<u\le a$ 和 $2a<u\le3a$。将第一次记录的经典信息逐片展开，条件仍在零面。两笔纠缠熵各用一张截面 $|t+u-\lambda-a/2|\le1$，$t$ 是正整数时间，$\lambda=0,2a$。每条从 $u\le\lambda$ 到 $u>\lambda+a$ 的路都撞到记录或截面。截面离两端至少 $a/5$，又在一张 Lipschitz 图的单位邻域内。按边长约 $a/100$ 的格盒逐片展开，横向有 $O((1+D_0/a)^2)$ 片，每片只需有界多个竖向格盒。前面已读的子集总在零面和这张图的单位邻域中，故每片可用同一个[预读分块估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Prior/Sheet.lean)。本次全部正间距与 $\rho$ 成正比，故测后两项仅付固定常数。
 
+#### 物理半平面的同一份读数
+
+仍在 $\bar Z_p(t_i)\le M_0$ 的一条实现列上。固定一份磁场聚点、自由超滤及物理真空空间 $\mathcal K_0$，记 $\mathcal R(O)$ 为其中开片 $O$ 的代数，$V=\mathcal R(H)$。在 $A\subset B$、$Y\subset B'$ 时写
+$$
+ c(A,B\mid Y)=\sup_{\Phi:M_k\to Y}[I(\Phi:B)-I(\Phi:A)] .
+$$
+遍取有限维保幺完全正读数。用上一节的几何，令
+$$
+ G(P,I,d)=c(V,\mathcal R(P)'\mid \mathcal R(E)).
+$$
+我们得到
+$$
+ G(P,I,d)\le C_{P,E}(1+M_0)(\rho^\alpha+\rho^{-\alpha}),\qquad
+ \lim_{d\downarrow0}G(P,I,d)=0
+ \tag{G}
+$$
+其中第一式对相似形，第二式固定 $I,J,H_*$。第二式并不把第一式的形状常数视为对 $d$ 一致。
+
+对每个固定 $L$，按 (F) 选一份原格放置，使**整个差**不大于其均值加 $1/i$。按超滤极限转角将物理试验一起转动，格胞相位造成的位移趋零。固定 $\Phi$，按[开区的共同有限输出与强实现](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pulserow/physical.md)在同一份 $E$ 内取 $\Phi_i$。正项对 $(\overline P)^c$ 用任意紧内强实现，负项用 $Q_L^c$ 上任意收缩列的一次压缩与 $Q_L$ 内的全部紧内算子对易。于是由[有限矩阵的相对熵二次式](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/modular/matrix.md)及数据处理，
+$$
+ \begin{aligned}
+ I(\Phi:\mathcal R((\overline P)^c))-I(\Phi:\mathcal R(Q_L)')
+ &\le \lim_{\mathcal U}
+  [I_{N_i}(\Phi_i:P^c)-I_{N_i}(\Phi_i:Q_L^c)]\\
+ &\le C_{P,E}(1+M_0)(\rho^\alpha+\rho^{-\alpha}).
+ \end{aligned}
+$$
+所引用的物理读数构造只用能带核性、共同实现和一次压缩。这里的格上费用完全由 (F) 供应。令 $L\uparrow\infty$，由楔对偶 $\mathcal R(Q_L)'\downarrow V$。对固定 $\Phi$，负项由单位球弱紧性及同一有界二次式收敛。最后才对 $\Phi$ 求上确界。
+
+把 $P$ 的上、左、右边稍缩为 $P_0$，仍保留相对于 $E$ 的三侧正余量。因 $\overline{P_0}$ 上移充分小的正距离后紧含于 $P$，由[紧集对偶](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pulserow/convex.md)及强平移，
+$\mathcal R(P)'\subset\mathcal R((\overline{P_0})^c)$。这证明 (G) 的上界。为证消失，取固定 $d_0$ 在 $P_0$ 顶边以下，置 $E_d=I\times(0,d)$、$Y=\mathcal R(\{z>0\}\setminus\overline{P_0})$。直缝删除给 $\mathcal R((\overline{P_0})^c)=V\vee Y$。因而
+$$
+ G(P,I,d)\le c(V,V\vee Y\mid \mathcal R(E_d))
+          = c(V,V\vee\mathcal R(E_d)\mid Y).
+$$
+等号用[对易端的条件对称性](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/fixed/matrix.md)。右端在 $d_0$ 有限。将整个 $V\vee\mathcal R(E_d)$ 下移 $d$ 后压在 $V$ 内，故其单位球随 $d\downarrow0$ 的弱极限点皆在 $V$ 内。按[从同一份有限总量中作差](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pulserow/opening.md)的式 (2)，右端趋零。
+
+#### 只比较实际用到的光切
+
+[折线缺口对偶](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pulserow/notch.md)式 (2) 只需 $c(V,\mathcal R(P)'\mid X)<\infty$，开片 $X$ 位于固定比例的 $E$ 内。这已由 (G) 得到。其后用该文的相对闭性和倾斜极限，取得连续次二次剖面的光面对偶及[同向增量单调性](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/screening/rail.md)式 (3)。此步在比较负背景之前完成。
+
+记 $U_h=\mathcal F(\Gamma_-(h))$，$U_0=V$。若 $P$ 及其反射 $P^-$ 分别在 $\Gamma_+(h)$、$\Gamma_-(h)$ 内，则反演 $(q,v)\mapsto(-q,-v)$ 给 $P\subset\Gamma_+(-h)$。置 $g=|h|$，则 $P\subset\Gamma_+(g)$，$U_g\subset\mathcal R(P)'$。取 $g_M=\min(g,M)$，在同向增量式中用背景 $-g_M,0$，增量 $g_M$，得
+$$
+ c(U_{-g_M},V\mid \mathcal R(E))\le
+ c(V,U_{g_M}\mid \mathcal R(E))\le G(P,I,d).
+$$
+对实际使用的至多线性增长的 Lipschitz 剖面，有 $\Gamma_+(-g_M)\uparrow\Gamma_+(-g)$。在任一内点的小邻域上取 $M$ 足够大使 $v>-M$，则 $v+(x-y)^2/q>-M$ 对所有横坐标 $y$ 同时成立，截断不影响此邻域。由对偶 $U_{-g_M}\downarrow U_{-g}$。先固定有限读数取极限，再用 $U_{-g}\subset U_h\subset U_g$，得到
+$$
+ \sup_\Phi |I(\Phi:U_h)-I(\Phi:V)|\le G(P,I,d),\qquad
+ c(U_h,\mathcal R(P)'\mid \mathcal R(E))\le 2G(P,I,d).
+ \tag{H}
+$$
+这就给出[平台抬升](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pulserow/plateau.md)、[两份背景的比较](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pulserow/matched.md)及[运动词两轨重接](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/armmotion/balance.md)实际所用的有限性和共同薄口消失。此处未得到以任意负半框 $\mathcal R(P^-)$ 作下端的线性估计。
+
+#### 对偶的参数选择
+
+物理真空空间可分。由[能带核性](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pulserow/physical.md)，任一非空开盒上的 $A\mapsto 1_{[0,n]}(H_{\rm en})A\Omega$ 的像包含在可分子空间内。以整数 $n$ 耗尽能量，再用真空循环性。故单位球的弱算子拓扑紧可度量。递增的弱闭代数在至多可数个参数外右连续。若右极限的单位球多出一个点，从可数基中取一只邻域，与原球不交却与右极限相交。同一个邻域不能服务第二个参数。
+
+若有界开形状 $F_s$ 满足 $s<s'$ 时 $\overline F_s$ 紧含于 $F_{s'}$，则由紧集对偶，在右连续点有 $\mathcal R((\overline F_s)^c)'=\mathcal R(F_s)$。也可以在严格包含前将较小闭形状上移任意充分小的距离。对圆盘和中心化的跑道形，取同位伸缩。只用归一化步长 $h=2^{-j}$，水平段长为整数倍，故跑道形长径比只有可数种。删去可数个半径，全部初盘及[水平词起点](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pulserow/capped.md)可同时使用对偶。转动、平移及 Lorentz 变换随后由协变性处理。
+
+平台还用到 $P$ 与 $P\setminus\overline E$。在不损失支撑余量的一个参数区间内，令 $J$ 向两侧扩张，$H_*$ 增大，$I$ 向两侧缩小，$d$ 减小，四者均严格。前一形状闭包稍上移便紧含于后一形状。按[平台式 (3)](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/pulserow/plateau.md)中的记号，可保持 $3\rho\beta<H_*<4\rho\beta$ 与 $3\rho\beta/2<d<2\rho\beta$。取两族共同右连续点，所需开口和闭包余量仍成立。直缝和圆缝直接使用[去缝](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/armmotion/seam.md)及[弧线](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/guard/arc.md)的结论。以上没有先调用所有形状的完整对偶。
+
 ### 逐聚点共形与热环
 
 * [磁核的局部检验](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Rigid/Pair/Ward.lean)（`f6156492`）由一条探针实现列上的高偶阶局部 Ward 检验，给出该聚点的实测指数、齐次性和分离核的共形性。两对磁偶极的上下界先确定轴向二点幂律。还须验证原格 Ward 检验。
