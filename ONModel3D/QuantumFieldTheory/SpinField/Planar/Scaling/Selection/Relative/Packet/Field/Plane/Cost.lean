@@ -68,7 +68,7 @@ def Energy (g : regular v.fixed) (C : ℝ) : Prop :=
 
 variable {ν : Collision.State} {S : LatticeFamily} {p : RealTest} {r : ℕ}
 
-theorem energy (s : Setup v r) (u : Fin r → ℝ)
+theorem radial_energy (s : Setup v r) (u : Fin r → ℝ)
     (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (he : Low.Outer v) :
     ∃ C, Energy v (s.potential u) C := by
