@@ -70,7 +70,12 @@ private theorem terminal_pair (hz : Eigen G Δ 3 z) (he : radius e = 1)
   rw [div_pow,inv_div,div_eq_mul_inv]
   norm_num
 
-theorem near_plane_of_forecast (hz : z ∈ fixedEigen s ho 3) (hl : Lowest z)
+def nearPlaneConstant (b : Spacing) (κ δ C N : ℝ) : ℝ :=
+  1536*((b.val/2)^3)⁻¹*N +
+    ((3072*N + 1024*(C*(1+(2:ℝ)^(2+2*κ)))*(δ^3)⁻¹) *
+      (4/δ)^(-1+κ) * (1-(2:ℝ)^(-1+κ))⁻¹ + C*(4/δ)^(2+2*κ))
+
+theorem near_plane_bound_of_forecast (hz : z ∈ fixedEigen s ho 3) (hl : Lowest z)
     (he : radius e = 1) {b : Spacing} (hb : b.val ≤ 1)
     (hκ : 0 < κ) (hκ' : κ < 1/2) (hδ : 0 < δ) (hδ' : δ ≤ 1/16)
     (hδκ : 8*δ ≤ (16:ℝ)^(-(2+κ)/κ)) (hC : 0 ≤ C)
@@ -80,7 +85,9 @@ theorem near_plane_of_forecast (hz : z ∈ fixedEigen s ho 3) (hl : Lowest z)
     (herr : ∀ r : Spacing, r.val ≤ b.val → ∀ u : Spacing,
       |D u-⟪insertion s h z (u.val • e+x) (halfHeight u),B r⟫| ≤
         C*(u.val^3)⁻¹*r.val^(2+2*κ)) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ t : Spacing, t.val ≤ δ*b.val/4 → |D t| ≤ K*t.val^(-1+κ) := by
+    0 ≤ nearPlaneConstant b κ δ C ‖z‖ ∧
+      ∀ t : Spacing, t.val ≤ δ*b.val/4 →
+        |D t| ≤ nearPlaneConstant b κ δ C ‖z‖*t.val^(-1+κ) := by
   let A := C*(1+(2:ℝ)^(2+2*κ))
   let L := 3072*‖z‖ + 1024*A*(δ^3)⁻¹
   let M := 1536*((b.val/2)^3)⁻¹*‖z‖
@@ -95,7 +102,10 @@ theorem near_plane_of_forecast (hz : z ∈ fixedEigen s ho 3) (hl : Lowest z)
     refine inv_nonneg.mpr (sub_nonneg.mpr ?_)
     rw [← Real.rpow_zero (2:ℝ)]
     exact Real.rpow_le_rpow_of_exponent_le (by norm_num) hγ.le
-  refine ⟨M + (L * k^γ * (1-(2:ℝ)^γ)⁻¹ + C*k^(2+2*κ)),by positivity,?_⟩
+  have hconst : nearPlaneConstant b κ δ C ‖z‖ =
+      M + (L * k^γ * (1-(2:ℝ)^γ)⁻¹ + C*k^(2+2*κ)) := rfl
+  rw [hconst]
+  refine ⟨by positivity,?_⟩
   intro t ht
   let r₀ : Spacing := ⟨k*t.val,mul_pos hk t.property⟩
   have ht' : t.val = δ*r₀.val/4 := by
@@ -189,6 +199,21 @@ theorem near_plane_of_forecast (hz : z ∈ fixedEigen s ho 3) (hl : Lowest z)
     _ ≤ _ + (M*t.val^γ + L*(k^γ*t.val^γ)*(1-(2:ℝ)^γ)⁻¹) :=
       add_le_add le_rfl (add_le_add hM' le_rfl)
     _ = _ := by ring
+
+theorem near_plane_of_forecast (hz : z ∈ fixedEigen s ho 3) (hl : Lowest z)
+    (he : radius e = 1) {b : Spacing} (hb : b.val ≤ 1)
+    (hκ : 0 < κ) (hκ' : κ < 1/2) (hδ : 0 < δ) (hδ' : δ ≤ 1/16)
+    (hδκ : 8*δ ≤ (16:ℝ)^(-(2+κ)/κ)) (hC : 0 ≤ C)
+    (D : Spacing → ℝ) (B : Spacing → Radial.Ambient Q)
+    (hB : ∀ r : Spacing, r.val ≤ b.val → B r ∈ Radial.exterior s x (quarterAperture r))
+    (hBnorm : ∀ r : Spacing, r.val ≤ b.val → ‖B r‖ ≤ 3)
+    (herr : ∀ r : Spacing, r.val ≤ b.val → ∀ u : Spacing,
+      |D u-⟪insertion s h z (u.val • e+x) (halfHeight u),B r⟫| ≤
+        C*(u.val^3)⁻¹*r.val^(2+2*κ)) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ t : Spacing, t.val ≤ δ*b.val/4 → |D t| ≤ K*t.val^(-1+κ) := by
+  obtain ⟨hK,hbound⟩ := near_plane_bound_of_forecast s h ho (x := x) hz hl he hb hκ hκ'
+    hδ hδ' hδκ hC D B hB hBnorm herr
+  exact ⟨_,hK,hbound⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Letter.Packet.Field.Plane.Vertex
 end
