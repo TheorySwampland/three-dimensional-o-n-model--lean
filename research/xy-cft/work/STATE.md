@@ -456,6 +456,71 @@ $$
 
 测试中任意部分可以先并入条件，也可以舍去。若框外要另给一份条件，就把它连同真正的远端一起读，再舍去第一笔。两项放宽都只用链式。此处所得幂次适用于上述充分薄的原格带，中央只需可测和有界，两肩的导数模在这一步取线性上盖。
 
+#### 中央格与任意邻格
+
+(R7) 还可直接用来读九格中的条件信息。取中央格 $A=(-m/2,m/2)^2$，$C$ 是其余八格中**任意一组完整方格**的并，$T$ 是九格外的整个纯化，$X$ 为其余格。则
+$$
+                  \langle I(A:T\mid C)\rangle\le C_* .
+ \tag{W2}
+$$
+这条估计保留了原九格的测试。证明不需要在行扫时把条件放进无限角。
+
+在 $C$ 内沿 $\max(|x|,|y|)=m$ 留一圈窄缝，只取落入 $C$ 的部分。把剩下的 $C$ 按在圈内或圈外分成 $K_1,K_2$。缝与九格内所有分界的交点都在直边中部，距每个格角至少 $m/2$。圈的四个折点也在各自角格内部。故缝只有固定数目的端点，每处都是 $C$ 与 $X$ 的直边横截。在同一格对称约定下，若分界在两只已给格之间，就让缝连续通过。
+
+取端部小片半径及缝宽分别为 $3a,\tau$，尺度 $s=m$，同 (R5) 至 (R7)。同时测量全部端片。读 $Y_j$ 时，其余已测端片都在该端的小框外，故测前的 $I(A:Y\mid X)$ 按端点数乘 (R9) 付费。测后只需把全部端部合为 $U$，剩余缝合为 $L$。两笔正距估计只用各自的直径和间隔。若方圈在 $C$ 中没有端点，记录为空，整条缝直接用正距估计。若缝为空，第一项已经足够。微小 $m$ 另由单点上界支付。
+
+同证适用于宽高比在固定正紧区间的全同矩形格，只须用两个方向各自边长为坐标刻度，正距和直径仍按真实格步计算。若九格外另有给定条件，将它并到 $T$，仍有 (W2)。
+
+#### 矩形的长度增量
+
+令 $S(w,l)$ 为共同平均的矩形熵，$s(w)$ 仍为条带率。三只同宽 $w$ 的对齐矩形沿长度方向相接，中央长 $l$，两端长 $h,T$。将 $T$ 送到无穷，给定中央后两端的平均条件信息由凹性趋于
+$$
+        S(w,l+h)-S(w,l)-h s(w)\ge0.
+$$
+当 $l\ge m$、$h=m$、$w\ge m$ 时，取 $k=\lceil w/m\rceil$。将新加的 $m\times w$ 矩形等分成 $k$ 个宽 $w/k$、长 $m$ 的矩形，依次读入。每一步以当前片为中央格，先前条件在九格内是若干整格。沿长度方向旧片至少有一格深，另一端的长 $T$ 矩形只在九格之外。因 $m/2\le w/k\le m$，每项由 (W2) 一致上盖。故
+$$
+ 0\le S(w,l+m)-S(w,l)-m s(w)\le C w/m .
+$$
+任意固定正比例的三矩形用同一切缝。减去 $m s_*$ 时另用[条带率](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/guard/strip.md)的 $s_*-s(w)\le C/w$。这给[共同尺度代价](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/modular/mean.md)式 (1) 中的矩形和两种邻格界，$V_j$ 可取常数。长边沿 $[m/2,m]$ 的割线再给同一比例下的上斜率界。
+
+对任意 $l\ge w>0$、$h>0$，还有
+$$
+ 0\le S(w,l+h)-S(w,l)-h s(w)
+       \le C(1+\log(1+h/w)).
+ \tag{W3}
+$$
+将中央矩形放在 $-l<x<0$、$|y|<w/2$，固定远端在 $x<-l$。把测试放大到下列块的并，覆盖原长 $h$ 即停。
+
+* 首块为 $0<x<8w$、$|y|<4w$。在中央矩形内 $x=-w/2$ 处纵切。右半边与首块的并直径 $O(w)$，缝的两端远离两只读数。左半边允许任意长。由 (R7)、(R9) 得费用 $O(1)$。
+* 取 $r=w,2w,4w,\ldots$，在 $8r<h$ 时读 $8r<x<16r$、$|y|<8r$。已读整块留在条件中。在 $x=6r$ 处纵切，此处条件恰有 $|y|<4r$ 的截面。缝两侧的平直余量、上下端点与读数的距离都有固定正比例的 $r$。右段和当档的并直径 $O(r)$。故每档也只付 $O(1)$。
+
+所加各块都在 $x>0$，与原条件和远端不交。整组放大一次后才作链式，各档的上界均与左端长度无关。因此送 $T\to\infty$ 得 (W3)。由[同高长条比较](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/armmotion/reach.md)的式 (2)，同样控制直臂在长度已达直径后的增长。这不需圆盘根增量的逐尺度最优上界。
+
+#### 正距极限与直臂端点
+
+[正距矩形](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/cofinal/rectangle.md)式 (4) 中第一项本身是一份对齐三矩形的条件信息。短边和间隔的比例在固定正紧区间时，直接在中央一刀，按 (R7) 付常数。第二项是正距普通信息。两项的和除以平移次数，仍得到对增厚量的 Lipschitz 界。这里不从两个分别估计的面积或周长项作差。
+
+在[曲边正距传递](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/cofinal/arc.md)中用 $\theta=\nu/32$。对有限个非退化角与 $C^{1,1}$ 弧组成的固定图册，用 (W1) 替换该文式 (2)，局部厚度 $d$ 的费用为 $O(d^\theta)$。若图高或框深是横宽的不同固定倍数，就在 (W1) 的仿射段证明中取相应的固定比例，弯肩的子框仍在共同正余量内。有限次局部图变动保持两肩的共同导数模，故总边界误差仍为 $O(d^\theta)$。端部开缝处，对每个**固定**弧长坐标先有相同的均角界。网格平移平均后，交点求和按弧长投影换元，由网宽的倒数乘弧长积分上盖，再用 Fubini。故端片半径 $s$ 的费用至多 $C_{\rm grid}s^\theta$。固定横截好集和端片后，测后两笔仍由[细管估计](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/guard/line.md)趋零。只在控制边界连续性和删缝时使用这份幂。所得极限识别及[对偶](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/cofinal/exact.md)用的是误差消失。
+
+沿用[直臂接点](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/selection/contact.md)的记号，令 $c_R(v,w)$ 为盘及正反两臂的平均条件信息。左臂长 $vR$ 时，在离端点的角距与 $d$ 同阶的一小段上，局部框尺度为 $c d R$，真厚度至多 $C R\min(vd,d^2)$。两侧余量分别是已读管边和原盘，斜率及按局部单位计的二阶界一致。每个二进档只用固定数目的框。逐档代入 (W1)，得
+$$
+ \begin{aligned}
+ 0\le c_R(v,w)&\lesssim
+       \sum_{j\ge0}\min(v,2^{-j})^\theta
+       \lesssim v^\theta(1+|\log v|),\\
+ 0\le c_R(v,w)-\langle I(A_\lambda:B_\lambda\mid D_R)\rangle
+       &\lesssim \lambda^\theta .
+ \end{aligned} \tag{W4}
+$$
+第一行取充分小的 $v$，$w$ 任意。第二行先读两端的截短片，再向相切点逐档补入。仅用靠端时的 $O(Rd^2)$，故允许任意有限的 $v,w$。每次先在固定格长上用单点界删掉两端最后的尾片，再由几何级数求和。送 $w\to\infty$，第一行给 $E_v$ 在零处的共同模量。
+
+固定 $\lambda$，沿直径开缝时两只端片只需 (W1) 的 $O_\lambda(s^\theta)$。先送格距，再送缝宽，随后令 $s\downarrow0$。切后四份普通互信息按上段识别，再以 (W4) 去掉 $\lambda$。由 (W3) 及凹性，$w\ge1$ 时
+$$
+ E_w\lesssim1+\log(1+w),\qquad
+ 0\le E_v-c_R(v,w)\lesssim(v/w)(1+\log(1+w)),
+$$
+其中 $E_v$ 取半径 $R$、长度 $vR$ 的读数。于是在每份临界磁场实现列上，[有限臂的极限](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/selection/contact.md)式 (7) 仍成立。零端用 (W4)，紧正区间用凹性，移动半径用同一列的磁场换元。按[切缝的四项差](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/cofinal/cut.md)和[条件信息的两向传递](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/cofinal/conditional.md)，同一方法也可用于固定正距的两处变动。此处恢复的是极限和连续性。式 (W4) 本身不包含逐角根增量的定量结论。
+
 ### 改在平静窗比较
 
 **以下是补证中的数学推导，尚未闭合。** 目标是绕开逐尺度半圆盘上界，把原来对所有聚点要求的物理比较限制到势变化很小的窗口。若能在这些窗口认出聚点和势值，就可用[实际尺度上两次访问的比较](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/equator/global.md)排除固定高度的下降，再回到任意聚点。这个思路不证明九格原包含。
