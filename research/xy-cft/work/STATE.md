@@ -66,6 +66,214 @@ $$
 $$
 这里 $F_{90}$ 在两外射线上读。沿中段的竖直力还含 $Q_b(R/2)=\int_0^{R/2}[K_b(l)-p_{b,R}(l)]\,dl$，其中 $K_b$ 是孤立角读数，$p_{b,R}$ 是相隔 $R$ 的两折点之间的读数。[两端削平](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/secant/platform.md)可把 $Q_b$ 转到小角，系数没有严格收缩。另试过平移两只同侧缺口的共同水平线。中缝长度为 $R$ 时，两个孤立角在缝内的总量是 $2c_b-2T_b(R)$，其中 $c_b=\int_0^\infty K_b$、$T_b(R)=\int_R^\infty K_b$。联合凸图的总量上界为 $2c_b$。缝内少的 $2T_b(R)$ 正好抵消两侧补读所得的尾项，仅凭此上界不能取得需要的角矩。
 
+### 两次移壁与一次移底
+
+**数学候选，待复核。** 取 $\beta_\chi$ 的最近邻自由态。以下在原格上把一段直边中央的薄口同整个框外比较。先用已有的对数粗界启动，移壁时把靠近交点的小片放在最后读，其余部分分别按斜率和底深求平均。所得常数与格长无关。
+
+#### 固定测试的双侧扩张
+
+长度用格步计，$\langle\cdot\rangle$ 表全部区域共用一次转角和一次格胞平移后的平均。每个放置先在足够大的自由纯盒中作链式分解和纯化，框外包含纯盒内的全部余系。只含有界片的熵先取盒极限再作平均，有限测试端的两倍熵由单点熵求和控制。边线上格点按同一约定分配，零测的放置不影响结果。
+
+取 $Q_r=(-r,r)^2$，以 $D_r,U_r$ 表其下、上半框，$Z_r$ 表它的整个外部。对 $0<h\le r/8$ 记
+$$
+ E(r,h)=(-r/8,r/8)\times(0,h),\qquad
+ \mathsf G(r,h)=\big\langle I(E(r,h):Z_r\mid D_r)\big\rangle .
+$$
+若局部条件在同样的方框中恰为下半框，测试只占 $E(r,h)$ 的一部分，所读的另一端在框外，就可用 $\mathsf G(r,h)$ 作平均上界。确实，先把框外的额外条件移到读数端，再把测试和远端各自扩大。辅助框的中心及方向可依赖固定的几何参数，格胞平移和转角的共同平均保持不变。
+
+以下 $E=E(r,h)$。由纯性，
+$$
+ I(E:Z_r\mid D_r)=S(E\mid D_r)+S(E\mid U_r\setminus E).
+$$
+将外框从 $Q_r$ 扩到 $Q_{2r}$，**固定原先的 $E$**。两项条件熵的下降分别为两份非负条件信息。到达 $Q_{2r}$ 后才把测试扩成 $E(2r,h)$，故
+$$
+ \begin{aligned}
+ \mathsf G(r,h)\le{}&\mathsf G(2r,h)
+       +\big\langle I(E:D_{2r}\setminus D_r\mid D_r)\big\rangle\\
+     &+\big\langle I(E:U_{2r}\setminus U_r\mid U_r\setminus E)\big\rangle .
+ \end{aligned} \tag{R1}
+$$
+两项差都可从含于原半框的小条件扩到覆盖新半框的大条件，只要沿途始终用同一测试，在扣去测试的一侧始终扣去它。这由链式和非负性逐个放置得到。第二项差转过半周后也在下半框上读，此时测试在下半框中。下文相邻的系统名表示不交并。
+
+#### 同一份条件框中的两种姿态
+
+置 $h=qr$，$0<q\le q_0$。先取 $q_0\le\min(1/8000,1/16)$，以后还要缩小。固定 $t_0=1/256$。取 $-t_0\le t\le t_0$，让分界线成为 $y=tx$，两向的测试分别随框转至线上和线下。另将 $H$ 在 $[r/2,3r/4]$ 上均匀平均。按共同放置的平移旋转不变性，这两次平均不改变 (R1) 两差的各自均值。
+
+从 $|x|<r/2$、$-H<y<tx$ 开始，先移左壁至 $-4r$，后移右壁至 $4r$，最后把底降至 $-4r$。起始框在转过的 $Q_r$ 之内，反向测试整个在起始框中。结束时已含转过的 $Q_{2r}$ 下半框。以 $C$ 为每步开始前已填的整框，$T$ 为新增片。每步两向要付的量分别为
+$$
+ I(E:T\mid C),\qquad I(E:T\mid C\setminus E).
+$$
+此后每式中的 $E$ 都取该向的实际位置。
+
+每次移壁把旧壁与活动交线的交点作原点，正横向指向不动壁。第二次可将横轴反向并把 $t$ 改号，格点反射不改平均。局部坐标中
+$$
+ \begin{aligned}
+ C_t&=\{0<x<W,\ -H'<y<tx\},\\
+ T_t&=\{-7r/2<x<0,\ -H'<y<tx\}.
+ \end{aligned}
+$$
+两次 $W$ 分别为 $r,9r/2$，$H'=H\pm tr/2$。对非负读数，把变换后 $H'$ 的积分窗放宽到 $[r/3,r]$，保留密度 $4/r$。现在可以固定 $H',W$ 后平均 $t$。取 $q_0$ 充分小，两向都满足 $r/4<x<3r/4$、$|y-tx|\le 2h$。
+
+#### 先补远片再读端尖
+
+令 $\epsilon=q^2$，取尖片 $K_t=T_t\cap(-\epsilon r,\epsilon r)^2$。按链式先加入 $T_t\setminus K_t$，最后才读 $K_t$。正向的末项为
+$$
+ I(E:K_t\mid C_t(T_t\setminus K_t)).
+$$
+反向扣去条件里的 $E$。两向用纯性把条件换成 $C_tT_tE$ 以外的全部余系。此时在以旧顶点为中心、沿交线转正的半宽 $r/8$ 的方框内，余系恰为线上一侧。$E$ 在框外，$K_t$ 在线下，法向深度与切向半宽均至多 $2\epsilon r$。故固定 $t$ 后，两向末项各自的角胞平均至多
+$$
+ \mathsf G(r/8,2\epsilon r). \tag{R2}
+$$
+若先读尖片，余系还含未填的近邻，局部条件不再是整个半框。
+
+其余新增部分可放大到与 $t$ 无关的同一个远端
+$$
+ T=\big((-4r,0)\times(-2r,2r)\big)\setminus(-\epsilon r,\epsilon r)^2 .
+$$
+取 $\Delta=16q\le t_0$。正向有 $E\subset C_{t+\Delta}\setminus C_t$，反向有 $E\subset C_t\setminus C_{t-\Delta}$，因为 $\Delta x\ge 2h$。固定新原点与放置，写 $f(t)=I(C_t:T)$。此函数单增，且
+$$
+ \begin{aligned}
+ I(E:T\mid C_t)&\le f(t+\Delta)-f(t),\\
+ I(E:T\mid C_t\setminus E)&\le f(t)-f(t-\Delta).
+ \end{aligned}
+$$
+第二行先写成 $f(t)-I(C_t\setminus E:T)$，再用 $C_{t-\Delta}\subset C_t\setminus E$。现在的平移和转角作用于同一坐标下的整组扇区。各差在 $[-t_0,t_0]$ 积分后只留下长 $\Delta$ 的端区，两次移壁中每一向的非尖片费用至多
+$$
+ Cq\big\langle I(F:T\mid C_{-2t_0})\big\rangle,\qquad
+ F=C_{2t_0}\setminus C_{-2t_0}. \tag{R3}
+$$
+在斜率变化中，$x=W$ 一侧始终固定。
+
+#### 底边只移一次
+
+两壁已固定后，取 $y'=y+H$，写
+$$
+ C_H=\{|x|<4r,\ 0<y'<H+tx\},\qquad
+ T=\{|x|<4r,\ -5r<y'<0\}.
+$$
+新增底部含在此 $T$ 中。固定 $t$ 及平移后的原点，取 $f(H)=I(C_H:T)$。正向与反向的测试分别落在 $C_{H+2h}\setminus C_H$ 及 $C_H\setminus C_{H-2h}$。对应的上界为 $f(H+2h)-f(H)$ 及 $f(H)-f(H-2h)$。在原来的 $H$ 窗上平均，单调性把每一向的代价压在
+$$
+ Cq\big\langle I(C_r\setminus C_{r/3}:T\mid C_{r/3})\big\rangle . \tag{R4}
+$$
+这里两个下标都指底深参数 $H$。整个扫动区间内顶线离新零线至少 $r/3-4r/256>r/4$。两向都用读数的有限差，底边没有另外的条带率项。
+
+#### 每档只开一条缝
+
+把 (R3) 的 $F$ 从右向左分档。当前档记为 $A$，已读的所有整档并入条件 $C$，仍以 $T$ 为远端。(R4) 只用一档。取 $X=(ATC)^c$，当前档的长度为 $s$。在 $C$ 内选一条折线 $\Gamma$，两端落在 $C$ 与 $X$ 的局部平直分界上。在端点周围半径 $10\rho s$ 内只见这两侧，入射角的正弦至少 $1/2$。取
+$$
+ \rho=10^{-6},\qquad a=q_0\rho s/8,\qquad \tau=a/100,\qquad
+ W_0=\{z\in C:\operatorname{dist}_\infty(z,\Gamma)\le\tau\}.
+$$
+将 $C\setminus W_0$ 分成靠 $A$ 的 $K_1$ 及靠 $T$ 的 $K_2$。下面四种切法都使 $AK_1$ 与 $TK_2$ 至少隔 $c\tau$，且 $AK_1$ 的直径至多 $100s$。逐放置有
+$$
+ \begin{aligned}
+ I(A:T\mid K_1K_2W_0)
+    &\le I(AK_1:TK_2)+I(A:W_0\mid K_1K_2T)\\
+    &= I(AK_1:TK_2)+I(A:W_0\mid X).
+ \end{aligned} \tag{R5}
+$$
+确实，记 $K=K_1K_2$。把 $I(A:TW_0\mid K)$ 按两种次序展开，舍去非负的 $I(A:W_0\mid K)$。再将 $I(A:T\mid K)$ 的两份条件分别加到读数端，最后用纯性。
+
+在两个端点处各取半径 $3a$ 的圆片同 $K$ 的交，记为 $Y_1,Y_2$，合称 $Y$。$W_0$ 中距任一端点小于 $a$ 的部分为 $U$，余下为 $L$。只在 $Y$ 作一次真角秩一测量，$I_Y$ 表按实际结果平均的互信息。把该经典记录附在 $W_0$ 一端，先读记录，再依次读 $L,U$。由记录的信息至多为测量前 $Y$ 的信息，得
+$$
+ \begin{aligned}
+ I(A:W_0\mid X)
+ &\le I(A:Y\mid X)+I_Y(A:W_0\mid X)\\
+ &\le I(A:Y\mid X)+I_Y(L:XA)+I_Y(U:AT(K\setminus Y)).
+ \end{aligned} \tag{R6}
+$$
+读 $L$ 时把条件 $X$ 放到 $A$ 一端。读 $U$ 时先按同一结果下的条件纯性把 $XL$ 换成 $T(K\setminus Y)$，再把这份条件放到 $A$ 一端。两次读数共用同一份真角记录。
+
+(R5) 第一项与 (R6) 后两项各付 $C(q_0)$。后两项中，$L$ 到 $XA$、$U$ 到 $AT(K\setminus Y)$ 都至少隔 $ca$，且 $L,U$ 的直径至多 $100s$。这里要先把端片中除缝外的条件全收入 $Y$。用[两次记录](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Prior/Square/Reading.lean)的 `Prior.Square.two_readings` 和[预读分块](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Prior/Sheet/Block.lean)的正距上界，形状任意。具体地，取到内端的最大范数距离 $d$，两端相距至少 $5e$ 时，记录 $0<d\le e$ 和 $2e<d\le3e$ 的未读格点。两张截面在 $|t+d-e/2|\le1$、$|t+d-5e/2|\le1$ 中，$t$ 为正格点时间。按边长约 $e/100$ 的小盒展开，零面记录和各截面都只占 $O((1+s/e)^2)$ 格盒。先前记录的真角留在零面。分别取 $e$ 为 $\tau$ 或 $a$ 的固定小倍数。若达不到格点距离门槛，则 $s\le C(q_0)$，用 $2S(A)$ 及格胞平均点数直接付清原档。
+
+剩下的 $I(A:Y\mid X)$ 先读 $Y_1$ 再读 $Y_2$。两端分别给定 $X$ 及 $XY_1$。在各自沿平直边正放的 $Q_{\rho s}$ 中，这份条件恰为整只半框，$A$ 在框外。半径 $3a$ 的端片旋正后仍装在窄测试中，故
+$$
+ \begin{aligned}
+ \big\langle I(A:Y\mid X)\big\rangle
+       &\le 2\mathsf G(\rho s,q_0\rho s),\\
+ \big\langle I(A:T\mid C)\big\rangle
+       &\le C(q_0)+2\mathsf G(\rho s,q_0\rho s).
+ \end{aligned} \tag{R7}
+$$
+每份辅助框在固定角参数、深度及档号后都是确定的刚体放置。第二项的系数始终是二，只有正距费用容许依赖 $q_0$。
+
+#### 四种切法
+
+在 (R3) 置 $t_*=2t_0$。取最小的 $j_*\ge1$ 使 $s_*=W2^{-j_*}\le\epsilon r/8$，则 $\epsilon r/16<s_*\le\epsilon r/8$。以下每个 $K_1$ 都从 $C\setminus W_0$ 中按所写不等式选取，$K_2$ 取其余条件。
+
+* **首档。** 取 $W/2<x<W$，$s=W$，条件顶线为 $y=-t_*x$。从 $(W/4,-t_*W/4)$ 竖直到 $y=-W/32$，再向右至 $(W,-W/32)$。$K_1$ 取 $x>W/4$、$y>-W/32$ 的部分。因为 $H'\ge r/3\ge2W/27$，底部有余量。右端在不动壁上。
+* **中档。** 对 $2\le j\le j_*$，取 $s=W2^{-j}$，读 $s<x<2s$。在 $x<2s$ 一侧条件顶线为 $-t_*x$，先读过的 $x>2s$ 一侧为 $t_*x$。从各自顶线沿 $x=s/2$、$x=3s$ 下行，在 $y=-s/16$ 连接。$K_1$ 取 $s/2<x<3s$、$y>-s/16$ 的部分。$x=2s$ 处的顶线跳跃全在两竖段之间，与缝隔开固定比例的 $s$。
+* **末档。** 取 $0<x<s_*$，$s=s_*$。从 $(0,-s/16)$ 向右至 $(2s,-s/16)$，再向上接到 $y=t_*x$。$K_1$ 取 $0<x<2s$、$y>-s/16$ 的部分。左壁端点外侧恰在从 $T$ 中扣去的尖片方框内，那里只见 $C,X$。
+* **底档。** 在 (R4) 取 $s=r$，沿 $y'=r/8$ 从 $x=-4r$ 直达 $x=4r$，$K_1$ 取其上方的部分。两端在固定的竖壁上，另一端的 $T$ 在 $y'\le0$。
+
+逐一检查正距。横段遇竖壁，竖段遇斜率为 $\pm t_*$ 的直边，故端部的入射角及平直余量有上述共同下界。若 $K_1,K_2$ 中两点的连线很短且穿过折线，至少一端距折线不大于线段长。若只穿过端部延长线，则竖段端部用仿射顶边、横段端部用竖壁，至少一端距折线不大于线段长的两倍。于是 $K_1,K_2$ 相距至少 $\tau/2$。$A$ 到 $K_2,\Gamma,T$ 均有固定比例的 $s$。侧档的 $T$ 在 $x\le0$，首档和中档的 $K_1$ 离左壁有余量，末档由扣掉的方框保证同样的间距。底档直接用缝到底边的距离。这样 (R7) 可逐档使用。
+
+#### 第一次吸收的起点
+
+把 (R2) 至 (R7) 代回 (R1)，两向合计四次移壁、两次移底，得到
+$$
+ \begin{aligned}
+ \mathsf G(r,qr)
+   \le{}&\mathsf G(2r,qr)+4\mathsf G(r/8,2q^2r)\\
+     &+Cq\sum_s\big[C(q_0)+2\mathsf G(\rho s,q_0\rho s)\big].
+ \end{aligned} \tag{R8}
+$$
+求和按各档的实际重数计，$q^2r/16<s\le9r/2$，每个二进档只有固定数目的项。式外的 $C$ 只计斜率窗、深度窗及上述数值几何。以下 $C$ 与 $q_0,q$ 及参考格长无关，$C(q_0)$ 可以依赖 $q_0$。
+
+先固定 $R>0$，取
+$$
+ \omega(t)=\min(t^{1/8},t^{-1/8}),\qquad
+ M_R=\sup_{u>0,\ 0<v\le q_0}
+       \omega(u/R)v^{-1/4}\mathsf G(u,vu).
+$$
+取半宽 $3r/20$、上下各深 $r/2$、测试半宽 $r/8$，正好落在上节 $G$ 的比例中。用[条件框的单调性](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Arm/Slot/Step/Jump/Flat/Straight.lean) `Flat.one_mono` 及[带权薄带界](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Arm/Slot/Step/Jump/Flat/Envelope.lean) `Envelope.thin`，
+$$
+ \mathsf G(r,h)\le G(r/8,h)=\operatorname{one}(3r/20,r/2,r/8,h)
+      \le C\bigl(1+A(r/5)+w(r/5)\bigr)\sqrt{8h/r}.
+$$
+这里 $8h/r\le 1/1000$。在 `Envelope.plane` 中取 $\varepsilon=1$ 控制 $A$。[半圆盘的对数上盖](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Variation/Wedge/Growth.lean)由弱半圆盘界给 $v(R)\le C(1+\log(2+R))$。取尾部上确界时，$\log(2+2^jR)\le \log(2+R)+j\log 2$，权 $(4/5)^j$ 保持同一阶。因而 $\mathsf G(u,vu)$ 至多为 $C(1+\log(2+u))\sqrt v$。小框也可用 $\langle 2S(E)\rangle\le C r h$。故每个 $M_R$ 都有限，初值允许依赖 $R$。
+
+#### 收回尖片与侧档
+
+在 (R8) 两边乘以 $\omega(r/R)q^{-1/4}$。对任意 $u>0$ 有
+$$
+ \omega(r/R)\le\omega(u/R)
+      \max\big((r/u)^{1/8},(u/r)^{1/8}\big).
+$$
+第一项的相对高度是 $q/2$，故至多 $2^{-1/8}M_R$。尖片的相对高度是 $16q^2\le q_0$，四项合计至多 $Cq^{1/4}M_R$。正距项合计至多 $C(q_0)q^{3/4}(1+|\log q|)$。缝端合计至多
+$$
+ Cq^{3/4}q_0^{1/4}M_R
+   \sum_s\max\big((r/(\rho s))^{1/8},((\rho s)/r)^{1/8}\big)
+       \le Cq^{1/2}q_0^{1/4}M_R .
+$$
+这里按几何级数求和，最小档只损失 $C(q^2)^{-1/8}$。选定 $q_0$ 使 $2^{-1/8}+Cq_0^{1/4}+Cq_0^{3/4}<1$。取上确界并将右边的 $M_R$ 项吸收到左边，得到 $M_R\le C(q_0)$ 对所有 $R$ 一致。令 $R=r$，得
+$$
+ \mathsf G(r,h)\le C(h/r)^{1/4},\qquad 0<h\le q_0r. \tag{R9}
+$$
+
+#### 固定宽口的三次扩框
+
+把测试改为 $|x|<\kappa r$、$0<y<h$，记相应平均为 $\mathsf G_\kappa$。先取 $1/8\le\kappa<1$。例如 $\kappa=5/6$ 时，初始两壁取在 $\pm19r/20$，$t_0$ 和 $H$ 窗不动。取 $q_0$ 充分小，旋转后的起始框仍在 $Q_r$ 中，测试离两旧顶点的水平距离至少 $r/10$。用 $\Delta=64q\le t_0$，尖片的局部框半宽改为 $r/32$，相对高度为 $64q^2$。此时 $W\le4.95r$，首档底缝仍有固定余量。一般 $\kappa$ 可把起始壁放在 $\pm(1+\kappa)r/2$，先缩小斜率窗，再按肩宽选定 $\Delta/q$ 和尖片框与 $r$ 的比，最后缩小 $q$ 的门槛。常数可以依赖 $\kappa$。
+
+只对同一份实际测试按 (R1) 扩三次外框，依次从 $Q_r$ 到 $Q_{2r}$、$Q_{4r}$ 和 $Q_{8r}$。这三次都固定原来的宽度和高度。在半宽 $u=2^jr$ 上记 $q_j=h/u$。测试只占当前宽口的一部分，两向包含仍成立。按 (R8) 付尖片和各档时，尖片用 $\mathsf G(c_\kappa u,2q_j^2u)$，档端用 $\mathsf G(\rho s,q_0\rho s)$。这两种测试都取原窄口，$2q_j^2/c_\kappa\le q_0$，故由 (R9) 每次扩框的新增费用至多
+$$
+ C_\kappa\bigl[\sqrt{q_j}+q_j(1+|\log q_j|)\bigr].
+$$
+到 $Q_{8r}$ 时，原测试已落入 $E(8r,h)$，外端直接由 $\mathsf G(8r,h)$ 支付。相加便得固定宽口的 (R9)。三次扩框只用了原窄口的初值。
+
+#### 沿同一高度重投两次
+
+固定开口比例，写 $F(q)=\sup_{r>0}\mathsf G_\kappa(r,qr)$。此时可在 (R1) 第一项把测试放大到下一个框的同一比例。按 (R8) 求和，档端由 (R9) 一致有界，尖片放大到同一 $\kappa$。对充分小的 $q$ 有
+$$
+ F(q)\le F(q/2)+4F(C_\kappa q^2)+C_\kappa q(1+|\log q|).
+$$
+取门槛使 $C_\kappa q^2$ 已进入 (R9) 的适用范围。按 $q,q/2,\ldots$ 迭代，余下的 $F(q/2^j)$ 由 (R9) 趋零。先对尖片用四分之一次幂，求和得 $F(q)\le C_\kappa\sqrt q$。再以此式估各级尖片，费用成为 $O_\kappa(q/2^j)$。其余项用 $\sum_{j\ge0}2^{-j}(1+j)<\infty$。故
+$$
+ F(q)\le C_\kappa q(1+|\log q|)
+          \le C_{\kappa,\nu} q^\nu,\qquad 0<\nu<1. \tag{R10}
+$$
+当 $0<\kappa<1/8$ 时用窄口放大测试即得同一结论。后续需要一份严格大于二分之一的幂，可取 $\nu=3/4$。
+
 ### 改在平静窗比较
 
 **以下是补证中的数学推导，尚未闭合。** 目标是绕开逐尺度半圆盘上界，把原来对所有聚点要求的物理比较限制到势变化很小的窗口。若能在这些窗口认出聚点和势值，就可用[实际尺度上两次访问的比较](https://github.com/TheorySwampland/three-dimensional-o-n-model/blob/main/research/ising-to-o-n/work/xy-cft/equator/global.md)排除固定高度的下降，再回到任意聚点。这个思路不证明九格原包含。
