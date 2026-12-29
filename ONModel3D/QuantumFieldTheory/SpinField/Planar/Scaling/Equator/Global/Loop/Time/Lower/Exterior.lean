@@ -1,0 +1,67 @@
+module
+
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Global.Loop.Time.Lower.Separated
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Global.Loop.Time.Lower.Scale.Radius
+public import UniqueCFT.Entropy.Isolated.Extension
+public import UniqueCFT.Entropy.Pulse.Short.Buffer
+
+/-! Finite physical information with an unbounded remote end, including commutants. -/
+
+@[expose] public section
+noncomputable section
+namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Loop.Time.Lower
+
+open Set Real Filter
+open UniqueCFT.Entropy UniqueCFT.Entropy.Sweep UniqueCFT.Entropy.Pulse
+open UniqueCFT.Geometry.Wedge (Net)
+open QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Loop.Time.Lower.Contact (test)
+open scoped Pointwise
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+  {Ω : H} {M : Set ℂ → VonNeumannAlgebra H} {N : Net H}
+  {t : ℕ → ℝ} {U : Ultrafilter ℕ} {V : Filter Light.Index}
+
+open PulseWord.Algebra Metric
+
+theorem Pairs.unbounded [V.NeBot] [TopologicalSpace.SeparableSpace H]
+    (h : Pairs Ω (planeNet N) t V) (hV : V ≤ Light.mesh U)
+    (ht : Tendsto t U atTop) (hΩ : ‖Ω‖ = 1) (hm : PlanarLocal (planeNet N))
+    {A B : Set ℂ} (ha : IsOpen A) (ha' : Sweep.Window A) (hb : IsOpen B)
+    (hd : Disjoint (closure A) (closure B)) :
+    FiniteInfo Ω (planeNet N A) (planeNet N B) := by
+  have he := hd.mono subset_closure subset_closure
+  obtain ⟨C,hC⟩ := h.bound hV ht hΩ ha ha' isClosed_closure hd
+  refine FiniteInfo.swap ?_ hΩ (hm.locality he).symm
+  refine Short.finite_of_matrices hΩ (hm.matrix A ha ha'.bounded) (hm.locality he)
+    (C := C) fun {F} hF hi => ?_
+  refine Short.mutual_le_of_bounded hΩ hm hb he hF hi ?_
+  intro W ho hw hW
+  obtain ⟨hf,hc⟩ := hC W ho ⟨ho.measurableSet,hw⟩ (hW.trans subset_closure)
+  have hs := hm.locality (he.mono_right hW)
+  rw [mutual_swap hΩ (hs.mono hi le_rfl)]
+  rw [mutual_swap hΩ hs] at hc
+  exact ((hf.swap hΩ hs).mutual_mono hΩ hi).trans hc
+
+theorem Pairs.exterior [V.NeBot] [TopologicalSpace.SeparableSpace H]
+    (h : Pairs Ω (planeNet N) t V) (hV : V ≤ Light.mesh U)
+    (ht : Tendsto t U atTop) (hΩ : ‖Ω‖ = 1) (hm : PlanarLocal (planeNet N))
+    (ho : Notch.Outer (planeNet N)) :
+    Isolated.ExteriorFinite Ω (planeNet N) := by
+  intro X C hx hb hc hn hi
+  obtain ⟨d,hd,hc'⟩ := hb.isCompact_closure.exists_cthickening_subset_open hc hi
+  let P := thickening d (closure X)
+  have hp : closure P ⊆ C :=
+    (closure_minimal (thickening_subset_cthickening _ _) isClosed_cthickening).trans hc'
+  have hn' := ho (A := P) hb.closure.thickening hc hn hp
+  have hle := (anti hn').trans_eq (VonNeumannAlgebra.commutant_commutant _)
+  have hsub : closure X ⊆ P := self_subset_thickening hd _
+  have hd' : Disjoint (closure X) (closure (closure P)ᶜ) := by
+    have h' : closure (closure P)ᶜ ⊆ Pᶜ :=
+      closure_minimal (compl_subset_compl.mpr subset_closure)
+        (show IsOpen P from isOpen_thickening).isClosed_compl
+    exact disjoint_compl_right.mono hsub h'
+  exact (h.unbounded hV ht hΩ hm hx ⟨hx.measurableSet,hb⟩ isClosed_closure.isOpen_compl hd').mono
+    hΩ le_rfl hle
+
+end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Loop.Time.Lower
+end
