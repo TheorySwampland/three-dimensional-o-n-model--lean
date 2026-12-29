@@ -945,12 +945,26 @@ $$
 $$
 在另一侧 $P\ge2(1+K)$，直接用 $0\le F\le 2P+1$。这样 (J) 中的绝对值不耗费未控制的短臂上界。
 
-[角带输运](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Drift.lean)已从 (C') 得到 (J)、`Window.Angle` 和 `Quiet.Budget`。[合并两项输入](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Ready.lean)时先取共同的 $p$ 上界和 $M$，后二者都与起始开角无关。余下须在同一个 $p$ 上给出以下两项。
+[角带输运](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Drift.lean)已从 (C') 得到 (J)、`Window.Angle` 和 `Quiet.Budget`。[合并两项输入](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Ready.lean)时先取共同的 $p$ 上界和 $M$，后二者都与起始开角无关。在同一个 $p$ 上分别使用以下两项。
 
 * [移动半径](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Lower/Schedule.lean)的 `Lower.Rows`，在同一子列和超滤上给出好半径所需的四步词。由此得 (C')。
 * [固定开角](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Fixed/Table.lean)的 `Fixed.Cost`，只要求在所有充分小的正开角上成立。由此得各张表的迟时有界性。
 
-在这两项下，`Ready.probe` 已为任意非零探针选出一个真实磁聚点和实现它的平静列。`Ready.calm` 对每一条满足窗口条件的列都成立。再用[直臂比较](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Recovery/Straight.lean)可直接得到短臂读数的消失。此处还须构造两项输入，并从这样的实现列识别聚点和表值。
+在这两项下，`Ready.probe` 已为任意非零探针选出一个真实磁聚点和实现它的平静列。`Ready.calm` 对每一条满足窗口条件的列都成立。再用[直臂比较](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Recovery/Straight.lean)可直接得到短臂读数的消失。固定开角已在下一步解决。仍须构造移动半径输入，并从这样的实现列识别聚点和表值。
+
+#### 固定开角和整面预测
+
+**固定开角的输入已经由临界自由态直接给出。** [Fixed.cost](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Fixed/Actual.lean)（`1b6d735b9`）适用于 $0<p\le 1/384$、$\exp x\le 1/16$。[固定截角的双侧比较](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Quiet/Price.lean)先估计开缝和圆弧两端的真实条件信息，再由相同的积分预算控制截角和中央读数之差。
+
+[prepare_of_motion、Ready.realize](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Realization.lean)（`d7950534b`）只在选定平静列这一步留下 [Lower.Late](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Lower/Late.lean)。它要求在平滑直臂信号有界的迟时，对固定小臂长 $v$，条率与臂斜率的平滑差有 $Dv^\gamma$ 上界，$\gamma>0$。门槛可以依赖 $v$。[同一物理网上的试验](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Lower/Observation.lean)给出这个估计的充分条件，还需从模型构造这些试验。若有该估计，每只非零磁探针都能取到一条格距列，兼有磁律收敛、平静窗、短臂读数消失和下述整面预测。
+
+**整面预测不依赖角输运。** [Realization.forecast](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Cross.lean)（`42114bede`）取原格律在任一消失格距列上的非零弱极限 $P$。在同一份逐探针依测度收敛的耦合上，记整面真角为 $\Pi$，零时薄带的磁记录之交为 $\mathcal G$。任意二次可积原格读数 $Z_i$ 均满足
+$$
+ Z_i\longrightarrow X\ \text{于 }L^2
+ \quad\Longrightarrow\quad
+ E[Z_i\mid\Pi]\longrightarrow E_P[X\mid\mathcal G]\ \text{于 }L^2 .
+$$
+$X$ 可读整个极限场。先用两侧的柱读数测试反射配对，得到[单侧预测](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Prediction.lean)。两开半空间的记录在补零集后生成全场，因分界面体积为零。用两张有限分箱表逼近 $X$，逐项使用两侧在给定整面后的条件独立性，再用投影收缩去掉分箱。[反射内积](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Form.lean)（`3b8fb7b15`）已在实二阶空间核验。两侧的共同子空间正是整面记录空间，正时间投影映满该空间。局部面片的极限识别和全低能物理网仍待构造。
 
 #### 平静窗中的两种极限
 
