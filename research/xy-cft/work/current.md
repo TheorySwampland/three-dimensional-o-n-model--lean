@@ -2,7 +2,7 @@
 
 [形式化路线图](../formalization.md) · [应力记录](stress.md) · [定义](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Current/Definition)
 
-固定同一个 `IsConformalScalingLimit ν S z μ M W K Δ`。目标是四条声明：`Continuum.exists_conformal_current`、`Lattice.exists_lattice_current`、`Lattice.exists_critical_xy_current`、`Lattice.PointSplitting.current_point_splitting`，题面类型指纹依次为 `e78228cb5cac94a8`、`8b0d552982c9a5e8`、`ff90953e1a2999d7`、`9f8865821b8caca4`。**本页的证明已全部完成。四条都有条件总装，结论与题面一致，只余下列上游前提。** 数学依据是题源 `d07ea4c` 的 `xy-stress/{noether,splitting,insertion}.md` 及其引用。
+固定同一个 `IsConformalScalingLimit ν S z μ M W K Δ`。目标是四条声明：`Continuum.exists_conformal_current`、`Lattice.exists_lattice_current`、`Lattice.exists_critical_xy_current`、`Lattice.PointSplitting.current_point_splitting`，题面类型指纹依次为 `e78228cb5cac94a8`、`8b0d552982c9a5e8`、`ff90953e1a2999d7`、`9f8865821b8caca4`。**前三条已无前提成立，陈述与题面逐字一致，只用标准公理。第四条只余磁极限与竞争极限分类一条前提。** 数学依据是题源 `d07ea4c` 的 `xy-stress/{noether,splitting,insertion}.md` 及其引用。
 
 模块在 [Planar/Current](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Current) 下。其中 `Field`、`Twist` 两个目录属于柱扭转曲率上界，不在本页。
 
@@ -10,10 +10,10 @@
 
 | 前提 | 用于 | 状态 |
 | --- | --- | --- |
-| `Displacement.NineStep hν` | 四条 | 上游，未证。由它得 `Recovery.of_nine` 与 `NineStep.singleBox` |
+| `Displacement.NineStep hν` | 四条 | 已证，`Scaling.Equator.Window.Ramp.Shell.nine_free`。由它得 `Recovery.of_nine` 与 `NineStep.singleBox` |
 | 磁极限与竞争极限分类 | 只有 `exists_critical_xy_current` | 上游，未证 |
 
-对应的条件定理是 `Continuum.exists_conformal_current_of_nine`、`Lattice.exists_lattice_current_of_nine`、`Lattice.exists_critical_xy_current_of_nine`、`Lattice.PointSplitting.current_point_splitting_of_nine`，只用标准公理。柱扭转曲率上界 `Current.bounded_twist` 已无前提成立。
+前三条在各目录的 `Existence.lean`，磁极限改用联合分布重建接口 `Planar.Joint.Limit` 的版本在同目录的 `Joint.lean`，名称加 `_of_joint`，其余不变。第四条的现状是 `Lattice.exists_critical_xy_current_of_limit`，前提为 `Lattice.HasMagneticLimit`。柱扭转曲率上界 `Current.bounded_twist` 已无前提成立。
 
 ## 已证
 
@@ -30,8 +30,7 @@
 
 能量不超过二的行列式伪标量在轴向键上由对称性排除，在一般方向的格点对上由上一条排除。
 
-## 接入上游后的步骤
+## 剩余步骤
 
-1. 得到 `NineStep hν` 后，前三个 `_of_nine` 定理中的给定磁极限版本和变宽点裂直接去掉该前提，改用题面名称 `exists_conformal_current`、`exists_lattice_current`、`current_point_splitting`。
-2. 再得到同一组见证上的磁极限与竞争极限分类（`Lattice.HasMagneticLimit`）后，`exists_critical_xy_current` 随之成立。
-3. 按题面的完整类型核对四条声明，检查证明项、导入闭包和公理依赖。
+1. 得到同一组见证上的磁极限与竞争极限分类（`Lattice.HasMagneticLimit`）后，由 `exists_critical_xy_current_of_limit` 去前提，改用题面名称 `exists_critical_xy_current`，并给出联合分布接口的版本。
+2. 在题面固定的环境内按完整类型核对四条声明与证明项。
