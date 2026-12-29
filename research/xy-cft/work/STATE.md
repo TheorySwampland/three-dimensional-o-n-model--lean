@@ -4,7 +4,7 @@
 
 ## 三维 XY 磁场与应力
 
-本轮主线按[形式化路线图](../formalization.md)的 U、C、T、L 和总定理推进。**无前提的单点性、共形性和总定理尚未完成。** 固定 `betaChi` 的自由态，不作其它临界阈值的认定。所有格距均取正实数，竞争单位的比值和各阶矩保留原列。中断时的强融合草稿已补完[中介核的对称性](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Middle/Symmetry.lean)。
+本轮主线按[形式化路线图](../formalization.md)的 U、C、T、L 和总定理推进。**无前提的单点性尚未完成。余下四条定理都已归约到这一件事。** [归约](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/ConformalFieldTheory/Singleton.lean)说明，只要一只非零探针的聚点集是单点，就得到带分类的共形磁极限、常数定标总定理和角流总题所需的磁极限。 固定 `betaChi` 的自由态，不作其它临界阈值的认定。所有格距均取正实数，竞争单位的比值和各阶矩保留原列。中断时的强融合草稿已补完[中介核的对称性](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/IntegerCharge/Exponent/Fusion/Middle/Symmetry.lean)。
 
 ### 核验入口
 
@@ -956,7 +956,7 @@ $$
 
 **固定开角的输入已经由临界自由态直接给出。** [Fixed.cost](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Fixed/Actual.lean)（`1b6d735b9`）适用于 $0<p\le 1/384$、$\exp x\le 1/16$。[固定截角的双侧比较](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Quiet/Price.lean)先估计开缝和圆弧两端的真实条件信息，再由相同的积分预算控制截角和中央读数之差。
 
-[prepare_of_motion、Ready.realize](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Realization.lean)（`d7950534b`）只在选定平静列这一步留下 [Lower.Late](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Lower/Late.lean)。它要求在平滑直臂信号有界的迟时，对固定小臂长 $v$，条率与臂斜率的平滑差有 $Dv^\gamma$ 上界，$\gamma>0$。门槛可以依赖 $v$。[同一物理网上的试验](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Lower/Observation.lean)给出这个估计的充分条件，还需从模型构造这些试验。若有该估计，每只非零磁探针都能取到一条格距列，兼有磁律收敛、平静窗、短臂读数消失和下述整面预测。
+[prepare_of_motion、Ready.realize](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Realization.lean)（`d7950534b`）只在选定平静列这一步留下 [Lower.Late](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Lower/Late.lean)。它要求在平滑直臂信号有界的迟时，对固定小臂长 $v$，条率与臂斜率的平滑差有 $Dv^\gamma$ 上界，$\gamma>0$。门槛可以依赖 $v$。[同一物理网上的试验](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Lower/Observation.lean)给出这个估计的充分条件，还需从模型构造这些试验。这个估计现已从[物理网的运动](#共同记录上的磁乘子与标架)推出。因此每只非零磁探针都能取到一条格距列，兼有磁律收敛、平静窗、短臂读数消失和下述整面预测。
 
 **整面预测不依赖角输运。** [Realization.forecast](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Cross.lean)（`42114bede`）取原格律在任一消失格距列上的非零弱极限 $P$。在同一份逐探针依测度收敛的耦合上，记整面真角为 $\Pi$，零时薄带的磁记录之交为 $\mathcal G$。任意二次可积原格读数 $Z_i$ 均满足
 $$
@@ -1050,6 +1050,17 @@ $$
 其中 $K$ 只依赖整数 $q$。对[尺度、整除和余量条件](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Pressure/Thermal/Joint/Row/Estimate.lean)内的几何，取充分细的角格后，可选同一个正定权适用于所有辅助外宽。
 
 [外部棋盘估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Defect/Mark.lean)（`3fed7c3d63`）已经接到[实际开口](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Lower/Quiet/Defect/Mark.lean)（`123e6af451`）。[内柱的消去估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Light/Slab/Inner/Result.lean)（`e6b64ccebc`）允许两端取任意满足条件的 Gram 因子。[带插入的拼接](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Lower/Duality/Cost.lean)（`2c7262c823`）在同一份几何、格点和时间步数上合并这些估计，已允许任意外部矩阵。
+
+#### 共同记录上的磁乘子与标架
+
+以下取任一非零磁聚点和实现它的一条格距列，在同一份物理平面网上进行，除临界自由态、原格场和非零探针外没有前提。
+
+* **磁乘子的极大交换性。** 有界局部磁读数生成的交换代数在物理空间上等于自身的对易代数在真空轨道上的实现，见 [`Magnetic.magnetic`](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Arm/Magnetic.lean)（`6c384e83cd`）。取两只互离的开窗，先由[环带上的有限标签](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Arm/Collar/Mixing.lean)和[后验预测](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Arm/Collar/Forecast.lean)把真空写成两侧磁读数的极限，再把[外部的对角读数压缩为磁乘子](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Arm/Full/Compress.lean)。这里用交换代数的谱表示直接证明极大性，未用原稿中三份读数的逐块比较。
+* **两孔的条件乘积。** [联合律](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Arm/Collar/Joint.lean)（`152f12aa28`）给出公共记录和两侧记录的条件乘积坐标，[两份重抽](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Recovery/Plane/Arm/Product/Physical.lean)（`8e135aedce`）在其上严格为正并满足六个乘子的交换式。孔可取有限个方窗的并。
+* **分离标架。** 把两孔定理用于多孔之并，得到四孔与五孔坐标及其细分，再由轴向分离给出支撑的二分。于是磁空间以外的每个向量都能被某个磁乘子移动一段确定的距离，而该乘子在任意大的方窗内局部作用，见 [`Frame.separated`](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Lower/Frame/Physical.lean)（`98ee243392`）。
+* **运动、平静窗与共形片。** 由前两项，[每个临界聚点的物理网](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Rigid/Special/Axis/MagneticNet/Result.lean)（`319f9f2b8b`）都有平移、推进和零剪切，移动臂估计 `critical_late` 与平静窗的角表 `critical_ready` 随之成立。平静列上的两种取等给出一份伸缩协变且带局部反演的聚点，即 `critical_patch`。
+
+这里只得到**某一份**聚点共形。每份聚点都共形还需要应力迹的谱、平静窗的绝对高度、峰宽和两份迹的交换，见[逐聚点共形与热环](#逐聚点共形与热环)。
 
 #### 平静窗中的两种极限
 

@@ -55,5 +55,5 @@
 
 ## 剩余步骤
 
-1. 得到同一组见证上的磁极限与竞争极限分类（`Lattice.HasMagneticLimit`）后，由 `exists_critical_xy_current_of_limit` 去前提，改用题面名称 `exists_critical_xy_current`，并给出联合分布接口的版本。
+1. 磁极限与竞争极限分类（`Lattice.HasMagneticLimit`）已[归约](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/ConformalFieldTheory/Singleton.lean)为一只非零探针的聚点集是单点。得到单点性后，由 `exists_critical_xy_current_of_limit` 去前提，改用题面名称 `exists_critical_xy_current`，并给出联合分布接口的版本。
 2. 模型总题去前提后，按[同样的办法](#核验)核验。
