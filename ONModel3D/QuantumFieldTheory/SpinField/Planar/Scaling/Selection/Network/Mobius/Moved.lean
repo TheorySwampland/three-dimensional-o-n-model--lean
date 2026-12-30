@@ -105,7 +105,7 @@ theorem Moved.zero : Moved hν F p Q Δ 0 c r 0 := fun k _ _ m ε hε => by
   linarith only [hε]
 
 /-- It suffices to bound the images which are isometric at the center. -/
-theorem moved_of_unit (hS : IsRawField F) (hp : p ≠ 0) (hw : Equator.Rigid.Measured ν F p)
+theorem moved_of_unit_fixed (hS : IsRawField F) (hp : p ≠ 0) (hw : ∀ t, Equator.Orbit.timeAct p t Q = Q)
     (hQ : Q ∈ clusterLaws ν F p) (hU : UnitTwoPoint (normalizedKernel Q) Δ)
     (hT : T ∈ Clean (Ball c r))
     (h : ∀ k : Motion, k.map c = 0 → k.weight c = 1 → Far k c r 1024 →
@@ -126,10 +126,10 @@ theorem moved_of_unit (hS : IsRawField F) (hp : p ≠ 0) (hw : Equator.Rigid.Mea
   have hin := act_inside (Δ := Δ) k' hT hf₂ h₁
   rw [h₂,one_mul] at hin
   rw [he,show 2*(k.weight c * r) = k.weight c * (2*r) by ring]
-  exact (h k' h₁ h₂ hf₁).stretch hν hS hp hw hQ hU (mul_pos two_pos hf.size) ht hin
+  exact (h k' h₁ h₂ hf₁).stretch_of_fixed hν hS hp hw hQ hU (mul_pos two_pos hf.size) ht hin
 
 /-- Every clean table in a ball has a common price for all its images. -/
-theorem moved_exists (hS : IsRawField F) (hp : p ≠ 0) (hw : Equator.Rigid.Measured ν F p)
+theorem moved_exists_of_fixed (hS : IsRawField F) (hp : p ≠ 0) (hw : ∀ t, Equator.Orbit.timeAct p t Q = Q)
     (hQ : Q ∈ clusterLaws ν F p) (hU : UnitTwoPoint (normalizedKernel Q) Δ)
     (hT : T ∈ Clean (Ball c r)) : ∃ M : ℝ, Moved hν F p Q Δ T c r M := by
   classical
@@ -162,7 +162,7 @@ theorem moved_exists (hS : IsRawField F) (hp : p ≠ 0) (hw : Equator.Rigid.Meas
     change radius (v.2 - c) < r - 3*δ
     linarith only [this]
   obtain ⟨A,hA,hb⟩ := word_priced hν hS hp hQ hδ
-  refine ⟨(2^|Δ|)^s.card * A^s.card,moved_of_unit hS hp hw hQ hU (clean_word hs hi)
+  refine ⟨(2^|Δ|)^s.card * A^s.card,moved_of_unit_fixed hS hp hw hQ hU (clean_word hs hi)
     fun k h₀ hk hf => ?_⟩
   have hf' : Far k c r 64 := hf.relax hf.size le_rfl (by linarith only [hf.size])
   have hf₁ : Far k c r' 64 := hf.relax hr' le_rfl (by nlinarith only [h₁,hδ,hf.size])
@@ -199,6 +199,18 @@ theorem moved_exists (hS : IsRawField F) (hp : p ≠ 0) (hw : Equator.Rigid.Meas
     rw [h₀,sub_zero,hk,one_mul] at this
     change ‖k.map v.2‖ + 4*δ < 2*r
     linarith only [this,norm_le_radius (k.map v.2),h₁]
+
+theorem moved_of_unit (hS : IsRawField F) (hp : p ≠ 0) (hw : Equator.Rigid.Measured ν F p)
+    (hQ : Q ∈ clusterLaws ν F p) (hU : UnitTwoPoint (normalizedKernel Q) Δ)
+    (hT : T ∈ Clean (Ball c r))
+    (h : ∀ k : Motion, k.map c = 0 → k.weight c = 1 → Far k c r 1024 →
+      Priced hν F p Q (act Δ k T) (2*r) M) : Moved hν F p Q Δ T c r M :=
+  moved_of_unit_fixed (hν := hν) hS hp (hw.fixed hν hS hp hQ) hQ hU hT h
+
+theorem moved_exists (hS : IsRawField F) (hp : p ≠ 0) (hw : Equator.Rigid.Measured ν F p)
+    (hQ : Q ∈ clusterLaws ν F p) (hU : UnitTwoPoint (normalizedKernel Q) Δ)
+    (hT : T ∈ Clean (Ball c r)) : ∃ M : ℝ, Moved hν F p Q Δ T c r M :=
+  moved_exists_of_fixed (hν := hν) hS hp (hw.fixed hν hS hp hQ) hQ hU hT
 
 end Table
 

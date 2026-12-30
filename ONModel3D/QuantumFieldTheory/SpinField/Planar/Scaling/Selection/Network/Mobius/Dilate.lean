@@ -85,19 +85,19 @@ theorem unit_change (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (
 /-- The dilation of a primary field of dimension `Δ`. -/
 def stretch (Δ c : ℝ) : Table →ₐ[ℝ] Table := push (fun x => c • x) fun _ => c^Δ
 
-theorem dilate_law (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
-    (hw : Equator.Rigid.Measured ν F p) (hQ : Q ∈ clusterLaws ν F p) {a : ℕ → Spacing}
+theorem dilate_law_of_fixed (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
+    (hw : ∀ t, Equator.Orbit.timeAct p t Q = Q) {a : ℕ → Spacing}
     (ha : Vanishing a) (hl : Tendsto (fun i => law ν F (probeUnit ν F p) (a i)) atTop (𝓝 Q))
     (r : Spacing) :
     Tendsto (fun i => law ν F (probeUnit ν F p) (Dilation.mesh r (a i))) atTop (𝓝 Q) := by
   have h := (Equator.Orbit.fixed_mesh hν hS hp ha hl r).1
   have he : Equator.Orbit.act p r Q = Q := by
-    have ht := hw.fixed hν hS hp hQ (-Real.log r.val)
+    have ht := hw (-Real.log r.val)
     rwa [Equator.Orbit.timeAct,Selection.Speed.spacing_neg_log] at ht
   rwa [he] at h
 
-theorem dilate_unit (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
-    (hw : Equator.Rigid.Measured ν F p) (hQ : Q ∈ clusterLaws ν F p)
+theorem dilate_unit_of_fixed (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
+    (hw : ∀ t, Equator.Orbit.timeAct p t Q = Q) (hQ : Q ∈ clusterLaws ν F p)
     (hU : UnitTwoPoint (normalizedKernel Q) Δ)
     {a : ℕ → Spacing} (ha : Vanishing a)
     (hl : Tendsto (fun i => law ν F (probeUnit ν F p) (a i)) atTop (𝓝 Q)) (hc : 0 < c) :
@@ -134,7 +134,7 @@ theorem dilate_unit (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (
     axialUnit_kernel hν hS hp ha hl hunit ![0,0] hx' hy
   have h₂ : Tendsto (fun i => (axialUnit hν (Dilation.mesh r (a i))).val^2 *
       spinMoment ν ![0,0] (y i)) atTop (𝓝 (normalizedKernel Q 2 ![0,0] x)) :=
-    axialUnit_kernel hν hS hp hb (dilate_law hν hS hp hw hQ ha hl r) hunit ![0,0] hx hy'
+    axialUnit_kernel hν hS hp hb (dilate_law_of_fixed hν hS hp hw ha hl r) hunit ![0,0] hx hy'
   have hk₁ : normalizedKernel Q 2 ![0,0] (c • x) = c^(-2*Δ) := by
     have hh : c • x = ![c • e,0] := by
       funext i
@@ -166,8 +166,8 @@ theorem dilate_unit (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (
   exact (congrArg Real.sqrt hq).trans (Real.sqrt_sq (div_nonneg
     (mul_nonneg hd.le (Set.mem_Ioi.mp hz).le) (Set.mem_Ioi.mp hz').le))
 
-theorem Priced.stretch (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
-    (hw : Equator.Rigid.Measured ν F p) (hQ : Q ∈ clusterLaws ν F p)
+theorem Priced.stretch_of_fixed (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
+    (hw : ∀ t, Equator.Orbit.timeAct p t Q = Q) (hQ : Q ∈ clusterLaws ν F p)
     (hU : UnitTwoPoint (normalizedKernel Q) Δ)
     (hρ : 0 < ρ) (hc : 0 < c) (hT : T ∈ Clean (ball 0 ρ)) (h : Priced hν F p Q T ρ M) :
     Priced hν F p Q (stretch Δ c T) (c*ρ) M := by
@@ -180,7 +180,7 @@ theorem Priced.stretch (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F
       vanishing := by
         have := m.vanishing.const_mul c⁻¹
         rwa [mul_zero] at this
-      law := dilate_law hν hS hp hw hQ m.vanishing m.law r
+      law := dilate_law_of_fixed hν hS hp hw m.vanishing m.law r
       scale := by
         have := m.scale.const_mul c⁻¹
         rw [inv_mul_cancel_left₀ hc.ne'] at this
@@ -192,7 +192,7 @@ theorem Priced.stretch (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F
         funext j
         simp only [Pi.smul_apply,smul_eq_mul,position]
         exact (mul_assoc _ _ _).symm }
-  have hu := unit_change hν hS hp hQ hρ hT m' (dilate_unit hν hS hp hw hQ hU m.vanishing m.law hc)
+  have hu := unit_change hν hS hp hQ hρ hT m' (dilate_unit_of_fixed hν hS hp hw hQ hU m.vanishing m.law hc)
   filter_upwards [h m' (ε/2) (half_pos hε),hu.eventually_le_const (half_pos hε)] with i h₁ h₂
   have hz : (axialUnit hν (m'.spacing i)).val ≠ 0 := (axialUnit hν (m'.spacing i)).property.ne'
   have he : m.read hν (Table.stretch Δ c T) i = m'.read hν T i +
@@ -204,6 +204,29 @@ theorem Priced.stretch (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F
   refine (prediction_add_le (sample_bounded _ _ T)
     ((sample_bounded _ _ T).sub (sample_bounded _ _ T)) _).trans ?_
   exact (add_le_add h₁ h₂).trans_eq (by ring)
+
+theorem dilate_law (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
+    (hw : Equator.Rigid.Measured ν F p) (hQ : Q ∈ clusterLaws ν F p) {a : ℕ → Spacing}
+    (ha : Vanishing a) (hl : Tendsto (fun i => law ν F (probeUnit ν F p) (a i)) atTop (𝓝 Q))
+    (r : Spacing) :
+    Tendsto (fun i => law ν F (probeUnit ν F p) (Dilation.mesh r (a i))) atTop (𝓝 Q) :=
+  dilate_law_of_fixed hν hS hp (hw.fixed hν hS hp hQ) ha hl r
+
+theorem dilate_unit (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
+    (hw : Equator.Rigid.Measured ν F p) (hQ : Q ∈ clusterLaws ν F p)
+    (hU : UnitTwoPoint (normalizedKernel Q) Δ)
+    {a : ℕ → Spacing} (ha : Vanishing a)
+    (hl : Tendsto (fun i => law ν F (probeUnit ν F p) (a i)) atTop (𝓝 Q)) (hc : 0 < c) :
+    Tendsto (fun i => c^Δ * (axialUnit hν (a i)).val /
+      (axialUnit hν (Dilation.mesh ⟨c⁻¹,inv_pos.mpr hc⟩ (a i))).val) atTop (𝓝 1) :=
+  dilate_unit_of_fixed hν hS hp (hw.fixed hν hS hp hQ) hQ hU ha hl hc
+
+theorem Priced.stretch (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
+    (hw : Equator.Rigid.Measured ν F p) (hQ : Q ∈ clusterLaws ν F p)
+    (hU : UnitTwoPoint (normalizedKernel Q) Δ)
+    (hρ : 0 < ρ) (hc : 0 < c) (hT : T ∈ Clean (ball 0 ρ)) (h : Priced hν F p Q T ρ M) :
+    Priced hν F p Q (stretch Δ c T) (c*ρ) M :=
+  Priced.stretch_of_fixed hν hS hp (hw.fixed hν hS hp hQ) hQ hU hρ hc hT h
 
 end Table
 
