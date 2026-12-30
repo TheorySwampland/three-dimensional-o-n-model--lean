@@ -1,0 +1,202 @@
+module
+
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Carrier.Spin.Start.Layer
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Carrier.Spin.Start.Spread
+import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Carrier.Spin.Start.Every
+import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Carrier.Couple.Layer
+import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Meet.Correction.Operator
+import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Carrier.True.Canon
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+/-! The evolution of the functions which are removed. They enter the
+chain one level later and decay from there on like every other input. -/
+
+public section
+namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Carrier.Spin
+
+open Finset MeasureTheory Reference
+open Critical Stress.Fixed Meet
+open NonGaussian (betaChi)
+open Meet.Reading (Hilbert)
+open Feedback
+open Recovery.Layer.Band.Tree (combine)
+open Recovery.Letter.Restart.Symmetry (Group3)
+open Stress.Fixed.Construction.Mesh.Root.Block (width width_pos)
+open UniqueCFT.Report (Law)
+open Thermal.Exclusion.Wall.Prediction (Pin)
+open scoped Classical
+
+local notation "Ω" => SpinConfiguration 2
+local notation "θ" => StatisticalMechanics.shift (N := 2)
+
+theorem wall_bound {X : Ω → ℝ} {M : ℝ} (hM : ∀ σ, |X σ| ≤ M) (r : ℕ) (σ : Ω) : |fromWall r X σ| ≤ M := by
+  refine abs_integral_le_integral_abs.trans ((integral_mono_of_nonneg (.of_forall fun τ => abs_nonneg _)
+    (integrable_const M) (.of_forall hM)).trans_eq ?_)
+  rw [integral_const,probReal_univ,one_smul]
+
+/-- A vector enters the chain at level `a+1` with a known state. -/
+theorem Stage.enter {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν : ProbabilityMeasure Ω}
+    (hν : IsFreeBoundaryState betaChi ν) {H : ℝ} (hH : 0 < H) (hp : Pin H) (m : ℕ) {C : ℝ}
+    (hC : 0 < C) : ∃ δ₀ > (0:ℝ), ∀ k : ℕ, 0 < k → ∀ κ > (0:ℝ), ∃ d > (0:ℝ), ∃ D > (0:ℝ),
+    ∃ ρ ∈ Set.Ioo (0:ℝ) 1, ∀ {B : Type} [Fintype B] [MeasurableSpace B] [MeasurableSingletonClass B]
+      [Nonempty B] {s n : ℕ} {K : Channel (width m) B} {c : Law B} {β : Group3 →* Equiv.Perm B}
+      {ℓ : ℕ → ℕ} {P : ∀ i, Recovery.Letter.Sensor B 0 (ℓ i)} {q : ℕ → Letters B} {δ η : ℝ}
+      {low : ℕ → E → Ω → ℝ} {coef : ℕ → (Ω → ℝ) → E} {𝒱 : ℕ → Set (Ω → B → ℝ)}
+      (h : Stage ν m s n K c β ℓ P q κ δ C η low coef 𝒱), δ ≤ δ₀ → 2*((width m:ℝ)^3*H*η) ≤ 1 →
+      ∀ {Λ : ∀ i, E →ₗ[ℝ] Hilbert (q i)}, (∀ i < n, ∀ x, Reads (reader (P (i+1))) ν (Λ (i+1) x)
+        (spread (grid (width (ℓ i)) m) (low i x)) fun _ _ => 0) →
+      ∀ {a₀ a : ℕ}, a₀ ≤ a+1 → a ≤ n → ∀ {G : Hilbert (q a₀)} {X : Ω → ℝ} {V : Ω → B → ℝ} {L : ℝ},
+      X ∈ Even ν → DependsOn X (box (width (ℓ a)) : Set Site) → V ∈ 𝒱 a → 0 < L → (∀ σ, |X σ| ≤ L) →
+      (∀ σ, total V σ ≤ L) → (∀ b : ℕ → E, (∀ j < a+1, b j = 0) → Reads (reader (P (a+1))) ν
+        (h.run Λ a₀ G b (a+1)) (spread (grid (width (ℓ a)) m) X) V) →
+      ∃ b : ℕ → E, (∀ j < a+1, b j = 0) ∧ ∀ l, a+l ≤ n →
+        (∃ w, Decays (q (a+l+1)) (2*k) d (D*L*ρ^l) w ∧
+          summed (q (a+l+1)) w = h.run Λ a₀ G b (a+l+1)) ∧
+        (a+l < n → ‖b (a+l+1)‖ ≤ C*L*(1/2)^l) := by
+  have hq : 0 < 17*width m := Nat.mul_pos (by norm_num) (width_pos m)
+  obtain ⟨δ₀,hδ₀,hdecay⟩ := letter_decay (E := E) hν hH hp hq m hC
+  refine ⟨δ₀,hδ₀,fun k hk κ hκ => ?_⟩
+  obtain ⟨d,hd,D,hD,ρ,hρ,hdecay⟩ := hdecay k hk κ hκ
+  refine ⟨d,hd,D,hD,ρ,hρ,?_⟩
+  intro B _ _ _ _ s n K c β ℓ P q δ η low coef 𝒱 h hδ hη Λ hΛ a₀ a ha₀ ha G X V L hX hXs hV hL hXb
+    hVb hreads
+  let S (i : ℕ) := evolve K c (fun l => ℓ (a+l+1)) (fun l => width (ℓ (a+l)))
+    (fun l => width (ℓ (a+l))) (fun l => reader (P (a+l+1))) (fun l => low (a+l))
+    (fun l => coef (a+l)) X V i
+  let b (i : ℕ) : E := if a+1 ≤ i then coef (i-1) (S (i-1-a)).1 else 0
+  have hb₀ (i : ℕ) (hi : i < a+1) : b i = 0 := ite_eq_right (by omega)
+  have hb (i : ℕ) : b (a+i+1) = coef (a+i) (S i).1 := by
+    have h₁ : b (a+i+1) = coef (a+i+1-1) (S (a+i+1-1-a)).1 := ite_eq_left (by omega)
+    rw [h₁,Nat.add_sub_cancel,Nat.add_sub_cancel_left]
+  have hresult := hdecay (fun i => h.reported (a+i+1)) (fun i => h.homogeneous (a+i+1))
+    (fun i (hi : i < n-a) => h.push (a+i+1) (by omega))
+    (Λ := fun i x => Λ (a+i+1) x) (fun i => h.run Λ a₀ G b (a+i+1)) hδ
+    (h.course.shift (a := a) (n' := n-a) (by omega)) (by
+      change width (ℓ a)*m ≤ ℓ (a+1)
+      rw [h.grow,Nat.mul_comm]
+      exact Nat.le_add_right _ _) hη hX (Even.bounded hX) hXs hV hL hXb hVb
+    (fun i hi x => hΛ (a+i) (by omega) x) (hreads b hb₀) (fun i hi => by
+      change h.run Λ a₀ G b (a+i+1+1) = _
+      rw [h.run_step (show a₀ ≤ a+i+1 by omega),h.next_eq (show a+i+1 < n+1 by omega),hb i])
+  refine ⟨b,hb₀,fun l hl => ?_⟩
+  obtain ⟨h₁,h₂⟩ := hresult l (by omega)
+  refine ⟨⟨_,h₁,(canon_hasSum (h.reported (a+l+1)).entries_pos _ hd (by omega) h₁).tsum_eq⟩,
+    fun hl' => ?_⟩
+  rw [hb l]
+  exact h₂ (by omega)
+
+theorem Stage.kernel {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν : ProbabilityMeasure Ω}
+    (hν : IsFreeBoundaryState betaChi ν) {H : ℝ} (hH : 0 < H) (hp : Pin H) (m : ℕ) {C : ℝ}
+    (hC : 0 < C) : ∃ δ₀ > (0:ℝ), ∀ k : ℕ, 0 < k → ∀ κ > (0:ℝ), ∃ d > (0:ℝ), ∃ D > (0:ℝ),
+    ∃ ρ ∈ Set.Ioo (0:ℝ) 1, ∀ {B : Type} [Fintype B] [MeasurableSpace B] [MeasurableSingletonClass B]
+      [Nonempty B] {s n : ℕ} {K : Channel (width m) B} {c : Law B} {β : Group3 →* Equiv.Perm B}
+      {ℓ : ℕ → ℕ} {P : ∀ i, Recovery.Letter.Sensor B 0 (ℓ i)} {q : ℕ → Letters B} {δ η : ℝ}
+      {low : ℕ → E → Ω → ℝ} {coef : ℕ → (Ω → ℝ) → E} {𝒱 : ℕ → Set (Ω → B → ℝ)}
+      (h : Stage ν m s n K c β ℓ P q κ δ C η low coef 𝒱), δ ≤ δ₀ → 2*((width m:ℝ)^3*H*η) ≤ 1 →
+      ∀ {Λ : ∀ i, E →ₗ[ℝ] Hilbert (q i)}, (∀ i < n, ∀ x, Reads (reader (P (i+1))) ν (Λ (i+1) x)
+        (spread (grid (width (ℓ i)) m) (low i x)) fun _ _ => 0) →
+      (∀ i < n, ∀ x, low i x ∈ Even ν) → (∀ g b, c.mass (β g b) = c.mass b) →
+      ∀ {i : ℕ}, i < n → ∀ x : E, ∃ b : ℕ → E, b (i+1) = 0 ∧ ∀ l, i+1+l ≤ n →
+        (∃ w, Decays (q (i+1+l+1)) (2*k) d (D*‖x‖*ρ^l) w ∧
+          summed (q (i+1+l+1)) w = h.run Λ (i+1) (Λ (i+1) x) b (i+1+l+1)) ∧
+        (i+1+l < n → ‖b (i+1+l+1)‖ ≤ D*‖x‖*(1/2)^l) := by
+  obtain ⟨δ₀,hδ₀,henter⟩ := Stage.enter (E := E) hν hH hp m hC
+  refine ⟨δ₀,hδ₀,fun k hk κ hκ => ?_⟩
+  obtain ⟨d,hd,D,hD,ρ,hρ,henter⟩ := henter k hk κ hκ
+  let N : ℝ := (box m).card
+  have hN : 1 ≤ N := by
+    have : 0 < (box m).card := card_pos.mpr ⟨0,Construction.WallGate.origin_mem _⟩
+    exact Nat.one_le_cast.mpr this
+  let R := 4*N^2*C
+  have hR : 0 < R := by positivity
+  refine ⟨d,hd,(D+C)*R,by positivity,ρ,hρ,?_⟩
+  intro B _ _ _ _ s n K c β ℓ P q δ η low coef 𝒱 h hδ hη Λ hΛ hlow hflat i hi x
+  by_cases hx : x = 0
+  · subst hx
+    refine ⟨fun _ => 0,rfl,fun l hl => ⟨⟨lone 0 0,?_,?_⟩,fun _ => ?_⟩⟩
+    · have h₁ := lone_decays (p := q (i+1+l+1)) (k := 2*k) (r := 0) (d := d) (e := 0)
+        (f := (0 : Recovery.Letter.Word B 0 → ℝ)) le_rfl (fun _ => (abs_zero).le)
+      rwa [mul_zero,show (0:ℝ) = (D+C)*R*‖(0:E)‖*ρ^l by rw [norm_zero,mul_zero,zero_mul]] at h₁
+    · have h₁ := h.run_sum (Λ := Λ) (a := i+1) (∅ : Finset ℕ) (fun _ => 0) (fun _ _ => 0)
+        (j := i+1+l+1) (by omega)
+      simp only [sum_empty] at h₁
+      rw [lone_summed,← Meet.Correction.expand_apply,map_zero,map_zero]
+      exact h₁.symm
+    · simp only [norm_zero,mul_zero,zero_mul,le_refl]
+  have hx' : 0 < ‖x‖ := norm_pos_iff.mpr hx
+  have hr := h.course.removal i hi
+  have hsteps := h.course.steps
+  let F := low i x
+  let Y := gather (width (ℓ i)) m F
+  have hF : F ∈ Even ν := hlow i hi x
+  have hY : Y ∈ Even ν := Even.gather hν hF _ _
+  let X := fromWall (width (ℓ (i+1))) Y
+  have hX : X ∈ Even ν := Even.wall hν hY _
+  have hYs : DependsOn Y (box (width (ℓ (i+1))) : Set Site) :=
+    gather_support (hr.support x) (hsteps.inside i)
+  have hXs : DependsOn X (box (width (ℓ (i+1))) : Set Site) :=
+    wall_support hY.2.measurable hYs (hsteps.positive (i+1)) le_rfl
+  let V := spreadChange (reader (P (i+1+1))) c (ℓ (i+1+1)) (width (ℓ (i+1)))
+    (grid (width (ℓ (i+1))) m) Y
+  have hwidth : width (ℓ (i+1)) ≤ ℓ (i+1+1) := h.course.cells.wall (i+1)
+  have hV : V ∈ 𝒱 (i+1) := h.member (i+1) V (spread_continuous hν (h.continuous _) hY _)
+    (spread_support (hsteps.positive (i+1)) hwidth hY.2.measurable hYs _) (spreadChange_zero _ _ _ _ _ _)
+    (spread_covariant hν (h.covariant _) hflat hY)
+  have hYb (σ : Ω) : |Y σ| ≤ N*(C*‖x‖) :=
+    (gather_abs _ _ _ _).trans ((sum_le_card_nsmul _ _ _ fun e _ => hr.size x _).trans_eq
+      (nsmul_eq_mul _ _))
+  have hL : 0 < R*‖x‖ := mul_pos hR hx'
+  have hNN : N ≤ N^2 := by nlinarith only [hN]
+  have hbase : 0 ≤ C*‖x‖ := by positivity
+  have hXb (σ : Ω) : |X σ| ≤ R*‖x‖ := by
+    refine (wall_bound hYb _ σ).trans ?_
+    have h₁ := mul_le_mul_of_nonneg_right hNN hbase
+    have h₂ : R*‖x‖ = 4*(N^2*(C*‖x‖)) := by unfold R; ring
+    rw [h₂]
+    have h₃ : 0 ≤ N^2*(C*‖x‖) := by positivity
+    linarith only [h₁,h₃]
+  have hVb (σ : Ω) : total V σ ≤ R*‖x‖ := by
+    refine (total_change c (hsteps.positive (i+1)) Y σ).trans ?_
+    have h₁ : gather (width (ℓ (i+1))) m (fun τ => |Y τ-fromWall (width (ℓ (i+1))) Y τ|) σ ≤
+        N*(2*(N*(C*‖x‖))) := by
+      refine (sum_le_card_nsmul _ _ _ fun e _ => ?_).trans_eq (nsmul_eq_mul _ _)
+      exact (abs_sub _ _).trans ((add_le_add (hYb _) (wall_bound hYb _ _)).trans_eq (two_mul _).symm)
+    refine (mul_le_mul_of_nonneg_left h₁ zero_le_two).trans_eq ?_
+    unfold R
+    ring
+  have hT (e : Site) : MeasurePreserving (θ e) ν.toMeasure ν.toMeasure :=
+    (NonGaussian.Threshold.state_of_free hν).stationary e
+  have hz : ∀ b : B, IsBoundedObservable fun _ : Ω => (0:ℝ) := fun _ => .of_continuous continuous_const
+  have hnext := h.grow (i+1)
+  have hcell := (hΛ i hi x).cell (U' := reader (P (i+1+1))) (s' := width (ℓ (i+1))*s)
+    (r' := width (ℓ (i+1))) (ℓ := ℓ (i+1)) (hsteps.positive i) (Even.bounded hF) hz
+    (fun _ => sum_const_zero) (StatisticalMechanics.free_isGibbs hν) h.interior (h.homogeneous (i+1))
+    (h.reported (i+1)).entries_pos (h.push (i+1) (by omega)) (h.course.coarse i hi) hT
+    (h.course.repeated i hi.le) (hnext ▸ h.course.inner (i+1) hi) (h.course.slack (i+1)).1
+    (hsteps.positive (i+1)) (hnext ▸ (h.course.slack (i+1)).2) c (fun b => by
+      simp only [outward_zero]
+      exact hz b)
+  rw [← hnext] at hcell
+  have hchange : nextChange (reader (P (i+1))) (reader (P (i+1+1))) K c (ℓ (i+1)) (ℓ (i+1+1))
+      (width (ℓ (i+1))) (width (ℓ i)) F (fun _ _ => 0) = V := by
+    funext σ b
+    unfold nextChange
+    simp only [outward_zero]
+    rw [show gibbsAverage (box (ℓ (i+1+1)-1)) (fun _ : Ω => (0:ℝ)) σ = 0 from integral_zero _ _,zero_add]
+  obtain ⟨b,hb,hdecay⟩ := henter h hδ hη hΛ (a₀ := i+1) (a := i+1) (Nat.le_succ _) hi
+    (G := Λ (i+1) x) hX hXs hV hL hXb hVb fun b hb => by
+      rw [h.run_step le_rfl,h.run_start,hb (i+1) (Nat.lt_succ_self _),map_zero,sub_zero,
+        h.next_eq (show i+1 < n+1 by omega),← hchange]
+      exact hcell
+  refine ⟨b,hb (i+1) (Nat.lt_succ_self _),fun l hl => ?_⟩
+  obtain ⟨⟨w,hw,hw'⟩,hb'⟩ := hdecay l hl
+  have hρl := pow_nonneg hρ.1.le l
+  refine ⟨⟨w,hw.mono le_rfl le_rfl ?_,hw'⟩,fun hl' => (hb' hl').trans ?_⟩
+  · have h₁ : 0 ≤ C*R*‖x‖*ρ^l := by positivity
+    linarith only [h₁]
+  · have h₁ : 0 ≤ D*R*‖x‖*(1/2:ℝ)^l := by positivity
+    linarith only [h₁]
+
+end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Carrier.Spin
