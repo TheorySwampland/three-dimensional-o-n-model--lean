@@ -41,20 +41,27 @@ theorem field_fixed {u : Motion H} (hg : ∀ k a, 0 < a → ∀ v, u (g.op k a a
   change _ = _ • u (R p (g.op k a a (R (-p) v.val)))
   rw [hu,hg k a ha,hu,hv]
 
-/-- A conserved local germ of dimension three implements the time translation
-on every smooth local operator. The only information on the normalization is the
-flux around a family of bounded operators which is total in the magnetic space. -/
-theorem Germ.implements (hd : g.Conserved hR hT) (hg : g.Local net') (hr : g.Real)
+/-- The normalization can be tested inside a fixed subspace, provided both
+the vacuum vector of the operator and the defect belong to that subspace. -/
+@[expose] def Germ.Normalized (g : Germ R heat (Fin 3)) (hR : Shift R)
+    (hT : ∀ a, 0 ≤ a → ∀ p v, heat a (R p v) = R p (heat a v)) (hc : Clock (time R) heat)
+    (Ω : H) (A B : ℝ → VonNeumannAlgebra H) (M : Set H) : Prop :=
+  ∀ (hL : Localized Ω (g.heated hR hT) hc (fun i : {r : ℝ // 0 < r} => A i.val)
+    (fun i => B i.val) (fun i => window i.val i.property)),
+    ∀ {i Z} (hZ : Z ∈ hL.current.ops i), Z Ω ∈ M → hL.current.defect hZ hL.current.base ∈ M →
+      hL.current.defect hZ hL.current.base = 0
+
+/-- Normalization on the magnetic image determines the current on the whole space. -/
+theorem Germ.implements_of_normalized (hd : g.Conserved hR hT) (hg : g.Local net') (hr : g.Real)
     (hsym : ∀ a, 0 < a → ∀ v w, ⟪heat a v,w⟫_ℂ = ⟪v,heat a w⟫_ℂ)
     (hU : Group (time R)) (hs : Strong (time R)) (hΩ : ∀ t, time R t Ω = Ω)
-    (hheat : ∀ a, 0 < a → heat a Ω = Ω) (hO : Regions R net' Ω A B) (hn : Nested R net A)
+    (hO : Regions R net' Ω A B) (hn : Nested R net A)
     (m : Magnetic Ω net j D) (h : Ambient Ω net) (f : Frames Ω net j D)
     (hu : ∀ u : stabilizer net j, (∀ p v, u.val (R p v) = R p (u.val v)) ∧
       ∀ k a, 0 < a → ∀ v, u.val (g.op k a a v) = g.op k a a (u.val v))
     {V : Motion H} (d : Dilation g A Ω V 2)
-    (hV : Symmetric net j V.toLinearIsometry.toContinuousLinearMap) {S : Set (H →L[ℂ] H)}
-    (hS : ∀ X ∈ S, ∃ r, 0 < r ∧ X ∈ A r ∧ ∀ q ≥ r, g.Flux X Ω q)
-    (hspan : Set.range j ⊆ closure (Submodule.span ℂ ((fun X : H →L[ℂ] H => X Ω) '' S) : Set H))
+    (hV : Symmetric net j V.toLinearIsometry.toContinuousLinearMap)
+    (hnorm : g.Normalized hR hT hc Ω A B (Set.range j))
     {r : ℝ} (hr' : 0 < r) {X : H →L[ℂ] H} (hX : X ∈ smooth (time R) (A r)) (v : orbit (time R)) :
     derive (time R) X v = (g.heated hR hT).field hc (window r hr') ⟨X v,smooth_orbit hX v.property⟩ -
       X ((g.heated hR hT).field hc (window r hr') v) := by
@@ -65,7 +72,8 @@ theorem Germ.implements (hd : g.Conserved hR hT) (hg : g.Local net') (hr : g.Rea
   have hbase (u : stabilizer net j) : u.val Ω = Ω := m.fixed u.property
   refine (sub_eq_zero.mp (hL.implements hU hs m h hn (fun u t => (hu u).1 (t,0)) hO.mono
     (fun i u => hfix i u _ (hbase u)) (fun i Z hZs hZ => ?_) d (by norm_num) hV (i := ⟨r,hr'⟩) hX v))
-  refine family_zero hL hd hg hO hs hheat d hS hZ (hspan ((m.fixed_iff h f _).mp fun u => ?_))
+  refine hnorm hL hZ ((m.fixed_iff h f _).mp fun u => ?_) ((m.fixed_iff h f _).mp fun u => ?_)
+  · rw [hZs u Ω,hbase]
   have hZΩ : u.val (Z Ω) = Z Ω := by rw [hZs u Ω,hbase]
   have hder : u.val (derive (time R) Z Ω) = derive (time R) Z Ω := by
     have h₁ : derive (time R) Z Ω = energy (time R) (Z Ω) := derive_vacuum hZ hΩ
@@ -83,5 +91,34 @@ theorem Germ.implements (hd : g.Conserved hR hT) (hg : g.Local net') (hr : g.Rea
   have e₁ := hfix i u ⟨Z Ω,smooth_orbit hZ (fixed_orbit hΩ)⟩ hZΩ
   have e₂ := hfix i u hL.current.base (hbase u)
   exact congrArg (derive (time R) Z Ω - ·) (congrArg₂ (· - ·) e₁ ((hZs u _).trans (congrArg Z e₂)))
+
+/-- Flux normalization on a total family of local operators. -/
+theorem Germ.normalized_of_family (hd : g.Conserved hR hT) (hg : g.Local net')
+    (hO : Regions R net' Ω A B) (hs : Strong (time R))
+    (hheat : ∀ a, 0 < a → heat a Ω = Ω) {V : Motion H} (d : Dilation g A Ω V 2)
+    {S : Set (H →L[ℂ] H)} (hS : ∀ X ∈ S, ∃ r, 0 < r ∧ X ∈ A r ∧ ∀ q ≥ r, g.Flux X Ω q)
+    {M : Set H} (hspan : M ⊆ closure (Submodule.span ℂ ((fun X : H →L[ℂ] H => X Ω) '' S) : Set H)) :
+    g.Normalized hR hT hc Ω A B M :=
+  fun hL {_i _Z} hZ _ hz => family_zero hL hd hg hO hs hheat d hS hZ (hspan hz)
+
+/-- A conserved local germ of dimension three implements the time translation
+on every smooth local operator. The only information on the normalization is the
+flux around a family of bounded operators which is total in the magnetic space. -/
+theorem Germ.implements (hd : g.Conserved hR hT) (hg : g.Local net') (hr : g.Real)
+    (hsym : ∀ a, 0 < a → ∀ v w, ⟪heat a v,w⟫_ℂ = ⟪v,heat a w⟫_ℂ)
+    (hU : Group (time R)) (hs : Strong (time R)) (hΩ : ∀ t, time R t Ω = Ω)
+    (hheat : ∀ a, 0 < a → heat a Ω = Ω) (hO : Regions R net' Ω A B) (hn : Nested R net A)
+    (m : Magnetic Ω net j D) (h : Ambient Ω net) (f : Frames Ω net j D)
+    (hu : ∀ u : stabilizer net j, (∀ p v, u.val (R p v) = R p (u.val v)) ∧
+      ∀ k a, 0 < a → ∀ v, u.val (g.op k a a v) = g.op k a a (u.val v))
+    {V : Motion H} (d : Dilation g A Ω V 2)
+    (hV : Symmetric net j V.toLinearIsometry.toContinuousLinearMap) {S : Set (H →L[ℂ] H)}
+    (hS : ∀ X ∈ S, ∃ r, 0 < r ∧ X ∈ A r ∧ ∀ q ≥ r, g.Flux X Ω q)
+    (hspan : Set.range j ⊆ closure (Submodule.span ℂ ((fun X : H →L[ℂ] H => X Ω) '' S) : Set H))
+    {r : ℝ} (hr' : 0 < r) {X : H →L[ℂ] H} (hX : X ∈ smooth (time R) (A r)) (v : orbit (time R)) :
+    derive (time R) X v = (g.heated hR hT).field hc (window r hr') ⟨X v,smooth_orbit hX v.property⟩ -
+      X ((g.heated hR hT).field hc (window r hr') v) :=
+  g.implements_of_normalized hd hg hr hsym hU hs hΩ hO hn m h f hu d hV
+    (g.normalized_of_family hd hg hO hs hheat d hS hspan) hr' hX v
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Radial

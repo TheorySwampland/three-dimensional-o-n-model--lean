@@ -66,15 +66,13 @@ theorem derive_vacuum {r : ℝ} {Z : H →L[ℂ] H} (hZ : Z ∈ smooth (time R) 
   rw [energy,h,hd.deriv]
   rfl
 
-/-- A total set on which large cut-off fields act as the energy determines the
-defect on all operators whose defect lies in its closed span. -/
-theorem neutral_zero {V : Motion H} (d : Dilation g A Ω V 2)
+/-- It suffices to test the large windows on the one vector of the operator. -/
+theorem neutral_at {V : Motion H} (d : Dilation g A Ω V 2)
     (hO : ∀ {r s}, 0 < r → r ≤ s → A r ≤ A s) {S : Set (orbit (time R))}
-    (hS : ∀ w ∈ S, ∀ r (hr : 0 < r), ∀ v ∈ orbit (time R),
-      Tendsto (fun n => ⟪(hL.current.field (grow r hr n) w : H),v⟫_ℂ) atTop (𝓝 ⟪energy (time R) w.val,v⟫_ℂ))
-    (hsym : ∀ w ∈ S, ∀ v ∈ orbit (time R),
-      ⟪w.val,energy (time R) v⟫_ℂ = ⟪energy (time R) w.val,v⟫_ℂ)
     {i : {r : ℝ // 0 < r}} {Z : H →L[ℂ] H} (hZ : Z ∈ hL.current.ops i)
+    (hS : ∀ w ∈ S, Tendsto (fun n =>
+      ⟪(hL.current.field (grow i.val i.property n) w : H),Z Ω⟫_ℂ) atTop (𝓝 ⟪energy (time R) w.val,Z Ω⟫_ℂ))
+    (hsym : ∀ w ∈ S, ⟪w.val,energy (time R) (Z Ω)⟫_ℂ = ⟪energy (time R) w.val,Z Ω⟫_ℂ)
     (hspan : hL.current.defect hZ hL.current.base ∈
       (Submodule.span ℂ (Subtype.val '' S)).topologicalClosure) :
     hL.current.defect hZ hL.current.base = 0 := by
@@ -92,10 +90,10 @@ theorem neutral_zero {V : Motion H} (d : Dilation g A Ω V 2)
       rw [h₁]
       change ⟪w.val,derive (time R) Z Ω - (K.field (k n) ⟨Z Ω,_⟩ - Z (K.field (k n) K.base))⟫_ℂ = _
       rw [inner_sub_right,inner_sub_right,derive_vacuum hZ hL.fixed,
-        hsym w hw _ (smooth_orbit hZ (fixed_orbit hL.fixed)),h₂]
+        hsym w hw,h₂]
       ring
     have hl₁ : Tendsto (fun n => ⟪K.field (k n) w,Z Ω⟫_ℂ) atTop (𝓝 ⟪energy (time R) w.val,Z Ω⟫_ℂ) :=
-      hS w hw i.val i.property (Z Ω) (smooth_orbit hZ (fixed_orbit hL.fixed))
+      hS w hw
     have hl₂ : Tendsto (fun n => ⟪w.val,Z (K.field (k n) K.base)⟫_ℂ) atTop (𝓝 0) := by
       have h := (Z.continuous.tendsto _).comp (vacuum_limit hL d i.property)
       rw [map_zero] at h
@@ -120,5 +118,21 @@ theorem neutral_zero {V : Motion H} (d : Dilation g A Ω V 2)
       change ⟪c • y,x⟫_ℂ = 0
       rw [inner_smul_left,show ⟪y,x⟫_ℂ = 0 from hy,mul_zero]
   exact inner_self_eq_zero.mp (hx x hspan)
+
+/-- A total set on which large cut-off fields act as the energy determines the
+defect on all operators whose defect lies in its closed span. -/
+theorem neutral_zero {V : Motion H} (d : Dilation g A Ω V 2)
+    (hO : ∀ {r s}, 0 < r → r ≤ s → A r ≤ A s) {S : Set (orbit (time R))}
+    (hS : ∀ w ∈ S, ∀ r (hr : 0 < r), ∀ v ∈ orbit (time R),
+      Tendsto (fun n => ⟪(hL.current.field (grow r hr n) w : H),v⟫_ℂ) atTop (𝓝 ⟪energy (time R) w.val,v⟫_ℂ))
+    (hsym : ∀ w ∈ S, ∀ v ∈ orbit (time R),
+      ⟪w.val,energy (time R) v⟫_ℂ = ⟪energy (time R) w.val,v⟫_ℂ)
+    {i : {r : ℝ // 0 < r}} {Z : H →L[ℂ] H} (hZ : Z ∈ hL.current.ops i)
+    (hspan : hL.current.defect hZ hL.current.base ∈
+      (Submodule.span ℂ (Subtype.val '' S)).topologicalClosure) :
+    hL.current.defect hZ hL.current.base = 0 :=
+  neutral_at hL d hO hZ
+    (fun w hw => hS w hw i.val i.property (Z Ω) (smooth_orbit hZ (fixed_orbit hL.fixed)))
+    (fun w hw => hsym w hw (Z Ω) (smooth_orbit hZ (fixed_orbit hL.fixed))) hspan
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Radial
