@@ -45,7 +45,7 @@ theorem small (p : P) (h : (s.family p).1 = 0) : |s.factor p| ≤ K := by
   have h₁ : count (s.family p).2 = 0 := Finset.sum_of_isEmpty _
   have h₂ := expense_nonneg B (s.family p).2
   have h₃ : C^(s.family p).1 = 1 := by rw [h,pow_zero]
-  rw [load,h₁,h₃,mul_zero,pow_zero,one_mul,one_mul]
+  rw [load,h₁,h₃,pow_zero,one_mul,one_mul]
   exact Real.one_le_exp (mul_nonneg (s.positive p) (zero_le_one.trans h₂))
 
 /-- The part of a reading which does not depend on the table. -/
@@ -111,12 +111,13 @@ theorem read_analytic (hB : 0 < B) (hC : 0 < C) (hb : 0 < b) (T : Sheet A B b) :
 /-- The new family costs at most a bounded amount more than the old one. The
 condition does not depend on the width. -/
 def Near (B C L : ℝ) (old new : Family) : Prop :=
-  C^new.1 * (B⁻¹)^(10*count new.2) ≤ Real.exp L * (C^old.1 * (B⁻¹)^(10*count old.2)) ∧
+  C^new.1 * markPrice B^(count new.2) ≤ Real.exp L * (C^old.1 * markPrice B^(count old.2)) ∧
     expense B new.2 ≤ expense B old.2 + L
 
 theorem Near.load {L u : ℝ} {old new : Family} (h : Near B C L old new) (hB : 0 < B) (hC : 0 < C)
     (hL : 0 ≤ L) (hu : 0 ≤ u) (hu₁ : u ≤ 1) :
     Flow.load B C u new ≤ Real.exp (2*L) * Flow.load B C u old := by
+  have hp := markPrice_pos hB
   have h₁ : Real.exp (u*expense B new.2) ≤ Real.exp L * Real.exp (u*expense B old.2) := by
     rw [← Real.exp_add]
     refine Real.exp_le_exp.mpr ?_
@@ -124,7 +125,7 @@ theorem Near.load {L u : ℝ} {old new : Family} (h : Near B C L old new) (hB : 
     have h₂ := mul_le_mul_of_nonneg_right hu₁ hL
     linarith only [this,h₂]
   calc
-    _ ≤ (Real.exp L * (C^old.1 * (B⁻¹)^(10*count old.2))) *
+    _ ≤ (Real.exp L * (C^old.1 * markPrice B^(count old.2))) *
         (Real.exp L * Real.exp (u*expense B old.2)) :=
       mul_le_mul h.1 h₁ (Real.exp_pos _).le (by positivity)
     _ = _ := by
@@ -132,9 +133,9 @@ theorem Near.load {L u : ℝ} {old new : Family} (h : Near B C L old new) (hB : 
       ring
 
 theorem measurableSet_near (B C L : ℝ) : MeasurableSet {q : Family × Family | Near B C L q.1 q.2} := by
-  have h₁ : Measurable fun w : Family => C^w.1 * (B⁻¹)^(10*count w.2) :=
+  have h₁ : Measurable fun w : Family => C^w.1 * markPrice B^(count w.2) :=
     measurable_family fun n => (measurable_const (a := C^n)).mul
-      ((measurable_from_nat (f := fun m : ℕ => (B⁻¹)^(10*m))).comp measurable_count)
+      ((measurable_from_nat (f := fun m : ℕ => markPrice B^m)).comp measurable_count)
   have h₂ : Measurable fun w : Family => expense B w.2 :=
     measurable_family fun n => measurable_expense B
   exact (measurableSet_le (h₁.comp measurable_snd) ((h₁.comp measurable_fst).const_mul _)).inter

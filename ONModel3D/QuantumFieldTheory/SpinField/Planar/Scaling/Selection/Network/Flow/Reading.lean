@@ -71,16 +71,17 @@ theorem shrink_breadth (hB : 1 ≤ B) (hb : 1 < b) {w : Family} (hw : w.1 ≠ 0)
 
 /-- The weight of a family in the space of width `u`. -/
 def load (B C u : ℝ) (w : Family) : ℝ :=
-  C^w.1 * (B⁻¹)^(10*count w.2) * Real.exp (u*expense B w.2)
+  C^w.1 * markPrice B^(count w.2) * Real.exp (u*expense B w.2)
 
 theorem load_pos (hB : 0 < B) (hC : 0 < C) (u : ℝ) (w : Family) : 0 < load B C u w := by
   unfold load
+  have hp := markPrice_pos hB
   positivity
 
 theorem measurable_load (B C : ℝ) : Measurable fun q : ℝ × Family => load B C q.1 q.2 := by
-  have h₁ : Measurable fun w : Family => C^w.1 * (B⁻¹)^(10*count w.2) :=
+  have h₁ : Measurable fun w : Family => C^w.1 * markPrice B^(count w.2) :=
     measurable_family fun n => (measurable_const (a := C^n)).mul
-      ((measurable_from_nat (f := fun m : ℕ => (B⁻¹)^(10*m))).comp measurable_count)
+      ((measurable_from_nat (f := fun m : ℕ => markPrice B^m)).comp measurable_count)
   have h₂ : Measurable fun w : Family => expense B w.2 :=
     measurable_family fun n => measurable_expense B
   exact (h₁.comp measurable_snd).mul (measurable_fst.mul (h₂.comp measurable_snd)).exp

@@ -73,12 +73,12 @@ theorem mul_level (a c : Weight P) (u : Wide) (p : P) : (a.mul c).level u p = a.
 
 /-- The weight of a diagram. -/
 def diagram (B C : ℝ) (hB : 0 < B) (hC : 0 < C) : Weight Family where
-  amp w := C^w.1 * (B⁻¹)^(10*count w.2)
+  amp w := C^w.1 * markPrice B^(count w.2)
   size w := expense B w.2
   amp_measurable := measurable_family fun n => (measurable_const (a := C^n)).mul
-    ((measurable_from_nat (f := fun m : ℕ => (B⁻¹)^(10*m))).comp measurable_count)
+    ((measurable_from_nat (f := fun m : ℕ => markPrice B^m)).comp measurable_count)
   size_measurable := measurable_family fun _ => measurable_expense B
-  pos w := by positivity
+  pos w := mul_pos (pow_pos hC w.1) (pow_pos (markPrice_pos hB) (count w.2))
 
 theorem diagram_level {B C : ℝ} (hB : 0 < B) (hC : 0 < C) (u : Wide) (w : Family) :
     (diagram B C hB hC).level u w = load B C u.width.val w := rfl

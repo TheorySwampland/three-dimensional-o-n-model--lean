@@ -3,6 +3,8 @@ module
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Network.Flow.Plot
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Network.Flow.Solve
 import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Linarith
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-! The reference sheet of a marked magnetic diagram. The same unweighted
 readings hold at every nonnegative width. -/
@@ -26,14 +28,15 @@ theorem plot_load (h : Sound K Δ k A B) (hC : 0 < C)
     (hb : Diagram.Weight.Bound C (fun ω : Graph A B => diagram K Δ k B ω.2.val))
     {w : Family} (hw : Legal A B w.2) {u : ℝ} (hu : 0 ≤ u) :
     |plot K Δ k B w| ≤ load B C u w := by
-  have hB := h.pos
+  have hp := markPrice_pos h.pos
+  have hB : 4 * Real.exp 1 ≤ B := by
+    have hA := pow_le_pow_left₀ (by norm_num) h.protect 2
+    linarith only [Real.exp_one_lt_three,hA,h.ratio]
   refine (plot_bound h hb hw).trans (le_trans ?_
-    (le_mul_of_one_le_right (by positivity : 0 ≤ C^w.1 * (B⁻¹)^(10*count w.2))
+    (le_mul_of_one_le_right (by positivity : 0 ≤ C^w.1 * markPrice B^(count w.2))
       (Real.one_le_exp (mul_nonneg hu (zero_le_one.trans (expense_nonneg B w.2))))))
   refine mul_le_mul_of_nonneg_left ?_ (pow_nonneg hC.le _)
-  rw [show 20 * count w.2 = 10 * count w.2 + 10 * count w.2 by omega,pow_add]
-  exact mul_le_of_le_one_right (by positivity)
-    (pow_le_one₀ (by positivity) (inv_le_one_of_one_le₀ h.large))
+  exact markPrice_twenty hB (count w.2)
 
 /-- The sheet of weighted readings at the reference law. -/
 def baseline (b : ℝ) (h : Sound K Δ k A B) (hC : 0 < C)
