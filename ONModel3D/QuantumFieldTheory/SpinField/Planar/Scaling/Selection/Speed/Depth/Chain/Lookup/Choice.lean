@@ -7,7 +7,8 @@ public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Sp
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Current.Twist.Result
 import Mathlib.Tactic.Linarith
 
-/-! Fix one finite lookup before the block width. It provides all
+/-! Choose the marker frequency before the alphabet and the
+finite lookup before the block width. It provides all
 three physical estimates on the same moving grid and contraction
 of nearby magnetic rows at the chosen continuum rate. -/
 
@@ -41,16 +42,22 @@ variable {p : RealTest} {μ : FieldLaw 2} {c : Spacing}
 
 theorem choose (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (hp : p ≠ 0) (hμ : μ ∈ clusterLaws ν S p) (hΔ : ConformalLaw μ Δ)
-    (hc : (joint hν S p μ c).NeBot) (h : Tag.Fits ν ε f R e d)
+    (hc : (joint hν S p μ c).NeBot) (e : Tag.Gain)
     (hψ : Pack.Probe (μ.map fun ω => c.val • ω) ψ) (hi : Invariant ψ) :
-    ∃ ξ₀ > (0:ℝ), ∀ ξ ∈ Set.Ioc (0:ℝ) ξ₀, ∃ θ > (0:ℝ), ∃ δ > (0:ℝ),
+    ∃ ξ₀ > (0:ℝ), ∀ ξ ∈ Set.Ioc (0:ℝ) ξ₀,
+    ∀ {A : Type} [Fintype A] [MeasurableSpace A] {q r : ℕ}
+      {f : Piece.Row q r → RealTest} {R : Tag.Vector (Piece.Row q r) → Law A}
+      {ε d : ℝ} (h : Tag.Fits ν ε f R e d),
+    ∃ θ > (0:ℝ), ∃ δ > (0:ℝ),
     ∀ τ η ρ : ℝ, 0 < τ → 0 < η → 0 < ρ → ρ ≤ 1 →
     ∃ t ∈ Set.Ioc (0:ℝ) 1, ∃ (n : ℕ) (g : ↥(box n) → RealTest), Arranged g ∧
+    (∀ j x, 3/8 < ‖x‖ → g j x = 0) ∧
     ∃ (D : (Tag.Slot (Piece.Row q r) ↥(box n) → ℝ) → Law (A × Tag.Bits))
       (L H χ : ℝ), Approximation (Normalize.table ↥(box n) t (Tag.channel e R ξ)) L H χ D ∧
       Trigonometric D ∧
       ∀ᶠ m : ℕ in atTop, let z := (width m:ℝ)^Δ
         2 ≤ m ∧ Joint hν hS h hψ.interior ξ θ (min τ (δ/2)) g m z t η D ∧
+        LocalMatch hν hS h hψ.interior ξ (min d (min (min τ (δ/2)) θ)) g m z t D ∧
         (∀ a i, Mask.coefficient m (Tag.menu ψ f) g a i ≠ 0 → gap 0 i + 2 ≤ m) ∧
         (∀ k : ℕ, ∀ᶠ L in joint hν S p μ c, Tag.Ready ν (1/2) 2 g m z t ((combine m)^[k] L)) ∧
         Wall.Contract hν S (μ.map fun ω => c.val • ω) Δ ψ f e ξ δ t g m ρ D := by
@@ -61,11 +68,12 @@ theorem choose (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
   obtain ⟨a,ha₀,href⟩ := Sphere.magnetic_reference hν hS hp hμ hΔ (scales hΔ) hπ hψ
   obtain ⟨u,hu,hn⟩ := Wall.contract hr hg Current.bounded_twist hS
     (Sphere.conformal_map hΔ c.val) hπ (by linarith only [hΔ₀]) hΔ₁
-    hψ (Sphere.magnetic_square hν hS hp hμ c ψ) ha₀ href f h.channel_stable
-  obtain ⟨v,hv,hv'⟩ := Lookup.rules hν hS h hψ.interior hψ.positive hψ.nonneg hψ.margin hΔ₁
-  refine ⟨min u v,lt_min hu hv,fun ξ hξ => ?_⟩
-  obtain ⟨θ,hθ,hjoint⟩ := hv' ξ ⟨hξ.1,hξ.2.trans (min_le_right _ _)⟩
-  obtain ⟨δ,hδ,hw⟩ := hn ξ hξ.1 (hξ.2.trans (min_le_left _ _))
+    hψ (Sphere.magnetic_square hν hS hp hμ c ψ) ha₀ href e
+  obtain ⟨v,hv,hv'⟩ := Lookup.rules hν hS e hψ.interior hψ.positive hψ.nonneg hψ.margin hΔ₁
+  refine ⟨min u v,lt_min hu hv,?_⟩
+  intro ξ hξ A _ _ q r f R ε d h
+  obtain ⟨θ,hθ,hjoint⟩ := hv' ξ ⟨hξ.1,hξ.2.trans (min_le_right _ _)⟩ h
+  obtain ⟨δ,hδ,hw⟩ := hn ξ hξ.1 (hξ.2.trans (min_le_left _ _)) f R h.channel_stable
   refine ⟨θ,hθ,δ,hδ,fun τ η ρ hτ hη hρ hρ' => ?_⟩
   obtain ⟨T,hT,hstep⟩ := hw ρ hρ hρ'
   obtain ⟨t,ht,ht₁,ht₂,hpass⟩ :=
@@ -78,11 +86,11 @@ theorem choose (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (show 0 < max H₁ H₂ from lt_max_of_lt_left hH₁) (lt_min hχ₁ hχ₂)
   have hD' := hD.mono (le_max_right _ _) (min_le_right _ _)
   obtain ⟨_,_,hs⟩ := hD.smooth
-  refine ⟨t,⟨ht,ht₁⟩,n,g,hrg,D,_,_,_,hD,hD.trig,?_⟩
+  refine ⟨t,⟨ht,ht₁⟩,n,g,hrg,hg',D,_,_,_,hD,hD.trig,?_⟩
   filter_upwards [hphys hs hD.slope (fun x hx a => (hD'.close x hx a).2),
     hpair D (hD.mono (le_max_left _ _) (min_le_left _ _)),
     hwall g hg',eventually_ge_atTop (200*N)] with m hs' hj hw' hm
-  refine ⟨by omega,hj,fun a i hne => ?_,ha' m,hs'⟩
+  refine ⟨by omega,hj.1,hj.2,fun a i hne => ?_,ha' m,hs'⟩
   have hn : 200 ≤ width m/N :=
     (Nat.le_div_iff_mul_le (by omega)).mpr (hm.trans (by unfold width; omega))
   have := hw' a i hne
