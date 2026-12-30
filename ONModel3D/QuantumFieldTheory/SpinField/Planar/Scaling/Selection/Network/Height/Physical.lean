@@ -34,9 +34,9 @@ variable {ν : ProbabilityMeasure Ω} {S : LatticeFamily} {p : RealTest} {Q : Fi
 /-- On one physical realization of each sequence, every vector which
 represents the reflected readings is close to a magnetic vector. The
 realization may depend on the readings and on the mirrors. -/
-def Near (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S) (p : RealTest)
-    (Q : FieldLaw 2) (R : Spacing) (K q D : ℝ) : Prop :=
-  ∀ r : ℕ → ℕ, Tendsto r atTop atTop →
+def NearAlong (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S) (p : RealTest)
+    (Q : FieldLaw 2) (R : Spacing) (K q D : ℝ) (r : ℕ → ℕ) : Prop :=
+  Tendsto r atTop atTop →
     Tendsto (fun i => law ν S (probeUnit ν S p) (sampleMesh R (r i))) atTop (𝓝 Q) →
     ∀ (X : ∀ i, Eliminate.Wall.Test (r i)) (M : ℝ), 0 < M →
       (∀ᶠ i in atTop, prediction (X i).val (r i) ≤ M) →
@@ -60,10 +60,31 @@ def Near (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S) (p : RealTes
         ∃ x : space (normalizedLaw Q),
           ‖y - j c hν hS ha hl hn hu (nested_le U hW) ht he x‖ ≤ D*M*(K/u)^q
 
-theorem Near.hidden {hν : IsFreeBoundaryState betaChi ν} {hS : IsRawField S}
-    (h : Near hν hS p Q R (2/R.val) q D) (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p)
+def Near (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S) (p : RealTest)
+    (Q : FieldLaw 2) (R : Spacing) (K q D : ℝ) : Prop :=
+  ∀ r : ℕ → ℕ, NearAlong hν hS p Q R K q D r
+
+/-- It suffices to control positive strictly increasing radii.
+The concluding comparison only asks for a frequent estimate. -/
+theorem Near.hidden_of_strict {hν : IsFreeBoundaryState betaChi ν} {hS : IsRawField S}
+    (h : ∀ r : ℕ → ℕ, StrictMono r → (∀ i, 0 < r i) →
+      NearAlong hν hS p Q R (2/R.val) q D r)
+    (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p)
     (s : System Q Δ) (hR : R.val < 1/4096) : Hidden hν S p Q R (2/R.val) q (D+1) := by
-  intro r hr hl X M hM hx k u hu hk
+  intro r₀ hr₀ hl₀ X₀ M hM hx₀ k₀ u hu hk₀
+  obtain ⟨l,hl',hr'⟩ := strictMono_subseq_of_tendsto_atTop hr₀
+  let f := fun i : ℕ => l (i+1)
+  have hf : Tendsto f atTop atTop := hl'.tendsto_atTop.comp (tendsto_add_atTop_nat 1)
+  let r := r₀ ∘ f
+  let X : ∀ i, Eliminate.Wall.Test (r i) := fun i => X₀ (f i)
+  let k := k₀ ∘ f
+  have hrs : StrictMono r := hr'.comp (strictMono_id.add_const 1)
+  have hrp : ∀ i, 0 < r i := fun i => (Nat.zero_le _).trans_lt (hr' (Nat.succ_pos i))
+  have hr : Tendsto r atTop atTop := hrs.tendsto_atTop
+  have hl : Tendsto (fun i => law ν S (probeUnit ν S p) (sampleMesh R (r i))) atTop (𝓝 Q) :=
+    hl₀.comp hf
+  have hk : Tendsto (fun i => (k i : ℝ) / r i) atTop (𝓝 u) := hk₀.comp hf
+  have hx : ∀ᶠ i in atTop, prediction (X i).val (r i) ≤ M := hf.eventually hx₀
   let a := sampleMesh R ∘ r
   have ha : Vanishing a := (vanishing R).comp hr
   have hR₀ : 0 < R.val := R.property
@@ -72,7 +93,8 @@ theorem Near.hidden {hν : IsFreeBoundaryState betaChi ν} {hS : IsRawField S}
   obtain ⟨_,hg⟩ := Growth.of_twist hν Current.bounded_twist
   have hv := (axialUnit_limit hν hS hp ha hl (hg.unit hν hS hp hQ)).1
   have hn := (Letter.Packet.Field.Plane.source s hν hS hp hQ).2
-  obtain ⟨ρ,hρ,π,G,c,U,W,t,hU,hW,ht,he,hnear⟩ := h r hr hl X M hM hx k u hu hk ha hv hn
+  obtain ⟨ρ,hρ,π,G,c,U,W,t,hU,hW,ht,he,hnear⟩ :=
+    h r hrs hrp hr hl X M hM hx k u hu hk ha hv hn
   have hfar : ∀ᶠ i in atTop, 64 * r i + 1 < k i := by
     filter_upwards [hr.eventually_gt_atTop 0,hk.eventually (eventually_ge_nhds hlarge)]
       with i hi he
@@ -115,7 +137,8 @@ theorem Near.hidden {hν : IsFreeBoundaryState betaChi ν} {hS : IsRawField S}
       (Ultra.vector U (lattice c (realVector b hb))) _).trans_lt ?_
     rw [norm_sub_rev (Ultra.vector U (lattice c (realVector b hb)))]
     linarith only [hb'.trans hd,hw',hθ]
-  refine ⟨_,_,Y,.forward,hY,(Eventually.frequently ?_ : ∃ᶠ i in (U : Filter ℕ), _).filter_mono hU⟩
+  refine ⟨_,_,Y,.forward,hY,
+    hf.frequently ((Eventually.frequently ?_ : ∃ᶠ i in (U : Filter ℕ), _).filter_mono hU)⟩
   rw [← map_sub] at hdist
   filter_upwards [hF.filter_mono hU,(Ultra.norm_vector U (v-w)).eventually_lt_const hdist]
     with i hi hlt
@@ -136,6 +159,11 @@ theorem Near.hidden {hν : IsFreeBoundaryState betaChi ν} {hS : IsRawField S}
     with σ hσ hσ' he'
   rw [Pi.sub_apply,hσ,hσ',he',Pi.sub_apply,Complex.ofReal_sub]
   rfl
+
+theorem Near.hidden {hν : IsFreeBoundaryState betaChi ν} {hS : IsRawField S}
+    (h : Near hν hS p Q R (2/R.val) q D) (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p)
+    (s : System Q Δ) (hR : R.val < 1/4096) : Hidden hν S p Q R (2/R.val) q (D+1) :=
+  Near.hidden_of_strict (fun r _ _ => h r) hp hQ s hR
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Network.Height
 end
