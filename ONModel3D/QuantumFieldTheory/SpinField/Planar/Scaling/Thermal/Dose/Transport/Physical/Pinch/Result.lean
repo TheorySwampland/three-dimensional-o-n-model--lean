@@ -25,19 +25,23 @@ open Equator.Loop.Time.Lower.Splitting
 open UniqueCFT.Geometry.Wedge (conjugate_commutant mem_conjugate)
 
 /-- Every pair of strictly nested disks admits a tensor representation. -/
-def SplitDisks (M : ℝ → VonNeumannAlgebra E) : Prop :=
+@[expose] def SplitDisks (M : ℝ → VonNeumannAlgebra E) : Prop :=
   ∀ r s, 0 < r → r < s → ∃ e : E ≃ₗᵢ[ℂ] Product E,
     ∀ X ∈ M r, ∀ Y ∈ (M s).commutant, ∀ x, e (X (Y x)) = rep X Y (e x)
 
-/-- The finite approximation for each positive time. -/
-theorem Grain.pinch (G : Grain Ω l p M B) (h : Heats J l p) (hd : DenseRange (p 1))
-    (hm : Monotone M) (hsplit : SplitDisks M) (q η : ℝ) (hq : 0 < q) (hη : 0 < η) :
+/-- It suffices to control a single projection on a finite list of vectors. -/
+theorem pinch_of_control (hΩ : ‖Ω‖ = 1) (h : Heats J l p)
+    (hd : ∀ t r, 0 < r → conjugate (l t) (M r) = M (Real.exp t * r))
+    (hsplit : SplitDisks M) {q η : ℝ} (hq : 0 < q)
+    (hc : ∃ (s : ℝ), 0 < s ∧ ∃ (n : ℕ) (ξ : Fin n → E) (δ : ℝ), 0 < δ ∧
+      ∀ Q ∈ M s, IsStarProjection Q → (∀ i, ‖ξ i - Q (ξ i)‖ ≤ δ) →
+        ∃ t, ∀ y, ‖y‖ ≤ 1 → ‖p 1 y - lowered l t Q (p 1 y)‖ ≤ η) :
     ∃ r, 0 < r ∧ ∃ (n : ℕ) (f : Fin n → E), ∀ y, ‖y‖ ≤ 1 →
       ∃ Z : Fin n → E →L[ℂ] E, (∀ k, Z k ∈ (M r).commutant ∧ ‖Z k‖ ≤ 1) ∧
         ‖p q y - ∑ k, Z k (f k)‖ ≤ η := by
-  obtain ⟨s,hs,_,ξ,δ,hδ,hfix⟩ := G.control h hd hm hη
+  obtain ⟨s,hs,_,ξ,δ,hδ,hfix⟩ := hc
   obtain ⟨e,he⟩ := hsplit (s / 2) s (half_pos hs) (half_lt_self hs)
-  obtain ⟨Q,n,f,_,hQs,hQq,hQn,hQc,hz⟩ := split_family e G.unit ξ hδ
+  obtain ⟨Q,n,f,_,hQs,hQq,hQn,hQc,hz⟩ := split_family e hΩ ξ hδ
   have hQ : Q ∈ M s := by
     rw [← (M s).commutant_commutant]
     refine VonNeumannAlgebra.mem_commutant_iff.mpr fun Y hY => (hQc Y ⟨Y,fun z => ?_⟩).symm
@@ -52,7 +56,7 @@ theorem Grain.pinch (G : Grain Ω l p M B) (h : Heats J l p) (hd : DenseRange (p
   have hw : ‖w‖ ≤ 1 := ((l (-t)).symm.norm_map _).trans_le ((h.contract _ zero_le_one x).trans hx)
   obtain ⟨Z,hZ,hn⟩ := hz w
   refine ⟨fun k => u.conjStarAlgEquiv (Z k),fun k => ⟨?_,?_⟩,?_⟩
-  · rw [← G.dilate _ _ (half_pos hs), conjugate_commutant, mem_conjugate,
+  · rw [← hd _ _ (half_pos hs), conjugate_commutant, mem_conjugate,
       StarAlgEquiv.symm_apply_apply]
     refine VonNeumannAlgebra.mem_commutant_iff.mpr fun X hX => ((hn k).2 X ⟨X,fun z => ?_⟩).symm
     simpa only [one_apply_eq_self] using he X hX 1 (one_mem _) z
@@ -66,5 +70,13 @@ theorem Grain.pinch (G : Grain Ω l p M B) (h : Heats J l p) (hd : DenseRange (p
     have hu : u (Q w) = v (lowered l t Q (p 1 x)) := (Heats.dilate_add _ _ _).symm
     rw [hz',hu,← hp,← map_sub,v.norm_map]
     exact ht x hx
+
+/-- The finite approximation for each positive time. -/
+theorem Grain.pinch (G : Grain Ω l p M B) (h : Heats J l p) (hd : DenseRange (p 1))
+    (hm : Monotone M) (hsplit : SplitDisks M) (q η : ℝ) (hq : 0 < q) (hη : 0 < η) :
+    ∃ r, 0 < r ∧ ∃ (n : ℕ) (f : Fin n → E), ∀ y, ‖y‖ ≤ 1 →
+      ∃ Z : Fin n → E →L[ℂ] E, (∀ k, Z k ∈ (M r).commutant ∧ ‖Z k‖ ≤ 1) ∧
+        ‖p q y - ∑ k, Z k (f k)‖ ≤ η :=
+  pinch_of_control G.unit h G.dilate hsplit hq (G.control h hd hm hη)
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Dose.Transport.Physical
