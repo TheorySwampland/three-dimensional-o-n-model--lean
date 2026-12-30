@@ -24,14 +24,18 @@ local notation "Ω" => SpinConfiguration 2
 
 variable {ν : ProbabilityMeasure Ω} {S : LatticeFamily} {p : RealTest} {R : Spacing}
 
-theorem sealed_of_middle (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S) (hp : p ≠ 0)
-    (h : ∀ Q ∈ clusterLaws ν S p, ∃ C : ℝ, 0 ≤ C ∧ Middle ν S p Q R C) : Sealed ν := by
+/-- It suffices to find the intermediate wall along a subsequence, with a
+radius and a bound chosen for that subsequence. -/
+theorem sealed_of_subsequence (hν : IsFreeBoundaryState betaChi ν)
+    (h : ∀ r : ℕ → ℕ, Tendsto r atTop atTop →
+      ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ (R : Spacing) (Q : FieldLaw 2) (C : ℝ),
+        0 ≤ C ∧ Middle ν S p Q R C ∧
+        Tendsto (fun i => law ν S (probeUnit ν S p) (sampleMesh R (r (φ i)))) atTop (𝓝 Q)) :
+    Sealed ν := by
   intro r hr
-  have hv : Vanishing fun i => sampleMesh R (r i) := (Scaling.Selection.Network.Eliminate.vanishing R).comp hr
-  obtain ⟨φ,Q,hφ,hl,_⟩ := probe_extract hν hS hp hv
+  obtain ⟨φ,hφ,R,Q,C,hC,hm,hl⟩ := h r hr
   have hrφ : Tendsto (fun i => r (φ i)) atTop atTop := hr.comp hφ.tendsto_atTop
-  obtain ⟨C,hC,hm⟩ := h Q ⟨_,hv.subseq hφ,hl.1⟩
-  obtain ⟨N,b,hRb,hb,hN,hs⟩ := hm _ hrφ hl.1
+  obtain ⟨N,b,hRb,hb,hN,hs⟩ := hm _ hrφ hl
   have hR : 0 < R.val := R.property
   let d := ⌈1/R.val⌉₊+1
   refine ⟨φ,hφ,d,Nat.le_add_left 1 _,fun X hX hX₀ hX₁ E hE hEd hE₀ => ?_⟩
@@ -90,5 +94,13 @@ theorem sealed_of_middle (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField
     rcases hG σ with h | h <;> rw [h] <;> norm_num
   rw [e₁,e₂] at g
   linarith only [(le_abs_self _).trans g,h₃]
+
+theorem sealed_of_middle (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S) (hp : p ≠ 0)
+    (h : ∀ Q ∈ clusterLaws ν S p, ∃ C : ℝ, 0 ≤ C ∧ Middle ν S p Q R C) : Sealed ν := by
+  refine sealed_of_subsequence (S := S) (p := p) hν fun r hr => ?_
+  have hv : Vanishing fun i => sampleMesh R (r i) := (Scaling.Selection.Network.Eliminate.vanishing R).comp hr
+  obtain ⟨φ,Q,hφ,hl,_⟩ := probe_extract hν hS hp hv
+  obtain ⟨C,hC,hm⟩ := h Q ⟨_,hv.subseq hφ,hl.1⟩
+  exact ⟨φ,hφ,R,Q,C,hC,hm,hl.1⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Pinned
