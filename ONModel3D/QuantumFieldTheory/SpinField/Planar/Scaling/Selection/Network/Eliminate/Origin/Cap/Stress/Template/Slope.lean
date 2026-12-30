@@ -41,8 +41,8 @@ theorem slide_scaled (e : ℝ) (i : Fin 3) (t : ℝ) (W : Table) :
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {F : LatticeFamily} {p : RealTest}
 
 /-- A common price of the shifts of one table. -/
-theorem slide_common (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
-    (hw : Measured ν F p) (hQ : Q ∈ clusterLaws ν F p) (hs : Scales Q Δ) {W : Table}
+theorem slide_common_of_fixed (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
+    (hf : ∀ t, Equator.Orbit.timeAct p t Q = Q) (hQ : Q ∈ clusterLaws ν F p) (hs : Scales Q Δ) {W : Table}
     (hW : W ∈ Clean (Inner 0 (unit/64))) : ∃ M : ℝ, 0 ≤ M ∧ ∀ (i : Fin 3) (t : ℝ), 0 ≤ t → t ≤ unit/4 →
       Moved hν F p Q Δ (slide i t W) 0 unit M ∧ Priced hν F p Q (slide i t W) 1 M := by
   obtain ⟨_,hgrow⟩ := Growth.of_twist hν Current.bounded_twist
@@ -50,7 +50,7 @@ theorem slide_common (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) 
   have hu := unit_pos
   have hball : W ∈ Clean (Ball 0 (unit/64)) := clean_mono (inner_ball 0 _) hW
   have hball' : W ∈ Clean (ball 0 (unit/64)) := clean_mono (inner_unit_ball le_rfl) hW
-  obtain ⟨m₁,hm₁⟩ := moved_exists (hν := hν) hS hp hw hQ hU hball
+  obtain ⟨m₁,hm₁⟩ := moved_exists_of_fixed (hν := hν) hS hp hf hQ hU hball
   obtain ⟨m₂,hm₂⟩ := priced hν hS hp hQ (by positivity) hball'
   obtain ⟨C₁,hC₁,h₁⟩ := slide_moved hν
   obtain ⟨C₂,hC₂,h₂⟩ := product hν
@@ -78,8 +78,8 @@ theorem moved_sub {hν : IsFreeBoundaryState betaChi ν} {S T : Table} {c : Poin
   rwa [neg_one_smul,← sub_eq_add_neg,abs_neg,abs_one,one_mul] at h
 
 /-- Return of a price in the unit frame to the scale `e`. -/
-theorem unscale (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
-    (hw : Measured ν F p) (hQ : Q ∈ clusterLaws ν F p) (hs : Scales Q Δ) {Z : Table}
+theorem unscale_of_fixed (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
+    (hf : ∀ t, Equator.Orbit.timeAct p t Q = Q) (hQ : Q ∈ clusterLaws ν F p) (hs : Scales Q Δ) {Z : Table}
     (hZ : Z ∈ Clean (Inner 0 unit)) {A b : ℝ} (h : ∀ L, 2 < L → Priced hν F p Q Z L (A/L^b))
     {e L : ℝ} (he : 0 < e) (hL : 2*e < L) :
     Priced hν F p Q ((e^(3:ℝ))⁻¹ • stretch Δ e Z) L (A*e^(b-3)/L^b) := by
@@ -89,22 +89,22 @@ theorem unscale (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp :
   have hL₀ : 0 < L := by linarith only [he,hL]
   have hin : Z ∈ Clean (ball 0 (L/e)) := clean_mono (inner_unit_ball (by unfold unit; linarith only [hLe])) hZ
   have hep : 0 < e^(3:ℝ) := Real.rpow_pos_of_pos he _
-  have h₄ := (Priced.stretch hν hS hp hw hQ hU (by linarith only [hLe]) he hin (h _ hLe)).smul (e^(3:ℝ))⁻¹
+  have h₄ := (Priced.stretch_of_fixed hν hS hp hf hQ hU (by linarith only [hLe]) he hin (h _ hLe)).smul (e^(3:ℝ))⁻¹
   rw [mul_div_cancel₀ L he.ne',abs_of_pos (inv_pos.mpr hep),Real.div_rpow hL₀.le he.le] at h₄
   refine h₄.mono (le_of_eq ?_)
   rw [Real.rpow_sub he]
   field_simp
 
 /-- The price of a small shift. -/
-theorem slope_price (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
-    (hw : Measured ν F p) (hQ : Q ∈ clusterLaws ν F p) (hs : Scales Q Δ) (s : System Q Δ)
+theorem slope_price_of_fixed (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
+    (hf : ∀ t, Equator.Orbit.timeAct p t Q = Q) (hQ : Q ∈ clusterLaws ν F p) (hs : Scales Q Δ) (s : System Q Δ)
     {v : space Q Δ} (hv : Eigen (magneticExtension (normalizedKernel Q)) Δ 3 v) {W : Table}
     (hW : W ∈ Clean (Inner 0 (unit/64))) {V : Set (Point 2)} (hWV : W ∈ Clean V) {κ : ℝ} (hκ : κ ≤ unit/4)
     (hV : ∀ i, Free κ (unit/64) i V) (hx : cut s.geometry.conformal s.geometry.bounded 3
       (Table.state (normalizedKernel Q) Δ W) = v) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ (i : Fin 3) (e : ℝ), 0 < e → ∀ t ∈ Set.Icc 0 κ, ∀ L, 2*e < L →
       Priced hν F p Q (slide i (t*e) (scaled Δ e W) - scaled Δ e W) L (M*e/L^(4:ℝ)) := by
-  obtain ⟨m,hm,hcommon⟩ := slide_common hν hS hp hw hQ hs hW
+  obtain ⟨m,hm,hcommon⟩ := slide_common_of_fixed hν hS hp hf hQ hs hW
   obtain ⟨C₁,hC₁,h₁⟩ := rest_power hν (b := 4) (by norm_num)
   obtain ⟨C₂,hC₂,h₂⟩ := state_price hν
   have hu := unit_pos
@@ -123,14 +123,14 @@ theorem slope_price (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (
   have hnorm := h₂ hS hp hQ s (by positivity) hZ hmove
   have hfall' : Falls Q Δ 4 0 (C₂*(2*m)) (slide i t W - W) := fun r h₃ hr =>
     (hfall r h₃ hr).trans (mul_le_mul_of_nonneg_left hnorm (Real.rpow_nonneg hr.1.le _))
-  have h := unscale hν hS hp hw hQ hs hZ (h₁ hS hp hQ s (by positivity) (by positivity) le_rfl hZ hmove hprice
+  have h := unscale_of_fixed hν hS hp hf hQ hs hZ (h₁ hS hp hQ s (by positivity) (by positivity) le_rfl hZ hmove hprice
     hfall' · · (by rw [mul_zero]; exact zero_le_one)) he hL
   rw [map_sub,smul_sub,← slide_scaled e,show (4:ℝ)-3 = 1 by norm_num,Real.rpow_one] at h
   exact h
 
 /-- The price of the divergence. -/
-theorem divergence_price (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
-    (hw : Measured ν F p) (hQ : Q ∈ clusterLaws ν F p) (hs : Scales Q Δ) (s : System Q Δ) :
+theorem divergence_price_of_fixed (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
+    (hf : ∀ t, Equator.Orbit.timeAct p t Q = Q) (hQ : Q ∈ clusterLaws ν F p) (hs : Scales Q Δ) (s : System Q Δ) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ {T : Family (Primary (magneticExtension (normalizedKernel Q)) Δ 3)},
       Covariant (angles s.geometry.conformal s.geometry.bounded 3) T → ∀ (j : Fin 3) {W : Fin 3 → Table}
       {V : Set (Point 2)} {κ : ℝ}, (∀ i, W i ∈ Clean (Inner 0 (unit/64))) → (∀ i, W i ∈ Clean V) → 0 < κ →
@@ -142,7 +142,7 @@ theorem divergence_price (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField
   obtain ⟨δ,hδ,hdiv⟩ := falls_divergence s
   refine ⟨δ,hδ,?_⟩
   intro T hT j W V κ hW hWV hκ₀ hκ hV hx
-  choose m hm hcommon using fun i => slide_common hν hS hp hw hQ hs (hW i)
+  choose m hm hcommon using fun i => slide_common_of_fixed hν hS hp hf hQ hs (hW i)
   obtain ⟨C₁,hC₁,h₁⟩ := rest_power hν (b := 4+δ) (by linarith)
   have hu := unit_pos
   have hsmall : unit/64 ≤ unit := by linarith only [hu]
@@ -171,7 +171,7 @@ theorem divergence_price (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField
   have hfall := hdiv hT j hWV (fun i x hx r hr => inner_mono hone (hV i x hx r hr)) hx κ ht
   let z := ‖Table.state (normalizedKernel Q) Δ Z‖
   refine ⟨κ⁻¹*(C₁*(m'+z)),by positivity,fun e he L hL => ?_⟩
-  have h := (unscale hν hS hp hw hQ hs hZ (h₁ hS hp hQ s hm' (norm_nonneg _) le_rfl hZ hZm hZp
+  have h := (unscale_of_fixed hν hS hp hf hQ hs hZ (h₁ hS hp hQ s hm' (norm_nonneg _) le_rfl hZ hZm hZp
     hfall · · (by rw [mul_zero]; exact zero_le_one)) he hL).smul (κ*e)⁻¹
   have hback : (e^(3:ℝ))⁻¹ • stretch Δ e Z = ∑ i, (slide i (κ*e) (scaled Δ e (W i)) - scaled Δ e (W i)) := by
     unfold Z
@@ -184,6 +184,41 @@ theorem divergence_price (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField
   rw [show 4+δ-3 = δ+1 by ring,Real.rpow_add_one he.ne']
   field_simp
   rfl
+
+theorem slide_common (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
+    (hw : Measured ν F p) (hQ : Q ∈ clusterLaws ν F p) (hs : Scales Q Δ) {W : Table}
+    (hW : W ∈ Clean (Inner 0 (unit/64))) : ∃ M : ℝ, 0 ≤ M ∧ ∀ (i : Fin 3) (t : ℝ), 0 ≤ t → t ≤ unit/4 →
+      Moved hν F p Q Δ (slide i t W) 0 unit M ∧ Priced hν F p Q (slide i t W) 1 M :=
+  slide_common_of_fixed hν hS hp (hw.fixed hν hS hp hQ) hQ hs hW
+
+theorem unscale (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
+    (hw : Measured ν F p) (hQ : Q ∈ clusterLaws ν F p) (hs : Scales Q Δ) {Z : Table}
+    (hZ : Z ∈ Clean (Inner 0 unit)) {A b : ℝ} (h : ∀ L, 2 < L → Priced hν F p Q Z L (A/L^b))
+    {e L : ℝ} (he : 0 < e) (hL : 2*e < L) :
+    Priced hν F p Q ((e^(3:ℝ))⁻¹ • stretch Δ e Z) L (A*e^(b-3)/L^b) :=
+  unscale_of_fixed hν hS hp (hw.fixed hν hS hp hQ) hQ hs hZ h he hL
+
+theorem slope_price (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
+    (hw : Measured ν F p) (hQ : Q ∈ clusterLaws ν F p) (hs : Scales Q Δ) (s : System Q Δ)
+    {v : space Q Δ} (hv : Eigen (magneticExtension (normalizedKernel Q)) Δ 3 v) {W : Table}
+    (hW : W ∈ Clean (Inner 0 (unit/64))) {V : Set (Point 2)} (hWV : W ∈ Clean V) {κ : ℝ} (hκ : κ ≤ unit/4)
+    (hV : ∀ i, Free κ (unit/64) i V) (hx : cut s.geometry.conformal s.geometry.bounded 3
+      (Table.state (normalizedKernel Q) Δ W) = v) :
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ (i : Fin 3) (e : ℝ), 0 < e → ∀ t ∈ Set.Icc 0 κ, ∀ L, 2*e < L →
+      Priced hν F p Q (slide i (t*e) (scaled Δ e W) - scaled Δ e W) L (M*e/L^(4:ℝ)) :=
+  slope_price_of_fixed hν hS hp (hw.fixed hν hS hp hQ) hQ hs s hv hW hWV hκ hV hx
+
+theorem divergence_price (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
+    (hw : Measured ν F p) (hQ : Q ∈ clusterLaws ν F p) (hs : Scales Q Δ) (s : System Q Δ) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ {T : Family (Primary (magneticExtension (normalizedKernel Q)) Δ 3)},
+      Covariant (angles s.geometry.conformal s.geometry.bounded 3) T → ∀ (j : Fin 3) {W : Fin 3 → Table}
+      {V : Set (Point 2)} {κ : ℝ}, (∀ i, W i ∈ Clean (Inner 0 (unit/64))) → (∀ i, W i ∈ Clean V) → 0 < κ →
+      κ ≤ unit/4 → (∀ i, Free κ (unit/64) i V) →
+      (∀ i, cut s.geometry.conformal s.geometry.bounded 3 (Table.state (normalizedKernel Q) Δ (W i)) = (T i j).val) →
+        ∃ M : ℝ, 0 ≤ M ∧ ∀ e : ℝ, 0 < e → ∀ L, 2*e < L →
+          Priced hν F p Q ((κ*e)⁻¹ • ∑ i, (slide i (κ*e) (scaled Δ e (W i)) - scaled Δ e (W i))) L
+            (M*e^δ/L^(4+δ)) :=
+  divergence_price_of_fixed hν hS hp (hw.fixed hν hS hp hQ) hQ hs s
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Network.Eliminate.Origin.Cap.Traction
 end

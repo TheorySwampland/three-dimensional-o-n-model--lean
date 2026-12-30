@@ -64,14 +64,12 @@ private theorem rate {e L δ δ' a : ℝ} (he : 0 < e) (hL : 2*e < L) (h : δ �
     ((div_le_one hL₀).mpr (by linarith only [he,hL])) h) (Real.rpow_nonneg hL₀.le _)
 
 /-- Every stress tensor has templates. -/
-theorem exists_templates (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
-    (hw : Measured ν F p) (hQ : Q ∈ clusterLaws ν F p)
-    {T : Family (Primary (magneticExtension (normalizedKernel Q)) (Equator.Law.dimension p Q) 3)}
-    (hT : Stress (of_measured hν hS hp hw hQ) T) :
-    ∃ W κ M δ, Templates hν F p (of_measured hν hS hp hw hQ) T W κ M δ := by
-  let s := of_measured hν hS hp hw hQ
-  let Δ := Equator.Law.dimension p Q
-  have hs := (hw.primary hν hS hp hQ).2.1
+theorem exists_templates_of_scales (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
+    (hQ : Q ∈ clusterLaws ν F p) (hs : Critical.Interaction.Scales Q Δ) (s : System Q Δ)
+    {T : Family (Primary (magneticExtension (normalizedKernel Q)) Δ 3)}
+    (hT : Stress s T) :
+    ∃ W κ M δ, Templates hν F p s T W κ M δ := by
+  have hf := (Equator.Orbit.fixed_iff_scales hν hS hp hQ).mpr ⟨Δ,hs⟩
   have hu := unit_pos
   choose W₀ hW₀ hx₀ using fun i j => exists_table s (T i j).property.1
   let W (i j : Fin 3) : Table := scaled Δ (1/64) (W₀ i j)
@@ -96,10 +94,10 @@ theorem exists_templates (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField
     obtain ⟨j,hj⟩ := Set.mem_iUnion.mp hi
     exact hκ i j k x hj
   obtain ⟨κ,hκ,hκ'⟩ := (hfree.and (Ioo_mem_nhdsGT (show 0 < unit/4 by linarith only [hu]))).exists
-  choose M₁ δ₁ hM₁ hδ₁ h₁ h₂ using fun i j => scaled_price hν hS hp hw hQ hs s (T i j).property.1 (hW₁ i j) (hx i j)
-  choose M₂ hM₂ h₃ using fun i j => slope_price hν hS hp hw hQ hs s (T i j).property.1 (hW i j) (hWU i j)
+  choose M₁ δ₁ hM₁ hδ₁ h₁ h₂ using fun i j => scaled_price_of_fixed hν hS hp hf hQ hs s (T i j).property.1 (hW₁ i j) (hx i j)
+  choose M₂ hM₂ h₃ using fun i j => slope_price_of_fixed hν hS hp hf hQ hs s (T i j).property.1 (hW i j) (hWU i j)
     hκ'.2.le hκ (hx i j)
-  obtain ⟨δ₂,hδ₂,h₄⟩ := divergence_price hν hS hp hw hQ hs s
+  obtain ⟨δ₂,hδ₂,h₄⟩ := divergence_price_of_fixed hν hS hp hf hQ hs s
   choose M₃ hM₃ h₅ using fun j => h₄ hT.covariant j (fun i => hW i j) (fun i => hWU i j) hκ'.1 hκ'.2.le hκ
     (fun i => hx i j)
   let N := (∑ i, ∑ j, M₁ i j) + (∑ i, ∑ j, M₂ i j) + (∑ j, M₃ j) + 1
@@ -142,6 +140,13 @@ theorem exists_templates (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField
     rw [mul_div_assoc,mul_div_assoc]
     exact mul_le_mul (hN₃ j) (rate he hL hδ'.1)
       (div_nonneg (Real.rpow_nonneg he.le _) (Real.rpow_nonneg (by linarith only [he,hL]) _)) hN.le
+
+theorem exists_templates (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
+    (hw : Measured ν F p) (hQ : Q ∈ clusterLaws ν F p)
+    {T : Family (Primary (magneticExtension (normalizedKernel Q)) (Equator.Law.dimension p Q) 3)}
+    (hT : Stress (of_measured hν hS hp hw hQ) T) :
+    ∃ W κ M δ, Templates hν F p (of_measured hν hS hp hw hQ) T W κ M δ :=
+  exists_templates_of_scales hν hS hp hQ (hw.primary hν hS hp hQ).2.1 (of_measured hν hS hp hw hQ) hT
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Network.Eliminate.Origin.Cap.Traction
 end

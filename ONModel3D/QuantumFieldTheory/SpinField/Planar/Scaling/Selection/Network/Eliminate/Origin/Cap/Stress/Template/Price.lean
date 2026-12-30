@@ -53,8 +53,8 @@ theorem stretch_scaled {e l : ℝ} (he : 0 < e) (hl : 0 < l) (W : Table) :
 variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {F : LatticeFamily} {p : RealTest}
 
 /-- The prices of the tables of all scales. -/
-theorem scaled_price (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
-    (hw : Measured ν F p) (hQ : Q ∈ clusterLaws ν F p) (hs : Scales Q Δ) (s : System Q Δ)
+theorem scaled_price_of_fixed (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
+    (hf : ∀ t, Equator.Orbit.timeAct p t Q = Q) (hQ : Q ∈ clusterLaws ν F p) (hs : Scales Q Δ) (s : System Q Δ)
     {v : space Q Δ} (hv : Eigen (magneticExtension (normalizedKernel Q)) Δ 3 v)
     (hW : W ∈ Clean (Inner 0 unit)) (hx : cut s.geometry.conformal s.geometry.bounded 3
       (Table.state (normalizedKernel Q) Δ W) = v) :
@@ -70,7 +70,7 @@ theorem scaled_price (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) 
   obtain ⟨C₃,hC₃,h₃⟩ := moved_power hν (b := 3) (by norm_num)
   have hball : W ∈ Clean (Ball 0 unit) := clean_mono (inner_ball 0 unit) hW
   have hone : W ∈ Clean (ball 0 1) := clean_mono (inner_unit_ball (by unfold unit; norm_num)) hW
-  obtain ⟨m₁,hm₁⟩ := moved_exists (hν := hν) hS hp hw hQ hU hball
+  obtain ⟨m₁,hm₁⟩ := moved_exists_of_fixed (hν := hν) hS hp hf hQ hU hball
   obtain ⟨m₂,hm₂⟩ := priced hν hS hp hQ one_pos hone
   let m := |m₁| + |m₂|
   have hm : 0 ≤ m := by positivity
@@ -86,7 +86,7 @@ theorem scaled_price (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) 
   have hfirst (e : ℝ) (he : 0 < e) (L : ℝ) (hL : 2*e < L) : Priced hν F p Q (scaled Δ e W) L (A/L^(3:ℝ)) := by
     have hLe : 2 < L/e := (lt_div_iff₀ he).mpr hL
     have hpos : 0 < L/e := by linarith only [hLe]
-    have h₄ := (Priced.stretch hν hS hp hw hQ hU hpos he
+    have h₄ := (Priced.stretch_of_fixed hν hS hp hf hQ hU hpos he
       (clean_mono (ball_subset_ball (by linarith only [hLe])) hone) (hbase _ hLe)).smul (e^(3:ℝ))⁻¹
     have hep : 0 < e^(3:ℝ) := Real.rpow_pos_of_pos he _
     have hL₀ : 0 < L := by linarith only [he,hL]
@@ -136,7 +136,7 @@ theorem scaled_price (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) 
           have := mul_le_of_le_one_left unit_pos.le (show e'/e ≤ 1 by linarith only [hl₁])
           have hu : unit ≤ 1 := by unfold unit; norm_num
           linarith only [this,hu,hLe])) (clean_scaled hl hW))
-    have h₄ := (Priced.stretch hν hS hp hw hQ hU (by linarith only [hLe]) he hin
+    have h₄ := (Priced.stretch_of_fixed hν hS hp hf hQ hU (by linarith only [hLe]) he hin
       (hfar _ hl hl₁ _ hLe)).smul (e^(3:ℝ))⁻¹
     have hep : 0 < e^(3:ℝ) := Real.rpow_pos_of_pos he _
     have hback : (e^(3:ℝ))⁻¹ • stretch Δ e (W - scaled Δ (e'/e) W) = scaled Δ e W - scaled Δ e' W := by
@@ -166,6 +166,17 @@ theorem scaled_price (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) 
   have h₀ := mul_le_mul_of_nonneg_left h₈ hD
   have h₁₀ := mul_nonneg hA h₉
   linarith only [h₀,h₁₀,h₉]
+
+theorem scaled_price (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
+    (hw : Measured ν F p) (hQ : Q ∈ clusterLaws ν F p) (hs : Scales Q Δ) (s : System Q Δ)
+    {v : space Q Δ} (hv : Eigen (magneticExtension (normalizedKernel Q)) Δ 3 v)
+    (hW : W ∈ Clean (Inner 0 unit)) (hx : cut s.geometry.conformal s.geometry.bounded 3
+      (Table.state (normalizedKernel Q) Δ W) = v) :
+    ∃ M δ : ℝ, 0 < M ∧ 0 < δ ∧
+      (∀ e : ℝ, 0 < e → ∀ L, 2*e < L → Priced hν F p Q (scaled Δ e W) L (M/L^(3:ℝ))) ∧
+      ∀ e e' : ℝ, 0 < e' → e' ≤ e → ∀ L, 2*e < L →
+        Priced hν F p Q (scaled Δ e W - scaled Δ e' W) L (M*e^δ/L^(3+δ)) :=
+  scaled_price_of_fixed hν hS hp (hw.fixed hν hS hp hQ) hQ hs s hv hW hx
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Network.Eliminate.Origin.Cap.Traction
 end

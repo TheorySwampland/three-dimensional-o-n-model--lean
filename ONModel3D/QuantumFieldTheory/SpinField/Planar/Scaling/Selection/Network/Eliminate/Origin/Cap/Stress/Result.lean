@@ -14,7 +14,7 @@ namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selecti
 
 open Critical NonGaussian MeasureTheory Filter QFTInfra.CFT
 open QFTInfra.Foundation
-open Critical.Interaction (OrthogonalLaw)
+open Critical.Interaction (OrthogonalLaw Scales)
 open Stress (Tensor magneticExtension magneticExtension_spin)
 open Stress.Visible.Spin (Family Covariant)
 open Stress.Insertion.Radial (Space Primary Band Good state spatial_state angles)
@@ -73,16 +73,13 @@ theorem neutral_mean (s : System Q Δ) (ho : OrthogonalLaw (normalizedLaw Q)) {T
   exact h₃.symm.trans (congrArg (⟪·,_⟫) h₁)
 
 /-- Every scale covariant cluster law has a stress tensor. -/
-theorem exists_stress {ν : ProbabilityMeasure (SpinConfiguration 2)} {S : LatticeFamily} {p : RealTest}
-    (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S) (hp : p ≠ 0) (hw : Measured ν S p)
-    (hQ : Q ∈ clusterLaws ν S p) :
-    ∃ T, Stress (of_measured hν hS hp hw hQ) T := by
-  let s := of_measured hν hS hp hw hQ
-  let Δ := Equator.Law.dimension p Q
+theorem exists_stress_of_scales {ν : ProbabilityMeasure (SpinConfiguration 2)} {S : LatticeFamily} {p : RealTest}
+    (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S) (hp : p ≠ 0)
+    (hQ : Q ∈ clusterLaws ν S p) (hs : Scales Q Δ) (s : System Q Δ) :
+    ∃ T, Stress s T ∧ SpinTwo (magneticExtension (normalizedKernel Q)) Δ (fun i j => (T i j).val) := by
   let G := magneticExtension (normalizedKernel Q)
   have hc := s.geometry.conformal
   have hb := s.geometry.bounded
-  have hs := (hw.primary hν hS hp hQ).2.1
   obtain ⟨ho,_,_,_⟩ := Interior.records hν hS hp hQ
   obtain ⟨q,hq,hg⟩ := Parity.gain hν
   have hg' : Stress.Insertion.Radial.Mirror.Gain (Stress.Insertion.Radial.spin G) Δ q :=
@@ -105,9 +102,16 @@ theorem exists_stress {ν : ProbabilityMeasure (SpinConfiguration 2)} {S : Latti
       exact hV.1.trace)) hV.1.turn
   have hn : ∀ i j, Neutral (W i j).val := neutral_mean s ho hV.1
   have hf : Fields (active G Δ (values W)) := active_fields hc hb hcov
-  exact ⟨W,hcov,hn,localLaw_of_moved hf (active_primary hc hb hcov hn)
+  exact ⟨W,⟨hcov,hn,localLaw_of_moved hf (active_primary hc hb hcov hn)
     (scalar_of_conformal hc fun m l z _ => congrFun (magneticExtension_spin _ m l) z)
-    (moved_of_pointed hf hVp)⟩
+    (moved_of_pointed hf hVp)⟩,hV.1⟩
+
+theorem exists_stress {ν : ProbabilityMeasure (SpinConfiguration 2)} {S : LatticeFamily} {p : RealTest}
+    (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S) (hp : p ≠ 0) (hw : Measured ν S p)
+    (hQ : Q ∈ clusterLaws ν S p) :
+    ∃ T, Stress (of_measured hν hS hp hw hQ) T := by
+  obtain ⟨T,hT,_⟩ := exists_stress_of_scales hν hS hp hQ (hw.primary hν hS hp hQ).2.1 (of_measured hν hS hp hw hQ)
+  exact ⟨T,hT⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Network.Eliminate.Origin.Cap.Traction
 end
