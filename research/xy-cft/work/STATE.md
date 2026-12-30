@@ -16,8 +16,9 @@
 
 [峰值判据](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Rigid/Special/Peak/Step.lean)还需要实际平静窗的绝对能级、峰宽、相邻尺度的交换律和球面源的配对极限。证明这些输入后才能用该判据认定整个聚点集等于平静窗中心集。
 
-* [应力与共形荷](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Network/Eliminate/Origin/Cap/Stress/Result.lean)（`9b7795dadc`）和[各尺度的应力模板](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Network/Eliminate/Origin/Cap/Stress/Template/Result.lean)（`cabb09f344`）的原接口都使用 `Measured`。在单个聚点上，[径向系统](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Rigid/Special/Radial/Primary.lean)和[表的伸缩](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Network/Mobius/Dilate.lean)已可分别从该点的条件得到。构造峰宽时须逐点核对所用的假设，避免预先使用全体聚点的结论。
-* [平面跳跃](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Network/Eliminate/Origin/Cap/Stress/Jump/Result.lean)（`d3371bf642`）把局部 Ward 律和场方程接到穿过标记平面的法向应力通量。带任意内部读数的 `Origin.Middle` 仍需让同一个外半径适用于所有聚点。
+* [应力与共形荷](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Network/Eliminate/Origin/Cap/Stress/Result.lean)和[各尺度的应力模板](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Network/Eliminate/Origin/Cap/Stress/Template/Result.lean)（`8f47d0c17b`）已有逐点版本。在单个聚点律 `Q` 上给出 `Scales Q Δ` 及其径向系统，就能构造自旋二应力，再从这个应力得到模板。这两步不再要求全体聚点满足 `Measured`。
+* [平面跳跃](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Network/Eliminate/Origin/Cap/Stress/Jump/Result.lean)（`d3371bf642`）把局部 Ward 律和场方程接到穿过标记平面的法向应力通量。[外窗取样](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Network/Eliminate/Origin/Cap/Stress/Window/Result.lean)（`48ab3d629e`）在同一列格距上保留给定的内部读数。对紧支撑、各点分离、支撑落在外侧的表，插入的费用界只依赖模板常数。
+* [逐点选半径](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Network/Eliminate/Origin/Cap/Stress/Radius/Sealed.lean)（`01b215be72`）在 `Measured` 下先抽出聚点律，再用该律的伸缩性重标格距。因此 `Origin.Middle` 的外半径和界可以随聚点律而变。还需证明带任意内部读数的外窗沿整条路径满足 `Travels`。
 
 ### 热行与选择
 
