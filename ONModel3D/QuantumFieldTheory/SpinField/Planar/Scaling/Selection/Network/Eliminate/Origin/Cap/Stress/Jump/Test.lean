@@ -40,13 +40,16 @@ theorem continuous_slice (t : ℝ) : Continuous (fun z : ℂ => (![t,z.re,z.im] 
   · exact Complex.continuous_re
   · exact Complex.continuous_im
 
-theorem test_cylinder (hf : ContDiff ℝ ∞ f) (hc : HasCompactSupport f)
-    (he : ∀ i, (y i 0 = 0 ∧ f =ᶠ[𝓝 ⟨y i 1,y i 2⟩] fun _ => c i) ∨
+theorem test_cylinder_on {Y : Set (Config 2 n)} (hY : Y.Nonempty)
+    (ht : ∀ y ∈ Y, ∀ y' ∈ Y, ∀ i, y i 0 = y' i 0)
+    (hf : ContDiff ℝ ∞ f) (hc : HasCompactSupport f)
+    (he : ∀ y ∈ Y, ∀ i, (y i 0 = 0 ∧ f =ᶠ[𝓝 ⟨y i 1,y i 2⟩] fun _ => c i) ∨
       (y i 0 ≠ 0 ∧ c i = 0)) :
     ∃ g : Point 2 → ℝ, ContDiff ℝ ∞ g ∧ HasCompactSupport g ∧
-      (∀ i, g =ᶠ[𝓝 (y i)] fun _ => c i) ∧
+      (∀ y ∈ Y, ∀ i, g =ᶠ[𝓝 (y i)] fun _ => c i) ∧
       ∀ᶠ t in 𝓝 0, ∀ z : ℂ, g ![t,z.re,z.im] = f z := by
-  obtain ⟨b,hb⟩ := time_bump y
+  obtain ⟨y₀,hy₀⟩ := hY
+  obtain ⟨b,hb⟩ := time_bump y₀
   let p : Point 2 → ℂ := fun x => ⟨x 1,x 2⟩
   have hp : ContDiff ℝ ∞ p :=
     Complex.equivRealProdCLM.symm.contDiff.comp
@@ -66,18 +69,31 @@ theorem test_cylinder (hf : ContDiff ℝ ∞ f) (hc : HasCompactSupport f)
     · exact right_ne_zero_of_mul hx
     · funext i
       fin_cases i <;> rfl
-  · intro i
+  · intro y hy i
+    have hb' : y i 0 ≠ 0 → ⇑b =ᶠ[𝓝 (y i 0)] 0 := by
+      rw [ht y hy y₀ hy₀ i]
+      exact hb i
     have ht := (show Continuous fun x : Point 2 => x 0 from continuous_apply 0).tendsto (y i)
-    rcases he i with ⟨hi,h⟩ | ⟨hi,h⟩
+    rcases he y hy i with ⟨hi,h⟩ | ⟨hi,h⟩
     · rw [hi] at ht
       filter_upwards [ht.eventually b.eventuallyEq_one,(hp.continuous.tendsto (y i)).eventually h]
         with x h₁ h₂
       change b (x 0) = 1 at h₁
       exact (congrArg₂ (· * ·) h₁ h₂).trans (one_mul _)
-    filter_upwards [ht.eventually (hb i hi)] with x hx
+    filter_upwards [ht.eventually (hb' hi)] with x hx
     exact (mul_eq_zero_of_left hx _).trans h.symm
   · filter_upwards [b.eventuallyEq_one] with t ht z
     exact congrArg (· * f z) ht |>.trans (one_mul _)
+
+theorem test_cylinder (hf : ContDiff ℝ ∞ f) (hc : HasCompactSupport f)
+    (he : ∀ i, (y i 0 = 0 ∧ f =ᶠ[𝓝 ⟨y i 1,y i 2⟩] fun _ => c i) ∨
+      (y i 0 ≠ 0 ∧ c i = 0)) :
+    ∃ g : Point 2 → ℝ, ContDiff ℝ ∞ g ∧ HasCompactSupport g ∧
+      (∀ i, g =ᶠ[𝓝 (y i)] fun _ => c i) ∧
+      ∀ᶠ t in 𝓝 0, ∀ z : ℂ, g ![t,z.re,z.im] = f z := by
+  obtain ⟨g,hs,hb,heq,ht⟩ := test_cylinder_on (singleton_nonempty y) (by simp)
+    hf hc (c := c) (by simpa only [Set.mem_singleton_iff,forall_eq] using he)
+  exact ⟨g,hs,hb,heq y rfl,ht⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Network.Eliminate.Origin.Cap.Traction.Jump
 end

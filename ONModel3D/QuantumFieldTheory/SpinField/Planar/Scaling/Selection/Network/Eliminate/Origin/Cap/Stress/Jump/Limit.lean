@@ -16,7 +16,7 @@ open scoped Topology
 
 variable {R : ℝ} {J : Fin 3 → Point 2 → ℝ} {H : Point 2 → ℝ}
 
-private theorem exhaust (hH : ∀ x, H x ≠ 0 → ∀ k, |x k| < R) (hi : Integrable H) :
+theorem exhaust (hH : ∀ x, H x ≠ 0 → ∀ k, |x k| < R) (hi : Integrable H) :
     Tendsto (fun s => ∫ x in slab R (-R) (-s) ∪ slab R s R, H x) (𝓝[>] 0)
       (𝓝 (∫ x, H x)) := by
   let A (s : ℝ) := slab R (-R) (-s) ∪ slab R s R
@@ -44,21 +44,18 @@ private theorem exhaust (hH : ∀ x, H x ≠ 0 → ∀ k, |x k| < R) (hi : Integ
   · rw [abs_of_pos hn] at hs
     exact Or.inr (mem_slab.mpr ⟨⟨hs.le,ht.2.le⟩,hw⟩)
 
-theorem flux_limit (hR : 0 < R)
-    (hJ : ∀ i x, J i x ≠ 0 → ∀ k, |x k| < R) (hH : ∀ x, H x ≠ 0 → ∀ k, |x k| < R)
+theorem flux_eq (hR : 0 < R)
+    (hJ : ∀ i x, J i x ≠ 0 → ∀ k, |x k| < R)
     (hD : ∀ x : Point 2, x 0 ≠ 0 → ∀ i, DifferentiableAt ℝ (J i) x)
     (hi : Integrable H)
-    (hdiv : ∀ x : Point 2, x 0 ≠ 0 → H x = ∑ i, fderiv ℝ (J i) x (Pi.single i 1)) :
-    Tendsto (fun s => (∫ z : ℂ, J 0 ![-s,z.re,z.im]) - ∫ z : ℂ, J 0 ![s,z.re,z.im])
-      (𝓝[>] 0) (𝓝 (∫ x, H x)) := by
+    (hdiv : ∀ x : Point 2, x 0 ≠ 0 → H x = ∑ i, fderiv ℝ (J i) x (Pi.single i 1))
+    {s : ℝ} (hs : 0 < s) (hsR : s < R) :
+    (∫ x in slab R (-R) (-s) ∪ slab R s R, H x) =
+      (∫ z : ℂ, J 0 ![-s,z.re,z.im]) - ∫ z : ℂ, J 0 ![s,z.re,z.im] := by
   have hz (t : ℝ) (ht : |t| = R) : (∫ z : ℂ, J 0 ![t,z.re,z.im]) = 0 := by
     refine integral_eq_zero_of_ae (.of_forall fun z => ?_)
     by_contra h
     exact (hJ _ _ h 0).ne ht
-  refine (exhaust hH hi).congr' ?_
-  filter_upwards [self_mem_nhdsWithin,mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hR)] with s hs hsR
-  change 0 < s at hs
-  change s < R at hsR
   have hd : Disjoint (slab R (-R) (-s)) (slab R s R) := by
     refine disjoint_left.mpr fun x h₁ h₂ => ?_
     exact (neg_lt_self hs).not_ge ((mem_slab.mp h₂).1.1.trans (mem_slab.mp h₁).1.2)
@@ -66,6 +63,17 @@ theorem flux_limit (hR : 0 < R)
     flux_slab hJ hD hi hdiv hR (neg_le_neg hsR.le) (fun h => (neg_lt_zero.mpr hs).not_ge h.2),
     flux_slab hJ hD hi hdiv hR hsR.le (fun h => hs.not_ge h.1),
     hz (-R) ((abs_neg R).trans (abs_of_pos hR)),hz R (abs_of_pos hR),sub_zero,zero_sub,sub_eq_add_neg]
+
+theorem flux_limit (hR : 0 < R)
+    (hJ : ∀ i x, J i x ≠ 0 → ∀ k, |x k| < R) (hH : ∀ x, H x ≠ 0 → ∀ k, |x k| < R)
+    (hD : ∀ x : Point 2, x 0 ≠ 0 → ∀ i, DifferentiableAt ℝ (J i) x)
+    (hi : Integrable H)
+    (hdiv : ∀ x : Point 2, x 0 ≠ 0 → H x = ∑ i, fderiv ℝ (J i) x (Pi.single i 1)) :
+    Tendsto (fun s => (∫ z : ℂ, J 0 ![-s,z.re,z.im]) - ∫ z : ℂ, J 0 ![s,z.re,z.im])
+      (𝓝[>] 0) (𝓝 (∫ x, H x)) := by
+  refine (exhaust hH hi).congr' ?_
+  filter_upwards [Ioo_mem_nhdsGT hR] with s hs
+  exact flux_eq hR hJ hD hi hdiv hs.1 hs.2
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Network.Eliminate.Origin.Cap.Traction.Jump
 end
