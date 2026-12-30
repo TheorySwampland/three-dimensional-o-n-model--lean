@@ -54,8 +54,8 @@ structure Bounds : Prop where
 
 end Sequence
 
-def Vanish (ν : Collision.State) : Prop :=
-  ∀ s : Sequence ν, s.Bounds → ∀ K : ℕ, 1 ≤ K → ∀ δ > (0:ℝ), ∀ x y : ℕ → Site,
+def Vanish (ν : Collision.State) (P : Sequence ν → Prop) : Prop :=
+  ∀ s : Sequence ν, s.Bounds → P s → ∀ K : ℕ, 1 ≤ K → ∀ δ > (0:ℝ), ∀ x y : ℕ → Site,
     (∀ᶠ i in atTop, x i ∈ box (K*s.n i) ∧ y i ∈ box (K*s.n i) ∧
       δ * s.n i ≤ ‖x i-y i‖) →
     Tendsto (fun i => s.l i (cosine (dipole (x i) (y i))) / level (s.β i) (s.n i)^2)
