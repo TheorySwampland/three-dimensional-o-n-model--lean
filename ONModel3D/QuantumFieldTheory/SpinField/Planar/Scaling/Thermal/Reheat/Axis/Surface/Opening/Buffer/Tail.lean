@@ -41,7 +41,7 @@ def Screen (β : Band) (ε w r : ℝ) : Prop :=
 def Screens : Prop := ∀ ε > (0:ℝ), ∃ w > (0:ℝ), w ≤ 1 ∧
   Guard.Eventual fun β r => Screen β ε w r
 
-private theorem tail (β : Band) {Y : Finset Sweep.Site} {ε w r : ℝ}
+theorem tail (β : Band) {Y : Finset Sweep.Site} {ε w r : ℝ}
     (hε : 0 < ε) (hr : 0 ≤ r) (hw : w ≤ 1)
     (hb : ∀ j ∈ Y, 2 * ‖place j‖ ≤ w*r) (hs : Screen β (ε/2) w r) :
     Tail β Y ε := by
