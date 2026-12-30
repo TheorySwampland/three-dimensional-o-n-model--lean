@@ -54,10 +54,10 @@ local notation "D₀" => net P N J
 variable {X Y Z Z' X' Y' : Set ℂ}
 
 include r hν hS ha hl hn hu hW ht he in
-theorem exists_realized (h : Holes ρ ν μ π G a X Y Z Z' X' Y') :
-    Nonempty (Realized ρ π G a U μ V h.first h.second) := by
+/-- A prescribed pair of exterior records can be used for both weighted resets. -/
+theorem exists_realized_for (h : Holes ρ ν μ π G a X Y Z Z' X' Y') (C : Collar.Codes μ X Y) :
+    ∃ F : Realized ρ π G a U μ V h.first h.second, F.I.codes = C := by
   have hv := nested_le U hW
-  obtain ⟨C⟩ := Collar.exists_codes μ X Y
   obtain ⟨I, rfl⟩ := Collar.exists_joint r hν hS ha hl hn hu hW ht he h.first.open_hole h.first.bounded_hole
     h.first.apart h.first.disjoint (.inl (h.first.bounded_hole.union h.second.bounded_hole))
     h.regular_first h.regular_second h.regular_union C
@@ -75,7 +75,7 @@ theorem exists_realized (h : Holes ρ ν μ π G a X Y Z Z' X' Y') :
     I := I, factors := ⟨R, R', hRm, hRm', hR, hR'⟩
     first := T, second := T', first_ae := hT, second_ae := hT'
     first_embed := Reset.embed_of_words I hRm hRm' hR hR' htotal _ T fun w => ?_
-    second_embed := Reset.embed_of_words I hRm hRm' hR hR' htotal _ T' fun w => ?_ }⟩
+    second_embed := Reset.embed_of_words I hRm hRm' hR hR' htotal _ T' fun w => ?_ }, rfl⟩
   · obtain ⟨w', hF, hH, hact⟩ := Reset.left_word r hν hS ha hl hn hu hv h.first h.second.bounded_hole
       h.regular_union I.codes hs hRm hR hσ hstate w
     refine ⟨w', (congrArg _ (I.read w)).trans (hact.trans (I.read w').symm), Lp.ext ?_⟩
@@ -88,6 +88,13 @@ theorem exists_realized (h : Holes ρ ν μ π G a X Y Z Z' X' Y') :
     refine (hT' _ _ (Reset.word_flat I hRm hRm' hR hR' w)).trans (EventuallyEq.trans (.of_forall fun z => ?_)
       (Reset.word_flat I hRm hRm' hR hR' w').symm)
     rw [Reset.right_flat, hF, hH]
+
+include r hν hS ha hl hn hu hW ht he in
+theorem exists_realized (h : Holes ρ ν μ π G a X Y Z Z' X' Y') :
+    Nonempty (Realized ρ π G a U μ V h.first h.second) := by
+  obtain ⟨C⟩ := Collar.exists_codes μ X Y
+  obtain ⟨F, _⟩ := exists_realized_for r hν hS ha hl hn hu hW ht he h C
+  exact ⟨F⟩
 
 include r hS ha hl hn he in
 /-- The functions of the codes form the whole physical space. -/
