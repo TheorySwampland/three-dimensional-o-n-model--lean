@@ -22,9 +22,16 @@ open scoped Topology
 
 variable {ν : Grid.Law}
 
-theorem primary (hν : IsFreeBoundaryState betaChi ν) :
+/-- Keep the root and uniform estimates for the same grid as the primary detector. -/
+theorem primary_with_root (hν : IsFreeBoundaryState betaChi ν) :
     ∃ (k : ℕ) (hk : 4 ≤ (k:ℝ)) (D α κ A ξ : ℝ), 0 < D ∧ Parameters α κ ∧
       1 < A ∧ κ*A*3 < 1 ∧ 0 < ξ ∧ ξ < 1/200 * (α/20) * κ ∧
+      (∃ (γ c H β : ℝ) (P : ℕ → ℝ),
+        Discrete.Change.VaryRoot ν (Grid.gaussian ν k hk D) α κ A 2040 γ c H 37 ∧
+        Discrete.Change.Uniform ν (Grid.gaussian ν k hk D) A 2040 γ c H 37 ∧
+        (∃ b : ℝ, ∀ R ≥ b, ∀ N ≥ b, Rotation.Control ν R N) ∧ Root.Nets.Planes ν α ∧
+        0 < β ∧ (∀ m, 1 ≤ P m) ∧
+        ∀ m, Discrete.Change.Rigid.More.Uniform m ν (Grid.Window.standard k hk) k D β (P m)) ∧
       let V := trajectory ν k hk D α κ A
       Discrete.Common.TensorWindow V ξ ∧
       ∀ j : Fin 3, ∃ (T : Template (signal V)) (K : ℝ),
@@ -56,9 +63,10 @@ theorem primary (hν : IsFreeBoundaryState betaChi ν) :
   have hξ : 0 < ξ := by unfold ξ κ; positivity
   have hδ : ξ < 1/200 * (α/20) * κ := half_lt_self (by unfold κ; positivity)
   refine ⟨k,hk,D,α,κ,A,ξ,hD,hκ,hAγ.trans_le (mul_le_of_le_one_right hA.le hγ'),hs,hξ,hδ,?_⟩
-  intro V
   obtain ⟨hu,h⟩ := hh hk
   obtain ⟨⟨c,H,hroot,hU⟩,ht,_,K,hK,hv⟩ := h A κ ξ hA hAγ hκ hs hξ hδ
+  refine ⟨⟨γ,c,H,β,P,hroot,hU,hc,hr,hβ,hP,hu⟩,?_⟩
+  intro V
   refine ⟨ht,?_⟩
   intro j
   have hv' := fun ρ hρ => trajectory_local_ratio hν hk D hκ hA.le (ρ := ρ) hρ
@@ -104,6 +112,30 @@ theorem primary (hν : IsFreeBoundaryState betaChi ν) :
   have hA₁ := hAγ.trans_le (mul_le_of_le_one_right hA.le hγ')
   have he := determinants hν hS hp hk hc hr hκ hA₁ hs hβ hP hu ht hw htime hl hzero
   exact ⟨hμ,_,primary_at_rate hν hS hp hμ (fun _ hn _ => tested hν hS hp hμ hd he (by omega))⟩
+
+theorem primary (hν : IsFreeBoundaryState betaChi ν) :
+    ∃ (k : ℕ) (hk : 4 ≤ (k:ℝ)) (D α κ A ξ : ℝ), 0 < D ∧ Parameters α κ ∧
+      1 < A ∧ κ*A*3 < 1 ∧ 0 < ξ ∧ ξ < 1/200 * (α/20) * κ ∧
+      let V := trajectory ν k hk D α κ A
+      Discrete.Common.TensorWindow V ξ ∧
+      ∀ j : Fin 3, ∃ (T : Template (signal V)) (K : ℝ),
+        (∀ u, T.X u = vector (spacing u) (V u) j) ∧
+        (∀ᶠ t in atTop, signal V t = 3 * prediction (T.X t) (terminal t)) ∧
+        ∀ {S : LatticeFamily} {p : RealTest}, IsRawField S → p ≠ 0 →
+          let Y := law ν S (probeUnit ν S p) ∘ spacing
+          ∃ η > (0:ℝ), ∀ᶠ t₀ in atTop, Table V T α κ ξ t₀ K ∧
+            Signal Y (primaryLaws ν S p) (signal V) t₀ K ∧
+            (∀ ρ : ℝ, 0 ≤ ρ → ρ < η → ∀ β : ℝ, β < ξ → ∀ i : Separate.Test,
+              Speed.Bound (Speed.exponential (signal V) t₀ ρ) β
+                (measurement ν S p i ∘ spacing)) ∧
+            let hk₁ := (by norm_num : (1:ℝ) ≤ 4).trans hk
+            let R := value (Grid.Window.standard k hk) (Grid.heights k D) k hk₁ A j
+            ContinuousOn R (clusterLaws ν S p) ∧
+            (∀ μ ∈ clusterLaws ν S p, 0 ≤ R μ ∧ (R μ = 0 ↔ μ ∈ primaryLaws ν S p)) ∧
+            ∀ {μ : FieldLaw 2} {t : ℕ → ℝ}, Tendsto t atTop atTop →
+              Tendsto (Y ∘ t) atTop (𝓝 μ) → Tendsto (raw ν V j ∘ t) atTop (𝓝 (R μ)) := by
+  obtain ⟨k,hk,D,α,κ,A,ξ,hD,hκ,hA,hs,hξ,hδ,_,h⟩ := primary_with_root hν
+  exact ⟨k,hk,D,α,κ,A,ξ,hD,hκ,hA,hs,hξ,hδ,h⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Pair.Physical
 end
