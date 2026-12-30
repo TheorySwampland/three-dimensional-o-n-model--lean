@@ -30,7 +30,7 @@ open scoped ContDiff Topology Matrix
 variable {f : Point 2 → ℝ} {n m : ℕ} {θ A d : ℝ}
 
 /-- The point of the half plane at the angle θ over the point p. -/
-def lifted (θ : ℝ) (p : Plane) : Point 2 := tiltMatrix θ *ᵥ event.symm (0,p)
+def leafPoint (θ : ℝ) (p : Plane) : Point 2 := tiltMatrix θ *ᵥ event.symm (0,p)
 
 theorem event_symm_zero (t : ℝ) (p : Plane) : event.symm (t,p) 0 = t :=
   congrArg Prod.fst (event.apply_symm_apply (t,p))
@@ -41,14 +41,14 @@ theorem event_symm_one (t : ℝ) (p : Plane) : event.symm (t,p) 1 = p 0 :=
 theorem event_symm_two (t : ℝ) (p : Plane) : event.symm (t,p) 2 = p 1 :=
   congrArg (fun q : ℝ × Plane => q.2 1) (event.apply_symm_apply (t,p))
 
-theorem lifted_zero (θ : ℝ) (p : Plane) : lifted θ p 0 = sin θ * p 1 := by
-  rw [lifted, tiltMatrix_zero, event_symm_zero, event_symm_two, mul_zero, zero_add]
+theorem leafPoint_zero (θ : ℝ) (p : Plane) : leafPoint θ p 0 = sin θ * p 1 := by
+  rw [leafPoint, tiltMatrix_zero, event_symm_zero, event_symm_two, mul_zero, zero_add]
 
-theorem lifted_two (θ : ℝ) (p : Plane) : lifted θ p 2 = cos θ * p 1 := by
-  rw [lifted, tiltMatrix_two, event_symm_zero, event_symm_two, mul_zero, zero_add]
+theorem leafPoint_two (θ : ℝ) (p : Plane) : leafPoint θ p 2 = cos θ * p 1 := by
+  rw [leafPoint, tiltMatrix_two, event_symm_zero, event_symm_two, mul_zero, zero_add]
 
-theorem lifted_radius (θ : ℝ) (p : Plane) : radius (lifted θ p) = ‖p‖ := by
-  rw [lifted, Stress.Geometry.interaction_radius,
+theorem leafPoint_radius (θ : ℝ) (p : Plane) : radius (leafPoint θ p) = ‖p‖ := by
+  rw [leafPoint, Stress.Geometry.interaction_radius,
     Stress.Geometry.radius_mulVec (tiltMatrix_orthogonal θ),
     ← Stress.Geometry.interaction_radius, Collision.radius_eq_length]
   have h := NonGaussian.Harmonic.Spectrum.place_sq 0 p
@@ -57,9 +57,9 @@ theorem lifted_radius (θ : ℝ) (p : Plane) : radius (lifted θ p) = ‖p‖ :=
 
 /-- The window on the plane that belongs to the angle θ. -/
 def leaf (n : ℕ) (f : Point 2 → ℝ) (θ : ℝ) (p : Plane) : ℝ :=
-  p 1 * smoothTransition (n * p 1) * f (lifted θ p)
+  p 1 * smoothTransition (n * p 1) * f (leafPoint θ p)
 
-theorem lifted_continuous : Continuous fun x : ℝ × Plane => lifted x.1 x.2 := by
+theorem leafPoint_continuous : Continuous fun x : ℝ × Plane => leafPoint x.1 x.2 := by
   refine continuous_pi fun i => ?_
   have he (x : ℝ × Plane) : event.symm (0,x.2) = ![0,x.2 0,x.2 1] := by
     ext i
@@ -67,11 +67,11 @@ theorem lifted_continuous : Continuous fun x : ℝ × Plane => lifted x.1 x.2 :=
     · exact event_symm_zero _ _
     · exact event_symm_one _ _
     · exact event_symm_two _ _
-  simp only [lifted, he]
+  simp only [leafPoint, he]
   fin_cases i <;> simp [tiltMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_succ] <;> fun_prop
 
 theorem leaf_smooth (hf : ContDiff ℝ ∞ f) (n : ℕ) (θ : ℝ) : ContDiff ℝ ∞ (leaf n f θ) := by
-  have hl : ContDiff ℝ ∞ (lifted θ) := by
+  have hl : ContDiff ℝ ∞ (leafPoint θ) := by
     have h₁ : ContDiff ℝ ∞ fun y : Point 2 => tiltMatrix θ *ᵥ y :=
       (Matrix.mulVecLin (tiltMatrix θ)).toContinuousLinearMap.contDiff
     exact h₁.comp (event.symm.contDiff.comp (contDiff_const.prodMk contDiff_id))
@@ -81,7 +81,7 @@ theorem leaf_smooth (hf : ContDiff ℝ ∞ f) (n : ℕ) (θ : ℝ) : ContDiff �
 theorem leaf_compact {R : ℝ} (hf : ∀ x, f x ≠ 0 → radius x ≤ R) (n : ℕ) (θ : ℝ) :
     HasCompactSupport (leaf n f θ) := by
   refine HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall (0:Plane) R) fun p hp => ?_
-  rw [Metric.mem_closedBall, dist_zero_right, ← lifted_radius θ p]
+  rw [Metric.mem_closedBall, dist_zero_right, ← leafPoint_radius θ p]
   exact hf _ (right_ne_zero_of_mul hp)
 
 theorem leaf_nonneg (hf : ∀ x, 0 ≤ f x) (n : ℕ) (θ : ℝ) (p : Plane) : 0 ≤ leaf n f θ p := by
@@ -93,13 +93,13 @@ theorem leaf_nonneg (hf : ∀ x, 0 ≤ f x) (n : ℕ) (θ : ℝ) (p : Plane) : 0
 /-- The window is below the base of the weight. -/
 theorem leaf_le (hf : ∀ x, 0 ≤ f x) (hA : ∀ x, f x ≤ A * Sphere.weight d x) (n : ℕ) (θ : ℝ)
     (p : Plane) : leaf n f θ p ≤ A * base d p := by
-  have hw : Sphere.weight d (lifted θ p) = (1 + ‖p‖^2/4) ^ (-d) := by
-    rw [Sphere.weight, lifted_radius]
+  have hw : Sphere.weight d (leafPoint θ p) = (1 + ‖p‖^2/4) ^ (-d) := by
+    rw [Sphere.weight, leafPoint_radius]
   have h₁ : p 1 * smoothTransition (n * p 1) ≤ ‖p‖ := by
     refine (le_abs_self _).trans ?_
     rw [abs_mul, abs_of_nonneg (smoothTransition.nonneg _)]
     exact (mul_le_of_le_one_right (abs_nonneg _) (smoothTransition.le_one _)).trans (PiLp.norm_apply_le p 1)
-  have h₂ := hA (lifted θ p)
+  have h₂ := hA (leafPoint θ p)
   rw [hw] at h₂
   calc leaf n f θ p ≤ ‖p‖ * (A * (1 + ‖p‖^2/4) ^ (-d)) :=
         mul_le_mul h₁ h₂ (hf _) (norm_nonneg _)
@@ -110,7 +110,7 @@ from the edge. -/
 theorem leaf_support (hf : ∀ x, f x ≠ 0 → 1 ≤ n * x 0) (hθ : θ ∈ Icc 0 π) {p : Plane}
     (hp : leaf n f θ p ≠ 0) : 1 ≤ n * p 1 := by
   have h := hf _ (right_ne_zero_of_mul hp)
-  rw [lifted_zero] at h
+  rw [leafPoint_zero] at h
   have hs := sin_nonneg_of_nonneg_of_le_pi hθ.1 hθ.2
   have hp' : 0 < p 1 := by
     by_contra hn
@@ -124,7 +124,7 @@ theorem leaf_small {s : ℝ} (hf : ∀ x, f x ≠ 0 → 1 ≤ n * x 0 ∧ s * x 
     (hs' : s ≤ 1) (hθ : θ ∈ Icc 0 π) {p : Plane} (hp : leaf n f θ p ≠ 0) : s/4 < θ := by
   have h₁ := leaf_support (fun x hx => (hf x hx).1) hθ hp
   have h₂ := (hf _ (right_ne_zero_of_mul hp)).2
-  rw [lifted_zero, lifted_two] at h₂
+  rw [leafPoint_zero, leafPoint_two] at h₂
   have hp' : 0 < p 1 := pos_of_mul_pos_right (one_pos.trans_le h₁) n.cast_nonneg
   by_contra hn
   have hle := not_lt.mp hn
