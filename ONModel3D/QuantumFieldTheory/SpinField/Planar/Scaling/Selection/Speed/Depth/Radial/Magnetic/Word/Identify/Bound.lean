@@ -73,7 +73,7 @@ theorem length_le (t : F.Tone) : (t.val.val.1 : ℝ) ≤ F.size t := by
   have hc : (0 : ℝ) ≤ Flow.count x := Nat.cast_nonneg _
   change _ ≤ Flow.expense F.ratio.val x
   rw [Flow.expense,Fintype.card_fin]
-  linarith only [hg,hc]
+  linarith only [mul_nonneg (Flow.gapRate_pos F.ratio.val).le hg,hc]
 
 theorem plain_bound (hν : IsFreeBoundaryState betaChi ν) (F : Flow.Frame κ)
     (hβ : 0 ≤ β) (a : Spacing) (L : ℝ) :
@@ -98,7 +98,7 @@ theorem plain_bound (hν : IsFreeBoundaryState betaChi ν) (F : Flow.Frame κ)
         (fun i _ => hK' _ (he i)))
   have hm : Flow.count w.2 = 0 := Finset.sum_eq_zero fun i _ => hp i
   have hd : F.cost^w.1 ≤ Flow.load F.ratio.val F.cost β w := by
-    rw [Flow.load,hm,mul_zero,pow_zero,mul_one]
+    rw [Flow.load,hm,pow_zero,mul_one]
     exact le_mul_of_one_le_right (pow_nonneg F.cost_pos.le _)
       (Real.one_le_exp (mul_nonneg hβ (F.size_nonneg t)))
   rw [norm_div,Real.norm_of_nonneg (Flow.load_pos F.ratio.property F.cost_pos _ _).le]
