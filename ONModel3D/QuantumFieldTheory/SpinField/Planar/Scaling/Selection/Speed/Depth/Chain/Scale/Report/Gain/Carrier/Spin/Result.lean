@@ -49,9 +49,10 @@ theorem spread_norm {ν : ProbabilityMeasure Ω}
   simp only [h₂,sum_const,nsmul_eq_mul]
   exact le_rfl
 
-theorem letter_decay {E : Type*} [NormedAddCommGroup E] {ν : ProbabilityMeasure Ω}
-    (hν : IsFreeBoundaryState betaChi ν) {H : ℝ} (hH : 0 < H) (hp : Pin H) {q : ℕ} (hq : 0 < q)
-    (m : ℕ) {C : ℝ} (hC : 0 < C) : ∃ δ > (0:ℝ), ∀ k : ℕ, 0 < k → ∀ κ > (0:ℝ),
+theorem letter_decay_uniform {E : Type*} [NormedAddCommGroup E] {ν : ProbabilityMeasure Ω}
+    (hν : IsFreeBoundaryState betaChi ν) {H : ℝ} (hH : 0 < H) (hp : Pin H) :
+    ∃ δ > (0:ℝ), ∀ {q : ℕ}, 0 < q → ∀ m : ℕ, ∀ {C : ℝ}, 0 < C →
+    ∀ k : ℕ, 0 < k → ∀ κ > (0:ℝ),
     ∃ d > (0:ℝ), ∃ D > (0:ℝ), ∃ ρ ∈ Set.Ioo (0:ℝ) 1, ∀ {A : Type} [Fintype A] [MeasurableSpace A]
       [MeasurableSingletonClass A] [Nonempty A] {K : Channel (width m) A} {c : Law A}
       {ℓ t u v s : ℕ → ℕ} {P : ∀ i, Recovery.Letter.Sensor A 0 (ℓ i)} {η δ' : ℝ}
@@ -72,7 +73,7 @@ theorem letter_decay {E : Type*} [NormedAddCommGroup E] {ν : ProbabilityMeasure
         (l < n → ‖coef l (evolve K c ℓ t u (fun i => reader (P i)) low coef X V l).1‖ ≤
           C*M*(1/2)^l) := by
   obtain ⟨δ,hδ,hlayer⟩ := letter_layers hν
-  refine ⟨δ,hδ,fun k hk κ hκ => ?_⟩
+  refine ⟨δ,hδ,fun {q} hq m {C} hC k hk κ hκ => ?_⟩
   obtain ⟨d,hd,C₁,hC₁,hlayer⟩ := hlayer k hk κ hκ
   obtain ⟨D,hD,ρ,hρ,hstate⟩ := state_decay (E := E) hH hp hq m (4*k-1) hC
   have h4k : 4*k-1+1 = 4*k := by omega
@@ -121,5 +122,30 @@ theorem letter_decay {E : Type*} [NormedAddCommGroup E] {ν : ProbabilityMeasure
         (Finset.coe_subset.mpr (Cut.box_subset hreach))) (4*k-1)
     rw [h4k] at h₁ hs₂
     exact h₁.trans (mul_le_mul_of_nonneg_left hs₂ (zero_le_one.trans (le_max_right _ _)))
+
+theorem letter_decay {E : Type*} [NormedAddCommGroup E] {ν : ProbabilityMeasure Ω}
+    (hν : IsFreeBoundaryState betaChi ν) {H : ℝ} (hH : 0 < H) (hp : Pin H) {q : ℕ} (hq : 0 < q)
+    (m : ℕ) {C : ℝ} (hC : 0 < C) : ∃ δ > (0:ℝ), ∀ k : ℕ, 0 < k → ∀ κ > (0:ℝ),
+    ∃ d > (0:ℝ), ∃ D > (0:ℝ), ∃ ρ ∈ Set.Ioo (0:ℝ) 1, ∀ {A : Type} [Fintype A] [MeasurableSpace A]
+      [MeasurableSingletonClass A] [Nonempty A] {K : Channel (width m) A} {c : Law A}
+      {ℓ t u v s : ℕ → ℕ} {P : ∀ i, Recovery.Letter.Sensor A 0 (ℓ i)} {η δ' : ℝ}
+      {low : ℕ → E → Ω → ℝ} {coef : ℕ → (Ω → ℝ) → E} {𝒳 : Set (Ω → ℝ)}
+      {𝒱 : ℕ → Set (Ω → A → ℝ)} {n : ℕ} {X : Ω → ℝ} {V : Ω → A → ℝ} {M : ℝ} {p : ℕ → Letters A}
+      (hr : ∀ i, Reported ν (p i) (P i) κ δ') (hh : ∀ i, Homogeneous (p i))
+      (hk : ∀ i < n, K.push (p i) = p (i+1)) {Λ : ∀ i, E → Hilbert (p i)}
+      (W : ∀ i, Hilbert (p i)), δ' ≤ δ →
+      Course ν K c q ℓ t u v s (fun i => reader (P i)) C η low coef 𝒳 𝒱 n → t 0*m ≤ ℓ 0 →
+      2*((width m:ℝ)^3*H*η) ≤ 1 → X ∈ 𝒳 → IsBoundedObservable X →
+      DependsOn X (box (u 0) : Set Site) → V ∈ 𝒱 0 → 0 < M → (∀ σ, |X σ| ≤ M) →
+      (∀ σ, total V σ ≤ M) →
+      (∀ i < n, ∀ x, Reads (reader (P i)) ν (Λ i x) (spread (grid (t i) m) (low i x)) fun _ _ => 0) →
+      Reads (reader (P 0)) ν (W 0) (spread (grid (t 0) m) X) V →
+      (∀ i (hi : i < n), W (i+1) = Carrier.advance (hh i) (hr i).entries_pos (hk i hi)
+        (W i-Λ i (coef i (evolve K c ℓ t u (fun i => reader (P i)) low coef X V i).1))) →
+      ∀ l ≤ n, Decays (p l) (2*k) d (D*M*ρ^l) (canon (hr l).entries_pos (W l)) ∧
+        (l < n → ‖coef l (evolve K c ℓ t u (fun i => reader (P i)) low coef X V l).1‖ ≤
+          C*M*(1/2)^l) := by
+  obtain ⟨δ,hδ,h⟩ := letter_decay_uniform (E := E) hν hH hp
+  exact ⟨δ,hδ,h hq m hC⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Carrier.Spin

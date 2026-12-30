@@ -52,9 +52,10 @@ theorem change_continuous {ℓ M ρ r : ℕ} {P : Recovery.Letter.Sensor B 0 ℓ
   continuous_finsetSum _ fun d _ => (poly_continuous hc (covariance_poly hT hF d b)).sub
     ((poly_continuous hc (patch_depends hF d)).mul (poly_continuous hc (zone_depends hT 0 b)))
 
-theorem Stage.layer {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν : ProbabilityMeasure Ω}
-    (hν : IsFreeBoundaryState betaChi ν) {H : ℝ} (hH : 0 < H) (hp : Pin H) (m : ℕ) {C : ℝ}
-    (hC : 0 < C) : ∃ δ₀ > (0:ℝ), ∀ k : ℕ, 0 < k → ∀ κ > (0:ℝ), ∃ d > (0:ℝ), ∃ D > (0:ℝ),
+theorem Stage.layer_uniform {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν : ProbabilityMeasure Ω}
+    (hν : IsFreeBoundaryState betaChi ν) {H : ℝ} (hH : 0 < H) (hp : Pin H) :
+    ∃ δ₀ > (0:ℝ), ∀ m : ℕ, ∀ {C : ℝ}, 0 < C →
+    ∀ k : ℕ, 0 < k → ∀ κ > (0:ℝ), ∃ d > (0:ℝ), ∃ D > (0:ℝ),
     ∃ ρ ∈ Set.Ioo (0:ℝ) 1, ∀ {B : Type} [Fintype B] [MeasurableSpace B] [MeasurableSingletonClass B]
       [Nonempty B] {s n : ℕ} {K : Channel (width m) B} {c : Law B} {β : Group3 →* Equiv.Perm B}
       {ℓ : ℕ → ℕ} {P : ∀ i, Recovery.Letter.Sensor B 0 (ℓ i)} {q : ℕ → Letters B} {δ η : ℝ}
@@ -69,10 +70,10 @@ theorem Stage.layer {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν :
         Decays (q (a+j+l+1)) (2*k) d (D*((box (extent m j)).card*(2*e))*ρ^l)
           (canon (h.reported (a+j+l+1)).entries_pos (h.run Λ a G b (a+j+l+1))) ∧
         (a+j+l < n → ‖b (a+j+l+1)‖ ≤ C*((box (extent m j)).card*(2*e))*(1/2)^l) := by
+  obtain ⟨δ₀,hδ₀,hdecay⟩ := letter_decay_uniform (E := E) hν hH hp
+  refine ⟨δ₀,hδ₀,fun m {C} hC k hk κ hκ => ?_⟩
   have hq : 0 < 17*width m := Nat.mul_pos (by norm_num) (width_pos m)
-  obtain ⟨δ₀,hδ₀,hdecay⟩ := letter_decay (E := E) hν hH hp hq m hC
-  refine ⟨δ₀,hδ₀,fun k hk κ hκ => ?_⟩
-  obtain ⟨d,hd,D,hD,ρ,hρ,hdecay⟩ := hdecay k hk κ hκ
+  obtain ⟨d,hd,D,hD,ρ,hρ,hdecay⟩ := hdecay hq m hC k hk κ hκ
   refine ⟨d,hd,D,hD,ρ,hρ,?_⟩
   intro B _ _ _ _ s n K c β ℓ P q δ η low coef 𝒱 h hδ hη Λ hΛ a j r haj hr F e he hF hFe hinv G hG hz
   let T := power (Terminal.rule h.interior) j
@@ -146,5 +147,25 @@ theorem Stage.layer {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν :
   refine ⟨h₁,fun hl' => ?_⟩
   rw [hb l]
   exact h₂ (by omega)
+
+theorem Stage.layer {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν : ProbabilityMeasure Ω}
+    (hν : IsFreeBoundaryState betaChi ν) {H : ℝ} (hH : 0 < H) (hp : Pin H) (m : ℕ) {C : ℝ}
+    (hC : 0 < C) : ∃ δ₀ > (0:ℝ), ∀ k : ℕ, 0 < k → ∀ κ > (0:ℝ), ∃ d > (0:ℝ), ∃ D > (0:ℝ),
+    ∃ ρ ∈ Set.Ioo (0:ℝ) 1, ∀ {B : Type} [Fintype B] [MeasurableSpace B] [MeasurableSingletonClass B]
+      [Nonempty B] {s n : ℕ} {K : Channel (width m) B} {c : Law B} {β : Group3 →* Equiv.Perm B}
+      {ℓ : ℕ → ℕ} {P : ∀ i, Recovery.Letter.Sensor B 0 (ℓ i)} {q : ℕ → Letters B} {δ η : ℝ}
+      {low : ℕ → E → Ω → ℝ} {coef : ℕ → (Ω → ℝ) → E} {𝒱 : ℕ → Set (Ω → B → ℝ)}
+      (h : Stage ν m s n K c β ℓ P q κ δ C η low coef 𝒱), δ ≤ δ₀ → 2*((width m:ℝ)^3*H*η) ≤ 1 →
+      ∀ {Λ : ∀ i, E →ₗ[ℝ] Hilbert (q i)}, (∀ i < n, ∀ x, Reads (reader (P (i+1))) ν (Λ (i+1) x)
+        (spread (grid (width (ℓ i)) m) (low i x)) fun _ _ => 0) →
+      ∀ {a j r : ℕ}, a+j ≤ n → r ≤ core m j → ∀ {F : (Site → B) → ℝ} {e : ℝ}, 0 < e →
+      DependsOn F (box r : Set Site) → (∀ w, |F w| ≤ e) → (∀ g w, F (carry β g w) = F w) →
+      ∀ {G : Hilbert (q a)}, ⇑G =ᵐ[(q a).toMeasure] F → ∫ w, F w ∂(q a).toMeasure = 0 →
+      ∃ b : ℕ → E, (∀ i < a+j+1, b i = 0) ∧ ∀ l, a+j+l ≤ n →
+        Decays (q (a+j+l+1)) (2*k) d (D*((box (extent m j)).card*(2*e))*ρ^l)
+          (canon (h.reported (a+j+l+1)).entries_pos (h.run Λ a G b (a+j+l+1))) ∧
+        (a+j+l < n → ‖b (a+j+l+1)‖ ≤ C*((box (extent m j)).card*(2*e))*(1/2)^l) := by
+  obtain ⟨δ,hδ,h⟩ := Stage.layer_uniform (E := E) hν hH hp
+  exact ⟨δ,hδ,h m hC⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Carrier.Spin

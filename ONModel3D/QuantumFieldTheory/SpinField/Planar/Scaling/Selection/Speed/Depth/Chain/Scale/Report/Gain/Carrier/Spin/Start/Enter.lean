@@ -38,9 +38,10 @@ theorem wall_bound {X : Ω → ℝ} {M : ℝ} (hM : ∀ σ, |X σ| ≤ M) (r : �
   rw [integral_const,probReal_univ,one_smul]
 
 /-- A vector enters the chain at level `a+1` with a known state. -/
-theorem Stage.enter_recorded {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν : ProbabilityMeasure Ω}
-    (hν : IsFreeBoundaryState betaChi ν) {H : ℝ} (hH : 0 < H) (hp : Pin H) (m : ℕ) {C : ℝ}
-    (hC : 0 < C) : ∃ δ₀ > (0:ℝ), ∀ k : ℕ, 0 < k → ∀ κ > (0:ℝ), ∃ d > (0:ℝ), ∃ D > (0:ℝ),
+theorem Stage.enter_uniform {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν : ProbabilityMeasure Ω}
+    (hν : IsFreeBoundaryState betaChi ν) {H : ℝ} (hH : 0 < H) (hp : Pin H) :
+    ∃ δ₀ > (0:ℝ), ∀ m : ℕ, ∀ {C : ℝ}, 0 < C →
+    ∀ k : ℕ, 0 < k → ∀ κ > (0:ℝ), ∃ d > (0:ℝ), ∃ D > (0:ℝ),
     ∃ ρ ∈ Set.Ioo (0:ℝ) 1, ∀ {B : Type} [Fintype B] [MeasurableSpace B] [MeasurableSingletonClass B]
       [Nonempty B] {s n : ℕ} {K : Channel (width m) B} {c : Law B} {β : Group3 →* Equiv.Perm B}
       {ℓ : ℕ → ℕ} {P : ∀ i, Recovery.Letter.Sensor B 0 (ℓ i)} {q : ℕ → Letters B} {δ η : ℝ}
@@ -55,13 +56,13 @@ theorem Stage.enter_recorded {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
       ∃ b : ℕ → E, (∀ j < a+1, b j = 0) ∧
         (∀ l, b (a+l+1) = coef (a+l) (hiddenAt m (fun j => width (ℓ j)) low coef a X l)) ∧
         ∀ l, a+l ≤ n →
-        (∃ w, Decays (q (a+l+1)) (2*k) d (D*L*ρ^l) w ∧
-          summed (q (a+l+1)) w = h.run Λ a₀ G b (a+l+1)) ∧
+        Decays (q (a+l+1)) (2*k) d (D*L*ρ^l)
+          (canon (h.reported (a+l+1)).entries_pos (h.run Λ a₀ G b (a+l+1))) ∧
         (a+l < n → ‖b (a+l+1)‖ ≤ C*L*(1/2)^l) := by
+  obtain ⟨δ₀,hδ₀,hdecay⟩ := letter_decay_uniform (E := E) hν hH hp
+  refine ⟨δ₀,hδ₀,fun m {C} hC k hk κ hκ => ?_⟩
   have hq : 0 < 17*width m := Nat.mul_pos (by norm_num) (width_pos m)
-  obtain ⟨δ₀,hδ₀,hdecay⟩ := letter_decay (E := E) hν hH hp hq m hC
-  refine ⟨δ₀,hδ₀,fun k hk κ hκ => ?_⟩
-  obtain ⟨d,hd,D,hD,ρ,hρ,hdecay⟩ := hdecay k hk κ hκ
+  obtain ⟨d,hd,D,hD,ρ,hρ,hdecay⟩ := hdecay hq m hC k hk κ hκ
   refine ⟨d,hd,D,hD,ρ,hρ,?_⟩
   intro B _ _ _ _ s n K c β ℓ P q δ η low coef 𝒱 h hδ hη Λ hΛ a₀ a ha₀ ha G X V L hX hXs hV hL hXb
     hVb hreads
@@ -88,10 +89,40 @@ theorem Stage.enter_recorded {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
     exact congrArg (coef (a+l)) (evolve_first m (fun j => width (ℓ j)) low coef K c
       (fun j => ℓ (a+j+1)) (fun j => reader (P (a+j+1))) a X V l)
   obtain ⟨h₁,h₂⟩ := hresult l (by omega)
-  refine ⟨⟨_,h₁,(canon_hasSum (h.reported (a+l+1)).entries_pos _ hd (by omega) h₁).tsum_eq⟩,
-    fun hl' => ?_⟩
+  refine ⟨h₁,fun hl' => ?_⟩
   rw [hb l]
   exact h₂ (by omega)
+
+theorem Stage.enter_recorded {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν : ProbabilityMeasure Ω}
+    (hν : IsFreeBoundaryState betaChi ν) {H : ℝ} (hH : 0 < H) (hp : Pin H) (m : ℕ) {C : ℝ}
+    (hC : 0 < C) : ∃ δ₀ > (0:ℝ), ∀ k : ℕ, 0 < k → ∀ κ > (0:ℝ), ∃ d > (0:ℝ), ∃ D > (0:ℝ),
+    ∃ ρ ∈ Set.Ioo (0:ℝ) 1, ∀ {B : Type} [Fintype B] [MeasurableSpace B] [MeasurableSingletonClass B]
+      [Nonempty B] {s n : ℕ} {K : Channel (width m) B} {c : Law B} {β : Group3 →* Equiv.Perm B}
+      {ℓ : ℕ → ℕ} {P : ∀ i, Recovery.Letter.Sensor B 0 (ℓ i)} {q : ℕ → Letters B} {δ η : ℝ}
+      {low : ℕ → E → Ω → ℝ} {coef : ℕ → (Ω → ℝ) → E} {𝒱 : ℕ → Set (Ω → B → ℝ)}
+      (h : Stage ν m s n K c β ℓ P q κ δ C η low coef 𝒱), δ ≤ δ₀ → 2*((width m:ℝ)^3*H*η) ≤ 1 →
+      ∀ {Λ : ∀ i, E →ₗ[ℝ] Hilbert (q i)}, (∀ i < n, ∀ x, Reads (reader (P (i+1))) ν (Λ (i+1) x)
+        (spread (grid (width (ℓ i)) m) (low i x)) fun _ _ => 0) →
+      ∀ {a₀ a : ℕ}, a₀ ≤ a+1 → a ≤ n → ∀ {G : Hilbert (q a₀)} {X : Ω → ℝ} {V : Ω → B → ℝ} {L : ℝ},
+      X ∈ Even ν → DependsOn X (box (width (ℓ a)) : Set Site) → V ∈ 𝒱 a → 0 < L → (∀ σ, |X σ| ≤ L) →
+      (∀ σ, total V σ ≤ L) → (∀ b : ℕ → E, (∀ j < a+1, b j = 0) → Reads (reader (P (a+1))) ν
+        (h.run Λ a₀ G b (a+1)) (spread (grid (width (ℓ a)) m) X) V) →
+      ∃ b : ℕ → E, (∀ j < a+1, b j = 0) ∧
+        (∀ l, b (a+l+1) = coef (a+l) (hiddenAt m (fun j => width (ℓ j)) low coef a X l)) ∧
+        ∀ l, a+l ≤ n →
+        (∃ w, Decays (q (a+l+1)) (2*k) d (D*L*ρ^l) w ∧
+          summed (q (a+l+1)) w = h.run Λ a₀ G b (a+l+1)) ∧
+        (a+l < n → ‖b (a+l+1)‖ ≤ C*L*(1/2)^l) := by
+  obtain ⟨δ₀,hδ₀,henter⟩ := Stage.enter_uniform (E := E) hν hH hp
+  refine ⟨δ₀,hδ₀,fun k hk κ hκ => ?_⟩
+  obtain ⟨d,hd,D,hD,ρ,hρ,henter⟩ := henter m hC k hk κ hκ
+  refine ⟨d,hd,D,hD,ρ,hρ,?_⟩
+  intro B _ _ _ _ s n K c β ℓ P q δ η low coef 𝒱 h hδ hη Λ hΛ a₀ a ha₀ ha G X V L hX hXs hV hL hXb
+    hVb hreads
+  obtain ⟨b,hb,hr,hdecay⟩ := henter h hδ hη hΛ ha₀ ha hX hXs hV hL hXb hVb hreads
+  refine ⟨b,hb,hr,fun l hl => ?_⟩
+  obtain ⟨h₁,h₂⟩ := hdecay l hl
+  exact ⟨⟨_,h₁,(canon_hasSum (h.reported (a+l+1)).entries_pos _ hd (by omega) h₁).tsum_eq⟩,h₂⟩
 
 theorem Stage.enter {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν : ProbabilityMeasure Ω}
     (hν : IsFreeBoundaryState betaChi ν) {H : ℝ} (hH : 0 < H) (hp : Pin H) (m : ℕ) {C : ℝ}
