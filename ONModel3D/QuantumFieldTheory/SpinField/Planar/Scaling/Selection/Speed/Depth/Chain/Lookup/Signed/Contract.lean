@@ -27,13 +27,14 @@ open scoped Classical
 
 local notation "Ω" => SpinConfiguration 2
 
-variable {ν : State} {A : Type} [Fintype A] [MeasurableSpace A]
-    {q r : ℕ} {Δ ε₀ d₀ : ℝ} {ψ : RealTest} {f : Piece.Row q r → RealTest}
-    {R : Tag.Vector (Piece.Row q r) → Law A} {e : Tag.Gain}
+variable {ν : State} {Δ : ℝ} {ψ : RealTest}
 
-theorem contract (hν : IsFreeBoundaryState betaChi ν) (h : Tag.Fits ν ε₀ f R e d₀)
+theorem contract (hν : IsFreeBoundaryState betaChi ν) (e : Tag.Gain)
     (h₀ : 0 < ψ 0) (hn : ∀ x, 0 ≤ ψ x) (hψ : ∀ x, 1/4 ≤ ‖x‖ → ψ x = 0) (hΔ : Δ < 3/4) :
     ∃ freq₀ > (0:ℝ), ∀ freq ∈ Set.Ioc (0:ℝ) freq₀,
+    ∀ {A : Type} [Fintype A] [MeasurableSpace A] {q r : ℕ}
+      {f : Piece.Row q r → RealTest} {R : Tag.Vector (Piece.Row q r) → Law A}
+      {ε₀ d₀ : ℝ} (_h : Tag.Fits ν ε₀ f R e d₀),
     ∃ δ > (0:ℝ), ∀ η > (0:ℝ), ∃ t₀ > (0:ℝ), ∀ t ∈ Set.Ioc (0:ℝ) t₀,
       ∀ {J : Type} [Fintype J] (u : J → RealTest),
       (∀ j x, 3/8 < ‖x‖ → u j x = 0) → ∀ B ≥ (0:ℝ), ∃ L > (0:ℝ), ∃ ε > (0:ℝ),
@@ -46,9 +47,10 @@ theorem contract (hν : IsFreeBoundaryState betaChi ν) (h : Tag.Fits ν ε₀ f
         let z := (width m:ℝ)^Δ
         Shrinks ν ψ f e freq δ u m z t η U := by
   obtain ⟨H,hH,hp⟩ := pin Current.bounded_twist
-  obtain ⟨b,hb,hdet⟩ := deterministic hν h h₀ hn hψ (hΔ.trans (by norm_num))
-  refine ⟨b,hb,fun freq hf => ?_⟩
-  obtain ⟨δ,hδ,ht'⟩ := hdet freq hf
+  obtain ⟨b,hb,hdet⟩ := deterministic hν e h₀ hn hψ (hΔ.trans (by norm_num))
+  refine ⟨b,hb,?_⟩
+  intro freq hf A _ _ q r f R ε₀ d₀ h
+  obtain ⟨δ,hδ,ht'⟩ := hdet freq hf h
   refine ⟨δ,hδ,fun η hη => ?_⟩
   let k := (Fintype.card (A × Tag.Bits):ℝ)
   have hk : 0 < k+k+1 := by unfold k; positivity

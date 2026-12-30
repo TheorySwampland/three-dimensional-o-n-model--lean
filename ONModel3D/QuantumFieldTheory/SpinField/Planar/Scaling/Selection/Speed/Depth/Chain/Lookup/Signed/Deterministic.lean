@@ -26,15 +26,16 @@ open scoped Classical
 
 local notation "Ω" => SpinConfiguration 2
 
-variable {ν : State} {A : Type} [Fintype A] [MeasurableSpace A]
-    {q r : ℕ} {Δ ε₀ d₀ : ℝ} {ψ : RealTest} {f : Piece.Row q r → RealTest}
-    {R : Tag.Vector (Piece.Row q r) → Law A} {e : Tag.Gain}
+variable {ν : State} {Δ : ℝ} {ψ : RealTest}
 
 open Gain (collect)
 
-theorem deterministic (hν : IsFreeBoundaryState betaChi ν) (h : Tag.Fits ν ε₀ f R e d₀)
+theorem deterministic (hν : IsFreeBoundaryState betaChi ν) (e : Tag.Gain)
     (h₀ : 0 < ψ 0) (hn : ∀ x, 0 ≤ ψ x) (hψ : ∀ x, 1/4 ≤ ‖x‖ → ψ x = 0) (hΔ : Δ < 3) :
     ∃ freq₀ > (0:ℝ), ∀ freq ∈ Set.Ioc (0:ℝ) freq₀,
+    ∀ {A : Type} [Fintype A] [MeasurableSpace A] {q r : ℕ}
+      {f : Piece.Row q r → RealTest} {R : Tag.Vector (Piece.Row q r) → Law A}
+      {ε₀ d₀ : ℝ} (_h : Tag.Fits ν ε₀ f R e d₀),
     ∃ δ > (0:ℝ), ∀ η > (0:ℝ), ∃ t₀ > (0:ℝ), ∀ t ∈ Set.Ioc (0:ℝ) t₀,
       ∀ {J : Type} [Fintype J] (u : J → RealTest),
       (∀ j x, 3/8 < ‖x‖ → u j x = 0) → ∀ B ≥ (0:ℝ), ∃ L > (0:ℝ), ∃ ε > (0:ℝ),
@@ -56,14 +57,15 @@ theorem deterministic (hν : IsFreeBoundaryState betaChi ν) (h : Tag.Fits ν ε
   obtain ⟨K,B,E,α,C,rates,g⟩ := Meet.Restart.Tagged.rate hν
   obtain ⟨b,hb,hb'⟩ := Gain.signed_marker rates g h₀ hn e.pos
   obtain ⟨c,hc,hc'⟩ := Gain.split_velocity rates g h₀ hn e.pos
-  obtain ⟨a,ha,ha'⟩ := radial hν h h₀ hn hΔ
+  obtain ⟨a,ha,ha'⟩ := radial hν e h₀ hn hΔ
   obtain ⟨H,hH,hp⟩ := pin Current.bounded_twist
+  refine ⟨min (min b c) a,lt_min (lt_min hb hc) ha,?_⟩
+  intro freq hf A _ _ q r f R ε₀ d₀ h
   obtain ⟨N,hN,hmargin⟩ := Gain.margin h hψ
-  refine ⟨min (min b c) a,lt_min (lt_min hb hc) ha,fun freq hf => ?_⟩
   have hbc := hf.2.trans (min_le_left (min b c) a)
   obtain ⟨β,D,hβ,_,hu⟩ := hb' freq ⟨hf.1,hbc.trans (min_le_left _ _)⟩
   obtain ⟨χ,M,hχ,hM,hmk⟩ := hc' freq ⟨hf.1,hbc.trans (min_le_right _ _)⟩
-  obtain ⟨δ,hδ,hpr⟩ := ha' freq ⟨hf.1,hf.2.trans (min_le_right _ _)⟩
+  obtain ⟨δ,hδ,hpr⟩ := ha' freq ⟨hf.1,hf.2.trans (min_le_right _ _)⟩ h
   refine ⟨min (min β χ) δ,lt_min (lt_min hβ hχ) hδ,fun η hη => ?_⟩
   have hmpos := zero_lt_one.trans_le hM
   let θ := η / (M+M)
