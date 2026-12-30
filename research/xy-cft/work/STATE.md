@@ -10,6 +10,22 @@
 
 磁场的目标指纹依次为 `60e3d96fe3c3a55b`、`8df736f1f435d1e8`，常数定标总定理为 `9442d81a1e8e0d2a`。这些值用于最终验收。[新旧重构的转换](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Definition/Compatibility.lean)保留同一份联合分布、Hilbert 空间、定义域和真空，逐字段转换 OS 与 Wightman，并以双向定理转换任意竞争单位的分类。原解答中已有的定义沿用原路径。条件定理与目标指纹的核验分开记录。
 
+### 平静窗与聚点律
+
+[散度谱和中心判据](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Rigid/Special/Axis/Divergence/Result.lean)（`cb07f874ac`）已证。给定临界自由态、原格场和非零实探针，`critical_response` 给出聚点集上的连续非负函数。它在每个聚点律上都有物理散度谱，且零点集恰是 `primaryLaws`。对满足 `Ready` 的同一组参数，`critical_primary` 把宽度 2048 的平静窗中心全部送进这个零点集。[曲率图](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Quiet/Profile/Result.lean)（`9c46476ce0`）适用于其中的每个紧集，图的指数可小于任意预给的正数。
+
+[峰值判据](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Rigid/Special/Peak/Step.lean)还需要实际平静窗的绝对能级、峰宽、相邻尺度的交换律和球面源的配对极限。证明这些输入后才能用该判据认定整个聚点集等于平静窗中心集。
+
+* [应力与共形荷](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Network/Eliminate/Origin/Cap/Stress/Result.lean)（`9b7795dadc`）和[各尺度的应力模板](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Network/Eliminate/Origin/Cap/Stress/Template/Result.lean)（`cabb09f344`）的原接口都使用 `Measured`。在单个聚点上，[径向系统](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Rigid/Special/Radial/Primary.lean)和[表的伸缩](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Network/Mobius/Dilate.lean)已可分别从该点的条件得到。构造峰宽时须逐点核对所用的假设，避免预先使用全体聚点的结论。
+* [平面跳跃](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Network/Eliminate/Origin/Cap/Stress/Jump/Result.lean)（`d3371bf642`）把局部 Ward 律和场方程接到穿过标记平面的法向应力通量。带任意内部读数的 `Origin.Middle` 仍需让同一个外半径适用于所有聚点。
+
+### 热行与选择
+
+* [旋转估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Detect/Undisplaced/Turn/Rotated.lean)（`2a6d623d62`）与[局部估计](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Detect/Undisplaced/Local/Result.lean)（`f992ad7151`）已接到[相邻网的比较](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Detect/Undisplaced/Design.lean)（`c4a30561cb`）。在已证的扭转界下，剩余输入是对所有热行统一的 `ShellAverage`。由比较所得的 `Settled` 是[热张量的正交协变构造](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Reheat/Axis/Scalar/Root/Gaussian/Read/Turn/Result.lean)（`1f3060b313`）的一项前提。[热环输入](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Heated/Rigid/Input.lean)（`78260371c3`）另需实际的受热张量、插入数据和两个固定偶极的相对估计。
+* [横向平均下界](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Speed/Depth/Pinned/Plane/Lower.lean)（`4c52c8079d`）在临界自由态下对整条轴的平移同时成立。[平滑和的大值矩](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Speed/Depth/Pinned/Spike/Moment.lean)（`9638f225db`）还需 `Sealed`。
+* [相邻层的势](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Speed/Depth/Chain/Scale/Report/Gain/Carrier/True/Tier/Ascent.lean)（`4a6fd656ca`）在 `Flight`、`Tame` 和两层读数的极限等条件下，把一级误差分成衰减项与平移差项。混用精细和粗略读数时，逐格替换的误差会随格数累积。现正直接核对整层报告间的条件分离，尚未取得 `Flight` 所需的全部估计。
+* [返回映射的互易性](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Relative/Return/Local/Pair/Reduction.lean)（`e956c6f714`）已归约到零阶中性关联的共形律。[损失一次宽度的响应](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Network/Flow/Loss.lean)（`74db0ba858`）要求在参照表上验证 `Frame.Solvable`。
+
 ### 温带纪录与临界柱界
 
 [温带二荷历史](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Length/Marked/Charge.lean)（`676c8c33`）把普通盒和在一个二进半径的 $1<p<2$ 历史上界，转成轴值与盒密度的比较和真二荷平方根的 $-ρ$ 历史界，其中 $4-p<ρ<3$。温度在闭区间 $[β_χ/2,β_χ]$。共享的 [Scope](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Long/Profile/Scope.lean)（`17e00714`）容许任意固定 $0≤p<3$，原非高斯和增长证明仍用 $11/4$，已回查旧结论。
