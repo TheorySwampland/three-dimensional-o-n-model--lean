@@ -41,9 +41,10 @@ structure Admissible {B : Type} [Fintype B] [MeasurableSpace B] [MeasurableSingl
   carry : ∀ r g y, z r (carryWord β g r y) = z r y
   mean : ∀ r, wordMean p r (z r) = 0
 
-theorem Stage.input {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν : ProbabilityMeasure Ω}
-    (hν : IsFreeBoundaryState betaChi ν) {H : ℝ} (hH : 0 < H) (hp : Pin H) {m : ℕ} (hm : 1 ≤ m)
-    {C : ℝ} (hC : 0 < C) : ∃ δ₀ > (0:ℝ), ∀ k : ℕ, 0 < k → ∀ κ > (0:ℝ), ∃ d₀ > (0:ℝ),
+theorem Stage.input_uniform {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν : ProbabilityMeasure Ω}
+    (hν : IsFreeBoundaryState betaChi ν) {H : ℝ} (hH : 0 < H) (hp : Pin H) :
+    ∃ δ₀ > (0:ℝ), ∀ {m : ℕ}, 1 ≤ m → ∀ {C : ℝ}, 0 < C →
+    ∀ k : ℕ, 0 < k → ∀ κ > (0:ℝ), ∃ d₀ > (0:ℝ),
     ∃ ρ ∈ Set.Ioo (0:ℝ) 1, ∀ d, 0 < d → d ≤ d₀ → ∃ D > (0:ℝ), ∀ N : ℕ, ∃ S > (0:ℝ),
     ∀ {B : Type} [Fintype B] [MeasurableSpace B] [MeasurableSingletonClass B] [Nonempty B] {s n : ℕ}
       {K : Channel (width m) B} {c : Law B} {β : Group3 →* Equiv.Perm B} {ℓ : ℕ → ℕ}
@@ -61,9 +62,9 @@ theorem Stage.input {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν :
         (∃ w, Decays (q j) (2*k) d (D*(e*ρ^(j-a))) w ∧
           summed (q j) w = h.run Λ a (summed (q a) z) b j) ∧
         (j < n+1 → ‖b j‖ ≤ D*(e*ρ^(j-a))) := by
-  obtain ⟨δ₀,hδ₀,hfull⟩ := Stage.full (E := E) hν hH hp hm hC
-  refine ⟨δ₀,hδ₀,fun k hk κ hκ => ?_⟩
-  obtain ⟨d₀,hd₀,ρ,hρ,hfull⟩ := hfull k hk κ hκ
+  obtain ⟨δ₀,hδ₀,hfull⟩ := Stage.full_uniform (E := E) hν hH hp
+  refine ⟨δ₀,hδ₀,fun {m} hm {C} hC k hk κ hκ => ?_⟩
+  obtain ⟨d₀,hd₀,ρ,hρ,hfull⟩ := hfull hm hC k hk κ hκ
   refine ⟨d₀,hd₀,ρ,hρ,fun d hd hdd => ?_⟩
   obtain ⟨D,hD,hfull⟩ := hfull d hd hdd
   refine ⟨3*D,by positivity,fun N => ?_⟩
@@ -109,5 +110,28 @@ theorem Stage.input {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν :
     linarith only [h₁]
   · have h₁ := mul_nonneg hD.le hpos
     linarith only [h₁]
+
+theorem Stage.input {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν : ProbabilityMeasure Ω}
+    (hν : IsFreeBoundaryState betaChi ν) {H : ℝ} (hH : 0 < H) (hp : Pin H) {m : ℕ} (hm : 1 ≤ m)
+    {C : ℝ} (hC : 0 < C) : ∃ δ₀ > (0:ℝ), ∀ k : ℕ, 0 < k → ∀ κ > (0:ℝ), ∃ d₀ > (0:ℝ),
+    ∃ ρ ∈ Set.Ioo (0:ℝ) 1, ∀ d, 0 < d → d ≤ d₀ → ∃ D > (0:ℝ), ∀ N : ℕ, ∃ S > (0:ℝ),
+    ∀ {B : Type} [Fintype B] [MeasurableSpace B] [MeasurableSingletonClass B] [Nonempty B] {s n : ℕ}
+      {K : Channel (width m) B} {c : Law B} {β : Group3 →* Equiv.Perm B} {ℓ : ℕ → ℕ}
+      {P : ∀ i, Recovery.Letter.Sensor B 0 (ℓ i)} {q : ℕ → Letters B} {δ η : ℝ}
+      {low : ℕ → E → Ω → ℝ} {coef : ℕ → (Ω → ℝ) → E} {𝒱 : ℕ → Set (Ω → B → ℝ)}
+      (h : Stage ν m s n K c β ℓ P q κ δ C η low coef 𝒱), δ ≤ δ₀ →
+      2*((width m:ℝ)^3*H*η) ≤ 1 → (∀ a t : ℕ, a+t < n+1 → ∀ i ≥ 4, Tree.Visits ν (q a).toMeasure id
+        (power (Terminal.rule h.interior) t) i δ) →
+      ∀ {Λ : ∀ i, E →ₗ[ℝ] Hilbert (q i)}, (∀ i < n, ∀ x, Reads (reader (P (i+1))) ν (Λ (i+1) x)
+        (spread (grid (width (ℓ i)) m) (low i x)) fun _ _ => 0) →
+      ∀ {a : ℕ} {z : ∀ r, Word B r → ℝ} {d' τ e : ℝ}, 2*d ≤ d' → 0 < e →
+      Admissible β (q a) ((N+1)*(2*(2*k))) d' τ z →
+      (width m:ℝ)^(3*(n+1))*(S*(τ*(2*τ/e)^N)) ≤ e*ρ^(n+1) →
+      ∃ b : ℕ → E, ∀ j, a ≤ j → j ≤ n+1 →
+        (∃ w, Decays (q j) (2*k) d (D*(e*ρ^(j-a))) w ∧
+          summed (q j) w = h.run Λ a (summed (q a) z) b j) ∧
+        (j < n+1 → ‖b j‖ ≤ D*(e*ρ^(j-a))) := by
+  obtain ⟨δ,hδ,h⟩ := Stage.input_uniform (E := E) hν hH hp
+  exact ⟨δ,hδ,h hm hC⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Carrier.Spin

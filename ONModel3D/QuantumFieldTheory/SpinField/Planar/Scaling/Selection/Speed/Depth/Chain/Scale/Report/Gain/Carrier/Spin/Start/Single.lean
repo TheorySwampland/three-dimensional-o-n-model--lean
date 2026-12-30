@@ -58,9 +58,10 @@ private theorem early {W ρ : ℝ} (hW : 1 ≤ W) (hρ : 0 < ρ) {N j r l : ℕ}
     _ ≤ (2*W^2*(1+r))^3*(ρ^l*(2*W^2*(1+r))^N) := mul_le_mul_of_nonneg_left h₁ h₅
     _ = _ := by rw [pow_add]; ring
 
-theorem Stage.single {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν : ProbabilityMeasure Ω}
-    (hν : IsFreeBoundaryState betaChi ν) {H : ℝ} (hH : 0 < H) (hp : Pin H) {m : ℕ} (hm : 1 ≤ m)
-    {C : ℝ} (hC : 0 < C) : ∃ δ₀ > (0:ℝ), ∀ k : ℕ, 0 < k → ∀ κ > (0:ℝ), ∃ d₀ > (0:ℝ), ∃ D > (0:ℝ),
+theorem Stage.single_uniform {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν : ProbabilityMeasure Ω}
+    (hν : IsFreeBoundaryState betaChi ν) {H : ℝ} (hH : 0 < H) (hp : Pin H) :
+    ∃ δ₀ > (0:ℝ), ∀ {m : ℕ}, 1 ≤ m → ∀ {C : ℝ}, 0 < C →
+    ∀ k : ℕ, 0 < k → ∀ κ > (0:ℝ), ∃ d₀ > (0:ℝ), ∃ D > (0:ℝ),
     ∃ ρ ∈ Set.Ioo (0:ℝ) 1, ∃ A : ℕ, ∀ {B : Type} [Fintype B] [MeasurableSpace B]
       [MeasurableSingletonClass B] [Nonempty B] {s n : ℕ} {K : Channel (width m) B} {c : Law B}
       {β : Group3 →* Equiv.Perm B} {ℓ : ℕ → ℕ} {P : ∀ i, Recovery.Letter.Sensor B 0 (ℓ i)}
@@ -76,10 +77,10 @@ theorem Stage.single {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν 
         (∃ w, Decays (q j) (2*k) d (D*(1+r)^A*exp (d*r)*e*ρ^(j-a)) w ∧
           summed (q j) w = h.run Λ a ((Hilbert.tests (q a)).expand (box r) f) b j) ∧
         (j < n+1 → ‖b j‖ ≤ D*(1+r)^A*exp (d*r)*e*ρ^(j-a)) := by
-  obtain ⟨δ₁,hδ₁,hlayer⟩ := Stage.layer (E := E) hν hH hp m hC
+  obtain ⟨δ₁,hδ₁,hlayer⟩ := Stage.layer_uniform (E := E) hν hH hp
   obtain ⟨η₁,hη₁,htransport⟩ := transport hν
-  refine ⟨min δ₁ η₁,lt_min hδ₁ hη₁,fun k hk κ hκ => ?_⟩
-  obtain ⟨d₁,hd₁,D₁,hD₁,ρ₁,hρ₁,hlayer⟩ := hlayer k hk κ hκ
+  refine ⟨min δ₁ η₁,lt_min hδ₁ hη₁,fun {m} hm {C} hC k hk κ hκ => ?_⟩
+  obtain ⟨d₁,hd₁,D₁,hD₁,ρ₁,hρ₁,hlayer⟩ := hlayer m hC k hk κ hκ
   obtain ⟨c₁,hc₁,C₁,hC₁,htransport⟩ := htransport k hk
   let W : ℝ := width m
   have hW₃ : (3:ℝ) ≤ W := by
@@ -199,5 +200,26 @@ theorem Stage.single {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν 
     refine ⟨hcrude l (by omega) hjn fun _ _ => rfl,fun _ => ?_⟩
     rw [norm_zero]
     exact hpos l
+
+theorem Stage.single {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν : ProbabilityMeasure Ω}
+    (hν : IsFreeBoundaryState betaChi ν) {H : ℝ} (hH : 0 < H) (hp : Pin H) {m : ℕ} (hm : 1 ≤ m)
+    {C : ℝ} (hC : 0 < C) : ∃ δ₀ > (0:ℝ), ∀ k : ℕ, 0 < k → ∀ κ > (0:ℝ), ∃ d₀ > (0:ℝ), ∃ D > (0:ℝ),
+    ∃ ρ ∈ Set.Ioo (0:ℝ) 1, ∃ A : ℕ, ∀ {B : Type} [Fintype B] [MeasurableSpace B]
+      [MeasurableSingletonClass B] [Nonempty B] {s n : ℕ} {K : Channel (width m) B} {c : Law B}
+      {β : Group3 →* Equiv.Perm B} {ℓ : ℕ → ℕ} {P : ∀ i, Recovery.Letter.Sensor B 0 (ℓ i)}
+      {q : ℕ → Letters B} {δ η : ℝ} {low : ℕ → E → Ω → ℝ} {coef : ℕ → (Ω → ℝ) → E}
+      {𝒱 : ℕ → Set (Ω → B → ℝ)} (h : Stage ν m s n K c β ℓ P q κ δ C η low coef 𝒱), δ ≤ δ₀ →
+      2*((width m:ℝ)^3*H*η) ≤ 1 → (∀ a t : ℕ, a+t < n+1 → ∀ i ≥ 4, Tree.Visits ν (q a).toMeasure id
+        (power (Terminal.rule h.interior) t) i δ) →
+      ∀ {Λ : ∀ i, E →ₗ[ℝ] Hilbert (q i)}, (∀ i < n, ∀ x, Reads (reader (P (i+1))) ν (Λ (i+1) x)
+        (spread (grid (width (ℓ i)) m) (low i x)) fun _ _ => 0) →
+      ∀ {d : ℝ}, 0 < d → d ≤ d₀ → ∀ {a r : ℕ} {f : Word B r → ℝ} {e : ℝ}, 0 < e → (∀ y, |f y| ≤ e) →
+      (∀ g y, f (carryWord β g r y) = f y) → ∫ w, f ((box r).restrict w) ∂(q a).toMeasure = 0 →
+      ∃ b : ℕ → E, ∀ j, a ≤ j → j ≤ n+1 →
+        (∃ w, Decays (q j) (2*k) d (D*(1+r)^A*exp (d*r)*e*ρ^(j-a)) w ∧
+          summed (q j) w = h.run Λ a ((Hilbert.tests (q a)).expand (box r) f) b j) ∧
+        (j < n+1 → ‖b j‖ ≤ D*(1+r)^A*exp (d*r)*e*ρ^(j-a)) := by
+  obtain ⟨δ,hδ,h⟩ := Stage.single_uniform (E := E) hν hH hp
+  exact ⟨δ,hδ,h hm hC⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Carrier.Spin

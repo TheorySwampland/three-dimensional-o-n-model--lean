@@ -76,9 +76,10 @@ private theorem finite_price (A : ℕ) {d : ℝ} (hd : 0 < d) :
   exact ⟨∑' r : ℕ, (1+(r:ℝ))^A*exp (-(d*r))+1,add_pos_of_nonneg_of_pos (tsum_nonneg h₄) one_pos,
     fun R => (h₂.sum_le_tsum _ fun r _ => h₄ r).trans (le_add_of_nonneg_right zero_le_one)⟩
 
-theorem Stage.full {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν : ProbabilityMeasure Ω}
-    (hν : IsFreeBoundaryState betaChi ν) {H : ℝ} (hH : 0 < H) (hp : Pin H) {m : ℕ} (hm : 1 ≤ m)
-    {C : ℝ} (hC : 0 < C) : ∃ δ₀ > (0:ℝ), ∀ k : ℕ, 0 < k → ∀ κ > (0:ℝ), ∃ d₀ > (0:ℝ),
+theorem Stage.full_uniform {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν : ProbabilityMeasure Ω}
+    (hν : IsFreeBoundaryState betaChi ν) {H : ℝ} (hH : 0 < H) (hp : Pin H) :
+    ∃ δ₀ > (0:ℝ), ∀ {m : ℕ}, 1 ≤ m → ∀ {C : ℝ}, 0 < C →
+    ∀ k : ℕ, 0 < k → ∀ κ > (0:ℝ), ∃ d₀ > (0:ℝ),
     ∃ ρ ∈ Set.Ioo (0:ℝ) 1, ∀ d, 0 < d → d ≤ d₀ → ∃ D > (0:ℝ), ∀ {B : Type} [Fintype B]
       [MeasurableSpace B] [MeasurableSingletonClass B] [Nonempty B] {s n : ℕ} {K : Channel (width m) B}
       {c : Law B} {β : Group3 →* Equiv.Perm B} {ℓ : ℕ → ℕ}
@@ -97,10 +98,10 @@ theorem Stage.full {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν : 
         (∃ w, Decays (q j) (2*k) d (D*(e*ρ^(j-a)+(width m:ℝ)^(3*(j-a))*T)) w ∧
           summed (q j) w = h.run Λ a (∑ r ∈ range R, (Hilbert.tests (q a)).expand (box r) (f r)+
             summed (q a) g) b j) ∧ (j < n+1 → ‖b j‖ ≤ D*(e*ρ^(j-a))) := by
-  obtain ⟨δ₁,hδ₁,hsingle⟩ := Stage.single (E := E) hν hH hp hm hC
+  obtain ⟨δ₁,hδ₁,hsingle⟩ := Stage.single_uniform (E := E) hν hH hp
   obtain ⟨η₁,hη₁,htransport⟩ := transport hν
-  refine ⟨min δ₁ η₁,lt_min hδ₁ hη₁,fun k hk κ hκ => ?_⟩
-  obtain ⟨d₁,hd₁,D₁,hD₁,ρ,hρ,A,hsingle⟩ := hsingle k hk κ hκ
+  refine ⟨min δ₁ η₁,lt_min hδ₁ hη₁,fun {m} hm {C} hC k hk κ hκ => ?_⟩
+  obtain ⟨d₁,hd₁,D₁,hD₁,ρ,hρ,A,hsingle⟩ := hsingle hm hC k hk κ hκ
   obtain ⟨c₁,hc₁,C₁,hC₁,htransport⟩ := htransport k hk
   refine ⟨min d₁ c₁,lt_min hd₁ hc₁,ρ,hρ,fun d hd hd₀ => ?_⟩
   obtain ⟨S,hS,hsum⟩ := finite_price A hd
@@ -194,5 +195,29 @@ theorem Stage.full {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν : 
     refine (hfinite j).trans (mul_le_mul_of_nonneg_right ?_ (by positivity))
     unfold D
     linarith only [hC₁]
+
+theorem Stage.full {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν : ProbabilityMeasure Ω}
+    (hν : IsFreeBoundaryState betaChi ν) {H : ℝ} (hH : 0 < H) (hp : Pin H) {m : ℕ} (hm : 1 ≤ m)
+    {C : ℝ} (hC : 0 < C) : ∃ δ₀ > (0:ℝ), ∀ k : ℕ, 0 < k → ∀ κ > (0:ℝ), ∃ d₀ > (0:ℝ),
+    ∃ ρ ∈ Set.Ioo (0:ℝ) 1, ∀ d, 0 < d → d ≤ d₀ → ∃ D > (0:ℝ), ∀ {B : Type} [Fintype B]
+      [MeasurableSpace B] [MeasurableSingletonClass B] [Nonempty B] {s n : ℕ} {K : Channel (width m) B}
+      {c : Law B} {β : Group3 →* Equiv.Perm B} {ℓ : ℕ → ℕ}
+      {P : ∀ i, Recovery.Letter.Sensor B 0 (ℓ i)} {q : ℕ → Letters B} {δ η : ℝ}
+      {low : ℕ → E → Ω → ℝ} {coef : ℕ → (Ω → ℝ) → E} {𝒱 : ℕ → Set (Ω → B → ℝ)}
+      (h : Stage ν m s n K c β ℓ P q κ δ C η low coef 𝒱), δ ≤ δ₀ →
+      2*((width m:ℝ)^3*H*η) ≤ 1 → (∀ a t : ℕ, a+t < n+1 → ∀ i ≥ 4, Tree.Visits ν (q a).toMeasure id
+        (power (Terminal.rule h.interior) t) i δ) →
+      ∀ {Λ : ∀ i, E →ₗ[ℝ] Hilbert (q i)}, (∀ i < n, ∀ x, Reads (reader (P (i+1))) ν (Λ (i+1) x)
+        (spread (grid (width (ℓ i)) m) (low i x)) fun _ _ => 0) →
+      ∀ {a R : ℕ} {f : ∀ r, Word B r → ℝ} {g : ∀ r, Word B r → ℝ} {e T : ℝ}, 0 < e →
+      (∀ r < R, ∀ y, |f r y| ≤ e*exp (-(2*d*r))) →
+      (∀ r < R, ∀ v y, f r (carryWord β v r y) = f r y) →
+      (∀ r < R, ∫ w, f r ((box r).restrict w) ∂(q a).toMeasure = 0) → Decays (q a) (2*(2*k)) d T g →
+      ∃ b : ℕ → E, ∀ j, a ≤ j → j ≤ n+1 →
+        (∃ w, Decays (q j) (2*k) d (D*(e*ρ^(j-a)+(width m:ℝ)^(3*(j-a))*T)) w ∧
+          summed (q j) w = h.run Λ a (∑ r ∈ range R, (Hilbert.tests (q a)).expand (box r) (f r)+
+            summed (q a) g) b j) ∧ (j < n+1 → ‖b j‖ ≤ D*(e*ρ^(j-a))) := by
+  obtain ⟨δ,hδ,h⟩ := Stage.full_uniform (E := E) hν hH hp
+  exact ⟨δ,hδ,h hm hC⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Carrier.Spin

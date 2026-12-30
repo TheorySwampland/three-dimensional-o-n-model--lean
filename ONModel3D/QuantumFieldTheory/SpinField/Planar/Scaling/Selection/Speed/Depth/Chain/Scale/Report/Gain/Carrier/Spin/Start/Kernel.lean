@@ -3,9 +3,7 @@ module
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Carrier.Spin.Start.Enter
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Carrier.Spin.Start.Layer
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Carrier.Spin.Start.Spread
-import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Carrier.Spin.Start.Every
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Carrier.Couple.Layer
-import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Meet.Correction.Operator
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Carrier.True.Canon
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -32,9 +30,23 @@ open scoped Classical
 local notation "Ω" => SpinConfiguration 2
 local notation "θ" => StatisticalMechanics.shift (N := 2)
 
-theorem Stage.kernel_recorded {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν : ProbabilityMeasure Ω}
-    (hν : IsFreeBoundaryState betaChi ν) {H : ℝ} (hH : 0 < H) (hp : Pin H) (m : ℕ) {C : ℝ}
-    (hC : 0 < C) : ∃ δ₀ > (0:ℝ), ∀ k : ℕ, 0 < k → ∀ κ > (0:ℝ), ∃ d > (0:ℝ), ∃ D > (0:ℝ),
+
+theorem canon_zero_decays {B : Type} [Fintype B] [MeasurableSpace B] [MeasurableSingletonClass B]
+    {p : Letters B} (hp : ∀ S x, 0 < entries p S x) (k : ℕ) (d : ℝ) :
+    Decays p k d 0 (canon hp 0) := by
+  have hv (r : ℕ) : Carrier.inner hp 0 r = 0 := by
+    cases r with
+    | zero => rfl
+    | succ r => exact map_zero _
+  have hz (r : ℕ) : layer_size p k (canon hp 0) r = 0 := by
+    rw [layer_size,expand_canon,map_zero,hv,sub_zero,← toReal_eLpNorm,
+      eLpNorm_congr_ae (Lp.coeFn_zero _ _ _),eLpNorm_zero,ENNReal.toReal_zero]
+  constructor <;> simp [hz]
+
+theorem Stage.kernel_uniform {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν : ProbabilityMeasure Ω}
+    (hν : IsFreeBoundaryState betaChi ν) {H : ℝ} (hH : 0 < H) (hp : Pin H) :
+    ∃ δ₀ > (0:ℝ), ∀ m : ℕ, ∀ {C : ℝ}, 0 < C →
+    ∀ k : ℕ, 0 < k → ∀ κ > (0:ℝ), ∃ d > (0:ℝ), ∃ D > (0:ℝ),
     ∃ ρ ∈ Set.Ioo (0:ℝ) 1, ∀ {B : Type} [Fintype B] [MeasurableSpace B] [MeasurableSingletonClass B]
       [Nonempty B] {s n : ℕ} {K : Channel (width m) B} {c : Law B} {β : Group3 →* Equiv.Perm B}
       {ℓ : ℕ → ℕ} {P : ∀ i, Recovery.Letter.Sensor B 0 (ℓ i)} {q : ℕ → Letters B} {δ η : ℝ}
@@ -46,12 +58,12 @@ theorem Stage.kernel_recorded {E : Type*} [NormedAddCommGroup E] [NormedSpace �
       ∀ {i : ℕ}, i < n → ∀ x : E, ∃ b : ℕ → E, b (i+1) = 0 ∧
         (x ≠ 0 → ∀ l, b (i+1+l+1) = kernelAt m (fun j => width (ℓ j)) low coef i x l) ∧
         ∀ l, i+1+l ≤ n →
-        (∃ w, Decays (q (i+1+l+1)) (2*k) d (D*‖x‖*ρ^l) w ∧
-          summed (q (i+1+l+1)) w = h.run Λ (i+1) (Λ (i+1) x) b (i+1+l+1)) ∧
+        Decays (q (i+1+l+1)) (2*k) d (D*‖x‖*ρ^l)
+          (canon (h.reported (i+1+l+1)).entries_pos (h.run Λ (i+1) (Λ (i+1) x) b (i+1+l+1))) ∧
         (i+1+l < n → ‖b (i+1+l+1)‖ ≤ D*‖x‖*(1/2)^l) := by
-  obtain ⟨δ₀,hδ₀,henter⟩ := Stage.enter_recorded (E := E) hν hH hp m hC
-  refine ⟨δ₀,hδ₀,fun k hk κ hκ => ?_⟩
-  obtain ⟨d,hd,D,hD,ρ,hρ,henter⟩ := henter k hk κ hκ
+  obtain ⟨δ₀,hδ₀,henter⟩ := Stage.enter_uniform (E := E) hν hH hp
+  refine ⟨δ₀,hδ₀,fun m {C} hC k hk κ hκ => ?_⟩
+  obtain ⟨d,hd,D,hD,ρ,hρ,henter⟩ := henter m hC k hk κ hκ
   let N : ℝ := (box m).card
   have hN : 1 ≤ N := by
     have : 0 < (box m).card := card_pos.mpr ⟨0,Construction.WallGate.origin_mem _⟩
@@ -62,15 +74,12 @@ theorem Stage.kernel_recorded {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   intro B _ _ _ _ s n K c β ℓ P q δ η low coef 𝒱 h hδ hη Λ hΛ hlow hflat i hi x
   by_cases hx : x = 0
   · subst hx
-    refine ⟨fun _ => 0,rfl,fun hne => (hne rfl).elim,fun l hl => ⟨⟨lone 0 0,?_,?_⟩,fun _ => ?_⟩⟩
-    · have h₁ := lone_decays (p := q (i+1+l+1)) (k := 2*k) (r := 0) (d := d) (e := 0)
-        (f := (0 : Recovery.Letter.Word B 0 → ℝ)) le_rfl (fun _ => (abs_zero).le)
-      rwa [mul_zero,show (0:ℝ) = (D+C)*R*‖(0:E)‖*ρ^l by rw [norm_zero,mul_zero,zero_mul]] at h₁
+    refine ⟨fun _ => 0,rfl,fun hne => (hne rfl).elim,fun l _ => ⟨?_,fun _ => ?_⟩⟩
     · have h₁ := h.run_sum (Λ := Λ) (a := i+1) (∅ : Finset ℕ) (fun _ => 0) (fun _ _ => 0)
         (j := i+1+l+1) (by omega)
       simp only [sum_empty] at h₁
-      rw [lone_summed,← Meet.Correction.expand_apply,map_zero,map_zero]
-      exact h₁.symm
+      rw [map_zero,h₁,norm_zero,mul_zero,zero_mul]
+      exact canon_zero_decays _ _ _
     · simp only [norm_zero,mul_zero,zero_mul,le_refl]
   have hx' : 0 < ‖x‖ := norm_pos_iff.mpr hx
   have hr := h.course.removal i hi
@@ -138,13 +147,40 @@ theorem Stage.kernel_recorded {E : Type*} [NormedAddCommGroup E] [NormedSpace �
         h.next_eq (show i+1 < n+1 by omega),← hchange]
       exact hcell
   refine ⟨b,hb (i+1) (Nat.lt_succ_self _),fun _ => hrecord,fun l hl => ?_⟩
-  obtain ⟨⟨w,hw,hw'⟩,hb'⟩ := hdecay l hl
+  obtain ⟨hw,hb'⟩ := hdecay l hl
   have hρl := pow_nonneg hρ.1.le l
-  refine ⟨⟨w,hw.mono le_rfl le_rfl ?_,hw'⟩,fun hl' => (hb' hl').trans ?_⟩
+  refine ⟨hw.mono le_rfl le_rfl ?_,fun hl' => (hb' hl').trans ?_⟩
   · have h₁ : 0 ≤ C*R*‖x‖*ρ^l := by positivity
     linarith only [h₁]
   · have h₁ : 0 ≤ D*R*‖x‖*(1/2:ℝ)^l := by positivity
     linarith only [h₁]
+
+theorem Stage.kernel_recorded {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν : ProbabilityMeasure Ω}
+    (hν : IsFreeBoundaryState betaChi ν) {H : ℝ} (hH : 0 < H) (hp : Pin H) (m : ℕ) {C : ℝ}
+    (hC : 0 < C) : ∃ δ₀ > (0:ℝ), ∀ k : ℕ, 0 < k → ∀ κ > (0:ℝ), ∃ d > (0:ℝ), ∃ D > (0:ℝ),
+    ∃ ρ ∈ Set.Ioo (0:ℝ) 1, ∀ {B : Type} [Fintype B] [MeasurableSpace B] [MeasurableSingletonClass B]
+      [Nonempty B] {s n : ℕ} {K : Channel (width m) B} {c : Law B} {β : Group3 →* Equiv.Perm B}
+      {ℓ : ℕ → ℕ} {P : ∀ i, Recovery.Letter.Sensor B 0 (ℓ i)} {q : ℕ → Letters B} {δ η : ℝ}
+      {low : ℕ → E → Ω → ℝ} {coef : ℕ → (Ω → ℝ) → E} {𝒱 : ℕ → Set (Ω → B → ℝ)}
+      (h : Stage ν m s n K c β ℓ P q κ δ C η low coef 𝒱), δ ≤ δ₀ → 2*((width m:ℝ)^3*H*η) ≤ 1 →
+      ∀ {Λ : ∀ i, E →ₗ[ℝ] Hilbert (q i)}, (∀ i < n, ∀ x, Reads (reader (P (i+1))) ν (Λ (i+1) x)
+        (spread (grid (width (ℓ i)) m) (low i x)) fun _ _ => 0) →
+      (∀ i < n, ∀ x, low i x ∈ Even ν) → (∀ g b, c.mass (β g b) = c.mass b) →
+      ∀ {i : ℕ}, i < n → ∀ x : E, ∃ b : ℕ → E, b (i+1) = 0 ∧
+        (x ≠ 0 → ∀ l, b (i+1+l+1) = kernelAt m (fun j => width (ℓ j)) low coef i x l) ∧
+        ∀ l, i+1+l ≤ n →
+        (∃ w, Decays (q (i+1+l+1)) (2*k) d (D*‖x‖*ρ^l) w ∧
+          summed (q (i+1+l+1)) w = h.run Λ (i+1) (Λ (i+1) x) b (i+1+l+1)) ∧
+        (i+1+l < n → ‖b (i+1+l+1)‖ ≤ D*‖x‖*(1/2)^l) := by
+  obtain ⟨δ₀,hδ₀,hkernel⟩ := Stage.kernel_uniform (E := E) hν hH hp
+  refine ⟨δ₀,hδ₀,fun k hk κ hκ => ?_⟩
+  obtain ⟨d,hd,D,hD,ρ,hρ,hkernel⟩ := hkernel m hC k hk κ hκ
+  refine ⟨d,hd,D,hD,ρ,hρ,?_⟩
+  intro B _ _ _ _ s n K c β ℓ P q δ η low coef 𝒱 h hδ hη Λ hΛ hlow hflat i hi x
+  obtain ⟨b,hb,hr,hdecay⟩ := hkernel h hδ hη hΛ hlow hflat hi x
+  refine ⟨b,hb,hr,fun l hl => ?_⟩
+  obtain ⟨h₁,h₂⟩ := hdecay l hl
+  exact ⟨⟨_,h₁,(canon_hasSum (h.reported (i+1+l+1)).entries_pos _ hd (by omega) h₁).tsum_eq⟩,h₂⟩
 
 theorem Stage.kernel {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {ν : ProbabilityMeasure Ω}
     (hν : IsFreeBoundaryState betaChi ν) {H : ℝ} (hH : 0 < H) (hp : Pin H) (m : ℕ) {C : ℝ}
