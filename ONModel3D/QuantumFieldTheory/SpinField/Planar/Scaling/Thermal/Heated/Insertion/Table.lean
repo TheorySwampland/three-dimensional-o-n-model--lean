@@ -59,7 +59,7 @@ theorem Meshes.vacuum (m : Meshes ν S hS p u hu v hv) (M : ℕ) : ∃ b : ℕ �
   let z₀ : ℕ → Fin 0 → LatticeBond := fun _ i => Fin.elim0 i
   have hA (a : ℕ → ℕ) (ha : ∀ i, 0 < a i) : Approach a ha Z₀ e₀ X₀ z₀ (fun _ => X₀) :=
     ⟨⟨fun _ l => Fin.elim0 l,tendsto_pi_nhds.mpr fun l => Fin.elim0 l⟩,tendsto_const_nhds⟩
-  obtain ⟨b,h₁,h₂⟩ := m.controlled M (Z := Z₀) (X := X₀)
+  obtain ⟨b,h₁,h₂⟩ := m.controlled M (Z := Z₀) (X := X₀) (e := e₀) (e' := e₀)
     (fun {i} => Fin.elim0 (i : Fin 0)) (fun i => Fin.elim0 (i : Fin 0)) (hA u hu) (hA v hv)
   have he (a : ℕ → ℕ) (ha : ∀ i, 0 < a i) (i : ℕ) :
       pinnedSeries ν (Unit.T ν) (M+1) (a i) 12 (z₀ i)
@@ -69,9 +69,9 @@ theorem Meshes.vacuum (m : Meshes ν S hS p u hu v hv) (M : ℕ) : ∃ b : ℕ �
   simp only [he] at h₁ h₂
   exact ⟨b,h₁,h₂⟩
 
-theorem Meshes.table_limit (m : Meshes ν S hS p u hu v hv) (M : ℕ)
+theorem Meshes.table_limit {e' : Fin 1 → Fin 3} (m : Meshes ν S hS p u hu v hv) (M : ℕ)
     (hi : Function.Injective (Fin.append Z X)) (hb : ∀ i, ‖Fin.append Z X i‖ < 1)
-    (h : Approach u hu Z e X z w) (h' : Approach v hv Z e X z' w') {b : ℕ → ℝ}
+    (h : Approach u hu Z e X z w) (h' : Approach v hv Z e' X z' w') {b : ℕ → ℝ}
     (hbu : Controlled (fun i => dressed ν (Unit.T ν) (M+1) (u i) 12 1) b)
     (hbv : Controlled (fun i => dressed ν (Unit.T ν) (M+1) (v i) 12 1) b)
     {t : ℝ} (ht : total b t ≠ 0) {s s' : ℕ → ℝ} (hs : Tendsto s atTop (𝓝 t))
@@ -93,7 +93,7 @@ theorem Meshes.table_limit (m : Meshes ν S hS p u hu v hv) (M : ℕ)
     rwa [Fin.append_left] at this
   -- the word with the bond, the bond alone and the word alone
   obtain ⟨a,ha₁,ha₂⟩ := m.controlled M hi hb h h'
-  obtain ⟨a',ha₁',ha₂'⟩ := m.controlled M (Z := Z) (X := X₀) (e := e)
+  obtain ⟨a',ha₁',ha₂'⟩ := m.controlled M (Z := Z) (X := X₀) (e := e) (e' := e')
     (Fin.append_injective_iff.mpr ⟨hZ,fun {i} => Fin.elim0 (i : Fin 0),
       fun _ l => Fin.elim0 (l : Fin 0)⟩)
     (fun i => by
@@ -104,7 +104,7 @@ theorem Meshes.table_limit (m : Meshes ν S hS p u hu v hv) (M : ℕ)
   have hA {a : ℕ → ℕ} {ha : ∀ i, 0 < a i} {y : ℕ → Config 2 (k+k)}
       (hy : Tendsto y atTop (𝓝 X)) : Approach a ha Z₀ e₀ X z₀ y :=
     ⟨⟨fun _ l => Fin.elim0 l,tendsto_pi_nhds.mpr fun l => Fin.elim0 l⟩,hy⟩
-  obtain ⟨g,hg₁,hg₂⟩ := m.controlled M (Z := Z₀) (X := X)
+  obtain ⟨g,hg₁,hg₂⟩ := m.controlled M (Z := Z₀) (X := X) (e := e₀) (e' := e₀)
     (Fin.append_injective_iff.mpr ⟨fun {i} => Fin.elim0 (i : Fin 0),hX,
       fun i => Fin.elim0 (i : Fin 0)⟩)
     (fun i => by

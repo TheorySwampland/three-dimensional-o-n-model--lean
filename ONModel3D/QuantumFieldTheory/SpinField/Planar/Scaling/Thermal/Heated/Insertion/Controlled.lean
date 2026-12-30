@@ -78,6 +78,7 @@ structure Meshes (ν : State) (S : LatticeFamily) (hS : IsRawField S) (p : RealT
   free : IsFreeBoundaryState betaChi ν
   nonzero : p ≠ 0
   recovers : Bond.Recovers ν hS p
+  isotropic : Axis.Isotropic ν
   flow : ∃ (k : ℕ) (C : ℝ), 0 < C ∧ Dose.Transport.Flow ν k C
   first : StrictMono u
   second : StrictMono v
@@ -87,16 +88,16 @@ structure Meshes (ν : State) (S : LatticeFamily) (hS : IsRawField S) (p : RealT
 
 variable {hS : IsRawField S}
 
-theorem Meshes.controlled (m : Meshes ν S hS p u hu v hv) (M : ℕ)
+theorem Meshes.controlled {e' : Fin q → Fin 3} (m : Meshes ν S hS p u hu v hv) (M : ℕ)
     (hi : Function.Injective (Fin.append Z X)) (hb : ∀ i, ‖Fin.append Z X i‖ < 1)
-    (h : Approach u hu Z e X z w) (h' : Approach v hv Z e X z' w') :
+    (h : Approach u hu Z e X z w) (h' : Approach v hv Z e' X z' w') :
     ∃ a : ℕ → ℝ,
       Controlled (fun i => pinnedSeries ν (Unit.T ν) (M+1) (u i) 12 (z i)
         (Exterior.insertion ν S p (u i) (hu i) (w i))) a ∧
       Controlled (fun i => pinnedSeries ν (Unit.T ν) (M+1) (v i) 12 (z' i)
         (Exterior.insertion ν S p (v i) (hv i) (w' i))) a := by
   obtain ⟨_,_,hc,hf⟩ := m.flow
-  have side {a : ℕ → ℕ} {ha : ∀ i, 0 < a i} {y : ℕ → Fin q → LatticeBond}
+  have side {a : ℕ → ℕ} {ha : ∀ i, 0 < a i} {e : Fin q → Fin 3} {y : ℕ → Fin q → LatticeBond}
       {x : ℕ → Config 2 (k+k)} (hs : StrictMono a) (g : Approach a ha Z e X y x) :
       ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 ∧ ∃ A > (0:ℝ), ∀ᶠ i in atTop,
         Spaced (a i) δ (Fin.append (y i) (pinnedSites (a i) (ha i) (x i))) ∧
@@ -145,7 +146,7 @@ theorem Meshes.controlled (m : Meshes ν S hS p u hu v hv) (M : ℕ)
       have hYX (i l) : Y i ≠ X l := by
         have := hd i (l.natAdd q)
         rwa [Fin.append_right] at this
-      have hmarks {a : ℕ → ℕ} {ha : ∀ i, 0 < a i} {y : ℕ → Fin q → LatticeBond}
+      have hmarks {a : ℕ → ℕ} {ha : ∀ i, 0 < a i} {e : Fin q → Fin 3} {y : ℕ → Fin q → LatticeBond}
           (hs : StrictMono a) (g : marks a ha y Z e) :
           marks a ha (fun i => Fin.append (Exterior.Coefficient.Grid.bonds ha i j Y) (y i))
             (Fin.append Y Z) (Fin.append j e) := by
@@ -157,8 +158,8 @@ theorem Meshes.controlled (m : Meshes ν S hS p u hu v hv) (M : ℕ)
         induction l using Fin.addCases with
         | left l => simp only [Fin.append_left]; exact tendsto_pi_nhds.mp hr.2 l
         | right l => simp only [Fin.append_right]; exact tendsto_pi_nhds.mp g.2 l
-      obtain ⟨c,h₁,h₂⟩ := kernel_common (M := M) m.free m.first m.second m.joint m.prepared
-        m.spins hX (Y := Fin.append Y Z)
+      obtain ⟨c,hc⟩ := kernel_common (M := M) m.free m.first m.second m.joint m.prepared
+        m.isotropic m.spins hX (Y := Fin.append Y Z)
         (Fin.append_injective_iff.mpr ⟨hY,hZ,fun i l => hYZ i l⟩)
         (fun i l => by
           induction i using Fin.addCases with
@@ -171,9 +172,8 @@ theorem Meshes.controlled (m : Meshes ν S hS p u hu v hv) (M : ℕ)
           | right i =>
             rw [Fin.append_right]
             exact ((hbZ i).trans_le (le_add_of_nonneg_left hM)).ne)
-        (Fin.append j e)
-      refine ⟨c,(h₁ _ w (hmarks m.first h.bonds) h.sites).congr fun i => ?_,
-        (h₂ _ w' (hmarks m.second h'.bonds) h'.sites).congr fun i => ?_⟩
+      refine ⟨c,((hc _).1 _ w (hmarks m.first h.bonds) h.sites).congr fun i => ?_,
+        ((hc _).2 _ w' (hmarks m.second h'.bonds) h'.sites).congr fun i => ?_⟩
       · exact (pinned_kernel ν S p M (u i) (hu i) (w i) (z i) _).symm
       exact (pinned_kernel ν S p M (v i) (hv i) (w' i) (z' i) _).symm)
   choose f hf₁ hf₂ using hsame

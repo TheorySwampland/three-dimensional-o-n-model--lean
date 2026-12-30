@@ -33,46 +33,48 @@ variable {ν : State} {S : LatticeFamily} {p : RealTest} {hS : IsRawField S}
 section Limit
 
 variable (hν : IsFreeBoundaryState betaChi ν) (hs : StrictMono u) (ht : StrictMono v)
-    (hj : Joint ν hS p u hu v hv) (he : Prepared ν hS p u hu v hv) (hm : Spins ν hS p u hu v hv)
+    (hj : Joint ν hS p u hu v hv) (he : Prepared ν hS p u hu v hv) (ho : Axis.Isotropic ν)
+    (hm : Spins ν hS p u hu v hv)
 
-include hν hs ht hj he hm
+include hν hs ht hj he ho hm
 
 private theorem vacuum_common (hY : Function.Injective Y) (hb : ∀ i, ‖Y i‖ ≠ (M:ℝ)+1)
-    (X : Config 2 (k+k)) (d : Fin n → Fin 3) (s : Finset (Fin n)) :
-    Common u hu v hv X Y d (fun R _ _ x =>
+    (X : Config 2 (k+k)) (s : Finset (Fin n)) :
+    Common u hu v hv X Y (fun R _ _ x =>
       mean ν (fun σ => ∏ i ∈ s, thermal ν (Unit.T ν) (M+1) R (x i) σ)) := by
   let X₀ : Config 2 (0+0) := fun i => Fin.elim0 i
-  obtain ⟨c,h₁,h₂⟩ := subword (M := M) hν hs ht hj he hm (X := X₀) (fun {i} => Fin.elim0 i)
-    hY (fun _ l => Fin.elim0 l) hb d s
+  obtain ⟨c,hh⟩ := subword (M := M) hν hs ht hj he ho hm (X := X₀) (fun {i} => Fin.elim0 i)
+    hY (fun _ l => Fin.elim0 l) hb s
   have h (R : ℕ) (hR : 0 < R) (σ : SpinConfiguration 2) :
       Exterior.insertion ν S p R hR X₀ σ = 1 := by
     simp [Exterior.insertion,gridWord,signal,StatisticalMechanics.PhaseDiagram.XY.re]
-  refine ⟨c,fun x _ hx _ => (h₁ x (fun _ => X₀) hx tendsto_const_nhds).congr fun i => ?_,
-    fun x _ hx _ => (h₂ x (fun _ => X₀) hx tendsto_const_nhds).congr fun i => ?_⟩ <;>
+  refine ⟨c,fun d => ⟨fun x _ hx _ => ((hh d).1 x (fun _ => X₀) hx tendsto_const_nhds).congr
+    fun i => ?_,fun x _ hx _ => ((hh d).2 x (fun _ => X₀) hx tendsto_const_nhds).congr
+      fun i => ?_⟩⟩ <;>
   · simp only [h,mul_one]
     rfl
 
 private theorem block_common (hY : Function.Injective Y) (hb : ∀ i, ‖Y i‖ ≠ (M:ℝ)+1)
-    (X : Config 2 (k+k)) (d : Fin n → Fin 3) (B : Finset (Fin n)) :
-    Common u hu v hv X Y d (fun R _ _ x => block ν (Unit.T ν) (M+1) R x B) := by
+    (X : Config 2 (k+k)) (B : Finset (Fin n)) :
+    Common u hu v hv X Y (fun R _ _ x => block ν (Unit.T ν) (M+1) R x B) := by
   unfold block cumul loga
   refine Common.sum Finset.univ fun π => (Common.const _).mul ?_
-  exact Common.prod π.parts (vacuum_common hν hs ht hj he hm hY hb X d)
+  exact Common.prod π.parts (vacuum_common hν hs ht hj he ho hm hY hb X)
 
 private theorem factor_common (hY : Function.Injective Y) (hb : ∀ i, ‖Y i‖ ≠ (M:ℝ)+1)
-    (X : Config 2 (k+k)) (d : Fin n → Fin 3) (B : Finset (Fin n)) :
-    Common u hu v hv X Y d (fun R _ _ x =>
+    (X : Config 2 (k+k)) (B : Finset (Fin n)) :
+    Common u hu v hv X Y (fun R _ _ x =>
       expo (-truncate 12 (block ν (Unit.T ν) (M+1) R x)) B) := by
   unfold expo
   refine Common.sum Finset.univ fun π => Common.prod π.parts fun A => ?_
   simp only [Series.neg_apply,truncate,Series.cut]
   by_cases ha : A.card ≤ 12
   · simp only [ite_eq_left ha]
-    exact (block_common hν hs ht hj he hm hY hb X d A).neg
+    exact (block_common hν hs ht hj he ho hm hY hb X A).neg
   simp only [ite_eq_right ha]
   exact Common.const _
 
-omit hν hs ht hj he hm in
+omit hν hs ht hj he ho hm in
 private theorem expand (ν : State) (S : LatticeFamily) (p : RealTest) (M R : ℕ)
     (hr : 0 < R) (X : Config 2 (k+k)) (x : Fin n → LatticeBond) :
     kernel ν S p M R hr X x = ∑ s ∈ (Finset.univ : Finset (Fin n)).powerset,
@@ -91,11 +93,11 @@ private theorem expand (ν : State) (S : LatticeFamily) (p : RealTest) (M R : �
     continuous_const).mul (continuous_insertion ν S p R hr X)
 
 theorem kernel_common (hi : Function.Injective X) (hY : Function.Injective Y)
-    (hc : ∀ i l, Y i ≠ X l) (hb : ∀ i, ‖Y i‖ ≠ (M:ℝ)+1) (d : Fin n → Fin 3) :
-    Common u hu v hv X Y d (fun R hr w x => kernel ν S p M R hr w x) := by
+    (hc : ∀ i l, Y i ≠ X l) (hb : ∀ i, ‖Y i‖ ≠ (M:ℝ)+1) :
+    Common u hu v hv X Y (fun R hr w x => kernel ν S p M R hr w x) := by
   simp_rw [expand]
-  exact Common.sum _ fun s => (subword hν hs ht hj he hm hi hY hc hb d s).mul
-    (factor_common hν hs ht hj he hm hY hb X d _)
+  exact Common.sum _ fun s => (subword hν hs ht hj he ho hm hi hY hc hb s).mul
+    (factor_common hν hs ht hj he ho hm hY hb X _)
 
 end Limit
 
