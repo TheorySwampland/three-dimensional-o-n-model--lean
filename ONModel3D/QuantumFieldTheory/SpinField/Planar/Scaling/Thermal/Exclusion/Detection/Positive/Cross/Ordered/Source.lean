@@ -36,15 +36,23 @@ variable {ι : Type} {Γ : Type*} [AddCommGroup Γ] [Countable Γ]
 variable (h : Realizes ν S p u Q) (hν : IsFreeBoundaryState betaChi ν)
   (hS : IsRawField S) (hp : p ≠ 0) (hj : Tendsto j ↑U atTop)
   (hw : (W : Filter ℕ) ≤ atTop) (ho : H.Planes Y k h (inside U W))
+  (ho' : H.Cuts Y k h (inside U W))
   (hs : System A G (u ∘ j) J B) (hh : RegularHeat P)
   (hd : Order P (H.charge k))
   (hc : ∀ a, G.Charge (H.charge a) (H.adjoint a))
   (he : ∀ a, H.adjoint a = H.charge (Block.opposite a))
   (hu : ∀ a, terminal (H.charge a) (G.terminal 1) = P.ground (H.charge a))
 
-include h hν hS hp hj hw ho hs hh hd hc he hu
+include hν hS hj hw ho in
+theorem grid_cuts : H.Cuts Y k h (inside U W) := by
+  apply ho.cuts hν hS hj
+  rw [inside,Weak.coe_join]
+  exact width hw
 
-theorem sources :
+include h hν hS hp hj hw hs hh hd hc he hu
+
+include ho' in
+theorem sources_of_cuts :
     Exclusion.Sources (U : Filter ι) (W : Filter ℕ) j h
       (fun z => averaged ((Y k).Q z)) (P.bottom (H.charge k)) := by
   have ht := Current.bounded_twist
@@ -59,8 +67,8 @@ theorem sources :
   have hg := (Y k).retained.grounded hn (Y k).point
   have hi : Average.Invariant (Ratio.frame A G) (H.charge k) :=
     .of_forall (Average.point_fixed hn hg hk hr)
-  have hp' : H.Planes Y k h ((distant U W).map Prod.snd) := by rwa [snd]
-  have hm := Average.magnetic h hν hS hp hj ht (refine_all hw) hp' hi hcmp hx
+  have hp' : H.Cuts Y k h ((distant U W).map Prod.snd) := by rwa [snd]
+  have hm := Average.magnetic_of_cuts h hν hS hp hj ht (refine_all hw) hp' hi hcmp hx
   rw [distant,Weak.coe_join,inside,Weak.coe_join] at hm
   have hi' := (Y k).near.averaged (Delete.Exterior.lift hn)
   have hy := represented (Y k).outer
@@ -87,6 +95,12 @@ theorem sources :
       obtain ⟨b,hb,htest⟩ := hdec.bound s h₁ X hX y h₂ h₃
       exact ⟨b,hb.mono_left hinner,htest⟩⟩
   exact ⟨α,D,hα,fun r s h₁ h₂ n h₃ => (hgap r s h₁ h₂ n h₃).filter_mono hlim⟩
+
+include ho in
+theorem sources :
+    Exclusion.Sources (U : Filter ι) (W : Filter ℕ) j h
+      (fun z => averaged ((Y k).Q z)) (P.bottom (H.charge k)) :=
+  sources_of_cuts h hν hS hp hj hw (grid_cuts h hν hS hj hw ho) hs hh hd hc he hu
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Exclusion.Detection.Positive.Cross.Ordered
 end
