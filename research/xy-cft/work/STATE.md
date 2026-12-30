@@ -1845,6 +1845,11 @@ $$
 
 ### 单点性
 
+**下列两项已核，各自列出尚待证明的前提。**
+
+* [根梯度的单射性](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Relative/Packet/Low/Result.lean)（`6bd88fd18a`）。在任一聚点的驻定字母律上，根梯度为零的居中势在能量不超过三的每一层读数为零，没有另外的前提。
+* [低能磁向量的消去](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Network/Height/Cubic.lean)（`5d921160c`）。对原格上的任意输入，减去能量不超过三的磁读数以后，外盒预测放大 $B$ 倍时至多为 $B^{-(3+6\delta)}$ 倍。前提是原点附近的带号预测估计 `Origin.Middle`，以及非磁部分的衰减 `Hidden`，两者都待证。
+
 [选择入口](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Uniqueness/Probe.lean)从以下三组估计得到探针单位下的全格距联合矩收敛，并推出其它非零实探针的单点性。任意实格距聚点都可在[严格递增的整数格长](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Uniqueness/Selection.lean)上实现。
 
 1. [解析漂移](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Analytic.lean)与[实际一步](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Path.lean)把单点邻域内的二次增益转成路长控制，并用首次离开法确定聚点。速度比较常数可以依赖到访列。还需从实际壁预测构造有限维坐标、驻定参照和局部力场，并验证沿真实步的相对误差。
