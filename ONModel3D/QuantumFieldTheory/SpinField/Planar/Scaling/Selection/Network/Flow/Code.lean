@@ -30,7 +30,7 @@ theorem tab_book {a b : ℝ} (x : κ → Eliminate.Label a b →₀ ℝ) (j : κ
   rw [Finset.sum_coe_sort (book x) (fun i => x j i • ofLabel i),tab,Finsupp.sum]
   exact (Finset.sum_subset (support_book x j) fun i _ hi => by rw [Finsupp.notMem_support_iff.mp hi,zero_smul]).symm
 
-variable (c : κ → Inside →₀ ℝ) (d : κ → Outside →₀ ℝ)
+variable {a b : ℝ} (c : κ → Eliminate.Label a b →₀ ℝ) (d : κ → Outside →₀ ℝ)
 
 /-- A slot for each label in each book. -/
 abbrev Slot := ↥(book c) ⊕ ↥(book d)
@@ -51,11 +51,16 @@ theorem outward_injective (i : Slot c d) : Function.Injective (outward c d i).po
   | inl i => exact fun {j} => Fin.elim0 j
   | inr i => exact Pattern.inverted_injective _
 
-theorem inward_low (i : Slot c d) (j : Fin (inward c d i).size) :
+theorem inward_low_of_bound (hb : b ≤ Mobius.Table.unit/2) (i : Slot c d) (j : Fin (inward c d i).size) :
     QFTInfra.Foundation.radius ((inward c d i).point j) < 1/2 := by
   cases i with
-  | inl i => exact Pattern.direct_low _ j
+  | inl i => exact Pattern.direct_low_of_bound hb _ j
   | inr i => exact Fin.elim0 j
+
+theorem inward_low (c : κ → Inside →₀ ℝ) (d : κ → Outside →₀ ℝ)
+    (i : Slot c d) (j : Fin (inward c d i).size) :
+    QFTInfra.Foundation.radius ((inward c d i).point j) < 1/2 :=
+  inward_low_of_bound c d le_rfl i j
 
 theorem outward_high (i : Slot c d) (j : Fin (outward c d i).size) :
     2 < QFTInfra.Foundation.radius ((outward c d i).point j) ∧

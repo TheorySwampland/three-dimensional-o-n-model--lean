@@ -26,7 +26,7 @@ namespace Pattern
 /-- The empty product, used to pad one of the lists of words. -/
 def blank : Pattern := ⟨0,Fin.elim0,Fin.elim0⟩
 
-def direct (w : Inside) : Pattern := ⟨w.val.length,w.val.point,w.val.label⟩
+def direct {a b : ℝ} (w : Eliminate.Label a b) : Pattern := ⟨w.val.length,w.val.point,w.val.label⟩
 
 def inverted (w : Outside) : Pattern := ⟨w.val.length,inversion ∘ w.val.point,w.val.label⟩
 
@@ -52,7 +52,7 @@ theorem monic_label {a b : ℝ} (w : Eliminate.Label a b) :
   rw [ofLabel,Mobius.Table.word,points,Finset.prod_image hi.injOn]
   rfl
 
-theorem direct_product (w : Inside) (Δ : ℝ) (τ : Spacing) :
+theorem direct_product {a b : ℝ} (w : Eliminate.Label a b) (Δ : ℝ) (τ : Spacing) :
     (direct w).stripUnit Δ τ • (direct w).product Δ τ = ofLabel w :=
   ((direct w).strip Δ τ).trans (monic_label w)
 
@@ -66,13 +66,17 @@ theorem inverted_product (w : Outside) (Δ : ℝ) (τ : Spacing) :
   simp only [Mobius.Table.push_X,hm,← smul_eq_C_mul,Finset.prod_smul]
   rfl
 
-theorem direct_injective (w : Inside) : Function.Injective (direct w).point := w.val.distinct
+theorem direct_injective {a b : ℝ} (w : Eliminate.Label a b) : Function.Injective (direct w).point := w.val.distinct
 
 theorem inverted_injective (w : Outside) : Function.Injective (inverted w).point :=
   inv_injective.comp w.val.distinct
 
+theorem direct_low_of_bound {a b : ℝ} (hb : b ≤ Mobius.Table.unit/2) (w : Eliminate.Label a b)
+    (i : Fin (direct w).size) : radius ((direct w).point i) < 1/2 :=
+  (w.property i).2.trans_le (hb.trans (by unfold Mobius.Table.unit; norm_num))
+
 theorem direct_low (w : Inside) (i : Fin (direct w).size) : radius ((direct w).point i) < 1/2 :=
-  (w.property i).2.trans (show Mobius.Table.unit/2 < 1/2 by unfold Mobius.Table.unit; norm_num)
+  direct_low_of_bound le_rfl w i
 
 theorem inverted_high (w : Outside) (i : Fin (inverted w).size) :
     2 < radius ((inverted w).point i) ∧ radius ((inverted w).point i) < 4 := by

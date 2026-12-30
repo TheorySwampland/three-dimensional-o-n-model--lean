@@ -19,7 +19,7 @@ open scoped Topology
 
 /-- The parameters fixed before choosing the leg unit and the truncation
 constant. -/
-structure Setting (κ : Type) where
+structure Setting (κ : Type) (a : ℝ := Mobius.Table.unit/4) (b : ℝ := Mobius.Table.unit/2) where
   period : ℝ
   period_gt : 1 < period
   long : ℕ
@@ -28,12 +28,12 @@ structure Setting (κ : Type) where
   cost : ℝ
   cost_pos : 0 < cost
   dimension : ℝ
-  inner : κ → Inside →₀ ℝ
+  inner : κ → Eliminate.Label a b →₀ ℝ
   outer : κ → Outside →₀ ℝ
 
 namespace Setting
 
-variable {κ : Type} (z : Setting κ)
+variable {κ : Type} {a b : ℝ} (z : Setting κ a b)
 
 /-- The common leg unit of the templates. -/
 def legUnit (l : ℕ) : Spacing :=
@@ -77,7 +77,7 @@ theorem prints (l : ℕ) {K : ℝ} (hK : 0 ≤ K) (k : Kit κ)
     rw [ho]
     exact Ends.code_left z.inner z.outer _ _ j
 
-theorem fit (hA : 4096 ≤ z.protect) (hB : z.protect^2 < z.period^z.long)
+theorem fit_annular (hb : b ≤ Mobius.Table.unit/2) (hA : 4096 ≤ z.protect) (hB : z.protect^2 < z.period^z.long)
     (hG : 4 * Real.exp 1 ≤ z.period^z.long) :
     ∀ᶠ l in atTop, ∀ K, ∀ hK : 0 ≤ K, Fit (z.frame l K hK) := by
   have ht : Tendsto (fun l => z.protect * (z.legUnit l).val) atTop (𝓝 0) := by
@@ -88,7 +88,12 @@ theorem fit (hA : 4096 ≤ z.protect) (hB : z.protect^2 < z.period^z.long)
         (0:ℝ) < 1/4)] with l hi ho ht K hK
   let e := (Fintype.equivFin (Ends.Slot z.inner z.outer)).symm
   exact ⟨hA,hB,hG,ht,fun i => hi (e i),fun i => ho (e i),fun i =>
-    Ends.inward_low _ _ (e i),fun i => Ends.outward_high _ _ (e i)⟩
+    Ends.inward_low_of_bound _ _ hb (e i),fun i => Ends.outward_high _ _ (e i)⟩
+
+theorem fit (z : Setting κ) (hA : 4096 ≤ z.protect) (hB : z.protect^2 < z.period^z.long)
+    (hG : 4 * Real.exp 1 ≤ z.period^z.long) :
+    ∀ᶠ l in atTop, ∀ K, ∀ hK : 0 ≤ K, Fit (z.frame l K hK) :=
+  z.fit_annular le_rfl hA hB hG
 
 theorem paid {l : ℕ} {N : Tuning κ} (h : Fit (z.frame l 0 le_rfl))
     (hs : (z.frame l 0 le_rfl).Soft N) :
