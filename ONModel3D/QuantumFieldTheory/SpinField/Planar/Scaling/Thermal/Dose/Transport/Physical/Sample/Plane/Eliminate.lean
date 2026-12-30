@@ -76,7 +76,7 @@ theorem vanish (hν : IsFreeBoundaryState betaChi ν) (hu : (u : Filter ℕ) ≤
 
 variable {S : LatticeFamily} {p : RealTest}
 
-theorem flow_of_packets (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
+theorem eliminates_of_packets (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
     (hp : p ≠ 0) (hw : Measured ν S p)
     (hzero : ∀ (m : ℕ → ℕ) (Q : FieldLaw 2), Realizes ν S p m Q →
       Bond.Detected Q (dimension p Q) (candidate p Q) → Thermal.Unit.Scale ν m (candidate p Q) →
@@ -84,9 +84,8 @@ theorem flow_of_packets (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField 
         (∀ α > (0:ℝ), Packet ν (candidate p Q+α) m b (fun i => bond ν (m i))) →
         (∀ i, Scalar.meter ν (m i) (X i) = 0) →
         MapClusterPt 0 atTop (fun i => pairing ν (m i) (X i) (X i))) :
-    ∃ k C, 0 < C ∧ Transport.Flow ν k C := by
+    Budget.Eliminates ν := by
   have hb := Variable.Start.recovers hν hS hp hw
-  refine Thermal.Dose.Recovery.of_eliminates ?_ hν hp hb
   by_contra h
   have ht := Current.bounded_twist
   obtain ⟨k,C,U,L,hb'⟩ := Scalar.bound hν hS hp (hb.onClusters hν hp) (fun _ he => he.2) ht
@@ -109,5 +108,17 @@ theorem flow_of_packets (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField 
   obtain ⟨k,hk,hlim⟩ := hc.tendsto_subseq
   have ht' := ((hx 1 one_pos).reindex hk).vanishes hν ht hlim
   exact hδ.not_ge (ge_of_tendsto' ht' fun i => (h (u (v (k i)))).lower)
+
+theorem flow_of_packets (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
+    (hp : p ≠ 0) (hw : Measured ν S p)
+    (hzero : ∀ (m : ℕ → ℕ) (Q : FieldLaw 2), Realizes ν S p m Q →
+      Bond.Detected Q (dimension p Q) (candidate p Q) → Thermal.Unit.Scale ν m (candidate p Q) →
+      ∀ b X, (∀ α > (0:ℝ), Packet ν (candidate p Q+α) m b X) →
+        (∀ α > (0:ℝ), Packet ν (candidate p Q+α) m b (fun i => bond ν (m i))) →
+        (∀ i, Scalar.meter ν (m i) (X i) = 0) →
+        MapClusterPt 0 atTop (fun i => pairing ν (m i) (X i) (X i))) :
+    ∃ k C, 0 < C ∧ Transport.Flow ν k C := by
+  have hb := Variable.Start.recovers hν hS hp hw
+  exact Thermal.Dose.Recovery.of_eliminates (eliminates_of_packets hν hS hp hw hzero) hν hp hb
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Dose.Transport.Physical.Sample
