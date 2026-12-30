@@ -3,6 +3,7 @@ module
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Network.Flow.Item
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Network.Flow.Gap
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Network.Flow.Split
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Network.Flow.Reserve
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
@@ -28,9 +29,9 @@ def gaps (x : ι → Item) (D : ℝ) : ℝ := omega (fun i => (x i).center) (fun
 
 def count (x : ι → Item) : ℕ := ∑ i, (x i).marks
 
-/-- The complete size of a family. -/
+/-- The complete size of a family. The gap integral is measured in units of one long period. -/
 def expense (B : ℝ) (x : ι → Item) : ℝ :=
-  1 + Fintype.card ι + count x + gaps x (breadth B x)
+  1 + Fintype.card ι + count x + gapRate B * gaps x (breadth B x)
 
 theorem breadth_nonneg (B : ℝ) (x : ι → Item) : 0 ≤ breadth B x := Volume.diameter_nonneg _ _
 
@@ -59,7 +60,7 @@ theorem expense_nonneg (B : ℝ) (x : ι → Item) : 1 ≤ expense B x := by
   have h : (0:ℝ) ≤ Fintype.card ι := Nat.cast_nonneg _
   have h' : (0:ℝ) ≤ count x := Nat.cast_nonneg _
   unfold expense gaps
-  linarith only [this,h,h']
+  linarith only [mul_nonneg (gapRate_pos B).le this,h,h']
 
 /-- A part of a family costs less. -/
 theorem expense_comp {f : κ → ι} (hf : Function.Injective f) :
@@ -80,7 +81,7 @@ theorem expense_comp {f : κ → ι} (hf : Function.Injective f) :
       (fun i => (x i).first_pos) f (breadth B x)
     exact h₄.trans h₅
   unfold expense
-  linarith only [h₁,h₂,h₃]
+  linarith only [h₁,h₂,mul_le_mul_of_nonneg_left h₃ (gapRate_pos B).le]
 
 theorem expense_equiv (e : κ ≃ ι) : expense B (x ∘ e) = expense B x := by
   refine (expense_comp e.injective).antisymm ?_
@@ -126,7 +127,11 @@ theorem expense_append (hB : 1 ≤ B) (i : ι) {δ σ D : ℝ}
     rfl
   unfold expense
   rw [h₄,h₅]
-  linarith only [h₁,h₂,h₃]
+  have h₆ := gapRate_add B (mul_nonneg (Nat.cast_nonneg _) (mul_nonneg unitVolume_pos.le
+    (add_nonneg (Real.log_nonneg ((one_le_div hσ).mpr hσδ)) (by norm_num)))) h₂
+  have h₇ := gapRate_add B (mul_nonneg (mul_nonneg (by norm_num) unitVolume_pos.le)
+    (Real.log_nonneg ((one_le_div h₀).mpr hD))) h₃
+  linarith only [mul_le_mul_of_nonneg_left h₁ (gapRate_pos B).le,h₆,h₇]
 
 /-- The two sides of a sphere share the cost of a family. -/
 theorem expense_split {c : Point 2} {R D₁ : ℝ} (hR : 0 < R)
@@ -159,7 +164,10 @@ theorem expense_split {c : Point 2} {R D₁ : ℝ} (hR : 0 < R)
   rw [h₄,h₅]
   unfold gaps at h₂ h₃ ⊢
   rw [hz,hs]
-  linarith only [h₁,h₂,h₃]
+  have h₆ := gapRate_split B (mul_nonneg (mul_nonneg (by norm_num) unitVolume_pos.le)
+    (Real.log_nonneg ((one_le_div hR).mpr hD₁))) h₁
+  linarith only [h₆,mul_le_mul_of_nonneg_left h₂ (gapRate_pos B).le,
+    mul_le_mul_of_nonneg_left h₃ (gapRate_pos B).le]
 
 theorem measurable_breadth (B : ℝ) : Measurable (breadth B : (ι → Item) → ℝ) :=
   Volume.measurable_diameter
@@ -172,10 +180,10 @@ theorem measurable_count : Measurable (count : (ι → Item) → ℕ) :=
 theorem measurable_expense (B : ℝ) : Measurable (expense B : (ι → Item) → ℝ) := by
   refine (measurable_const.add ((measurable_from_nat (f := fun n : ℕ => (n:ℝ))).comp
     measurable_count)).add ?_
-  exact Volume.measurable
+  exact measurable_const.mul (Volume.measurable
     (measurable_pi_iff.mpr fun i => Item.measurable_center.comp (measurable_pi_apply i))
     (measurable_pi_iff.mpr fun i => Item.measurable_first.comp (measurable_pi_apply i))
-    (measurable_breadth B)
+    (measurable_breadth B))
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Network.Flow
 end

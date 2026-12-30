@@ -99,7 +99,7 @@ theorem expense_scale (a : Spacing) (x : ι → Item) :
     expense B (Item.scale a ∘ x) = expense B x := by
   unfold expense
   rw [count_scale,breadth_scale]
-  congr 1
+  congr 2
   have h := omega_scale (fun i => (x i).center) (fun i => (x i).first) a.property
     (breadth_nonneg B x)
   unfold gaps
