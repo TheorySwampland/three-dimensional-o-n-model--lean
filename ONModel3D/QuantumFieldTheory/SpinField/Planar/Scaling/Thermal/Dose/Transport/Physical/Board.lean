@@ -1,11 +1,12 @@
 module
 
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Dose.Transport.Physical.Board.Definition
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Dose.Transport.Physical.Board.Record
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Dose.Transport.Physical.Cone.Layer
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Recovery.Plane.Arm.Product.Physical
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Dose.Transport.Physical.Cone.Match
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Recovery.Plane.Arm.Product.Physical.Code
 import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Global.Loop.Time.Light.Symmetry.Physical
+import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Global.Loop.Time.Lower.Frame.Sector.Physical
 import all ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Global.Contact.Outer.Multiply.Balance
 import all ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Recovery.Plane.Arm.Product.Reset.Action.Basic
 import all ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Recovery.Plane.Arm.Product.Multiplier.Cut
@@ -100,9 +101,10 @@ private theorem rectangle_upper {hd : Disjoint X Y} (I : Joint ρ π G a U μ V 
     ((congrArg (Magnetic.op V w.b) h₃).trans ((congrArg (fun y => Magnetic.op V w.b (Magnetic.op V w.b y)) e₁).trans e₂))))
 
 include r hν hS ha hl hn hu hW ht he in
-theorem exists_board (h : Holes ρ ν μ π G a X Y Z Z' X' Y') :
-    Nonempty (Board N D₀ (upper hν hW τ) X Y) := by
-  obtain ⟨F⟩ := Product.Physical.exists_realized r hν hS ha hl hn hu hW ht he h
+/-- A physical board for a prescribed choice of exterior records. -/
+theorem exists_recorded_board (h : Holes ρ ν μ π G a X Y Z Z' X' Y') (C : Collar.Codes μ X Y) :
+    ∃ B : Board N D₀ (upper hν hW τ) X Y, B.Recorded Ω J C := by
+  obtain ⟨F, rfl⟩ := Product.Physical.exists_realized_for r hν hS ha hl hn hu hW ht he h C
   obtain ⟨e, hι⟩ := Product.Physical.exists_coordinates r hν hS ha hl hn hu hW ht he h F
   have hopen (i : Fin 2) : IsOpen (omitted X Y i) := by
     fin_cases i
@@ -173,6 +175,22 @@ theorem exists_board (h : Holes ρ ν μ π G a X Y Z Z' X' Y') :
       E.conjStarAlgEquiv (cut (F.factors.table F.I.q).law s hs) =
         e.U.conjStarAlgEquiv (cut F.I.q.law (twoSlotsCoords ⁻¹' s) (twoSlotsCoords.measurable hs)) :=
     congrArg e.U.conjStarAlgEquiv (slots_cut F.I.q (F.factors.table F.I.q) rfl rfl rfl s hs)
+  let recd : Lower.Frame.Record ![X, Y] e := {
+    c := F.I.codes.c
+    x := F.I.codes.x
+    measurable_c := by rw [Lower.Frame.union_pair]; exact F.I.codes.measurable_c
+    measurable_x := fun i => by rw [Product.Physical.others_pair]; exact F.I.codes.measurable_x i
+    generates_c := by rw [Lower.Frame.union_pair]; exact F.I.codes.generates_c
+    generates_x := fun i => by rw [Product.Physical.others_pair]; exact F.I.codes.generates_x i
+    base := rfl
+    joint := fun i => F.I.codes.chart_slot _ _ i
+    marks := fun i s hs => (hside i s hs).2.2 }
+  have hmarks (s : _root_.Set (Code × Code × Code)) (hs : MeasurableSet s) :
+      Lower.Frame.Marks J {φ | (F.I.codes.c φ, F.I.codes.x 0 φ, F.I.codes.x 1 φ) ∈ s}
+        (E.conjStarAlgEquiv (cut (F.factors.table F.I.q).law s hs) Ω) := by
+    have sec := Lower.Frame.sector r hν hS ha hl hn hu hW ht he
+    rw [hcut]
+    exact (recd.restricts sec hmul _ (twoSlotsCoords.measurable hs)).marks sec.vacuum
   refine ⟨{
     T := F.factors.table F.I.q
     E := E
@@ -187,7 +205,7 @@ theorem exists_board (h : Holes ρ ν μ π G a X Y Z Z' X' Y') :
     resets_left := F.first_ae
     resets_right := F.second_ae
     left_far := by rw [hfirst]; exact mul_mem (mul_mem cR hA') cR
-    right_far := by rw [hsecond]; exact mul_mem (mul_mem cS hB') cS }⟩
+    right_far := by rw [hsecond]; exact mul_mem (mul_mem cS hB') cS }, ⟨rfl, rfl, rfl, hmarks⟩⟩
   refine rectangle_upper r hν hS ha hl hn hu hW ht F.I h.regular_first h.regular_second hA hB fun w hF hH => ?_
   refine (hι _).trans (congrArg F.I.ι ?_)
   apply Lp.ext
@@ -218,6 +236,13 @@ theorem exists_board (h : Holes ρ ν μ π G a X Y Z Z' X' Y') :
     simp [hz]
   · rw [_root_.Set.indicator_of_notMem (show twoSlotsCoords y ∉ sideA ⁻¹' A from hz)]
     simp [hz]
+
+include r hν hS ha hl hn hu hW ht he in
+theorem exists_board (h : Holes ρ ν μ π G a X Y Z Z' X' Y') :
+    Nonempty (Board N D₀ (upper hν hW τ) X Y) := by
+  obtain ⟨C⟩ := Collar.exists_codes μ X Y
+  obtain ⟨B, _⟩ := exists_recorded_board r hν hS ha hl hn hu hW ht he h C
+  exact ⟨B⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Dose.Transport.Physical
 end
