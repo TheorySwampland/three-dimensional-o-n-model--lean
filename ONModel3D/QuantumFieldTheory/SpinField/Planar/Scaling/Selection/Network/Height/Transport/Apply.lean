@@ -59,6 +59,14 @@ def Tested (N : ℕ → ℕ) (M : ℝ) (m : ℕ) : Prop :=
       (motion d.stage d.heated I hI) N M m ∧
     Uniqueness.Checks ν S p Q (fiber d.heated I hI)
 
+/-- The analytic form of the shell estimate, on the same physical
+fiber as all tests of the nonmagnetic levels. -/
+def Equipped (N : ℕ → ℕ) (A : ℝ) (m : ℕ) : Prop :=
+  ∃ (I : Submodule ℂ H₀) (hI : IsClosed (I : Set H₀)),
+    System (frame hν hW τ (realizes hν hu hW ht d.heated I hI))
+      (motion d.stage d.heated I hI) N m A ∧
+    Uniqueness.Checks ν S p Q (fiber d.heated I hI)
+
 variable (I : Submodule ℂ (Hilbert hν (nested_le U hW) (ht.mono_left hu)))
     (hI : IsClosed (I : Set (Hilbert hν (nested_le U hW) (ht.mono_left hu))))
 local notation "V" => realizes hν hu hW ht d.heated I hI
@@ -78,10 +86,16 @@ theorem on_grid (hN : Tendsto (fun i => (N i:ℝ) / Real.exp (t i)) U (𝓝 1))
   have h₁ := scale_ratio hN hr
   exact frame_local hν hW τ V hs (scale_top τ hs h₁) h₁ hk
 
-theorem estimate (hN : Tendsto (fun i => (N i:ℝ) / Real.exp (t i)) U (𝓝 1))
-    (hp : p ≠ 0) (htest : Tested c hν hS ha hl hn hu hW ht he d N M m)
+theorem equip (hN : Tendsto (fun i => (N i:ℝ) / Real.exp (t i)) U (𝓝 1))
+    (hk : 4 ≤ m) (h : Uniform M A m) (hs : Tested c hν hS ha hl hn hu hW ht he d N M m) :
+    Equipped c hν hS ha hl hn hu hW ht he d N A m := by
+  obtain ⟨I,hI,hM,hc⟩ := hs
+  exact ⟨I,hI,on_grid c hν hS ha hl hn hu hW ht he d I hI hN hk h hM,hc⟩
+
+theorem estimate_of_system (hN : Tendsto (fun i => (N i:ℝ) / Real.exp (t i)) U (𝓝 1))
+    (hp : p ≠ 0) (htest : Equipped c hν hS ha hl hn hu hW ht he d N A m)
     (hheat : Uniqueness.ThermalInput ν S p hS) (hg : CommonGap Q q) (hq : 0 ≤ q)
-    (hm : 4 ≤ m) (h : Uniform M A m) (hb : 0 < b) (hmb : factor m*b ≤ 2)
+    (hb : 0 < b) (hmb : factor m*b ≤ 2)
     (hr : Tendsto (fun i => (r i:ℝ)/N i) U (𝓝 b))
     (X : ∀ i, Eliminate.Wall.Test (r i)) (hz : 0 < Z)
     (hx : ∀ᶠ i in atTop, prediction (X i).val (r i) ≤ Z)
@@ -91,8 +105,7 @@ theorem estimate (hN : Tendsto (fun i => (N i:ℝ) / Real.exp (t i)) U (𝓝 1))
     (hv : ∀ᶠ i in atTop, ⇑(v.val i).val =ᵐ[ν.toMeasure] fun σ =>
       (ν.toMeasure[(X i).val ∘ reindex (turn (k i)) | face] σ : ℂ)) :
     ∃ z : space Q, ‖y - J₀ z‖ ≤ A*Z*(2/b/u)^q := by
-  obtain ⟨I,hI,hM,hc⟩ := htest
-  have hs := on_grid c hν hS ha hl hn hu hW ht he d I hI hN hm h hM
+  obtain ⟨I,hI,hs,hc⟩ := htest
   have hevo := physical_evolution c hν hS ha hl hn hu hW ht he d.space d.speed d.stage
     d.heated I hI hN
   have hf := hg.floor hν hS hp hheat (physical_grid c hν hS ha hl hn hu hW ht he)
@@ -107,6 +120,23 @@ theorem estimate (hN : Tendsto (fun i => (N i:ℝ) / Real.exp (t i)) U (𝓝 1))
   have hy' := read_vector hν hu hW τ (realizes hν hu hW ht d.heated I hI)
     (X := fun i => (X i).val) (fun i => (X i).property.1) hk hy hv hread
   exact hy'.symm ▸ hz'
+
+theorem estimate (hN : Tendsto (fun i => (N i:ℝ) / Real.exp (t i)) U (𝓝 1))
+    (hp : p ≠ 0) (htest : Tested c hν hS ha hl hn hu hW ht he d N M m)
+    (hheat : Uniqueness.ThermalInput ν S p hS) (hg : CommonGap Q q) (hq : 0 ≤ q)
+    (hm : 4 ≤ m) (h : Uniform M A m) (hb : 0 < b) (hmb : factor m*b ≤ 2)
+    (hr : Tendsto (fun i => (r i:ℝ)/N i) U (𝓝 b))
+    (X : ∀ i, Eliminate.Wall.Test (r i)) (hz : 0 < Z)
+    (hx : ∀ᶠ i in atTop, prediction (X i).val (r i) ≤ Z)
+    (hfar : 2/b < u) (hk : Tendsto (fun i => (k i:ℝ)/N i) U (𝓝 (u*b)))
+    (v : Ultra.sections (family ν)) (y : H₀)
+    (hy : toWhole hν hW τ y = Ultra.vector U v)
+    (hv : ∀ᶠ i in atTop, ⇑(v.val i).val =ᵐ[ν.toMeasure] fun σ =>
+      (ν.toMeasure[(X i).val ∘ reindex (turn (k i)) | face] σ : ℂ)) :
+    ∃ z : space Q, ‖y - J₀ z‖ ≤ A*Z*(2/b/u)^q := by
+  exact estimate_of_system c hν hS ha hl hn hu hW ht he d hN hp
+    (equip c hν hS ha hl hn hu hW ht he d hN hm h htest)
+    hheat hg hq hb hmb hr X hz hx hfar hk v y hy hv
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Network.Height.Transport
 end
