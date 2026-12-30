@@ -25,11 +25,11 @@ theorem blockSum_apply (hq : Homogeneous q) (m : ℕ) (f : Hilbert q) :
   rw [blockSum, _root_.sum_apply]
 
 /-- The span of translation differences in the entire letter Hilbert space. -/
-def flux (hq : Homogeneous q) : Submodule ℝ (Hilbert q) :=
+def shiftSpan (hq : Homogeneous q) : Submodule ℝ (Hilbert q) :=
   Submodule.span ℝ {g | ∃ u : Site, ∃ f : Hilbert q, g = translate hq u f - f}
 
 theorem flux_mem (hq : Homogeneous q) (u : Site) (f : Hilbert q) :
-    translate hq u f - f ∈ flux hq :=
+    translate hq u f - f ∈ shiftSpan hq :=
   Submodule.subset_span ⟨u, f, rfl⟩
 
 theorem translate_apply_add (hq : Homogeneous q) (u v : Site) (f : Hilbert q) :
@@ -71,13 +71,13 @@ theorem advance_shift_sub (hp : Homogeneous p) (hq : Homogeneous q)
 
 theorem advance_flux (hp : Homogeneous p) (hq : Homogeneous q)
     (hpos : ∀ V x, 0 < entries q V x) (hk : K.push q = p)
-    {f : Hilbert q} (hf : f ∈ flux hq) : advance hq hpos hk f ∈ flux hp := by
-  suffices flux hq ≤ Submodule.comap (advance hq hpos hk).toLinearMap (flux hp) from this hf
+    {f : Hilbert q} (hf : f ∈ shiftSpan hq) : advance hq hpos hk f ∈ shiftSpan hp := by
+  suffices shiftSpan hq ≤ Submodule.comap (advance hq hpos hk).toLinearMap (shiftSpan hp) from this hf
   refine Submodule.span_le.mpr ?_
   rintro _ ⟨v, g, rfl⟩
-  change advance hq hpos hk (translate hq v g - g) ∈ flux hp
+  change advance hq hpos hk (translate hq v g - g) ∈ shiftSpan hp
   rw [advance_shift_sub hp]
-  exact (flux hp).sum_mem fun _ _ => flux_mem hp _ _
+  exact (shiftSpan hp).sum_mem fun _ _ => flux_mem hp _ _
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Carrier
 end
