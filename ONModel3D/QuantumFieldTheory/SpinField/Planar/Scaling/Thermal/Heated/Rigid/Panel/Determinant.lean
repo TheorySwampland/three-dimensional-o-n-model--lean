@@ -41,7 +41,7 @@ structure Control (β : ℝ) (ν : Collision.State) (p : Charge Site) (r R : ℕ
   norm : 0 < N
   unit : 0 < g
   reader : Reader β R (outer ν p)
-  bound : Bounded β (outer ν p) R N
+  bound : ∀ k q, Rep r k q → |outer ν p (cosine q)| ≤ N * cap β R q
 
 theorem Control.nonneg (h : Control β ν p r R N g) (k : ℕ) (q : Charge Site) :
     0 ≤ normalized (value ν p N) g k q :=
@@ -92,7 +92,7 @@ theorem Control.determinant (h : Control β ν p r R N g) (hq : Rep r k q) :
       exact one_mul (P i j) ▸ sized_of_toll (expect_reader h.row R) h.unit zero_le_one
         (fun _ _ hy => hy.row h.row h.fits) hq i j hx)
     (fun i j _ hx => sized_of_toll h.reader h.unit h.norm.le
-      (fun _ _ hy => hy.outer h.row h.fits h.norm.le h.bound) hq i j hx)
+      h.bound hq i j hx)
   let c := (Fintype.card (Ends r):ℝ)
   let _ : Nonempty (Point r) := ⟨⟨0,mem_box_norm.mpr (by simp)⟩⟩
   have hc : 0 < c := Nat.cast_pos.mpr Fintype.card_pos

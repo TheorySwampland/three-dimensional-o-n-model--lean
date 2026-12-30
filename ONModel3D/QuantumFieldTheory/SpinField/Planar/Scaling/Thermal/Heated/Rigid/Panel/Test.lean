@@ -77,7 +77,8 @@ theorem tested (hε : 0 < ε) :
   obtain ⟨hc,hy⟩ := properties hY
   have hm' := hm.trans (min_le_right ..)
   have ht' : Control β ν (dipole u v) (3*(4*r)) (48*r) N (level β (3*(4*r)) ^ 2) :=
-    ⟨hν,hp,by omega,hN,sq_pos_of_pos (level_pos (Length.in_band hν.band) (by omega)),hl,hb⟩
+    ⟨hν,hp,by omega,hN,sq_pos_of_pos (level_pos (Length.in_band hν.band) (by omega)),hl,
+      fun _ _ h => h.outer hν (by omega) hN.le hb⟩
   rw [show 12*r = 3*(4*r) by omega] at hx
   have h₁ := ht β ν u v _ _ _ ht' (by omega) (by push_cast; linarith only [hm']) hx Y hY
   have hv : DependsOn (X-Y) (box (24*r) : Set Site) := by

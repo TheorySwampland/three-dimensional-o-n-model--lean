@@ -72,7 +72,7 @@ theorem Control.step (h : Control β ν p r R N g) (ha : 0 < a) (hl : Lower ν r
     rw [normalized,abs_div,abs_of_pos hg]
     exact div_le_div_of_nonneg_right hb hg.le
   intro y hy
-  have hb := hy.outer h.row h.fits h.norm.le h.bound
+  have hb := h.bound _ _ hy
   unfold w
   rw [normalized,abs_div,abs_of_pos hg,value,abs_div,abs_of_pos h.norm]
   exact div_le_div_of_nonneg_right ((div_le_iff₀ h.norm).mpr (by rwa [mul_comm])) hg.le
