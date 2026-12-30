@@ -1,0 +1,122 @@
+module
+
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Reheat.Axis.Surface.Plane.Arm.Collar.Embed
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Reheat.Axis.Surface.Plane.Arm.Predict.Table
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Recovery.Plane.Arm.Collar.Density.Law
+import Mathlib.Tactic.Ring
+
+/-! The square of the thermal root is the density of the true joint record
+with respect to the conditional product. -/
+
+@[expose] public section
+noncomputable section
+namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Reheat.Axis.Surface.Plane.Arm.Collar
+
+open Critical Filter MeasureTheory StatisticalMechanics.PhaseDiagram
+open Equator.Loop.Time
+open Light (Index mesh)
+open Equator.Contact.Outer.Multiply
+open Planar.Recovery.Plane.Hole (Reading)
+open Planar.Recovery.Plane.Arm.Product (Code)
+open Planar.Recovery.Plane.Arm.Collar (ext_slots mark measurable_slot)
+open scoped Topology InnerProductSpace
+
+variable {Ξ : Type*} [MeasurableSpace Ξ] {ρ : Measure Ξ} [IsProbabilityMeasure ρ]
+    {π : ℕ → Ξ → SpinConfiguration 2} {G : Ξ → Field 2}
+    {β : ℕ → Length.Band} {a : ℕ → Spacing} {μ : FieldLaw 2}
+    {U : Ultrafilter ℕ}
+
+theorem state_pair
+    (hπ : ∀ i, MeasurePreserving (π i) ρ (XY.freeState (β i)).toMeasure) (hG : MeasurePreserving G ρ μ.toMeasure)
+    {V : Ultrafilter Index} (hv : (V : Filter Index) ≤ mesh U) {D E : Set ℂ} {b c : ℕ → Reading}
+    {f g : Field 2 → ℝ} (hb : Reads ρ π G a U D b f) (hc : Reads ρ π G a U E c g) :
+    ⟪Light.Ultra.vector V (Surface.state β),
+      Magnetic.op V b (Magnetic.op V c (Light.Ultra.vector V (Surface.state β)))⟫_ℂ =
+      ((∫ φ, f φ * g φ ∂μ.toMeasure : ℝ) : ℂ) := by
+  have hrow : Tendsto (fun p : Index => ∑ w : Law.Words p, Law.mass β p w *
+      ((b p.1).wave p w * (c p.1).wave p w)) (mesh U) (𝓝 (∫ φ, f φ * g φ ∂μ.toMeasure)) := by
+    refine mesh_of_rows (L := fun i => ∫ σ, (b i).value σ * (c i).value σ ∂(XY.freeState (β i)).toMeasure)
+      (fun i => Predict.table_mul_limit β i (b i) (c i)) ?_
+    have h := integral_mul_limit (fun i => reading_memLp hπ b i) (fun i => reading_memLp hπ c i)
+      (limit_memLp hG hb.2.1 hb.2.2.1) (limit_memLp hG hc.2.1 hc.2.2.1) (fun i _ => (c i).le_one _)
+      (fun _ => hb.2.2.1 _) hb.2.2.2 hc.2.2.2
+    have hG' : ∫ ξ, f (G ξ) * g (G ξ) ∂ρ = ∫ φ, f φ * g φ ∂μ.toMeasure := by
+      rw [← hG.map_eq]
+      exact (integral_map hG.measurable.aemeasurable (((hb.2.1.mul hc.2.1).mono
+        Selection.Letter.Packet.Field.Plane.zeroRecord_le le_rfl).aestronglyMeasurable)).symm
+    rw [← hG']
+    refine h.congr fun i => ?_
+    rw [← (hπ i).map_eq]
+    exact (integral_map (hπ i).measurable.aemeasurable
+      (((Magnetic.measurable_value (b i)).mul (Magnetic.measurable_value (c i))).aestronglyMeasurable)).symm
+  simp only [Magnetic.op,Light.Ultra.operator_vector]
+  refine tendsto_nhds_unique (Light.Ultra.inner_vector V _ _)
+    (((Complex.continuous_ofReal.tendsto _).comp (hrow.mono_left hv)).congr fun p => ?_)
+  rw [PiLp.inner_apply,Function.comp_apply,Complex.ofReal_sum]
+  refine Finset.sum_congr rfl fun w _ => ?_
+  have hs : ((Surface.state β).val p).ofLp w = ((√(Law.mass β p w) : ℝ) : ℂ) := rfl
+  have hc' : ((Light.Ultra.act (Reading.multiplier b) (Light.Ultra.act (Reading.multiplier c)
+      (Surface.state β))).val p).ofLp w =
+      (((b p.1).wave p w * ((c p.1).wave p w * √(Law.mass β p w)) : ℝ) : ℂ) := by
+    change (Law.row (fun p => (b p.1).wave p) p (Law.row (fun p => (c p.1).wave p) p
+      ((Surface.state β).val p))).ofLp w = _
+    rw [Law.row_apply,Law.row_apply,hs]
+    push_cast
+    ring
+  rw [RCLike.inner_apply',hs,hc',Complex.conj_ofReal,← Complex.ofReal_mul]
+  congr 1
+  have hq := Real.mul_self_sqrt (UniqueCFT.Entropy.weight_nonneg
+    (Equator.Plane.data (Surface.sample (β p.1) p.2.1)) w)
+  linear_combination -((b p.1).wave p w * (c p.1).wave p w) * hq
+
+theorem density_law {X Y : Set ℂ} (C : Codes μ X Y)
+    (hπ : ∀ i, MeasurePreserving (π i) ρ (XY.freeState (β i)).toMeasure) (hG : MeasurePreserving G ρ μ.toMeasure)
+    {V : Ultrafilter Index} (hv : (V : Filter Index) ≤ mesh U)
+    (s : Set (Code × (Fin 2 → Code))) (hs : MeasurableSet s)
+    (hword : ∀ {F H : Code × Code → ℝ}, Measurable F → Measurable H → (∀ z, |F z| ≤ 1) →
+      (∀ z, |H z| ≤ 1) → ∃ w : Word ρ π G a U C, w.F = F ∧ w.H = H)
+    (ι : (C.chart s hs).space →ₗᵢ[ℂ] Light.Ultra.Space V Light.Wave.Layer)
+    (hι : ∀ (w : Word ρ π G a U C) x, ι (w.act s hs x) = Magnetic.op V w.b (Magnetic.op V w.c (ι x)))
+    {k : Code × (Fin 2 → Code) → ℝ}
+    (hk₂ : MemLp (fun z => (k z : ℂ)) 2 (C.chart s hs).law)
+    (hvac : ι (hk₂.toLp _) = Light.Ultra.vector V (Surface.state β)) :
+    μ.toMeasure.map C.joint =
+      (C.chart s hs).law.withDensity fun z => ENNReal.ofReal (k z ^ 2) := by
+  have : IsProbabilityMeasure (μ.toMeasure.map C.joint) :=
+    (Measure.isProbabilityMeasure_map_iff C.measurable_joint.aemeasurable).2 inferInstance
+  refine ext_slots fun A B hA hB => ?_
+  let T : Set (Code × (Fin 2 → Code)) := {z | (z.1,z.2 0) ∈ A ∧ (z.1,z.2 1) ∈ B}
+  have hT : MeasurableSet T := (measurable_slot 0 hA).inter (measurable_slot 1 hB)
+  have hT' : MeasurableSet (C.joint ⁻¹' T) := C.measurable_joint hT
+  have hsq : Integrable (fun z => k z ^ 2) (C.chart s hs).law := by
+    have h := hk₂.integrable_norm_pow (by norm_num)
+    simpa only [Complex.norm_real,Real.norm_eq_abs,ENNReal.toReal_ofNat,Nat.cast_ofNat,sq_abs] using h
+  obtain ⟨w,hF,hH⟩ := hword (measurable_mark hA) (measurable_mark hB) (mark_le A) (mark_le B)
+  have hfun (z : Code × (Fin 2 → Code)) : w.F (z.1,z.2 0) * w.H (z.1,z.2 1) = T.indicator (fun _ => 1) z := by
+    rw [hF,hH]
+    by_cases h₁ : (z.1,z.2 0) ∈ A <;> by_cases h₂ : (z.1,z.2 1) ∈ B <;> simp [mark,T,h₁,h₂]
+  have h₁ : ∫ φ, w.f φ * w.g φ ∂μ.toMeasure = μ.toMeasure.real (C.joint ⁻¹' T) := by
+    rw [← integral_indicator_one hT']
+    refine integral_congr_ae ?_
+    filter_upwards [w.f_eq,w.g_eq] with φ hf hg
+    rw [hf,hg]
+    exact hfun (C.joint φ)
+  have h₂ : ⟪hk₂.toLp _,w.act s hs (hk₂.toLp _)⟫_ℂ =
+      ((∫ z in T, k z ^ 2 ∂(C.chart s hs).law : ℝ) : ℂ) := by
+    rw [L2.inner_def,← integral_indicator hT,← integral_complex_ofReal]
+    refine integral_congr_ae ?_
+    filter_upwards [hk₂.coeFn_toLp,w.act_ae s hs (hk₂.toLp _)] with z hz hz'
+    rw [hz',hz,RCLike.inner_apply',Complex.conj_ofReal,pairFun,hfun,← Complex.ofReal_mul,
+      ← Complex.ofReal_mul]
+    congr 1
+    by_cases h : z ∈ T <;> simp [h,sq]
+  have h₃ := state_pair hπ hG hv w.reads_b w.reads_c
+  rw [← hvac,← hι,ι.inner_map_map,h₂,h₁] at h₃
+  have h₄ := Complex.ofReal_injective h₃
+  change (μ.toMeasure.map C.joint) T = ((C.chart s hs).law.withDensity _) T
+  rw [Measure.map_apply C.measurable_joint hT,withDensity_apply _ hT,
+    ← ofReal_integral_eq_lintegral_ofReal hsq.integrableOn (.of_forall fun _ => sq_nonneg _),h₄,
+    ofReal_measureReal]
+
+end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Reheat.Axis.Surface.Plane.Arm.Collar
+end
