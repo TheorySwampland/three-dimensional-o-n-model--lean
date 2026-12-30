@@ -125,32 +125,32 @@ theorem exists_limit (h : Exhausts Δ A f F) :
 end Exhausts
 
 /-- The variable X is the field read by the density F. -/
-def Reads (hu : Stress.UnitCovariance (μ.map fun ω => c • ω) Δ) (F : Point 2 → ℝ)
+def DensityReads (hu : Stress.UnitCovariance (μ.map fun ω => c • ω) Δ) (F : Point 2 → ℝ)
     (X : Lp ℝ 2 μ.toMeasure) : Prop :=
   ∃ (A : ℝ) (f : ℕ → RealTest), Exhausts Δ A f F ∧ Tendsto (fun n => reading hu (f n)) atTop (𝓝 X)
 
-namespace Reads
+namespace DensityReads
 
 variable {hu} {X Y : Lp ℝ 2 μ.toMeasure} (hΔ : Δ ∈ Ioo (0:ℝ) (3/2))
 include hΔ
 
-theorem unique (h : Reads hu F X) (h' : Reads hu F Y) : X = Y := by
+theorem unique (h : DensityReads hu F X) (h' : DensityReads hu F Y) : X = Y := by
   obtain ⟨A,f,hf,hX⟩ := h
   obtain ⟨B,g,hg,hY⟩ := h'
   exact sub_eq_zero.mp (norm_eq_zero.mp (tendsto_nhds_unique (hX.sub hY).norm
     (hf.close hu hΔ hg tendsto_id tendsto_id)))
 
-theorem limit (h : Reads hu F X) {f : ℕ → RealTest} (hf : Exhausts Δ A f F) :
+theorem limit (h : DensityReads hu F X) {f : ℕ → RealTest} (hf : Exhausts Δ A f F) :
     Tendsto (fun n => reading hu (f n)) atTop (𝓝 X) := by
   obtain ⟨Y,hY⟩ := hf.exists_limit hu hΔ
   rwa [h.unique hΔ ⟨A,f,hf,hY⟩]
 
-theorem norm_sq (h : Reads hu F X) : ‖X‖^2 = energy Δ F := by
+theorem norm_sq (h : DensityReads hu F X) : ‖X‖^2 = energy Δ F := by
   obtain ⟨A,f,hf,hX⟩ := h
   exact tendsto_nhds_unique (hX.norm.pow 2) ((hf.energy hΔ).congr fun n => (reading_sq hu _).symm)
 
 /-- The reading is tame at the scale of the energy. -/
-theorem tame (hm : FirstZero.RegularLaw (μ.map fun ω => c • ω)) (h : Reads hu F X) (hσ : 0 < σ)
+theorem tame (hm : FirstZero.RegularLaw (μ.map fun ω => c • ω)) (h : DensityReads hu F X) (hσ : 0 < σ)
     (he : energy Δ F < σ^2) : Tame μ.toMeasure rate σ X := by
   obtain ⟨A,f,hf,hX⟩ := h
   obtain ⟨j,hj,hl⟩ := (tendstoInMeasure_of_tendsto_Lp hX).exists_seq_tendsto_ae
@@ -161,5 +161,5 @@ theorem tame (hm : FirstZero.RegularLaw (μ.map fun ω => c • ω)) (h : Reads 
   · filter_upwards [hl,ae_all_iff.mpr fun n => reading_ae hu (f (j n))] with ω h₁ h₂
     exact ((tendsto_add_atTop_iff_nat N).mpr h₁).congr fun n => h₂ _
 
-end Reads
+end DensityReads
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Quiet.Level

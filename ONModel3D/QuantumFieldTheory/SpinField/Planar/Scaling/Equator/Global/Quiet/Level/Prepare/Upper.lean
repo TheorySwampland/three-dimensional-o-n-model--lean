@@ -129,14 +129,14 @@ theorem Upper.cut_sub {d : ℝ} (h : Upper d A F) (h' : Upper d A fun x => F x *
 variable (hu : Stress.UnitCovariance (μ.map fun w => c • w) Δ) (hΔ : Δ ∈ Ioo (0:ℝ) (3/2))
 include hΔ
 
-theorem Upper.reads (h : Upper (3-Δ) A F) : ∃ X, Reads hu (future.indicator F) X := by
+theorem Upper.reads (h : Upper (3-Δ) A F) : ∃ X, DensityReads hu (future.indicator F) X := by
   obtain ⟨X,hX⟩ := h.exhaust.exists_limit hu hΔ
   exact ⟨X,A,h.cut,h.exhaust,hX⟩
 
 variable {hu} {X V : Lp ℝ 2 μ.toMeasure}
 
 /-- The reading of a density of the half space is read there. -/
-theorem Reads.measurable_future (h : Upper (3-Δ) A F) (hX : Reads hu (future.indicator F) X) :
+theorem DensityReads.measurable_future (h : Upper (3-Δ) A F) (hX : DensityReads hu (future.indicator F) X) :
     AEStronglyMeasurable[info future] X μ.toMeasure := by
   refine (isClosed_aestronglyMeasurable (info_le future)).mem_of_tendsto
     (hX.limit hΔ h.exhaust) (.of_forall fun n => ?_)
@@ -147,10 +147,10 @@ theorem Reads.measurable_future (h : Upper (3-Δ) A F) (hX : Reads hu (future.in
     ((tsupport_smul_subset_left ⇑(h.cut n) g).trans (h.cut_support n)))
 
 /-- The remainder after a smooth factor is the field of the other part. -/
-theorem Reads.split (h : Upper (3-Δ) A F) (hs : ContDiffOn ℝ ∞ φ future) (h₀ : ∀ x, 0 ≤ φ x)
-    (h₁ : ∀ x, φ x ≤ 1) (hX : Reads hu (future.indicator F) X)
-    (hV : Reads hu (future.indicator fun x => F x * φ x) V) :
-    Reads hu (future.indicator fun x => F x * (1 - φ x)) (X - V) := by
+theorem DensityReads.split (h : Upper (3-Δ) A F) (hs : ContDiffOn ℝ ∞ φ future) (h₀ : ∀ x, 0 ≤ φ x)
+    (h₁ : ∀ x, φ x ≤ 1) (hX : DensityReads hu (future.indicator F) X)
+    (hV : DensityReads hu (future.indicator fun x => F x * φ x) V) :
+    DensityReads hu (future.indicator fun x => F x * (1 - φ x)) (X - V) := by
   have h' := h.mul hs h₀ h₁
   have h'' := h.mul (φ := fun x => 1 - φ x) (contDiffOn_const.sub hs) (fun x => sub_nonneg.mpr (h₁ x))
     fun x => sub_le_self _ (h₀ x)
