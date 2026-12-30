@@ -82,7 +82,7 @@ variable [CompleteSpace G]
 /-- The analytic response and the equation of the period give all objects
 which the selection theorem asks from the magnetic table. The operator
 bounds hold with one loss of width. -/
-theorem Response.package (R : Response G cost nonneg measurable o a b ρ K) (hβ : a ≤ β)
+theorem Response.package_last (R : Response G cost nonneg measurable o a b ρ K) (hβ : a ≤ β)
     (hβ' : β < β') (hδ : 0 < δ) (hb : β'+2*δ ≤ b) (hK : 0 ≤ K)
     {w : κ → Ω} {J : G ≃L[ℝ] κ → ℝ}
     (hJ : (entries (fun _ => 1) w).comp (R.map β β' (o β)) = J.toContinuousLinearMap)
@@ -91,7 +91,7 @@ theorem Response.package (R : Response G cost nonneg measurable o a b ρ K) (hβ
       (I : Path.Move.Insertion (Measure.count : Measure ℕ) (Z 0)
         (Table.relax cost nonneg measurable β β') e'.period (R.map β β') 0)
       (op : Operator (κ → ℝ) (fun _ => Table.Map Ω)),
-      e'.map = e.map ∧ e'.base = e.base ∧
+      e'.map = e.map ∧ e'.base = e.base ∧ e'.last = e.last ∧
       (∀ x, e'.rhs x = e.rhs (Table.relax cost nonneg measurable β (β'+δ) x)) ∧
       (∀ᶠ x in 𝓝 (Z 0), I.full x = R.map β β' x) ∧
       AnalyticAt ℝ (R.map β β') (Z 0) ∧ (∃ C, op.Bounds C) ∧
@@ -205,7 +205,7 @@ theorem Response.package (R : Response G cost nonneg measurable o a b ρ K) (hβ
     rfl
   let I := insertion (nonneg := nonneg) (measurable := measurable) hv₀.2 hββ e'.period A
     (R.map β v₀) hroom
-  refine ⟨e',I,op,rfl,rfl,fun _ => rfl,?_,?_,hop,hcomp⟩
+  refine ⟨e',I,op,rfl,rfl,rfl,fun _ => rfl,?_,?_,hop,hcomp⟩
   · filter_upwards [I.balance] with x hx
     have he : (fun i : ℕ => (Table.relax cost nonneg measurable β β').comp
         (Chart.Phase.folded (I.row x i) (e'.period x) (I.periods x i))) =
@@ -218,6 +218,26 @@ theorem Response.package (R : Response G cost nonneg measurable o a b ρ K) (hβ
   · obtain ⟨p,hp,_⟩ := (R.bound β β' hβ hβ' (by linarith only [hb,hδ])).1
     rw [hZ]
     exact ⟨p,_,hp⟩
+
+/-- Selection data without naming the projection to the period matrix. -/
+theorem Response.package (R : Response G cost nonneg measurable o a b ρ K) (hβ : a ≤ β)
+    (hβ' : β < β') (hδ : 0 < δ) (hb : β'+2*δ ≤ b) (hK : 0 ≤ K)
+    {w : κ → Ω} {J : G ≃L[ℝ] κ → ℝ}
+    (hJ : (entries (fun _ => 1) w).comp (R.map β β' (o β)) = J.toContinuousLinearMap)
+    (e : Chart.Equation (o (β'+δ)) G D F) {Z : X → Table.Map Ω} (hZ : Z 0 = o β) :
+    ∃ (e' : Chart.Equation (Z 0) G D F)
+      (I : Path.Move.Insertion (Measure.count : Measure ℕ) (Z 0)
+        (Table.relax cost nonneg measurable β β') e'.period (R.map β β') 0)
+      (op : Operator (κ → ℝ) (fun _ => Table.Map Ω)),
+      e'.map = e.map ∧ e'.base = e.base ∧
+      (∀ x, e'.rhs x = e.rhs (Table.relax cost nonneg measurable β (β'+δ) x)) ∧
+      (∀ᶠ x in 𝓝 (Z 0), I.full x = R.map β β' x) ∧
+      AnalyticAt ℝ (R.map β β') (Z 0) ∧ (∃ C, op.Bounds C) ∧
+      ∀ᶠ x in 𝓝 (Z 0), Compatible (Layer.calibrated
+        (spaces (β := β) (β' := β') cost nonneg measurable hδ.le w Z) J (R.map β β') e'.period)
+          op x := by
+  obtain ⟨e',I,op,h₁,h₂,_,h₃⟩ := R.package_last hβ hβ' hδ hb hK hJ e hZ
+  exact ⟨e',I,op,h₁,h₂,h₃⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Network.Flow
 end
