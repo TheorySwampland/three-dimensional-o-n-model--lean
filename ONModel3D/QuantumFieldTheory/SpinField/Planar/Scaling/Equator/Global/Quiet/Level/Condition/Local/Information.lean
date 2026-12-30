@@ -46,11 +46,12 @@ structure Near (μ : ProbabilityMeasure (SpinConfiguration 2)) (Λ : Finset Site
   room : move c (box (3*r+1)) ⊆ Λ
   weak : ∀ z : ↥Λ, z.val ∈ move c (box (3*r)) → f z ≤ m
 
-theorem ghost_information (hμ : IsFreeBoundaryState betaChi μ) (o : ↥Λ) {f : ↥Λ → ℝ} (hf : 0 ≤ f)
+theorem ghost_information_of_weights (hμ : IsFreeBoundaryState betaChi μ) (o : ↥Λ) {f : ↥Λ → ℝ} (hf : 0 ≤ f)
     (hc : Near μ Λ f G C ν N m r c) (hd : Near μ Λ f G C ν N m r d)
     (hr : 1 ≤ r) (hn : 2 ≤ n) (ht : 0 ≤ T) (hs : 2 * (6*T*N) * C^2 ≤ Profile.tolerance C ν * n)
     (hdist : 6*(r:ℝ) + 1 < dist c d) (hS : o.val ∈ S) (hSΛ : S ⊆ Λ)
-    (hK : ∃ K : Finset (Site × Site), S = K.biUnion rect ∧ (K.card : ℝ) ≤ Q)
+    (hQ : 0 ≤ Q) (hroot : ∀ {a : Site} {F : Finset Site}, F ⊆ move a (box (2*r)) →
+      ∑ x ∈ F, root r S x ^ 13 ≤ (125 + 4500*Q) * (r:ℝ)^3)
     (hL : L.Fits U T) (hU : U ⊆ move c (box (2*r))) (hR : R.Fits V T) (hV : V ⊆ move d (box (2*r)))
     (hD : Limited D T) (hDΛ : ∀ j ∈ D, j.1 ∈ Λ) (h₁ : Disjoint D (tags L)) (h₂ : Disjoint D (tags R))
     (hh : 1 ≤ H) (hp : 0 ≤ p) (hp' : p ≤ 1)
@@ -119,15 +120,7 @@ theorem ghost_information (hμ : IsFreeBoundaryState betaChi μ) (o : ↥Λ) {f 
         (sq_nonneg _) (div_nonneg ht hX.le)
     rw [mul_assoc ((T/X)^2)]
     exact mul_le_mul h₄ h₃ (integral_nonneg fun _ => integral_nonneg fun _ => sq_nonneg _) (sq_nonneg _)
-  have hQ : 0 ≤ Q := by
-    obtain ⟨K,_,hk⟩ := hK
-    exact (Nat.cast_nonneg _).trans hk
   have hW : 0 ≤ W := by positivity
-  have hroot {c : Site} {U : Finset Site} (hU : U ⊆ move c (box (2*r))) :
-      ∑ x ∈ U, root r S x ^ 13 ≤ W := by
-    obtain ⟨K,rfl,hk⟩ := hK
-    exact (root_sum hr hU K).trans (mul_le_mul_of_nonneg_right
-      (add_le_add le_rfl (mul_le_mul_of_nonneg_left hk (by norm_num))) (by positivity))
   have hcard {c : Site} {U : Finset Site} (hU : U ⊆ move c (box (2*r))) : (U.card : ℝ) ≤ W :=
     (site_count hr hU).trans (mul_le_mul_of_nonneg_right
       (le_add_of_nonneg_right (by positivity)) (by positivity))
@@ -180,6 +173,27 @@ theorem ghost_information (hμ : IsFreeBoundaryState betaChi μ) (o : ↥Λ) {f 
     _ = _ := by
       simp only [M]
       ring
+
+theorem ghost_information (hμ : IsFreeBoundaryState betaChi μ) (o : ↥Λ) {f : ↥Λ → ℝ} (hf : 0 ≤ f)
+    (hc : Near μ Λ f G C ν N m r c) (hd : Near μ Λ f G C ν N m r d)
+    (hr : 1 ≤ r) (hn : 2 ≤ n) (ht : 0 ≤ T) (hs : 2 * (6*T*N) * C^2 ≤ Profile.tolerance C ν * n)
+    (hdist : 6*(r:ℝ) + 1 < dist c d) (hS : o.val ∈ S) (hSΛ : S ⊆ Λ)
+    (hK : ∃ K : Finset (Site × Site), S = K.biUnion rect ∧ (K.card : ℝ) ≤ Q)
+    (hL : L.Fits U T) (hU : U ⊆ move c (box (2*r))) (hR : R.Fits V T) (hV : V ⊆ move d (box (2*r)))
+    (hD : Limited D T) (hDΛ : ∀ j ∈ D, j.1 ∈ Λ) (h₁ : Disjoint D (tags L)) (h₂ : Disjoint D (tags R))
+    (hh : 1 ≤ H) (hp : 0 ≤ p) (hp' : p ≤ 1)
+    (hq : ∀ a b : ↥Λ, a.val ∈ U → b.val ∈ V →
+      (misses (ghost betaChi_pos.le o hf) (observedSites Λ S) a b).toReal ≤
+        256 * expense C n ^ 2 * G r ^ 2 * p) (σ₀ : SpinConfiguration 2) :
+    cmi (Equator.Window.Ramp.White.H (graphLaw (ghost betaChi_pos.le o hf) σ₀) (boxSum μ r))
+      L.read (labels S D) R.read ≤
+        512 * (T*N)^2 * expense C n^2 * (125 + 4500*Q)^2 * (H^25 * p + 2/H) := by
+  obtain ⟨K,rfl,hk⟩ := hK
+  refine ghost_information_of_weights hμ o hf hc hd hr hn ht hs hdist hS hSΛ
+    ((Nat.cast_nonneg _).trans hk) ?_ hL hU hR hV hD hDΛ h₁ h₂ hh hp hp' hq σ₀
+  intro a F hF
+  exact (root_sum hr hF K).trans (mul_le_mul_of_nonneg_right
+    (add_le_add le_rfl (mul_le_mul_of_nonneg_left hk (by norm_num))) (by positivity))
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Quiet.Level.Condition
 end
