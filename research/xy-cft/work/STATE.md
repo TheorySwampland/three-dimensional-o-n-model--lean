@@ -1060,6 +1060,8 @@ $$
 * **分离标架。** 把两孔定理用于多孔之并，得到四孔与五孔坐标及其细分，再由轴向分离给出支撑的二分。于是磁空间以外的每个向量都能被某个磁乘子移动一段确定的距离，而该乘子在任意大的方窗内局部作用，见 [`Frame.separated`](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Loop/Time/Lower/Frame/Physical.lean)（`98ee243392`）。
 * **运动、平静窗与共形片。** 由前两项，[每个临界聚点的物理网](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Rigid/Special/Axis/MagneticNet/Result.lean)（`319f9f2b8b`）都有平移、推进和零剪切，移动臂估计 `critical_late` 与平静窗的角表 `critical_ready` 随之成立。平静列上的两种取等给出一份伸缩协变且带局部反演的聚点，即 `critical_patch`。
 
+* **物理网的伸缩。** 在同一平静列的物理网上，未来锥的模群实现整张网的平面伸缩，保持真空，见 [`physical_dilates`](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Rigid/Special/Axis/Dilation/Physical.lean)（`33204cda01`）。由轴上双锥的模对数读数得到两只反向锥的生成元互为相反数，再从有界圆盘逐步覆盖全部开区。这里没有假设磁场共形。
+
 这里只得到**某一份**聚点共形。每份聚点都共形还需要应力迹的谱、平静窗的绝对高度、峰宽和两份迹的交换，见[逐聚点共形与热环](#逐聚点共形与热环)。
 
 #### 平静窗中的两种极限
