@@ -2,7 +2,6 @@ module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Special.Axis.Purity.Insert.Observe
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Network.Mobius.Word
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Equator.Rigid.Pair.Mesh
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
@@ -19,7 +18,7 @@ open Equator.Loop.Time.Light.Ultra
 open Equator.Loop.Time.Light.Plane
 open Equator.Plane.Bridge (Config)
 open Critical Metric
-open Equator.Rigid (axialUnit Measured normalizedKernel)
+open Equator.Rigid (axialUnit normalizedKernel)
 open Selection.Network.Mobius (Table)
 open Selection.Network.Mobius.Table
 open Planar.Stress.Fixed (Observable IsBoundedObservable prediction)
@@ -39,7 +38,6 @@ structure Grid (hν : IsFreeBoundaryState betaChi ν) (U : Ultrafilter ℕ) (t :
   a : ℕ → Spacing
   raw : IsRawField F
   probe : p ≠ 0
-  measured : Measured ν F p
   vanishing : Vanishing a
   limit : Tendsto (fun i => law ν F (probeUnit ν F p) (a i)) atTop (𝓝 Q)
   scale : ∀ i, (a i).val = (Real.exp (t i))⁻¹

@@ -18,7 +18,7 @@ open Equator.Loop.Time.Light.Ultra
 open Equator.Loop.Time.Light.Plane
 open Equator.Plane.Bridge (Config)
 open Critical Metric
-open Equator.Rigid (axialUnit Measured normalizedKernel)
+open Equator.Rigid (axialUnit normalizedKernel)
 open Selection.Network.Mobius (Table)
 open Selection.Network.Mobius.Table
 open Planar.Stress.Fixed (Observable IsBoundedObservable prediction)
