@@ -1,6 +1,7 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Exclusion.Delete.Exterior.Shell.System
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Network.Eliminate.Origin.Cap.Flow.Insert
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
 
@@ -26,12 +27,15 @@ variable {ι : Type*} {l : Filter ι} {X : ι → Observable} {r N : ι → ℕ}
     {P : Fiber} [CompleteSpace P.E] {C : Frame P l} {S : Motion P} {M L ρ U D : ℝ}
     {G : Slots → ℝ → ℝ}
 
+/-- A common active-kernel constant for locally translating the slots. -/
+def insertCost := Selection.Network.Eliminate.Origin.Cap.Flow.inserts.choose
+
 structure Contour (l : Filter ι) (X : ι → Observable) (r : ι → ℕ)
     (ρ M L : ℝ) (G : Slots → ℝ → ℝ) : Prop where
   start : ∀ s, Valid s → Start l X r (Packing.sites s) M L (G s 0)
   bounded : ∃ R ≥ (0:ℝ), ∀ s, Valid s → ∀ t ∈ Set.Icc (0:ℝ) 1,
     Start l X r (Packing.sites s) M R (G s t)
-  ward : Ward ρ G
+  ward : Ward ρ G ∨ Selection.Network.Eliminate.Origin.Cap.Inserts insertCost ρ G
 
 def Contours (C : Frame P l) (S : Motion P) (N : ι → ℕ) (M : ℝ) (J : ℕ) : Prop :=
   ∀ b > (0:ℝ), ∀ r : ι → ℕ, Tendsto (fun i => (r i:ℝ)/N i) l (𝓝 b) →
@@ -52,18 +56,43 @@ private theorem extend_bound {t : ℝ} (hD : WallCost D) (hd : 0 < D)
   rw [show extend G s t = 0 from ite_eq_right hi,norm_zero]
   exact mul_nonneg (Packing.density_nonneg (by positivity) _) (by positivity)
 
+private theorem contour_step {δ t : ℝ}
+    (hw : Ward ρ G ∨ Selection.Network.Eliminate.Origin.Cap.Inserts insertCost ρ G)
+    (hle : insertCost/ρ ≤ δ) {s : Slots}
+    (ha : Packing.Active area fraction δ s (kernel (Packing.sites s) ρ t))
+    (hs : Packing.History fraction s) (ht : t ∈ Set.Icc (0:ℝ) 1) :
+    ∃ K : QFTInfra.Foundation.Point 2 → Entry → ℝ,
+      Packing.Active area fraction δ s K ∧
+      AEStronglyMeasurable (Packing.addOne (extend G) s t K) area ∧
+      HasDerivAt (extend G s) (∫ y, Packing.addOne (extend G) s t K y ∂area) t := by
+  rcases hw with hw|hw
+  · exact hw.step ha hs ht
+  by_cases hi : Inside s
+  · obtain ⟨K,hK,hm,hd⟩ := hw s ⟨hs,hi⟩ t ht
+    exact ⟨K,hK.mono fun _ h => ⟨h.1.trans hle,h.2⟩,hm,hd⟩
+  refine ⟨_,ha,?_⟩
+  have he : extend G s = fun _ => 0 := by ext; exact ite_eq_right hi
+  have hz (y : QFTInfra.Foundation.Point 2) (j : Entry) : extend G ((y,j)::s) t = 0 :=
+    ite_eq_right (fun hh => hi ((inside_cons j).mp hh).2)
+  have h₀ : Packing.addOne (extend G) s t (kernel (Packing.sites s) ρ t) = fun _ => 0 := by
+    funext y
+    simp [Packing.addOne,hz]
+  rw [h₀,he,integral_zero]
+  exact ⟨aestronglyMeasurable_const,hasDerivAt_const _ _⟩
+
+set_option maxHeartbeats 600000 in
 theorem Contour.estimate {δ B : ℝ} {K : ℕ} (h : Contour l X r ρ M L G)
     (hD : WallCost D) (hd : 0 < D) (hm : 0 ≤ M) (hl : 0 ≤ L)
     (hu : 0 ≤ U) (hx : Priced l r X U) (hg : Packing.Geometry area fraction B K)
     (ha : ∀ t ∈ Set.Icc (0:ℝ) 1, ∀ s : Slots,
       Packing.Active area fraction δ s (kernel (Packing.sites s) ρ t))
-    (hδ : 0 ≤ δ) (hs : δ * (D*M) * Packing.rate fraction B K ≤ 1/2) :
+    (hle : insertCost/ρ ≤ δ) (hδ : 0 ≤ δ) (hs : δ * (D*M) * Packing.rate fraction B K ≤ 1/2) :
     |G [] 1| ≤ 2 * (D^2*U*L) := by
   obtain ⟨R,hR,hr⟩ := h.bounded
   have hv : Packing.Hierarchy area fraction (D*M) δ (D^2*U*L) (D^2*U*R) (extend G) :=
     ⟨extend_bound hD hd hm hl hu hx h.start,
       fun s hs t ht => extend_bound hD hd hm hR hu hx (fun a ha => hr a ha t ht) s hs,
-      fun s hs t ht => h.ward.step (ha t ht s) hs ht⟩
+      fun s hs t ht => contour_step h.ward hle (ha t ht s) hs ht⟩
   have hb := hv.twice hg (by positivity) hδ (by positivity) (by positivity) hs
   rwa [extend_eq empty_inside,Real.norm_eq_abs] at hb
 
@@ -80,7 +109,9 @@ def Uniform (M A : ℝ) (k : ℕ) : Prop :=
 
 theorem uniform (ht : Current.BoundedTwist) (hm : 0 ≤ M) :
     ∃ A > (0:ℝ), ∀ᶠ k in atTop, Uniform.{u,v,w} M A k := by
-  obtain ⟨L,hL,hk⟩ := active
+  obtain ⟨L₀,hL₀,hk⟩ := active
+  let L := max L₀ insertCost
+  have hL : 0 < L := hL₀.trans_le (le_max_left _ _)
   let := area_finite
   obtain ⟨B,K,hg⟩ := Packing.geometry (by simp [QFTInfra.Foundation.Point]) area_le
     fraction_pos fraction_le
@@ -105,7 +136,10 @@ theorem uniform (ht : Current.BoundedTwist) (hm : 0 ≤ M) :
     rw [div_mul_eq_mul_div,div_mul_eq_mul_div,div_le_iff₀ (factor_pos k)]
     exact hb.trans_eq (by unfold factor; ring)
   have h := hG.estimate hd hD hm (norm_nonneg _) hU.le hx hg
-    (fun t ht s => hk _ h₁ t ht s area) (div_nonneg hL.le (factor_pos k).le) hrate
+    (δ := L/factor k) (fun t ht s => (hk _ h₁ t ht s area).mono fun _ h =>
+      ⟨h.1.trans (div_le_div_of_nonneg_right (le_max_left ..) (factor_pos k).le),h.2⟩)
+    (div_le_div_of_nonneg_right (le_max_right ..) (factor_pos k).le)
+    (div_nonneg hL.le (factor_pos k).le) hrate
   apply hlim.abs.eventually_le_const
   rw [S.test_norm hpos]
   rw [← mul_assoc,← mul_assoc] at h
