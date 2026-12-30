@@ -1,0 +1,121 @@
+module
+
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Detect.Undisplaced.Row
+import MaximalCorrelation.TwoBlock
+
+/-! The axial spin correlation in one row. It decreases, it is log convex
+at integer distances, and it bounds the correlation at every site. -/
+
+public section
+namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Detect.Row
+
+open MeasureTheory ProbabilityTheory StatisticalMechanics StatisticalMechanics.PhaseDiagram
+open Critical NonGaussian
+open NonGaussian.Threshold (axial)
+open Critical (spinSignal spinSignal_local)
+open QFTInfra.LatticeMaximalCorrelation (Normal IsReflectionPositiveState axisReflection)
+
+variable {β : ℝ} {ν : ProbabilityMeasure (SpinConfiguration 2)}
+
+theorem boxDensity_pos (hν : Row β ν) {r : ℕ} (hr : 0 < r) : 0 < Threshold.boxDensity ν r := by
+  unfold Threshold.boxDensity
+  exact div_pos (hν.boxSum_pos r) (pow_pos (Nat.cast_pos.mpr hr) _)
+
+theorem axial_nonneg (hν : Row β ν) (r : ℕ) : 0 ≤ axial ν r := hν.twoPoint_nonneg _
+
+private theorem mirror_sub (x : Site) (i : Fin 3) (k : ℤ) :
+    x - (Normal.axis i).mirror k x = Pi.single i (2 * x i - k) := by
+  rw [Normal.axis_mirror]
+  funext j
+  by_cases h : j = i
+  · subst j
+    simp [axisReflection]
+    ring
+  · simp [axisReflection,h]
+
+/-- Reflect the two sites separately in a plane lying between them. -/
+theorem twoPoint_sq_le_mirror (hν : Row β ν)
+    (x : Site) (i : Fin 3) {k : ℤ} (hk : 0 ≤ k) (hx : k ≤ 2 * x i) :
+    twoPoint ν x ^ 2 ≤
+      twoPoint ν (Pi.single i (2 * x i - k)) * twoPoint ν (Pi.single i k) := by
+  obtain ⟨hr,hs,_⟩ := hν.signed
+  let n := Normal.axis i
+  have h0 : Set.MapsTo (n.mirror k) {(0 : Site)} {z | k ≤ n.ht z} := by
+    rintro y (rfl : y = 0)
+    change k ≤ n.ht (n.mirror k 0)
+    rw [n.ht_mirror,map_zero]
+    omega
+  have h := (n.mirror_positive hr k).covariance_sq_le_of_opposite
+    (n.mirror_preserving hr k) (n.mirror_involutive k)
+    (Set.finite_singleton x) (Set.singleton_subset_iff.mpr hx)
+    (Set.finite_singleton 0) h0 (spinSignal_local ν 0 x) (spinSignal_local ν 0 0)
+  change covariance (spinSignal 0 x) (spinSignal 0 0) ν.toMeasure ^ 2 ≤
+    covariance (spinSignal 0 x) (spinSignal 0 (n.mirror k x)) ν.toMeasure *
+    covariance (spinSignal 0 0) (spinSignal 0 (n.mirror k 0)) ν.toMeasure at h
+  simp only [hs.covariance_signal hr.stationary,n,mirror_sub] at h
+  simp only [sub_zero,Pi.zero_apply,mul_zero,zero_sub,Pi.single_neg,
+    spinTwoPoint_neg hr.stationary] at h
+  exact h
+
+theorem axial_antitone (hν : Row β ν) : Antitone (axial ν) := by
+  obtain ⟨hr,hs,_⟩ := hν.signed
+  have h := (Normal.axis 0).pair_antitone hr (k := 0) (Set.finite_singleton (0 : Site))
+    (Set.singleton_subset_iff.mpr (show (0 : ℤ) ≤ (Normal.axis 0).ht 0 by simp))
+    (spinSignal_local ν 0 0)
+  intro r s hrs
+  have he := h hrs
+  simp only [hs.pair_signal hr.stationary,mirror_sub] at he
+  simp only [Pi.zero_apply,mul_zero,zero_sub,neg_neg] at he
+  exact he
+
+theorem axial_logConvex (hν : Row β ν) (m n : ℕ) :
+    axial ν (m+n) ^ 2 ≤ axial ν m * axial ν (m+2*n) := by
+  have h := hν.twoPoint_sq_le_mirror (Pi.single 0 ((m+n : ℕ) : ℤ)) 0
+    (Int.natCast_nonneg m) (by rw [Pi.single_eq_same]; omega)
+  rw [Pi.single_eq_same,show (2 : ℤ) * ↑(m+n) - m = ↑(m+2*n) by omega,mul_comm] at h
+  exact h
+
+theorem axial_eq (hν : Row β ν) (i : Fin 3) (r : ℕ) :
+    twoPoint ν (Pi.single i (r : ℤ)) = axial ν r := by
+  have hc : Critical.HasCubicSymmetry ν := hν.reflected.cubic
+  have he : (fun j => (Pi.single i (r : ℤ) : Site) (Equiv.swap 0 i j)) =
+      Pi.single 0 (r : ℤ) := by
+    funext j
+    by_cases h : j = 0
+    · simp [h]
+    have hj : Equiv.swap 0 i j ≠ i :=
+      fun e => h ((Equiv.swap 0 i).injective (e.trans (Equiv.swap_apply_left 0 i).symm))
+    rw [Pi.single_eq_of_ne hj,Pi.single_eq_of_ne h]
+  have h := hc.twoPoint.1 (Pi.single i (r : ℤ)) i
+  rw [he] at h
+  exact h.symm
+
+theorem twoPoint_le_axial (hν : Row β ν) (x : Site) (i : Fin 3) :
+    twoPoint ν x ≤ axial ν (x i).natAbs := by
+  have ha (y : Site) (hy : 0 ≤ y i) : twoPoint ν y ≤ axial ν (y i).natAbs := by
+    have h := hν.twoPoint_sq_le_mirror y i hy (by omega)
+    rw [show 2 * y i - y i = y i by ring,← sq] at h
+    rw [← hν.axial_eq i,Int.natCast_natAbs,abs_of_nonneg hy]
+    exact le_of_sq_le_sq h (hν.twoPoint_nonneg _)
+  rcases le_total 0 (x i) with h | h
+  · exact ha x h
+  · have he := ha (-x) (by simpa)
+    rw [Threshold.twoPoint_eq,spinTwoPoint_neg hν.reflected.stationary,Pi.neg_apply,
+      Int.natAbs_neg] at he
+    exact he
+
+theorem twoPoint_le_axial_of_notMem (hν : Row β ν)
+    {x : Site} {r : ℕ} (hx : x ∉ box r) : twoPoint ν x ≤ axial ν r := by
+  obtain ⟨i,hi⟩ : ∃ i, r < (x i).natAbs := by
+    by_contra! h
+    exact hx (Fintype.mem_piFinset.mpr fun i => Finset.mem_Icc.mpr (by specialize h i; omega))
+  exact (hν.twoPoint_le_axial x i).trans (hν.axial_antitone hi.le)
+
+theorem axial_upper (hν : Row β ν) {r : ℕ} (hr : 0 < r) :
+    axial ν r ≤ Critical.pointDecayConstant * boxSum ν r / (r : ℝ)^3 := by
+  obtain ⟨h,hσ,_⟩ := hν.signed
+  refine Critical.spinTwoPoint_decay h hσ hν.twoPoint_nonneg hr ?_
+  simpa using QFTInfra.LatticeMaximalCorrelation.coord_le_dist_zero
+    (Pi.single 0 (r : ℤ)) 0
+
+end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Thermal.Detect.Row
