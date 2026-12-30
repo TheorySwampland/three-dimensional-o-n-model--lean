@@ -37,10 +37,11 @@ variable {ν : State} {ψ : RealTest} {Δ : ℝ}
 
 theorem contract (hν : IsFreeBoundaryState betaChi ν) (h₀ : 0 < ψ 0)
     (hn : ∀ x, 0 ≤ ψ x) (hΔ : Δ < 3/4)
-    (f : I → RealTest) (R : Tag.Vector I → Law A) (e : Tag.Gain)
-    (hR : ∀ a x, AnalyticAt ℝ (fun u => (R u).mass a) x)
-    (hs : ∀ freq : ℝ, ∃ K : ℝ, Draw.Stable (Tag.channel e R freq) K) :
+    (e : Tag.Gain) :
     ∃ freq₀ > (0:ℝ), ∀ freq ∈ Set.Ioc (0:ℝ) freq₀,
+    ∀ {I A : Type} [Fintype I] [Fintype A] (f : I → RealTest) (R : Tag.Vector I → Law A)
+      (_hR : ∀ a x, AnalyticAt ℝ (fun u => (R u).mass a) x)
+      (_hs : ∀ freq : ℝ, ∃ K : ℝ, Draw.Stable (Tag.channel e R freq) K),
     ∃ δ > (0:ℝ), ∀ η > (0:ℝ), ∃ T > (0:ℝ), ∀ t ∈ Set.Ioc (0:ℝ) T,
       ∀ {J : Type} [Fintype J] (g : J → RealTest),
       let F := Normalize.table J t (Tag.channel e R freq)
@@ -56,8 +57,9 @@ theorem contract (hν : IsFreeBoundaryState betaChi ν) (h₀ : 0 < ψ 0)
   obtain ⟨u,hu,hs₁⟩ := relative_marker hr ha h₀ hn e
   obtain ⟨v,hv,hs₂⟩ := window hr ha Current.bounded_twist h₀ hn e (hΔ.trans (by norm_num))
   obtain ⟨H,hH,hp⟩ := pin Current.bounded_twist
+  refine ⟨min u v,lt_min hu hv,?_⟩
+  intro freq hf I A _ _ f R hR hs
   obtain ⟨U,_,hU⟩ := Stair.main_bound hν (Tag.menu ψ f)
-  refine ⟨min u v,lt_min hu hv,fun freq hf => ?_⟩
   obtain ⟨δ,a₀,M,hδ,ha₀,hM,hpair⟩ := hs₁ freq ⟨hf.1,hf.2.trans (min_le_left _ _)⟩
   obtain ⟨γ,b₀,b₁,hγ,hb₀,hb₁,hw⟩ := hs₂ freq hf.1 (hf.2.trans (min_le_right _ _))
   obtain ⟨_,hT⟩ := hs freq

@@ -49,7 +49,7 @@ def Contract {ν : State} (hν : IsFreeBoundaryState betaChi ν) (S : LatticeFam
         (∫ σ, ((P k).distance (Q k) 0 σ)^2 ∂ν.toMeasure) * θ + η
 
 variable {ν : State} {S : LatticeFamily} {μ : FieldLaw 2} {ψ : RealTest}
-    {α C K B L Δ d : ℝ} {R : Tag.Vector I → Law A} {e : Tag.Gain}
+    {α C K B L Δ d : ℝ}
 
 theorem contract (r : Rates ν K B L) (g : Growth ν α C) (ht : Current.BoundedTwist)
     (hS : IsRawField S) (hc : ConformalLaw μ Δ) (hp : Sphere.Positive μ Δ)
@@ -58,8 +58,10 @@ theorem contract (r : Rates ν K B L) (g : Growth ν α C) (ht : Current.Bounded
     (href : ∀ s : Spacing, s.val ≤ 1 →
       d * s.val^(2*Δ) ≤ Sphere.form μ Δ s ((Sphere.magnetic ψ).anchor Δ)
         ((Sphere.magnetic ψ).anchor Δ))
-    (f : I → RealTest) (hR : ∀ freq : ℝ, ∃ K : ℝ, Draw.Stable (Tag.channel e R freq) K) :
+    (e : Tag.Gain) :
     ∃ freq₀ : ℝ, 0 < freq₀ ∧ ∀ freq : ℝ, 0 < freq → freq ≤ freq₀ →
+    ∀ {I A : Type} [Fintype I] [Fintype A] (f : I → RealTest) (R : Tag.Vector I → Law A)
+      (_hR : ∀ freq : ℝ, ∃ K : ℝ, Draw.Stable (Tag.channel e R freq) K),
     ∃ δ > (0:ℝ), ∀ θ : ℝ, 0 < θ → θ ≤ 1 →
     ∃ T > (0:ℝ), ∀ t : ℝ, 0 < t → t ≤ T →
       ∀ {J : Type} [Fintype J] (G : J → RealTest),
@@ -75,7 +77,8 @@ theorem contract (r : Rates ν K B L) (g : Growth ν α C) (ht : Current.Bounded
   obtain ⟨u,hu₀,h₁⟩ := two_rows r g ht hS hc hp hΔ (hu.le.trans (by norm_num)) hψ
     hU hd href e.pos
   obtain ⟨v,hv₀,h₂⟩ := Stair.single r g ht hψ.positive hψ.nonneg e
-  refine ⟨min u v,lt_min hu₀ hv₀,fun freq hf hf' => ?_⟩
+  refine ⟨min u v,lt_min hu₀ hv₀,?_⟩
+  intro freq hf hf' I A _ _ f R hR
   obtain ⟨δ,M,a₀,hδ,hM,ha₀,hcomp⟩ := h₁ freq hf (hf'.trans (min_le_left _ _))
   obtain ⟨γ,b₀,b₁,hγ,hb₀,hb₁,hsingle⟩ := h₂ freq hf (hf'.trans (min_le_right _ _))
   obtain ⟨_,hT⟩ := hR freq
