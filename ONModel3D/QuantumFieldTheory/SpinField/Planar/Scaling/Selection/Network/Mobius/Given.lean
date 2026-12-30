@@ -1,6 +1,6 @@
 module
 
-public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Network.Mobius.Weight
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Network.Mobius.Annular
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -29,17 +29,18 @@ variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {hν : IsFreeBoundarySt
 
 variable [FiniteDimensional ℝ (low Q Δ 44)] (e : OrthonormalBasis κ ℝ (low Q Δ 44))
 
-/-- The complete elimination step for given templates. -/
-theorem remove_given (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
+/-- The complete elimination step with freely chosen inner annulus. -/
+theorem remove_annular (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
     (hw : Measured ν F p) (hQ : Q ∈ clusterLaws ν F p)
-    (sys : Letter.Packet.Field.Radial.System Q Δ) {c : κ → Inside →₀ ℝ}
+    (sys : Letter.Packet.Field.Radial.System Q Δ) {r₁ r₂ : ℝ}
+    {c : κ → Label r₁ r₂ →₀ ℝ} (hr : r₂ ≤ unit/2)
     (hc : (low Q Δ 44).orthogonalProjectionOnto.comp (realize e c Q Δ) = 1)
     (hf : ‖realize e c Q Δ - (low Q Δ 44).subtypeL‖ ≤ 1) :
     ∃ A₀ : ℝ, 0 ≤ A₀ ∧ ∀ᶠ B : ℕ in atTop, ∀ d : κ → Outside →₀ ℝ,
       ‖realize e d Q Δ - (low Q Δ 44).subtypeL‖ ≤ ((B:ℝ)^44)⁻¹ →
         ‖(adjoint (realize e d Q Δ)).comp (realize e c Q Δ) - 1‖ ≤ 1/4 ∧
         ∀ {X : Table} {M : ℝ}, X ∈ Clean (Ball 0 unit) → Moved hν F p Q Δ X 0 unit M →
-          let Z := cut (normalizedKernel Q) Δ (gate e c d) (fun i => tab (c i))
+          let Z := cut (normalizedKernel Q) Δ (Annular.gate e c d) (fun i => tab (c i))
             (fun j => tab (d j)) X
           Z ∈ Clean (Ball 0 unit) ∧ Moved hν F p Q Δ Z 0 unit (A₀*M) ∧
             Moved hν F p Q Δ Z 0 (B*unit) (((B:ℝ)⁻¹)^20 * M) := by
@@ -48,7 +49,7 @@ theorem remove_given (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) 
   have hK := sys.geometry.conformal
   have hfc := column_bound hf
   have hfin (i) : tab (c i) ∈ Clean (Ball 0 unit) :=
-    clean_mono (inner_ball 0 unit) (clean_tab (r := unit) (by linarith only [hu]) (c i))
+    clean_mono (inner_ball 0 unit) (clean_tab (r := unit) (by linarith only [hu,hr]) (c i))
   choose A hA using fun i => moved_exists (hν := hν) hS hp hw hQ sys.geometry.pair (hfin i)
   have hA' (i) : 0 ≤ A i := (hA i).nonneg hu hQ
   obtain ⟨C₁,hC₁,h₁⟩ := state_limit hν
@@ -77,21 +78,21 @@ theorem remove_given (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) 
   intro X M hX hM Z
   have hM₀ := hM.nonneg hu hQ
   let Y (a : ℕ) := push (nudge a) (fun _ => 1) X
-  let b := fun i => coef (normalizedKernel Q) Δ (gate e c d) (fun j => tab (d j)) i
+  let b := fun i => coef (normalizedKernel Q) Δ (Annular.gate e c d) (fun j => tab (d j)) i
   obtain ⟨hlim,hclean⟩ := nudge_limit hX
-  have hG : ‖reader e c d‖ ≤ 4 := by
+  have hG : ‖Annular.reader e c d‖ ≤ 4 := by
     refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
     exact (mul_le_mul hi hg (norm_nonneg (adjoint (realize e d Q Δ))) (by norm_num)).trans
       (by norm_num)
   have hone : Inner (0 : Point 2) unit ⊆ Inner 0 1 := inner_mono (by linarith only [hu₁])
   have hcoef (i) : |b i X| ≤ 4*(C₁*M) := by
     refine le_of_forall_pos_le_add fun η hη => ?_
-    refine le_of_tendsto (coef_limit e sys c d hX i).abs ?_
+    refine le_of_tendsto (Annular.coef_limit e c d sys hX i).abs ?_
     filter_upwards [hclean,h₁ hS hp hQ sys hX hM (η/4) (by positivity)] with a ha hn
-    rw [coef_reader e hK c d (clean_mono hone ha) i]
+    rw [Annular.coef_reader e c d hK (clean_mono hone ha) i]
     refine (abs_real_inner_le_norm _ _).trans ?_
     rw [e.orthonormal.1,one_mul]
-    refine ((reader e c d).le_opNorm _).trans ((mul_le_mul hG hn (norm_nonneg _)
+    refine ((Annular.reader e c d).le_opNorm _).trans ((mul_le_mul hG hn (norm_nonneg _)
       (by norm_num)).trans_eq ?_)
     ring
   have hZ : Z ∈ Clean (Ball 0 unit) := sub_mem hX (Submodule.sum_mem _ fun i _ =>
@@ -101,15 +102,15 @@ theorem remove_given (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) 
     unfold A₀
     ring
   refine ⟨hZ,hZM,?_⟩
-  let W (a : ℕ) := cut (normalizedKernel Q) Δ (gate e c d) (fun i => tab (c i))
+  let W (a : ℕ) := cut (normalizedKernel Q) Δ (Annular.gate e c d) (fun i => tab (c i))
     (fun j => tab (d j)) (Y a)
   have hWlim : Converges atTop W Z (Ball 0 unit) := by
     have hs := Converges.sum (l := atTop) (V := Ball 0 unit) Finset.univ
       (T := fun i a => (-b i (Y a)) • tab (c i)) (T₀ := fun i => (-b i X) • tab (c i))
-      fun i _ => (Converges.const (hfin i)).smul (coef_limit e sys c d hX i).neg
+      fun i _ => (Converges.const (hfin i)).smul (Annular.coef_limit e c d sys hX i).neg
     have h := hlim.add hs
     have hform (X : Table) : X + ∑ i, (-b i X) • tab (c i) =
-        cut (normalizedKernel Q) Δ (gate e c d) (fun i => tab (c i)) (fun j => tab (d j)) X := by
+        cut (normalizedKernel Q) Δ (Annular.gate e c d) (fun i => tab (c i)) (fun j => tab (d j)) X := by
       rw [cut,sub_eq_add_neg,← Finset.sum_neg_distrib]
       exact congrArg (_ + ·) (Finset.sum_congr rfl fun i _ => neg_smul _ _)
     rw [hform] at h
@@ -117,13 +118,13 @@ theorem remove_given (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) 
       funext fun a => (hform (Y a)).symm
     rw [hfun]
     exact h
-  have hWe : ∀ᶠ a in atTop, W a ∈ Clean (Inner 0 unit) ∧ W a = erase e c (reader e c d) (Y a) := by
+  have hWe : ∀ᶠ a in atTop, W a ∈ Clean (Inner 0 unit) ∧ W a = erase e c (Annular.reader e c d) (Y a) := by
     filter_upwards [hclean] with a ha
-    have h := cut_erase e hK c d (clean_mono hone ha)
+    have h := Annular.cut_erase e c d hK (clean_mono hone ha)
     refine ⟨?_,h⟩
     change cut _ _ _ _ _ _ ∈ _
     rw [h]
-    exact clean_erase (r := unit) e (by linarith only [hu]) c (reader e c d) ha
+    exact clean_erase (r := unit) e (by linarith only [hu,hr]) c (Annular.reader e c d) ha
   refine hB hM₀ hδ.le (le_of_eq (mul_inv_cancel₀ (by positivity))) hZ hZM ?_
   intro h S cr
   obtain ⟨g,t,hg₀,hgf,hgt,hpair⟩ := crossing_pair hν hS hp hQ hK cr
@@ -158,10 +159,10 @@ theorem remove_given (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) 
     · rw [sphere_state hK sys.geometry.bounded (half_pos hSpos) (by linarith only [hSlow])
         (clean_mono hone hWa.1),inv_div]
       refine pow_le_pow_left₀ (norm_nonneg _) ?_ 2
-      have hst := state_erase hK (by linarith only [hu₁] : unit/2 ≤ 1) c
+      have hst := state_erase hK (by linarith only [hu₁,hr] : r₂ ≤ 1) c
         (adjoint (realize e d Q Δ)) ((adjoint (realize e d Q Δ)).comp (realize e c Q Δ))⁻¹ʳ (Y a)
         (e := e)
-      change state _ Δ (erase e c (reader e c d) (Y a)) = _ at hst
+      change state _ Δ (erase e c (Annular.reader e c d) (Y a)) = _ at hst
       rw [hWa.2,hst]
       have h₃ := decay sys (by norm_num : (0:ℝ) ≤ 44) ht he
         (kernel hunit (state (normalizedKernel Q) Δ (Y a)))
@@ -181,6 +182,22 @@ theorem remove_given (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) 
   refine le_of_sq_le_sq (hfinal.trans_eq ?_) (by positivity)
   unfold K₁ τ
   ring
+
+/-- The complete elimination step for given templates. -/
+theorem remove_given (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
+    (hw : Measured ν F p) (hQ : Q ∈ clusterLaws ν F p)
+    (sys : Letter.Packet.Field.Radial.System Q Δ) {c : κ → Inside →₀ ℝ}
+    (hc : (low Q Δ 44).orthogonalProjectionOnto.comp (realize e c Q Δ) = 1)
+    (hf : ‖realize e c Q Δ - (low Q Δ 44).subtypeL‖ ≤ 1) :
+    ∃ A₀ : ℝ, 0 ≤ A₀ ∧ ∀ᶠ B : ℕ in atTop, ∀ d : κ → Outside →₀ ℝ,
+      ‖realize e d Q Δ - (low Q Δ 44).subtypeL‖ ≤ ((B:ℝ)^44)⁻¹ →
+        ‖(adjoint (realize e d Q Δ)).comp (realize e c Q Δ) - 1‖ ≤ 1/4 ∧
+        ∀ {X : Table} {M : ℝ}, X ∈ Clean (Ball 0 unit) → Moved hν F p Q Δ X 0 unit M →
+          let Z := cut (normalizedKernel Q) Δ (gate e c d) (fun i => tab (c i))
+            (fun j => tab (d j)) X
+          Z ∈ Clean (Ball 0 unit) ∧ Moved hν F p Q Δ Z 0 unit (A₀*M) ∧
+            Moved hν F p Q Δ Z 0 (B*unit) (((B:ℝ)⁻¹)^20 * M) :=
+  remove_annular e hν hS hp hw hQ sys le_rfl hc hf
 
 /-- The weight condition for given templates. -/
 theorem weights_given (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField F) (hp : p ≠ 0)
