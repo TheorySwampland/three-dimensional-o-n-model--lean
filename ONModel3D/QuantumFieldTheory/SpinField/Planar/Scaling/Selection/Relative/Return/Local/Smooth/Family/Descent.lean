@@ -48,7 +48,7 @@ open Product (indices groupedSeries pathInput representative stage defect joint)
 
 theorem descent (h : Available s) (V : Spectrum s T) (O : Fin p → Family a M) (P : Fin q → Family a M)
     {K : ℝ} (hK : 0 ≤ K) (D e A : ℕ) (L : Dual ℝ B) :
-    ∃ C ≥ (0:ℝ), ∃ N : ℕ, ∀ (n l n' : ℕ), l+N ≤ n' → n = n'+e →
+    ∃ C ≥ (0:ℝ), ∃ N : ℕ, ∀ (n l n' : ℕ), l+N ≤ n' → l ≤ n → n ≤ n'+e →
       ∀ (X : Fin (p+1) → Site) (w : Fin q → Site) (c : Site), c ∈ box (radius m n') →
       (∀ i, ‖X i‖ ≤ K*b^n') → (∀ i j, i ≠ j → b^n' ≤ ‖X i-X j‖) →
       (∀ i, ‖w i‖ ≤ K*b^l) → (∀ i j, i ≠ j → b^l ≤ ‖w i-w j‖) →
@@ -84,7 +84,7 @@ theorem descent (h : Available s) (V : Spectrum s T) (O : Fin p → Family a M) 
   have hP₂ : 0 ≤ ∏ i, E₂ i := prod_nonneg fun i _ => hE₂ i
   let C := C₁+C₂*((Z*E₃)*∏ i, E₂ i)
   have hC : 0 ≤ C := by dsimp only [C]; positivity
-  refine ⟨C*(b^G)^(e+1)*2,by positivity,N₁+1,fun n l n' hl hn X w c hc hX hX' hw hw' hr hrw => ?_⟩
+  refine ⟨C*(b^G)^(e+1)*2,by positivity,N₁+1,fun n l n' hl hln hn X w c hc hX hX' hw hw' hr hrw => ?_⟩
   intro F
   let x := groupedSeries s (indices q) (batch P n) w
   have hθ' : b^(-((G+(A+1):ℕ):ℝ)) = θ := by rw [Real.rpow_neg hb₀.le,Real.rpow_natCast]
@@ -126,14 +126,14 @@ theorem descent (h : Available s) (V : Spectrum s T) (O : Fin p → Family a M) 
       rw [← growth_prod O (n-t),← prod_mul_distrib]
       exact prod_le_prod₀ (fun _ _ => amount_nonneg ..) fun i _ =>
         he₂ i _ n t (by omega) (ready_mono (by omega) (hr i.succ))
-    have hpow : (b^G)^(n-t)*θ^(n'-(t+1)) = (b^G)^(e+1)*ρ^(n'-(t+1)) := by
+    have hpow : (b^G)^(n-t)*θ^(n'-(t+1)) ≤ (b^G)^(e+1)*ρ^(n'-(t+1)) := by
       rw [← hGθ,mul_pow,← mul_assoc,← pow_add]
-      congr 2
-      omega
+      exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (one_le_pow₀ hb.le) (by omega))
+        (by positivity)
     have hfirst' : (b^(clusterGrowth O+clusterGrowth P))^(n-t) ≤ (b^G)^(n-t) :=
       pow_le_pow_left₀ (by positivity) (pow_le_pow_right₀ hb.le (by dsimp only [G]; omega)) _
-    rw [hs,mul_assoc,← hpow]
-    refine (abs_sub _ _).trans ?_
+    rw [hs,mul_assoc]
+    refine ((abs_sub _ _).trans ?_).trans (mul_le_mul_of_nonneg_left hpow hC)
     dsimp only [C]
     rw [add_mul]
     refine add_le_add (hfirst.trans ?_) (hsecond.trans ?_)

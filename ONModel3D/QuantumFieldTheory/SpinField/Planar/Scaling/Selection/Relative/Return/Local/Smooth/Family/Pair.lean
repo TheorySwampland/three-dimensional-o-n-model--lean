@@ -139,7 +139,7 @@ theorem insert_expansion (h : Available s) (P : Fin (q+1) → Label s) (F : Fami
   change |L (joint a M (Fin.cons (V.high _) (batch O n)) _)| ≤ _
   rw [← hbatch]
   rcases hz' with hz' | rfl
-  · refine (hc₁ n l n' hl hn _ ![0,z] hX hX' (hw (by positivity) hz) ?_).trans
+  · refine (hc₁ n l n' hl (by omega) (by omega) _ ![0,z] hX hX' (hw (by positivity) hz) ?_).trans
       (le_add_of_nonneg_right (mul_nonneg hC₂ hp))
     intro j k hjk
     fin_cases j <;> fin_cases k

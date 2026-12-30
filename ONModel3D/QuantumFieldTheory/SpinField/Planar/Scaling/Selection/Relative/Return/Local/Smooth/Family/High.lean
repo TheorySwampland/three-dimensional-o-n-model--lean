@@ -47,7 +47,7 @@ open Product (indices groupedSeries representative stage joint)
 theorem high_small (h : Available s) (O : Fin p → Family a M) (P : Fin q → Family a M)
     {K : ℝ} (hK : 0 ≤ K) (e A : ℕ) (L : Dual ℝ B) :
     ∃ T₀ : ℝ, ∀ T ≥ T₀, ∀ V : Spectrum s T, ∃ C ≥ (0:ℝ), ∃ N : ℕ, ∀ (n l n' : ℕ),
-      l+N ≤ n' → n = n'+e → ∀ (X : Fin (p+1) → Site) (w : Fin q → Site),
+      l+N ≤ n' → l ≤ n → n ≤ n'+e → ∀ (X : Fin (p+1) → Site) (w : Fin q → Site),
       (∀ i, ‖X i‖ ≤ K*b^n') → (∀ i j, i ≠ j → b^n' ≤ ‖X i-X j‖) →
       (∀ i, ‖w i‖ ≤ K*b^l) → (∀ i j, i ≠ j → b^l ≤ ‖w i-w j‖) →
       |L (joint a M (Fin.cons (V.high (groupedSeries s (indices q) (batch P n) w)) (batch O n) :
@@ -84,7 +84,7 @@ theorem high_small (h : Available s) (O : Fin p → Family a M) (P : Fin q → F
     (by rw [mul_one]; exact inv_lt_one_of_one_lt₀ hb) N₂
   have hP₄ : 0 ≤ ∏ i, C₄ i := prod_nonneg fun i _ => hC₄ i
   refine ⟨C₁+H*F*(C₃*∏ i, C₄ i)*(b^G)^(e+1)*b^A,by positivity,N₁+1,?_⟩
-  intro n l n' hl hn X w hX hX' hw hw'
+  intro n l n' hl hln hn X w hX hX' hw hw'
   obtain ⟨c,hc,hc'⟩ := Band.Path.common hm n' (Fin.append X fun j => X 0+w j)
   have hr (i) : Band.Path.Ready m D (X i+c) n' := by
     simpa only [Fin.append_left] using hc' (Fin.castAdd q i)
@@ -100,7 +100,7 @@ theorem high_small (h : Available s) (O : Fin p → Family a M) (P : Fin q → F
   let y := Band.Path.placed m c l X
   let k := n'-l-1
   have hk : n'-l = k+1 := by dsimp only [k]; omega
-  have hd := h₁ n l n' (by omega) hn X w c hc hX hX' hw hw' hr hrw
+  have hd := h₁ n l n' (by omega) hln hn X w c hc hX hX' hw hw' hr hrw
   have he : stage a M (indices (p+1)) f X c l = joint a M g y := Product.stage_eq a M _ f X c l
   have hrad (i) : ‖y i‖ ≤ (K+2)*b*b^k := by
     refine (Band.Path.placed_norm_le hc hX (by omega) i).trans_eq ?_
@@ -149,11 +149,16 @@ theorem high_small (h : Available s) (O : Fin p → Family a M) (P : Fin q → F
       H*F*(C₃*∏ i, C₄ i)*(b^G)^(e+1)*b^A*((b^A)⁻¹)^(n'-l) := by
     rw [he]
     refine hs.trans ((mul_le_mul_of_nonneg_left hprod (mul_nonneg hH (pathRate_nonneg ..))).trans ?_)
-    have hn' : n-l = (e+1)+k := by omega
+    have hn' : (b^G)^(n-l) ≤ (b^G)^(e+1)*(b^G)^k := by
+      rw [← pow_add]
+      exact pow_le_pow_right₀ (one_le_pow₀ hb.le) (by omega)
     have hA : b^A*((b^A)⁻¹)^(n'-l) = ((b^A)⁻¹)^k := by
       rw [hk,pow_succ,mul_comm (((b^A)⁻¹)^k),← mul_assoc,mul_inv_cancel₀ (by positivity),one_mul]
-    rw [mul_assoc _ (b^A),hA,hn',pow_add (b^G)]
+    rw [mul_assoc _ (b^A),hA]
     calc
+      _ ≤ H*pathRate m (∑ i, γ i) N₂ k*(C₃*(∏ i, C₄ i)*((b^G)^(e+1)*(b^G)^k)) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hn' (by positivity))
+          (mul_nonneg hH (pathRate_nonneg ..))
       _ = H*(C₃*∏ i, C₄ i)*(b^G)^(e+1)*(pathRate m (∑ i, γ i) N₂ k*(b^G)^k) := by ring
       _ ≤ H*(C₃*∏ i, C₄ i)*(b^G)^(e+1)*(F*((b^A)⁻¹)^k) :=
         mul_le_mul_of_nonneg_left hrate (by positivity)

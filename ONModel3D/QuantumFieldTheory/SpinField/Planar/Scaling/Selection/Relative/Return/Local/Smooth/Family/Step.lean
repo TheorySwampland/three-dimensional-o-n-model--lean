@@ -51,7 +51,7 @@ open LocalTest (blend_comm blend_unit)
 
 theorem cluster_step (h : Available s) (O : Fin p → Family a M) (P : Fin q → Family a M)
     {K : ℝ} (hK : 0 ≤ K) (D : ℕ) (L : Dual ℝ B) {θ : ℝ} (hθ : 0 < θ) :
-    ∃ C ≥ (0:ℝ), ∃ N : ℕ, ∀ (n l n' t : ℕ), t < l → l+N ≤ n' → n' ≤ n →
+    ∃ C ≥ (0:ℝ), ∃ N : ℕ, ∀ (n l n' t : ℕ), t < l → l+N ≤ n' → l ≤ n →
       ∀ (X : Fin (p+1) → Site) (w : Fin q → Site) (c : Site), c ∈ box (radius m n') →
       (∀ i, ‖X i‖ ≤ K*b^n') → (∀ i j, i ≠ j → b^n' ≤ ‖X i-X j‖) →
       (∀ i, ‖w i‖ ≤ K*b^l) → (∀ i j, i ≠ j → b^l ≤ ‖w i-w j‖) →
