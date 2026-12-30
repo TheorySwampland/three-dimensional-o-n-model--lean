@@ -18,7 +18,7 @@ open scoped Topology ContDiff
 variable {G : ScalarStressKernel 2 (Fin 2)} {n : ℕ} {y : Config 2 n}
     {g : Point 2 → ℝ} {c : Fin n → ℝ} {Y : Set (Config 2 n)}
 
-private theorem density_continuous (hg : Fields G) (l : Fin n → Fin 2)
+theorem density_continuous (hg : Fields G) (l : Fin n → Fin 2)
     (hy : Function.Injective y) (hs : ContDiff ℝ ∞ g) (he : ∀ i, g =ᶠ[𝓝 (y i)] fun _ => c i)
     (x : Point 2) :
     ContinuousAt (fun v : Config 2 n × Point 2 => density G l g v.1 v.2) (y,x) := by
@@ -52,12 +52,14 @@ private theorem remainder {H Z : Point 2 → ℝ} (hH : Integrable H) (hZ : Inte
     ← integral_add_compl hA hZ,add_sub_cancel_left]
   exact abs_integral_le_integral_abs.trans (integral_mono hH.abs.integrableOn hZ.integrableOn hb)
 
-theorem uniform_exhaust (hg : Fields G) (l : Fin n → Fin 2) (hY : IsCompact Y)
+theorem uniform_exhaust_of_le (hg : Fields G) (l : Fin n → Fin 2) (hY : IsCompact Y)
     (hy : ∀ y ∈ Y, Function.Injective y) (hs : ContDiff ℝ ∞ g) (hc : HasCompactSupport g)
     (he : ∀ y ∈ Y, ∀ i, g =ᶠ[𝓝 (y i)] fun _ => c i)
-    {R : ℝ} (small : ∀ x ∈ tsupport g, ∀ k, |x k| < R) :
-    TendstoUniformlyOn (fun s y => ∫ x in slab R (-R) (-s) ∪ slab R s R, density G l g y x)
-      (fun y => ∫ x, density G l g y x) (𝓝[>] 0) Y := by
+    {R : ℝ} (small : ∀ x ∈ tsupport g, ∀ k, |x k| < R)
+    {F : Config 2 n → Point 2 → ℝ} (hi : ∀ y ∈ Y, Integrable (F y))
+    (hle : ∀ y ∈ Y, ∀ x, |F y x| ≤ |density G l g y x|) :
+    TendstoUniformlyOn (fun s y => ∫ x in slab R (-R) (-s) ∪ slab R s R, F y x)
+      (fun y => ∫ x, F y x) (𝓝[>] 0) Y := by
   have hcont : ContinuousOn (fun v : Config 2 n × Point 2 => density G l g v.1 v.2)
       (Y ×ˢ tsupport g) :=
     fun v hv => (density_continuous hg l (hy _ hv.1) hs (he _ hv.1) v.2).continuousWithinAt
@@ -80,8 +82,17 @@ theorem uniform_exhaust (hg : Fields G) (l : Fin n → Fin 2) (hY : IsCompact Y)
   rw [sub_self] at ht
   refine Metric.tendstoUniformlyOn_iff.mpr fun ε hε => ?_
   filter_upwards [ht.eventually_lt_const hε] with s h y hy'
-  exact (remainder (weight_integrable hg l (hy y hy') hs hc (he y hy')) hZ (hb y hy')
+  exact (remainder (hi y hy') hZ (fun x => (hle y hy' x).trans (hb y hy' x))
     (measurableSet_Icc.union measurableSet_Icc)).trans_lt h
+
+theorem uniform_exhaust (hg : Fields G) (l : Fin n → Fin 2) (hY : IsCompact Y)
+    (hy : ∀ y ∈ Y, Function.Injective y) (hs : ContDiff ℝ ∞ g) (hc : HasCompactSupport g)
+    (he : ∀ y ∈ Y, ∀ i, g =ᶠ[𝓝 (y i)] fun _ => c i)
+    {R : ℝ} (small : ∀ x ∈ tsupport g, ∀ k, |x k| < R) :
+    TendstoUniformlyOn (fun s y => ∫ x in slab R (-R) (-s) ∪ slab R s R, density G l g y x)
+      (fun y => ∫ x, density G l g y x) (𝓝[>] 0) Y := by
+  exact uniform_exhaust_of_le hg l hY hy hs hc he small
+    (fun y h => weight_integrable hg l (hy y h) hs hc (he y h)) (fun _ _ _ => le_rfl)
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Network.Eliminate.Origin.Cap.Traction.Jump
 end

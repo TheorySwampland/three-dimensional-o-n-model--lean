@@ -54,19 +54,14 @@ theorem weight_integrable (hg : Fields G) (l : Fin n → Fin 2)
   rw [hz.fderiv_eq,fderiv_const_apply]
   rfl
 
-theorem field_trace (hg : Fields G) (l : Fin n → Fin 2)
-    (hy : Function.Injective y) (hs : ContDiff ℝ ∞ g) (hc : HasCompactSupport g)
-    (he : ∀ i, g =ᶠ[𝓝 (y i)] fun _ => c i) (ho : ∀ i, y i 0 ≠ 0 → c i = 0)
-    {f : ℂ → ℝ} (hf : HasCompactSupport f)
-    {R s : ℝ} (hR : 0 < R) (small : ∀ x ∈ tsupport g, ∀ k, |x k| < R)
-    (hs₀ : 0 < s) (hsR : s < R)
-    (h₁ : ∀ z : ℂ, g ![s,z.re,z.im] = f z)
-    (h₂ : ∀ z : ℂ, g ![-s,z.re,z.im] = f z) :
-    (∫ x in slab R (-R) (-s) ∪ slab R s R, density G l g y x) =
-      ∫ z : ℂ, f z * (entry G l y 0 0 ![-s,z.re,z.im] - entry G l y 0 0 ![s,z.re,z.im]) := by
-  let J (i : Fin 3) (x : Point 2) := g x * entry G l y i 0 x
+theorem field_regular (hg : Fields G) (l : Fin n → Fin 2)
+    (hy : Function.Injective y) (hs : ContDiff ℝ ∞ g)
+    (he : ∀ i, g =ᶠ[𝓝 (y i)] fun _ => c i) (ho : ∀ i, y i 0 ≠ 0 → c i = 0) :
+    let J (i : Fin 3) (x : Point 2) := g x * entry G l y i 0 x
+    (∀ x : Point 2, x 0 ≠ 0 → ∀ i, DifferentiableAt ℝ (J i) x) ∧
+      ∀ x : Point 2, x 0 ≠ 0 → density G l g y x = ∑ i, fderiv ℝ (J i) x (Pi.single i 1) := by
+  intro J
   let H := density G l g y
-  have hi : Integrable H := weight_integrable hg l hy hs hc he
   have alternative (x : Point 2) (hx : x 0 ≠ 0) :
       Function.Injective (Fin.cons x y) ∨ g =ᶠ[𝓝 x] fun _ => (0 : ℝ) := by
     by_cases h : x ∈ range y
@@ -90,6 +85,22 @@ theorem field_trace (hg : Fields G) (l : Fin n → Fin 2)
       rfl
     simp only [H,density,(vanish h _).fderiv_eq,h.fderiv_eq,fderiv_const_apply,
       zero_apply,mul_zero,Finset.sum_const_zero]
+  exact ⟨hD,hdiv⟩
+
+theorem field_trace (hg : Fields G) (l : Fin n → Fin 2)
+    (hy : Function.Injective y) (hs : ContDiff ℝ ∞ g) (hc : HasCompactSupport g)
+    (he : ∀ i, g =ᶠ[𝓝 (y i)] fun _ => c i) (ho : ∀ i, y i 0 ≠ 0 → c i = 0)
+    {f : ℂ → ℝ} (hf : HasCompactSupport f)
+    {R s : ℝ} (hR : 0 < R) (small : ∀ x ∈ tsupport g, ∀ k, |x k| < R)
+    (hs₀ : 0 < s) (hsR : s < R)
+    (h₁ : ∀ z : ℂ, g ![s,z.re,z.im] = f z)
+    (h₂ : ∀ z : ℂ, g ![-s,z.re,z.im] = f z) :
+    (∫ x in slab R (-R) (-s) ∪ slab R s R, density G l g y x) =
+      ∫ z : ℂ, f z * (entry G l y 0 0 ![-s,z.re,z.im] - entry G l y 0 0 ![s,z.re,z.im]) := by
+  let J (i : Fin 3) (x : Point 2) := g x * entry G l y i 0 x
+  let H := density G l g y
+  have hi : Integrable H := weight_integrable hg l hy hs hc he
+  obtain ⟨hD,hdiv⟩ := field_regular hg l hy hs he ho
   have hJ (i x) (hx : J i x ≠ 0) := small x (subset_tsupport g (left_ne_zero_of_mul hx))
   rw [flux_eq hR hJ hD hi hdiv hs₀ hsR]
   have hI (t : ℝ) (hn : t ≠ 0) (h : ∀ z : ℂ, g ![t,z.re,z.im] = f z) :
