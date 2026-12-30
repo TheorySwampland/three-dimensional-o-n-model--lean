@@ -16,14 +16,14 @@ open Equator.Window.Ramp.Budget.Plan.Scale (Growth State)
 open Stress.Fixed.Construction.Mesh.Root.Block (width)
 open UniqueCFT.Report (Law)
 
-variable {ν : State} {A : Type} [Fintype A] [MeasurableSpace A]
-    {q r : ℕ} {ψ : RealTest} {f : Piece.Row q r → RealTest}
-    {R : Tag.Vector (Piece.Row q r) → Law A} {e : Tag.Gain} {ε d Δ s₀ s₁ α C K B D : ℝ}
+variable {ν : State} {ψ : RealTest} {Δ s₀ s₁ α C K B D : ℝ}
 
-theorem prepare (h : Tag.Fits ν ε f R e d) (hr : Rates ν K B D) (ha : Growth ν α C)
+theorem prepare (hr : Rates ν K B D) (ha : Growth ν α C)
     (ht : Current.BoundedTwist) (hp : 0 < ψ 0) (hn : ∀ x, 0 ≤ ψ x)
-    (hs₀ : 0 < s₀) (hs₁ : s₀ ≤ s₁) (hΔ : Δ < 3/4) :
+    (hs₀ : 0 < s₀) (hs₁ : s₀ ≤ s₁) (hΔ : Δ < 3/4) (e : Tag.Gain) :
     ∃ freq₀ : ℝ, 0 < freq₀ ∧ ∀ freq : ℝ, 0 < freq → freq ≤ freq₀ →
+    ∀ {A : Type} [Fintype A] [MeasurableSpace A] {q r : ℕ} {f : Piece.Row q r → RealTest}
+      {R : Tag.Vector (Piece.Row q r) → Law A} {ε d : ℝ} (h : Tag.Fits ν ε f R e d),
     ∀ τ T : ℝ, 0 < τ → 0 < T → ∃ t : ℝ, 0 < t ∧ t ≤ 1 ∧ t ≤ T ∧
     ∃ η δ : ℝ, 0 < η ∧ η ≤ δ ∧ η ≤ min d τ ∧
     ∀ {J : Type} [Fintype J] (g : J → RealTest), ∃ H > (0:ℝ), ∃ ξ > (0:ℝ),
@@ -35,7 +35,7 @@ theorem prepare (h : Tag.Fits ν ε f R e d) (hr : Rates ν K B D) (ha : Growth 
         Passes ν ψ f R h.continuous e freq g m z t η δ s₀ s₁ U := by
   obtain ⟨freq₀,h₀,hu⟩ := Stair.uniform hr ha ht hp hn e.pos
   refine ⟨freq₀,h₀,?_⟩
-  intro freq hf hf' τ T hτ hT
+  intro freq hf hf' A _ _ q r f R ε d h τ T hτ hT
   obtain ⟨δ,lo,hi,hδ,hlo,hhi,hc⟩ := hu freq hf hf'
   obtain ⟨_,hk⟩ := h.channel_stable freq
   let η := min (min d τ) δ

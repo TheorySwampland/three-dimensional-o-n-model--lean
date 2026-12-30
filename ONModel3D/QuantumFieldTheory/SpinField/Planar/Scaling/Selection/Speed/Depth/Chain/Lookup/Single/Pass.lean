@@ -24,6 +24,18 @@ variable {I J A : Type} [Fintype I] [Fintype J] [Fintype A]
     {ν : State} {ψ : RealTest} {e : Tag.Gain} {f : I → RealTest}
     {R : Tag.Vector I → Law A} {η δ lo hi s₀ s₁ Δ freq K T : ℝ}
 
+/-- The estimate holds in any free ambient volume with room for the local test. -/
+def Near (η : ℝ) {A : Type} [Fintype A] {L : ℕ} (P Q : Sensor A 0 L) : Prop :=
+  ∀ {π : State} {i : Site}, Stair.Region π 0 L i →
+    (∫ σ, P.distance Q i σ ∂π.toMeasure) ≤ η
+
+theorem Near.refl {L : ℕ} (P : Sensor A 0 L) (hη : 0 ≤ η) : Near η P P := by
+  intro π i _
+  simpa only [Sensor.distance,sub_self,abs_zero,Finset.sum_const_zero,integral_zero] using hη
+
+theorem Near.mono {L : ℕ} {P Q : Sensor A 0 L} (h : Near η P Q) (hη : η ≤ δ) :
+    Near δ P Q := fun hπ => (h hπ).trans hη
+
 def Passes (ν : State) (ψ : RealTest) (f : I → RealTest) (R : Tag.Vector I → Law A)
     (hR : ∀ a, Continuous fun x => (R x).mass a) (e : Tag.Gain) (freq : ℝ)
     (g : J → RealTest) (m : ℕ) (z t η δ s₀ s₁ : ℝ)
@@ -31,6 +43,8 @@ def Passes (ν : State) (ψ : RealTest) (f : I → RealTest) (R : Tag.Vector I �
   ∀ {L : ℕ} {P : Sensor (A × Tag.Bits) 0 L}, Tag.Ready ν s₀ s₁ g m z t L →
     Stair.Marked ν ψ e.val freq δ P Tag.mark (Tag.average P) →
     Tag.Match ν η (one P m (Lookup.update ψ f g m z D)).output
+      (Tag.ideal ν ψ f R hR e freq (combine m L)) ∧
+    Near η (one P m (Lookup.update ψ f g m z D)).output
       (Tag.ideal ν ψ f R hR e freq (combine m L))
 
 theorem pass (hν : IsFreeBoundaryState betaChi ν) (hR : ∀ a, Continuous fun x => (R x).mass a)
@@ -74,8 +88,9 @@ theorem pass (hν : IsFreeBoundaryState betaChi ν) (hR : ∀ a, Continuous fun 
       (Stair.continuous_readings ..) (Stair.continuous_coarse ..)
       (hM hπ.inside g Prod.snd) (hr.accuracy hπ) (hv hπ.inside) ?_
     exact fun d => hu' d hπ.inside hs (Stair.color J Prod.snd d)
-  exact extend_match (ha P) ⟨fun _ => bound (FreeExterior.full hν _),
-    fun _ _ _ _ hi => bound (Draw.reference _ _ hi)⟩
+  exact ⟨extend_match (ha P) ⟨fun _ => bound (FreeExterior.full hν _),
+    fun _ _ _ _ hi => bound (Draw.reference _ _ hi)⟩,
+    fun {π i} hπ => extend_distance (ha P) π i (bound hπ)⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Lookup.Single
 end

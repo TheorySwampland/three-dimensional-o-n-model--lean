@@ -50,7 +50,7 @@ theorem visit (h : Passes ν ψ f R hR e freq g m z t η δ s₀ s₁ U) (hb : B
   let P := Tag.ideal ν ψ f R hR e freq L
   let K := Lookup.update ψ f g m z U
   induction n with
-  | zero => exact h (hv 0 le_rfl) (Tag.ideal_marked ν ψ f R hR e freq L (hη.trans hδ))
+  | zero => exact (h (hv 0 le_rfl) (Tag.ideal_marked ν ψ f R hR e freq L (hη.trans hδ))).1
   | succ n ih =>
     have hq := Lookup.aligned ψ f g m z hb (P := P) (Tag.ideal_calibrated ν ψ f R hR e freq L).aligned n
     have hy := ih (fun k hk => hv k (Nat.le_succ_of_le hk))
@@ -58,7 +58,7 @@ theorem visit (h : Passes ν ψ f R hR e freq g m z t η δ s₀ s₁ U) (hb : B
     have hg : Tag.Ready ν s₀ s₁ g m z t (combine (extent m n) L) := by
       rw [Tag.extent_eq]
       exact hv (n+1) le_rfl
-    refine next (h hg ha) (Tree.combine_assoc ..) (fun σ => ?_)
+    refine next (h hg ha).1 (Tree.combine_assoc ..) (fun σ => ?_)
     change (Tree.iterate K P (n+1)).output.read σ = Tree.push K ((Tree.iterate K P n).output.read σ)
     rw [Tree.iterate_read,Tree.iterate_read,Function.iterate_succ_apply' _ (n+1)]
 
@@ -83,10 +83,10 @@ theorem precise (h : Tag.Fits ν ε f R e d) (hr : Rates ν K B D) (ha : Growth 
         Tag.Match ν (min d τ) (Tree.iterate (Lookup.update ψ f g m z U)
           (Tag.ideal ν ψ f R h.continuous e freq L) n).output
           (Tag.ideal ν ψ f R h.continuous e freq (combine (extent m n) L)) := by
-  obtain ⟨freq₀,h₀,hu⟩ := prepare h hr ha ht hp hn hs₀ hs₁ hΔ
+  obtain ⟨freq₀,h₀,hu⟩ := prepare hr ha ht hp hn hs₀ hs₁ hΔ e
   refine ⟨freq₀,h₀,?_⟩
   intro freq hf hf' τ T hτ hT
-  obtain ⟨t,ht₀,ht₁,ht₂,η,δ,hη,hδ,hmin,hq⟩ := hu freq hf hf' τ T hτ hT
+  obtain ⟨t,ht₀,ht₁,ht₂,η,δ,hη,hδ,hmin,hq⟩ := hu freq hf hf' h τ T hτ hT
   refine ⟨t,ht₀,ht₁,ht₂,?_⟩
   intro J _ g
   obtain ⟨H,hH,ξ,hξ,hh⟩ := hq g

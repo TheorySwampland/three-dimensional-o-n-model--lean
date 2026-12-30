@@ -46,19 +46,23 @@ theorem erase_distance (ψ : RealTest) (f : I → RealTest) (g : J → RealTest)
     rw [Pi.sub_apply,Real.norm_eq_abs]
     exact Mask.reading_bound hz (hw m d) _ _
 
+theorem extend_distance {L : ℕ} {X Y Z : Sensor A 0 L}
+    (hd : ∀ i σ, X.distance Y i σ ≤ η/2) (ρ : State) (i : Site)
+    (hc : (∫ σ, Y.distance Z i σ ∂ρ.toMeasure) ≤ η/2) :
+    (∫ σ, X.distance Z i σ ∂ρ.toMeasure) ≤ η := by
+  have hi := (Y.distance_test Z i).integrable ρ.toMeasure
+  refine (integral_mono ((X.distance_test Z i).integrable ρ.toMeasure)
+    ((integrable_const (η/2)).add hi) (fun σ => ?_)).trans ?_
+  · exact (Draw.variation_triangle _ (Y.read σ i) _).trans
+      (add_le_add (hd i σ) le_rfl)
+  rw [integral_add' (integrable_const _) hi,integral_const,probReal_univ,one_smul]
+  exact (add_le_add le_rfl hc).trans_eq (add_halves _)
+
 theorem extend_match {L : ℕ} {X Y Z : Sensor A 0 L}
     (hd : ∀ i σ, X.distance Y i σ ≤ η/2) (h : Tag.Match ν (η/2) Y Z) :
     Tag.Match ν η X Z := by
-  have cost (ρ : State) (i : Site) (hc : (∫ σ, Y.distance Z i σ ∂ρ.toMeasure) ≤ η/2) :
-      (∫ σ, X.distance Z i σ ∂ρ.toMeasure) ≤ η := by
-    have hi := (Y.distance_test Z i).integrable ρ.toMeasure
-    refine (integral_mono ((X.distance_test Z i).integrable ρ.toMeasure)
-      ((integrable_const (η/2)).add hi) (fun σ => ?_)).trans ?_
-    · exact (Draw.variation_triangle _ (Y.read σ i) _).trans
-        (add_le_add (hd i σ) le_rfl)
-    rw [integral_add' (integrable_const _) hi,integral_const,probReal_univ,one_smul]
-    exact (add_le_add le_rfl hc).trans_eq (add_halves _)
-  exact ⟨fun i => cost ν i (h.global i),fun V v hv i hi => cost _ i (h.localAll V v hv i hi)⟩
+  exact ⟨fun i => extend_distance hd ν i (h.global i),
+    fun V v hv i hi => extend_distance hd _ i (h.localAll V v hv i hi)⟩
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Lookup.Single
 end
