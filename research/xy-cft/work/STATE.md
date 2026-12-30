@@ -41,6 +41,13 @@
 * [驻定读数](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Speed/Depth/Chain/Scale/Report/Gain/Joining/Iterate.lean)（`ad634a2d0a`）将初始读数的反射下界和远端乘积上界传过任意多次格胞更新，再传给同一份驻定概率。每次更新保留分隔指数与加性误差。这里仍要为实零集上的磁场构造满足这些估计的初始读数。[混合覆盖](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Speed/Depth/Chain/Scale/Report/Gain/Initial/Trace/Mixed.lean)（`f8e78759d`）分别处理实际链和驻定端，驻定端用字母表上的条件分隔与有限次远端测试控制稀疏历史。
 * [驻定概率的能量校准](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Speed/Depth/Chain/Scale/Report/Gain/Joining/Passage/Law.lean)（`d09bd575de`）由完整环带、单点势差和指数矩尾推出。[纯粗读数](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Speed/Depth/Chain/Scale/Report/Gain/Joining/Passage/Sieve.lean)（`51d6cb8bae`）将末档环带上的预测误差恰好写成内外拼接前后的绝对差之和。[逐层修正的极限](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Speed/Depth/Chain/Scale/Report/Gain/Joining/Passage/Update.lean)（`62c5e7ce70`）用有限字串测试传递后验更新，允许相邻层的实际通道不同。还需为同一批正权试验构造有共同矩尾的势和满足误差界的来源。
 
+### 单点性所需的物理读数
+
+* [轴向上界](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Global/Quiet/Level/Read/Axis/Result.lean)（`3907563351`）在同一组球面源上处理圆弧与直线极限。[格点响应极限](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Rigid/Special/Peak/Source/Lattice/Result.lean)（`2382cea5dc`）给出了峰值判据所需的读数形式。还需在同一条格点序列上验证其中的球面对、导数与尾部条件。
+* [径向轮廓](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Equator/Rigid/Special/Radial/Cluster/Physical.lean)（`e675330762`）的 `contours_at` 将指定半径上的特殊共形荷通量传给带标记的外侧读数。无标记读数上的 `Charged` 仍需证明。
+* [单点势差](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Speed/Depth/Chain/Scale/Report/Gain/Joining/Seed/Gradient/Result.lean)（`681af60a9a`）由一族单侧试验、环带估计与衰减条件确定。[两层联合抽样](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Speed/Depth/Chain/Scale/Report/Gain/Joining/Tile/Output.lean)（`f6b2ff33a8`）在细盒有剩余格点时仍保留两个精确边缘律。还需在实际读数上实现整族试验。
+* [聚点的选择](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Speed/Depth/Chain/Scale/Cap/Physical/Frame.lean)（`959ef05cb1`）直接使用能量三的不变子空间、真实探测器和共用的磁场表。给定同一聚点的周期检验、解析表、探针识别与逐次回访读数等前提，`Physical.frame` 同时给出全格距收敛和聚点集单点性。[同一磁表的两种用途](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Selection/Speed/Depth/Chain/Scale/Cap/Physical/Full.lean)（`8a186bc51e`）已把探针识别与逐次回访读数合并到同一组展开系数上。周期检验和展开系数仍需在同一聚点上构造。
+
 ### 温带纪录与临界柱界
 
 [温带二荷历史](../../../ONModel3D/QuantumFieldTheory/SpinField/Planar/Scaling/Thermal/Length/Marked/Charge.lean)（`676c8c33`）把普通盒和在一个二进半径的 $1<p<2$ 历史上界，转成轴值与盒密度的比较和真二荷平方根的 $-ρ$ 历史界，其中 $4-p<ρ<3$。温度在闭区间 $[β_χ/2,β_χ]$。共享的 [Scope](../../../ONModel3D/QuantumFieldTheory/SpinField/NonGaussian/Long/Profile/Scope.lean)（`17e00714`）容许任意固定 $0≤p<3$，原非高斯和增长证明仍用 $11/4$，已回查旧结论。
