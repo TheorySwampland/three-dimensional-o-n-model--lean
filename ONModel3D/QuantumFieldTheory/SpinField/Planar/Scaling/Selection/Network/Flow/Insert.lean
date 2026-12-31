@@ -1,6 +1,7 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Network.Flow.Gauge
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Network.Flow.Room.Anchor
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -70,6 +71,11 @@ end
 /-- A diagram, a sphere at the new point and a marginal direction. -/
 abbrev Place (r : ℕ) := Family × (Sphere × Fin r)
 
+/-- The weight through all stages of an opening includes the new sphere. -/
+def placed (r : ℕ) : Weight (Place r) :=
+  F.diagram.pull (fun p => pad p.1 p.2.1)
+    (measurable_pad.comp (measurable_fst.prodMk (measurable_fst.comp measurable_snd)))
+
 /-- The compensated factor of an arm. -/
 def swell (j : ℕ) : ℝ := 2^j * F.ratio.val^(3*(j+1))
 
@@ -90,11 +96,11 @@ theorem measurable_limb (w : Fin F.ends.count) : Measurable (F.limb (r := r) w) 
 def grown (w : Fin F.ends.count) : Bool → F.Quantity o (Place r × ℕ)
   | true => F.scale (F.read o (fun p => join p.1.1 (F.limb w p))
       (measurable_join.comp ((measurable_fst.comp measurable_fst).prodMk (F.measurable_limb w))))
-      (F.diagram.pull (fun p => p.1.1) (measurable_fst.comp measurable_fst))
+      ((F.placed r).pull Prod.fst measurable_fst)
       (fun p => F.swell p.2) F.measurable_swell
   | false => F.scale ((F.read o (fun p => p.1.1) (measurable_fst.comp measurable_fst)).mul
       (F.read o (F.limb w) (F.measurable_limb w)))
-      (F.diagram.pull (fun p => p.1.1) (measurable_fst.comp measurable_fst))
+      ((F.placed r).pull Prod.fst measurable_fst)
       (fun p => -F.swell p.2) F.measurable_swell.neg
 
 theorem half_integrable : Integrable (fun j : ℕ => ((1/2:ℝ))^j) Measure.count := by
@@ -118,9 +124,9 @@ def insert (S : F.Quantity o (Fin F.ends.count × Fin r)) (hS : S.weight = Weigh
     (Symbol.sum (fun q : Fin F.ends.count × Bool => (F.grown q.1 q.2).weigh
       (S.pull (fun p : Place r × ℕ => (q.1,p.1.2.2)) (measurable_const.prodMk
         (measurable_snd.comp (measurable_snd.comp measurable_fst)))) (Symbol.pull_one hS _ _))
-      (F.diagram.pull (fun p => p.1.1) (measurable_fst.comp measurable_fst))
+      ((F.placed r).pull Prod.fst measurable_fst)
       (by rintro ⟨w,k⟩; cases k <;> rfl))
-    (F.diagram.pull Prod.fst measurable_fst) rfl (fun p => (1/2)^p.2)
+    (F.placed r) rfl (fun p => (1/2)^p.2)
     ((measurable_from_nat (f := fun j : ℕ => ((1/2:ℝ))^j)).comp measurable_snd) zero_le_two
     (fun _ => half_integrable) fun _ => half_integral
 

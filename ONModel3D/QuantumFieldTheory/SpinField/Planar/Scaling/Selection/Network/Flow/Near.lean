@@ -1,6 +1,7 @@
 module
 
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Network.Flow.Ends
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Network.Flow.Room.Anchor
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
@@ -57,7 +58,7 @@ def Meets (A : ℝ) (s q : Sphere) : Prop :=
 
 /-- The sphere with this number has to be opened. -/
 def Blocks (A : ℝ) (B : Spacing) (m : ℕ) : Set (Family × Sphere) :=
-  {p | IsMark p.1 m ∧ Meets A (markSphere B p.1 m) p.2}
+  {p | IsMark p.1 m ∧ Room.MeetsBand A B.val (Nat.unpair m).2 (markSphere B p.1 m) p.2}
 
 theorem measurable_markSphere (B : Spacing) (m : ℕ) : Measurable fun w : Family => markSphere B w m :=
   (Item.measurable_sphere B _).comp (measurable_slot m)
@@ -78,7 +79,7 @@ theorem measurableSet_blocks (A : ℝ) (B : Spacing) (m : ℕ) : MeasurableSet (
     ((Item.measurable_marks.comp (measurable_slot m)) measurableSet_Ioi).inter
       (measurableSet_le measurable_const (Item.measurable_height.comp (measurable_slot m)))
   exact (measurable_fst h₁).inter ((((measurable_markSphere B m).comp measurable_fst).prodMk
-    measurable_snd) (measurableSet_meets A))
+    measurable_snd) (Room.measurableSet_meetsBand A B.val (Nat.unpair m).2))
 
 /-- The first sphere which has to be opened. -/
 def firstMark (A : ℝ) (B : Spacing) (p : Family × Sphere) : ℕ := sInf {m | p ∈ Blocks A B m}

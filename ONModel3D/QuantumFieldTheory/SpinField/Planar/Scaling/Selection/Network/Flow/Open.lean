@@ -77,9 +77,6 @@ def dropped (p : Place r) : Place r :=
 theorem measurable_dropped : Measurable (F.dropped (r := r)) :=
   ((measurable_unmark _ _).comp (measurable_fst.prodMk F.measurable_gate)).prodMk measurable_snd
 
-/-- The weight of the diagram at a place. -/
-def placed (r : ℕ) : Weight (Place r) := F.diagram.pull Prod.fst measurable_fst
-
 section
 
 variable [Fintype κ] [MeasurableSpace κ] [DiscreteMeasurableSpace κ]
