@@ -24,7 +24,7 @@ def Reads (v : W) (k : ℕ) (I : Fin 2 → E) (O : E →L[ℝ] ℝ) (i : Fin 2) 
   ∃ a, X.Normalized h v k I a ∧ X.Signal h v (I i) O
     (fun n => (X.m.a*X.discount σ)^n * y n) (a * O (X.h.phi X.c X.o i v))
 
-theorem color (v : W) (hv : X.Near σ v) (k : ℕ) (I : Fin 2 → E)
+theorem color_response (v : W) (hv : X.Near σ v) (k : ℕ) (I : Fin 2 → E)
     (O : E →L[ℝ] ℝ) (i : Fin 2) (y : ℕ → ℝ) (he : X.Reads h v k I O i y) (n : ℕ) :
     y n = O (((factor X.o η v)⁻¹)^n • (X.first h k v I • X.h.phi X.c X.o i v) +
       X.remainder h n v (I i)) := by
@@ -43,7 +43,7 @@ theorem combined (s : Spectrum Q Δ) (v : W) (hv : X.Near σ v) (k : ℕ)
     (he : X.Reads h v k (colors S.mark U) O i y) {n : ℕ} (hn : n ≠ 0) :
     y n = O (S.combined v U n (.inl i)) := by
   rw [S.combined_color v U hn,hs]
-  exact X.color h v hv k _ O i y he n
+  exact X.color_response h v hv k _ O i y he n
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Joining.Calibration.High.Supply
 end
