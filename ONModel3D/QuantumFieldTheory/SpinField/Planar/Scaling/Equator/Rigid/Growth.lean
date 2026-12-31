@@ -32,7 +32,7 @@ theorem calibration (hν : IsFreeBoundaryState betaChi ν) (hS : IsRawField S)
       Tendsto m atTop atTop → ∀ᶠ j in atTop,
         l ≤ factor ν S p (m j) (hm j) * boxDensity ν (m j) ∧
         factor ν S p (m j) (hm j) * boxDensity ν (m j) ≤ u := by
-  obtain ⟨l, u, hl, hu, h⟩ := Law.comparison hν hS hp
+  obtain ⟨l, u, hl, hu, h⟩ := Law.reciprocal_comparison hν hS hp
   refine ⟨u⁻¹, l⁻¹, inv_pos.mpr hu, inv_pos.mpr hl, fun m hm ht => ?_⟩
   filter_upwards [h m hm ht] with j hj
   obtain ⟨hb, h₁, h₂⟩ := hj
