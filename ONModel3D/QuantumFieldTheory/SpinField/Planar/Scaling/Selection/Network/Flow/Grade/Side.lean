@@ -35,7 +35,7 @@ theorem Lift.side (hd : t.Lift M.density (atPlace F)) (k : Bool) (w : Fin F.ends
   refine Lift.sum _ ?_
   rintro (_ | _ | _ | i)
   · refine Lift.scale ?_ _ _
-    exact (hd.dense _ _ _ _ _ _ _ _ _).lower_under hc
+    exact (hd.denseAt _ _ _ _ _ _ _ _ _ _).lower_under hc
       (measurable_fst.comp measurable_fst) (fun p _ => he p)
   · refine Lift.scale (Lift.weigh ?_ _ _) _ _
     exact ((t.shut k w).pull_all _ _).on (subset_univ _)
