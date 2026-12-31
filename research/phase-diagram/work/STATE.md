@@ -78,6 +78,10 @@ $$
 
 本批 51 个模块的 212 条公开声明及结构投影经原生严格导入、`#check @`、`#print axioms` 与实际来源核验。另按两个下确界的展开式、$\beta=0$、$N=4$ 普通自由极限、$N=5$ 变温偶周期极限和任意有序集边界点作实例核验。仍无 $\beta_{\rm ord}\le\beta_*$ 的一般证明。两分量的自由与周期阈值等式不包含该反向不等式。
 
+## XY 的磁化率阈值
+
+[阈值证明与接续](threshold.md)记录两种发散集的识别、闭温带上的同温度估计和反向不等式的进度。旧批次的 `planar_threshold` 只给一个方向。
+
 ## 零磁化与最大磁化
 
 * [ZeroMagnetization](../../../ONModel3D/StatisticalMechanics/PhaseDiagram/ZeroMagnetization.lean) 复用临界场的 `Critical.zeroPhase_of_three` 和一、两分量结果。对所有 $N$ 和 $β>0$，`stationary_unique_iff_zero` 证明平移不变 Gibbs 态唯一当且仅当 $m_*=0$。此时唯一态在全 Gibbs 集中纯，内部正交不变。严格下侧已有完整分类。临界处分类等价于 $m_*=0$，也等价于磁化在临界点连续。
