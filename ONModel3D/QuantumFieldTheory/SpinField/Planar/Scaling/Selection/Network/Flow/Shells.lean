@@ -109,9 +109,15 @@ theorem measurableSet_shells : MeasurableSet (F.shells N) := by
       (f := fun n => (F.ratio.val^(n+1))⁻¹)).comp hn)) hd).inter
     (measurableSet_lt hd (hp.mul ((measurable_from_nat (f := fun n => (F.ratio.val^n)⁻¹)).comp hn)))
 
-/-- The weight of the rest of the diagram. -/
+/-- The former point is kept as a geometric center in the weight. -/
+def rooted (p : Rooted) : Family := pad p.1 p.2.1
+
+theorem measurable_rooted : Measurable rooted :=
+  measurable_pad.comp (measurable_fst.prodMk (measurable_fst.comp measurable_snd))
+
+/-- The weight of the diagram before replacing the point. -/
 def rest (r : ℕ) : Weight (Rooted × Fin r) :=
-  F.diagram.pull (fun p => p.1.1) (measurable_fst.comp measurable_fst)
+  F.diagram.pull (fun p => rooted p.1) (measurable_rooted.comp measurable_fst)
 
 /-- The density in the shells around a magnetic point. -/
 def halo (E : F.Quantity o (Place r)) (hE : E.weight = F.placed r) (G : F.Quantity o ℕ)

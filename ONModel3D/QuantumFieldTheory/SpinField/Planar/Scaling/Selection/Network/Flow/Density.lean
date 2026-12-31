@@ -92,17 +92,24 @@ def cover (r : ℕ) (σ : Q → Family) (hσ : Measurable σ) (A : Q → ℝ) (h
 theorem spot_weight {E : F.Quantity o (Place r)} (hE : E.weight = F.placed r) (m : ℕ)
     {σ : Q → Family} (hσ : Measurable σ) :
     (E.pull (F.spot m σ) (F.measurable_place m hσ)).weight =
-      (F.diagram.pull (fun p : Q × Fin r => σ p.1) (hσ.comp measurable_fst)).pull
-        (Prod.fst : (Q × Fin r) × Point 2 → Q × Fin r) measurable_fst :=
+      (F.placed r).pull (F.spot m σ) (F.measurable_place m hσ) :=
   congrArg (fun c : Weight (Place r) => c.pull (F.spot m σ) (F.measurable_place m hσ)) hE
+
+/-- Charge a single density reading to the ambient family before integrating.
+The ambient weight can include the boundary shared with a complementary piece. -/
+def denseAt (E : F.Quantity o (Place r)) (_hE : E.weight = F.placed r) (m : ℕ) (σ : Q → Family)
+    (hσ : Measurable σ) (Z : Set (Q × Point 2)) (hZ : MeasurableSet Z) (A : Q → ℝ)
+    (hA : Measurable A) (hA' : ∀ q, 0 < A q) (c : Weight Q) : F.Quantity o (Q × Fin r) :=
+  Symbol.average volume (F.scale (E.pull (F.spot m σ) (F.measurable_place m hσ))
+    ((c.pull Prod.fst measurable_fst).pull Prod.fst measurable_fst) (fun _ => 1) measurable_const)
+    (c.pull Prod.fst measurable_fst) rfl
+    (F.measurable_grain m hσ hZ) (hA.comp measurable_fst) (fun p => hA' p.1) F.bound_nonneg
 
 /-- Integrate the density over a region which depends on a parameter. -/
 def dense (E : F.Quantity o (Place r)) (hE : E.weight = F.placed r) (m : ℕ) (σ : Q → Family)
     (hσ : Measurable σ) (Z : Set (Q × Point 2)) (hZ : MeasurableSet Z) (A : Q → ℝ)
     (hA : Measurable A) (hA' : ∀ q, 0 < A q) : F.Quantity o (Q × Fin r) :=
-  Symbol.average volume (E.pull (F.spot m σ) (F.measurable_place m hσ))
-    (F.diagram.pull (fun p : Q × Fin r => σ p.1) (hσ.comp measurable_fst)) (F.spot_weight hE m hσ)
-    (F.measurable_grain m hσ hZ) (hA.comp measurable_fst) (fun p => hA' p.1) F.bound_nonneg
+  F.denseAt E hE m σ hσ Z hZ A hA hA' (F.diagram.pull σ hσ)
 
 end Frame
 

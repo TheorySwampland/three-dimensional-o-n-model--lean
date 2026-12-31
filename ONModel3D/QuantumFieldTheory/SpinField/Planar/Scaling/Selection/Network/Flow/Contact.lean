@@ -22,7 +22,7 @@ namespace Frame
 variable {κ : Type*} (F : Frame κ) (N : Tuning κ) {r : ℕ} {o : F.Tables} {V : Family → ℝ}
 
 /-- The weight of the rest of the diagram, without a direction. -/
-def remain : Weight Rooted := F.diagram.pull Prod.fst measurable_fst
+def remain : Weight Rooted := F.diagram.pull rooted measurable_rooted
 
 /-- A chain around a point with the point at the lower end, summed over its length. -/
 def husks (G : F.Quantity o ℕ) (hG : G.weight = Weight.one) : F.Quantity o Rooted :=

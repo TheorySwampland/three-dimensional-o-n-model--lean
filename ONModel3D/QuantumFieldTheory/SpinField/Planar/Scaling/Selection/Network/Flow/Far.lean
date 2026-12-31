@@ -28,7 +28,7 @@ def flat (o : F.Tables) : F.Quantity o ℕ :=
     exact inv_le_one_of_one_le₀ (one_le_pow₀ F.ratio_ge)
 
 /-- The weight of a diagram in a hull. -/
-def hulled : Weight Hulled := F.diagram.pull Prod.fst measurable_fst
+def hulled : Weight Hulled := F.diagram.pull (fun p => pad p.1 p.2) measurable_pad
 
 /-- An outer template beyond a diagram, summed over the marked spheres
 between them, with or without the diagram. -/

@@ -76,8 +76,9 @@ spheres. -/
 def exterior {Q : Type*} [MeasurableSpace Q] (E : F.Quantity o (Place r)) (hE : E.weight = F.placed r)
     (G : F.Quantity o ℕ) (hG : G.weight = Weight.one) (σ : Q × ℕ → Family) (hσ : Measurable σ)
     (h : Q → Sphere) (hh : Measurable h) (a : ℕ) (c : Weight Q) : F.Quantity o (Q × Fin r) :=
-  F.tally ((F.dense E hE N.fine σ hσ (F.beyond N h a) (F.measurableSet_beyond N hh a) (fun _ => 1)
-      measurable_const fun _ => one_pos).pull (fun p : (Q × Fin r) × ℕ => ((p.1.1,p.2),p.1.2))
+  F.tally ((F.denseAt E hE N.fine σ hσ (F.beyond N h a) (F.measurableSet_beyond N hh a) (fun _ => 1)
+      measurable_const (fun _ => one_pos) (F.diagram.pull (fun p => pad (σ p) (h p.1))
+        (measurable_pad.comp (hσ.prodMk (hh.comp measurable_fst))))).pull (fun p : (Q × Fin r) × ℕ => ((p.1.1,p.2),p.1.2))
         (((measurable_fst.comp measurable_fst).prodMk measurable_snd).prodMk
           (measurable_snd.comp measurable_fst))) (c.pull Prod.fst measurable_fst) G hG
 
