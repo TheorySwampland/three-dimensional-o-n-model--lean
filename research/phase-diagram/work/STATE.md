@@ -80,7 +80,7 @@ $$
 
 ## XY 的磁化率阈值
 
-[阈值证明与接续](threshold.md)记录两种发散集的识别、闭温带上的同温度估计和反向不等式的进度。旧批次的 `planar_threshold` 只给一个方向。
+`ea4a1c098` 的 [Result](../../../ONModel3D/StatisticalMechanics/Susceptibility/Threshold/Result.lean) 完成 `Susceptibility.Threshold.xy_thresholds`。三维两分量模型的自由态和平移不变 Gibbs 态的磁化率阈值都等于 $\beta_c>0$，正磁化温区为 $(\beta_c,\infty)$。`critical_le_betaChi` 排除两阈值之间的开区间，补齐旧批次缺少的反向不等式。[阈值证明与核验](threshold.md)记录同温度重放、完整题面对照和独立内核复核方法。结论不涉及三分量及以上的阈值。
 
 ## 零磁化与最大磁化
 
