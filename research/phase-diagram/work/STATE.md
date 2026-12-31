@@ -222,6 +222,10 @@ $$
 
 `3d9146a6c` 的 [Result](../../../ONModel3D/StatisticalMechanics/Cylinder/Result.lean#L19) 已无条件证明 `Cylinder.oscillator_spectrum`。固定 $N\ge2$、$\beta>0$ 和 $m_*(\beta)>0$，沿全部偶宽取极限，用同一体刚度与首值列给出一致热迹、Casimir 平移后的整数重数、低能量覆盖和 $4\pi$ 首簇。首簇总重数十，零动量二。[长柱证明与核验](cylinder.md#接续入口)说明如何在共同场窗内用正幂谱误差接入两层联合极限，并给出独立内核重放命令。
 
+## 可和温度与齐次正场下的 Gibbs 态唯一性
+
+`090b7fc2b` 的 [ShortArm.Result](../../../ONModel3D/StatisticalMechanics/Susceptibility/ShortArm/Result.lean) 完成两条题面，对任意 $N\ge2$、$\beta>0$ 成立。`unique_of_summable` 在 $\beta\notin\mathcal D_N$ 时证明零场唯一性，并给出同一态对所有确定外自旋的一致有限窗极限。`unique_in_field` 对任意方向及 $h>0$ 证明齐次场唯一性。两条结论都覆盖全体 Gibbs 态。[边界比较与核验](boundary.md)记录混合符号的逐层计数、完整自旋恢复及分题重放方法。
+
 ## 核验与接续
 
 `f965776`、`df27466`、`b4d3ca8`、`afc3b29`、`1682dca`、`764b4e6` 和 `b4b9e01` 共 105 个模块。分批以 `#check @`、`#print axioms` 和模块名核对 548 条单分量具名公开声明与两个入口的 8 条声明。同导入两入口，105 个模块全部在依赖链上，逐项核查 1,037 个常量的公理。按[原题](../input/README.md)逐字取类型，分别对相图 $N=1,2$ 和红外极限全部 $N$ 作 `example`，均通过。
