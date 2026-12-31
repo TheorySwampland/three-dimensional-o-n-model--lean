@@ -29,7 +29,7 @@ theorem zoom_top (hD : 1 ≤ D) (hb : 1 < b) :
   tendsto_atTop_mono (fun _ => Nat.le_mul_of_pos_left _ hD)
     (tendsto_pow_atTop_atTop_of_one_lt hb)
 
-theorem price (hB : 1 ≤ B) (hD : 1 ≤ D) (hb : 1 < b) (C : ℝ) :
+theorem zoom_price (hB : 1 ≤ B) (hD : 1 ≤ D) (hb : 1 < b) (C : ℝ) :
     ∃ p : ℕ, ∀ᶠ j : ℕ in atTop, ∀ x : ℝ,
       stageWeight p (D*b^j) * x ≤ C → x ≤ (B⁻¹)^j := by
   have hb' : 1 < (b:ℝ) := by exact_mod_cast hb
