@@ -84,7 +84,7 @@ theorem choice_sum (h : Y.card = l) (v : Fin l → V)
       change (∑ c : ↥Y → A, L ((choice S J c).place (e 0).val (v 0))) =
         L ((tight S).place (e 0).val (v 0))
       rw [← map_sum,choice_one _ _ _ _ hs]
-    | succ k => exact choice_product S J (Finset.equivFinOfCardEq h).symm v hs
+    | succ k => exact choice_product S J (Acceleration.Register.sorted Y _ h) v hs
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Joining.Precision.Seed
 end

@@ -61,7 +61,7 @@ theorem tight_chosen (h : Y.card = l) (v : Fin l → V) :
       rw [Acceleration.Start.include_refl]
       simp only [includeCell,N.reindex_comp]
       rfl
-    | succ k => exact tight_product S (Finset.equivFinOfCardEq h).symm v
+    | succ k => exact tight_product S (Acceleration.Register.sorted Y _ h) v
 
 theorem include_trans {v z : ℝ} (hu : u ≤ v) (hv : v ≤ z)
     (hx : X ⊆ Y) (hy : Y ⊆ Z) (μ : Space F u r X) :

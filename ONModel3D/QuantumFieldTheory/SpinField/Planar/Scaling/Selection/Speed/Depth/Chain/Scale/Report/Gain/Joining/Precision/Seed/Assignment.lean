@@ -44,7 +44,7 @@ def splitEquiv (A : Type) (hy : Y ⊆ X) :
 variable (S : Source F u r θ V) (J : Site → A → V →L[ℝ] Space F (r/2) r {0})
     (U : Site → A → Space F (r/2) r {0})
 
-def rest (Z : Finset Site) := (Finset.equivFinOfCardEq (rfl : Z.card = Z.card)).symm
+def rest (Z : Finset Site) := Acceleration.Register.sorted Z Z.card rfl
 
 def mixed (hy : Y ⊆ X) (h : Y.card = l) (d : (↥Y → A) × (↥(X \ Y) → A)) :
     V [×l]→L[ℝ] Space F u r X :=

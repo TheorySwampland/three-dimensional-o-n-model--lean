@@ -1,5 +1,6 @@
 module
 
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Joining.Acceleration.Register.Sorted
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Joining.Acceleration.Start.Spacing
 public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Joining.Acceleration.Start.Joint
 
@@ -67,7 +68,7 @@ def chosen (Y : Finset Site) : (l : ℕ) → Y.card = l → V [×l]→L[ℝ] Spa
       ((includeCell F r le_rfl (Finset.singleton_subset_iff.mpr (e 0).property)).comp
         (S.place (e 0).val))
   | 0, h => S.product (Finset.equivFinOfCardEq h).symm
-  | _k+2, h => S.product (Finset.equivFinOfCardEq h).symm
+  | _k+2, h => S.product (Register.sorted Y _ h)
 
 theorem chosen_bound (hy : Y.card = l) (h : ∀ x, ‖S.column x‖ ≤ B) :
     ‖S.chosen Y l hy‖ ≤ Real.exp θ.val * B^l := by
