@@ -1,8 +1,8 @@
 # 有序长柱的横向振子谱
 
-按[入口](../ENTRY.md#有序长柱的横向振子谱)与[输入](../input/README.md#ordered-cylinder)，原题固定在 `a3f09eb7`。已对照现行题面 `b2fb4822`，`oscillator_spectrum` 的完整类型未改，指纹为 `a120a0495f9883c5`。四个长柱定义文件及 `SpinSpectrum.lean` 只调整了导入前缀。参考稿为 `cf2f7114` 的 `doubling/oscillator.md` 和 `affinity.md`。解答位于 [Cylinder](../../../ONModel3D/StatisticalMechanics/Cylinder/)，下文省略前缀 `QFTModel.ONModel3D.StatisticalMechanics.Cylinder`。
+[Result](../../../ONModel3D/StatisticalMechanics/Cylinder/Result.lean#L19) 的 `QFTModel.ONModel3D.StatisticalMechanics.Cylinder.oscillator_spectrum` 已无条件证明。`3d9146a6c` 对每个 $N\ge2$、$\beta>0$、$m=m_*(\beta)>0$ 给出同一体刚度 $\rho$ 和首值列 $L\mapsto\mathrm{Vacuum.lead}(N,L,\beta)$，满足 `IsBulkStiffness` 与 `HasOscillatorSpectrum` 的全部六个字段。
 
-**原题仍未闭合。** 接续时从 [Assembly.of_bounds](../../../ONModel3D/StatisticalMechanics/Cylinder/Assembly/Estimate.lean) 开始。该定理在下文列出的有限周期估计成立时，给出共用同一体刚度和同一首值的全部谱结论。
+题面与七份定义取自 `28ff4356695d6bb923dbeff39b7486c4e8524092`，题面指纹为 `a120a0495f9883c5`。按[题源和计数约定](../input/README.md#ordered-cylinder)从 `cf2f7114` 的 `doubling/oscillator.md`、`affinity.md`、`lag.md` 倒推。下文省略 [Cylinder](../../../ONModel3D/StatisticalMechanics/Cylinder/) 的命名空间前缀。[接续入口](#接续入口)说明有限周期估计与共同场窗，[收尾核验](#收尾核验)给出验收数据与重放命令。
 
 ## 体刚度与有限宽度
 
@@ -46,43 +46,121 @@ $$
 
 ## 接续入口
 
-[Assembly.of_bounds](../../../ONModel3D/StatisticalMechanics/Cylinder/Assembly/Estimate.lean) 的响应律参数由 `Bulk.exists_measured` 给出。用它固定 $\rho,A$，其中 $\rho A=m^2$，$m=m_*(\beta)>0$。剩余输入按下面的量词给出。
+[Bulk.exists_measured](../../../ONModel3D/StatisticalMechanics/Cylinder/Bulk/Result.lean) 同时固定 $\rho$、$A$ 与 `Stiffness.ResponseLaw`，其中 $\rho A=m^2$。前次交接见 `7e11b0faa`。本轮从 `e20ffabc1` 继续，沿全部偶宽处理每个固定的正整数长宽比 $M$，包括 $M=1$。估计常数和宽度下限可以依赖 $M$。
 
-* 每个正整数 $M$ 都需 [Radial.Control](../../../ONModel3D/StatisticalMechanics/Cylinder/Radial/Control.lean)。写 $V=ML^3$，$H=hV$。对全部充分大的偶宽及 $C\log L\le H\le L$，整柱平均自旋的模长平方须有方差上界 $K^2/L^2$。
-* 每组正整数 $r\le R$、$r+R=2M$，需选出同一个 $0<\delta<1/32$，同时满足 `Assembly.Bounds` 和 [Gauge.Tilted](../../../ONModel3D/StatisticalMechanics/Cylinder/Gauge/Result.lean)。不同组可以使用不同的 $\delta$。压强归约只用 $r=R=M$ 的情形。一般配对还要用到该组的下端径向误差。
+本轮在 [Assembly.of_power_bounds](../../../ONModel3D/StatisticalMechanics/Cylinder/Refinement/Assembly.lean) 组合各项输入，然后调用原有 `Assembly.window`。原 [Assembly.of_bounds](../../../ONModel3D/StatisticalMechanics/Cylinder/Assembly/Estimate.lean) 要求 `Shape.Peaks` 的 $L^{-1/2}$ 误差。实际使用 [Shape.Power](../../../ONModel3D/StatisticalMechanics/Cylinder/Shape/Power.lean) 的 $L^{-a}$ 误差，并证明了相应的曲率估计和两层极限。`power_half` 说明 $a=1/2$ 时两个条件等价。本轮没有证明原中间估计的这个更强指数。终题没有这一速率要求，也不带这两种估计中的任何一项作为前提。
 
-### 同一场窗的四项估计
+### 周期自旋与径向方差
 
-场强取 $h=\rho t/(m L^2)$。表中 `Peaks` 与 `Connected` 都需同时在时间长为 $ML$ 与 $L$ 的两个周期柱上成立。
+写 $V=ML^3$、$H=hV$。按 `ordered/torus.md`、`ordered/thermal.md` 与 `thermal/band.md` 先在同一有限图上估计符号和块的涨落。
 
-| 待证输入 | 精确范围与已接通的步骤 |
-| --- | --- |
-| [High.Tail](../../../ONModel3D/StatisticalMechanics/Cylinder/High/Definition.lean) | 固定 $c>0$，$t=cL^\delta$。短周期方向的周期距离至少为 $L/3$ 时，横向核乘 $L^4$ 一致趋于零。其余两边各取 $L$ 或 $2L$。由 `High.shape`、`High.excess` 给出相对压强和加倍压差。 |
-| [Shape.Peaks](../../../ONModel3D/StatisticalMechanics/Cylinder/Shape/Peak.lean) | 对 $L^{-\delta}\le t\le 2L^\delta$ 及整个基本频域，归一化纵向谱以零为主项，横向谱以 $1/(\operatorname{wave}_M(k)+t)$ 为主项。误差至多 $C/\sqrt L$，另需 $CL^\delta/\operatorname{height}(k)^2$ 的谱上界。 |
-| [Shape.Connected](../../../ONModel3D/StatisticalMechanics/Cylinder/Shape/Connected.lean) | 同一场窗内，磁化平方乘纵向响应与 $m^2$ 乘配对和之差为 $o(L^{-2\delta})$。与上一项合用，`Shape.Estimate.of_peaks` 给出曲率余项。现有 `Shape.Cone`、`Shape.Block` 只定义候选证明需要的四阶量和中间尺度方差界，仍需证明两界及其到 `Connected` 的推导。 |
-| [Gauge.Tilted](../../../ONModel3D/StatisticalMechanics/Cylinder/Gauge/Result.lean) | 在 $t=L^{-\delta}$，首层定向后，时刻 $0,rL/2$ 的零模方向差与每个有限频率集的实读数须联合弱收敛到 `Mixture.model` 的嵌入律。零模方差为 $rR/(2\rho(r+R))$。模型特征函数已由 `Characteristic.model` 给出，实际正场柱的联合律尚需推导。 |
+* [Selected.vector](../../../ONModel3D/StatisticalMechanics/Cylinder/Selected/Result.lean) 在固定精度下给出整盒平均自旋偏离 $m e_0$ 的 $C e^{-cH}$ 概率界。`Spread.bounds` 控制分散盒族的指数矩。`Posterior.estimate` 对实际自旋分布平均固定振幅的后验估计。[Tail.uniform](../../../ONModel3D/StatisticalMechanics/Cylinder/Tail/Result.lean) 先选与衰减阶数无关的小场上限，`Tail.radial_wide` 保留总场的对数级下端。
+* [High.ordered 与 High.tail](../../../ONModel3D/StatisticalMechanics/Cylinder/High/Ordered.lean) 用同一截面上的预测与位移尾递推，给出中间尺度的任意阶多项式衰减和压强归约所需的远端估计。后者允许另两条边各自为 $L$ 或 $2L$，覆盖三向加倍。固定 $c>0$ 后，$h=\rho cL^\delta/(m L^2)$ 时，短边方向的周期距离至少为 $L/3$ 的横向核乘 $L^4$ 后一致趋零。
+* `Resistance.anchored` 从二次谐波下尾与开链计数给出块内电导下界。`Depletion.wide` 用局部转移、场路径展开和两坐标转动控制截断对数差。为估计过多坏点的概率，[Spread.Family](../../../ONModel3D/StatisticalMechanics/Cylinder/Resistance/Spread/Family.lean) 选出在一条轴上坐标互异的点，先沿另一条轴走到错开的平面，再在各自平面内走完。共同偏移使首段之间、后段所在平面之间各自分离。联合负矩与路径代价尾界给出 [Resistance.full](../../../ONModel3D/StatisticalMechanics/Cylinder/Resistance/Result.lean)。
+* `Parts.input` 将带权导数的行和、四阶矩及分部积分接到 `Blocks.Input`。以同一场和长宽比合并电阻、通量和剩余方差，[Radial.control_wide](../../../ONModel3D/StatisticalMechanics/Cylinder/Radial/Result.lean) 在 $C\log L\le H\le L\sqrt L$ 给出整柱平均自旋模长平方的方差界 $K^2/L^2$。收窄上端到 $L$ 得到 `Radial.control`。
 
-`Assembly.Bounds.data` 将前三项接到 `Shape.Data`。`Radial.pair` 再用两种长宽比的 `Control` 得到 `Shape.SmallEndpoint`，由 `Assembly.Bounds.window` 得到整个压强窗口。若场尺度分别选取，仍可使用 `Assembly.window` 的两项原接口。
+### 同一场窗的谱估计
 
-### 条件符号与径向估计
+沿用 `thermal/casimir.md` 式 (3)、(4) 的场变量，令 $h=\rho t/(m L^2)$。为区分估计的范围和精度，取
 
-建议先接两条支线共用的正场选向与条件符号尾。研究稿在 `cf2f7114` 的 `research/ising-to-o-n/work/uniform-phase-diagram/ordered/` 和 `research/phase-diagram/work/thermal/`。所有长宽比常数允许依赖固定的 $M$。
+$$
+    d=\frac1{2000},\qquad a=\frac d{16},\qquad
+    \delta=\frac d{512}<\frac a{16},\qquad T=L^d .
+$$
 
-* [Selected](../../../ONModel3D/StatisticalMechanics/Cylinder/Selected/) 已有偶长方体的有场高斯支配 `gaussian`、零场整盒均值的二阶矩下界 `lower`、长度平方上尾 `radius` 及场配分比下界 `factor`。按 `ordered/torus.md` 式 (4) 合并，仍需在固定精度下证明向量均值偏离 $m e_0$ 的概率至多为 $C e^{-c h V}$，再用式 (5) 对分散盒族的和控制指数矩。
-* [Posterior](../../../ONModel3D/StatisticalMechanics/Cylinder/Posterior/) 已证 `marginal_le`、`sparse`、`Family.cov_le`、`overlap_bound` 和 `post_mass`。还需对实际自旋律积分，控制全部候选盒族并截断到有限周期。上端需要 [Displacement.Posterior](../../../ONModel3D/StatisticalMechanics/Cylinder/Displacement/Definition.lean) 的倾斜轴版本，径向估计需要 [Radial.Tail](../../../ONModel3D/StatisticalMechanics/Cylinder/Radial/Tail.lean) 的纵轴版本，后者必须保留总场为对数级的下端。
-* 上端已有 [Cuts.cuts](../../../ONModel3D/StatisticalMechanics/Cylinder/Cuts/Result.lean) 与 [Displacement.prediction_step](../../../ONModel3D/StatisticalMechanics/Cylinder/Displacement/Step.lean)。按 `ordered/thermal.md` 式 (2) 接截面预测与位移尾递推，得到 `High.Tail` 仍是缺口。
-* 径向一侧已有 `Conditional.variance_est`、`Conditional.Budget.bound_f` 和 [Conditional.Moves.cov](../../../ONModel3D/StatisticalMechanics/Cylinder/Conditional/Differentiate.lean)。按 `thermal/band.md` 式 (2) 补带权导数的行和四阶矩与分部积分恒等式，构造 [Blocks.Input](../../../ONModel3D/StatisticalMechanics/Cylinder/Blocks/Definition.lean)。[Radial.prepared](../../../ONModel3D/StatisticalMechanics/Cylinder/Radial/Prepared.lean) 已将该接口、残余方差、通量等式和代表点电阻估计接到 $O(L^{-2})$ 的方差界。仍需在总场窗口统一常数以得到 `Radial.Control`。
-* 电阻一侧的三个目标见 [Sign.Source](../../../ONModel3D/StatisticalMechanics/Cylinder/Sign/Source.lean)。`Quadratic.separator` 已给出单点二次谐波 $Q_j=s_0^2-s_j^2$ 的分离测试，局部下尾 `Quadratic.Longitudinal`、`Quadratic.Lower` 与开链计数到 `Sign.Anchors` 尚待接合。`Sign.M_le_level` 已将路径抽取后的比较写成截断对数差，`Sign.Data.drag_pair` 允许两条路线重叠。还缺 `ordered/depletion.md` 式 (3) 对应的 `Sign.Depletion`，以及按 `ordered/resistance.md`、`weighted.md` 从两项块估计得到 `Sign.Uniform` 的证明。
+[Propagate.ordered](../../../ONModel3D/StatisticalMechanics/Cylinder/Propagate/Ordered.lean) 先在 $L^{-d}\le t\le 2T$ 取得微分估计，再在 $L^{-\delta}\le t\le 2L^\delta$ 同时给出 `Shape.Power` 和 `Shape.Connected`。对每个坐标 $j\ne0$，归一化横向谱记为 $s_k(t)$，$w_k$ 为 `Shape.wave M k`，$u$ 为有限柱场磁化与 $m$ 的比值。
 
-[Surface.transfer](../../../ONModel3D/StatisticalMechanics/Cylinder/Surface/Result.lean) 已完成 `Depletion` 所需的局部转移。对任一零场 Gibbs 态 $\pi$、任意 $\kappa>0$ 和充分大的 $R$，只要周期投影在 $Q_{R+2}$ 上单射且 $0\le h\le\kappa/1000$，每个只读 $Q_R$ 的连续非负函数的周期场期望至多为 $e^{\kappa R^3}\pi(F)$。证明先在 $Q_{R+1}$ 内撤场，保留窗外场。对内窗使用零场更新恒等式和 `Infrared.integral_le_of_resamplesWindow`，再付两次内窗场量。此处无需 $\pi$ 平移不变。
+1. [Block.control](../../../ONModel3D/StatisticalMechanics/Cylinder/Block/Result.lean) 在 $L^{9/10}/2\le n\le L^{9/10}$ 给出平滑块均值平方和的方差上界 $CVL^{19/20}$。`Cone.fourth` 给出四阶量界。与红外估计合并，[Connected.result](../../../ONModel3D/StatisticalMechanics/Cylinder/Connected/Result.lean) 同时控制纵向响应与配对和的差及横向谱的 Riccati 余项。
+2. [Mass.close](../../../ONModel3D/StatisticalMechanics/Cylinder/Mass/Result.lean) 在 $T/4\le t\le T$ 比较 $L$ 和 $2L$ 的同场磁化，并将三个方向的二阶矩与正场体刚度 $\rho(h)$ 比较，误差均至多 $1/L$。`Mass.tendsto_moment` 先固定正场取热力极限。变场时用统一的远端估计控制逐次加倍的误差。[Pole.tendsto_fieldStiffness](../../../ONModel3D/StatisticalMechanics/Cylinder/Pole/Result.lean) 用最初选定的响应律识别 $\rho(h)\to\rho$。
+3. `Origin.bound` 与 `Propagate.normalized` 给出 $|u-1|\le C L^{-1/200}$、$s_0=u/t$ 和 $|u s_k'+s_k^2|\le C L^{-1/100}$。上端的 [Taylor.expansion](../../../ONModel3D/StatisticalMechanics/Cylinder/Taylor/Result.lean) 比较 $t^2(s_0-s_k)$ 和 $w_k\rho(h)/\rho$，误差至多 $C\,\mathrm{height}(k)^4 L^{-d/2}$。
+4. [Propagate.calibration](../../../ONModel3D/StatisticalMechanics/Cylinder/Propagate/Jump.lean) 固定时间频率 $1$ 和横动量 $0$。两条微分式相减后，$t^2(s_0-s_k)$ 在最后四倍区间内只变动 $O(L^{-d/2})$。宽度 $2L$ 的上端场恰对应宽度 $L$ 的 $t=(2L)^d/4$。从任一充分大的偶宽出发，按加倍列求和，用已知体极限得到 $|\rho(h(T))-\rho|\le C L^{-d/2}$。
+5. [Propagate.weighted](../../../ONModel3D/StatisticalMechanics/Cylinder/Propagate/Result.lean) 从上端向下比较 $t^2(s_k-1/(w_k+t))$。由 $0\le s_k\le u/t$，线性项的符号允许反向估计，直到 $L^{-d}$ 都保持 $C\,\mathrm{height}(k)^4 L^{-d/2}$ 的界。[Weighted.power](../../../ONModel3D/StatisticalMechanics/Cylinder/Frequency/Result.lean) 在高度 $L^{d/16}$ 处分频。低频用该界，高频用逆平方包络，纵向另用 `Longitudinal.bound`。由此得到整个基本频域的 $C L^{-a}$ 误差。
 
-### 频率与两层极限
+在较窄的场窗内，[Power.pairing_bound](../../../ONModel3D/StatisticalMechanics/Cylinder/Refinement/Comparison.lean) 把点态误差和逆平方包络插值。频率平方和的误差再乘 $L^{2\delta}$ 后至多为 $C L^{4\delta-a/4}$，磁化平方误差乘 $L^{4\delta}$ 后至多为 $C L^{5\delta-a}$。两个指数均为负。[Shape.Estimate.of_power](../../../ONModel3D/StatisticalMechanics/Cylinder/Refinement/Result.lean) 再用连通估计得到归一化曲率余项。配合 `High.shape`、`High.excess` 及 `Radial.pair`，得到长宽比 $M$ 与 $1$ 共用的压强窗口。
 
-按 `thermal/casimir.md` 式 (3)、(4) 接 `Peaks` 与 `Connected`。频率编号和基本域见 [Shape.Fourier](../../../ONModel3D/StatisticalMechanics/Cylinder/Shape/Fourier.lean) 与 `Shape.Label`。非零模的读数以 $L\sqrt V$ 为分母，[Shape.mode_re 与 Shape.mode_im](../../../ONModel3D/StatisticalMechanics/Cylinder/Shape/CenteredMode.lean) 将实部、虚部写成已中心化的投影。中间尺度的 `block` 对全部位置、全部分量的块均值求平方和，场窗和尺度的具体要求见 [Shape.Block](../../../ONModel3D/StatisticalMechanics/Cylinder/Shape/Block.lean)。
+### 两层联合极限
 
-两层极限参照 `doubling/lag.md` 第 65–94 行及 `doubling/affinity.md`，沿全部偶宽取极限。时间频率求和可复用 [Green.Result](../../../ONModel3D/StatisticalMechanics/Cylinder/Green/Result.lean) 的 `cross_sum`、`variance_sum`、`difference_sum`。还需控制高时间频率尾、证明有限维高斯收敛，并把原始层读数转成 `Gauge.test` 的共同标架。保留先固定有限频率集取宽度极限，再处理辅助长宽比的次序。
+按 `doubling/lag.md` 与 `doubling/affinity.md`，对每组正整数 $r\le R$、$r+R=2M$，沿用同一个 $\delta$，取 $t=L^{-\delta}$。固定有限横频集，对零模方向差和时刻 $0,rL/2$ 的各对非零横频实读数作任意实线性组合。[Temporal.power_limit](../../../ONModel3D/StatisticalMechanics/Cylinder/Sum/Variance.lean) 同时比较有限时间频率集与整个半开基本域的方差。用可和包络控制尾，`Green` 的求和式给出两层交叉项和零模方差 $rR/(2\rho(r+R))$。
+
+[Temporal.weak](../../../ONModel3D/StatisticalMechanics/Cylinder/Temporal/Result.lean) 由联合特征函数得到实际正场分布的弱极限。[Orientation.tilted](../../../ONModel3D/StatisticalMechanics/Cylinder/Orientation/Result.lean) 再用未放大层均值的集中将两层一起转入首层标架，得到 `Gauge.Tilted`。在亲和度估计中，给定精度后先选充分大的辅助长宽比，再选充分多的横频，最后令偶宽趋于无穷。
 
 ## 收尾核验
+
+### 本轮提交
+
+| 提交 | 范围 |
+| --- | --- |
+| `8b525e9e2`、`e3934d121` | 选向、分散盒、条件符号、二次谐波与局部耗减 |
+| `508bef9ba`、`27c6811f6`、`abfa633fd` | 频率求和、块协方差、横向微分式、纵向响应、曲率与压强归约 |
+| `8d08caad8`、`02ed36f0b`、`f0af12918` | 路径电阻、块电导、径向估计、两层方差与场尺度比较 |
+| `e0afed209`、`77ac60846`、`cb6774b46` | 位移尾、体刚度极限、首层定向、波数上界与有限柱二阶矩 |
+| `3d9146a6c` | 上端刚度收敛速度、反向传播、共同场窗和 `oscillator_spectrum` |
+
+### 题面与证明体
+
+* **冻结定义**　题面和七份定义的 SHA-256 全部相符。解答仓的七份定义只调整了导入前缀。另在独立命名空间重建定义，核对了 88 项签名、84 项定义及投影体、72 组 `rfl` 等式和两项结构的字段。两套定义下的题面双向等价。`Result` 的声明头逐字匹配冻结题面，Lean 检验了完整类型、实际来源、证明体和无额外前提的 `example`。
+* **题面量词**　同一份体刚度和真空首值列适用于全部六个字段。`vacuum` 与 `casimir` 确定归一化和二次 Casimir。`trace` 和 `count` 在 $D\sqrt L$ 的次数范围内对所有允许动量及其总和一致成立。计数窗口取 $LE-c/(2\rho L)\in(u,v)$，端点避开振子频率，结论为确切整数重数。`coverage` 覆盖每个有界 $LE$ 窗口。`singlet` 给出 $4\pi$ 首簇，总重数十、零动量二，允许有限宽度时分裂。
+* **导入和公理**　终题闭包有 5,511 个本仓模块，无环，源码与编译产物的本仓导入清单全部相符。没有 `Challenge` 或 `SpinField.Planar` 依赖。从目标的类型与证明体递归追溯，按常量名去重后到达本仓 45,304 个声明，其中 37,899 个定理。未发现占位证明或未解析的本仓引用。`Radial.control`、`High.tail`、`Propagate.ordered`、`Temporal.weak`、`Orientation.tilted`、`Assembly.of_power_bounds` 及终题的传递公理均为 `propext`、`Classical.choice` 和 `Quot.sound`。
+* **内核重放**　新增的 356 个模块都在终题导入闭包内。按名称去重后有 2,826 个常量，其中 2,371 个定理。终题实际引用其中 2,206 个声明，含 1,862 个证明。编译器生成的两个递归实现不在这条依赖链中。按导入顺序分 11 批，从不含本批模块的初始环境重放证明体，对已存在的共享声明逐一检查同一性。各批均通过，无待补项。本轮使用 Lean 4.37.0-rc1 本机核编和内核重放，未运行 Comparator。
+
+### 本地复核
+
+在仓根按依赖顺序对新增或改动的模块运行 `.lake/dc/check <文件.lean>`。已有编译产物时，以下命令检查完整题面、实际证明和主要输入的公理。
+
+```sh
+.lake/dc/check --stdin <<'LEAN'
+module
+import all ONModel3D.StatisticalMechanics.Cylinder.Result
+import ONModel3D.StatisticalMechanics.Cylinder.Orientation.Result
+import ONModel3D.StatisticalMechanics.Cylinder.Propagate.Ordered
+import ONModel3D.StatisticalMechanics.Cylinder.Refinement.Assembly
+
+open QFTModel.ONModel3D.StatisticalMechanics.Cylinder
+#check @oscillator_spectrum
+#print oscillator_spectrum
+#print axioms Radial.control
+#print axioms High.tail
+#print axioms Propagate.ordered
+#print axioms Temporal.weak
+#print axioms Orientation.tilted
+#print axioms Assembly.of_power_bounds
+#print axioms oscillator_spectrum
+LEAN
+```
+
+下一条命令只导入上游模块和 Lean 工具，先确认初始环境中没有待证声明，再从 `Result.olean` 的模块数据取出证明体交给内核，并核对重建后的类型和证明。
+
+```sh
+.lake/dc/check --stdin <<'LEAN'
+module
+import Lean
+meta import Lean.Replay
+import ONModel3D.StatisticalMechanics.Cylinder.Bulk.Result
+import ONModel3D.StatisticalMechanics.Cylinder.Orientation.Result
+import ONModel3D.StatisticalMechanics.Cylinder.Propagate.Ordered
+import ONModel3D.StatisticalMechanics.Cylinder.Refinement.Assembly
+
+open Lean
+
+run_cmd do
+  let n := `QFTModel.ONModel3D.StatisticalMechanics.Cylinder.oscillator_spectrum
+  let env := (← getEnv).toKernelEnv
+  if (env.find? n).isSome then throwError "Goal already present"
+  let p := ".lake/build/lib/lean/ONModel3D/StatisticalMechanics/Cylinder/Result.olean"
+  let parts ← readModuleDataParts #[p, p ++ ".server", p ++ ".private"]
+  let some (d, _) := parts.back? | throwError "Missing module data"
+  let #[.thmInfo th] := d.constants | throwError "Unexpected module contents"
+  unless th.name == n do throwError "Wrong theorem"
+  if th.type.hasSorry || th.value.hasSorry then throwError "Incomplete proof"
+  let cs : Std.HashMap Name ConstantInfo := ({} : Std.HashMap Name ConstantInfo).insert n (.thmInfo th)
+  let out ← Lean.Kernel.Environment.replay cs env
+  let some (.thmInfo replayed) := out.find? n | throwError "Missing theorem"
+  unless th.type == replayed.type && th.value == replayed.value do throwError "Mismatch"
+  logInfo m!"Kernel replayed {n}"
+LEAN
+```
+
+### 前次核验
 
 2026-12-28 接续时，`Cylinder/` 下有 169 个未提交模块。分批收录这些模块，另用 4 个模块完成局部转移，用 1 个模块合并同一周期的估计。各批次的依赖入口如下。
 

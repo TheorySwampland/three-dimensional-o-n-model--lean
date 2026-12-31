@@ -218,6 +218,10 @@ $$
 
 [Result](../../../ONModel3D/StatisticalMechanics/Stiffness/Result.lean) 的 `stiffness_law` 证明原声明，对每个 $N\ge2$ 成立，含 $N=3$ 零磁化、同一态上的键中点响应与自旋谱，以及 XY 自由态。证明见[零场刚度与横向振幅](stiffness.md)。
 
+## 有序长柱的横向振子谱
+
+`3d9146a6c` 的 [Result](../../../ONModel3D/StatisticalMechanics/Cylinder/Result.lean#L19) 已无条件证明 `Cylinder.oscillator_spectrum`。固定 $N\ge2$、$\beta>0$ 和 $m_*(\beta)>0$，沿全部偶宽取极限，用同一体刚度与首值列给出一致热迹、Casimir 平移后的整数重数、低能量覆盖和 $4\pi$ 首簇。首簇总重数十，零动量二。[长柱证明与核验](cylinder.md#接续入口)说明如何在共同场窗内用正幂谱误差接入两层联合极限，并给出独立内核重放命令。
+
 ## 核验与接续
 
 `f965776`、`df27466`、`b4d3ca8`、`afc3b29`、`1682dca`、`764b4e6` 和 `b4b9e01` 共 105 个模块。分批以 `#check @`、`#print axioms` 和模块名核对 548 条单分量具名公开声明与两个入口的 8 条声明。同导入两入口，105 个模块全部在依赖链上，逐项核查 1,037 个常量的公理。按[原题](../input/README.md)逐字取类型，分别对相图 $N=1,2$ 和红外极限全部 $N$ 作 `example`，均通过。

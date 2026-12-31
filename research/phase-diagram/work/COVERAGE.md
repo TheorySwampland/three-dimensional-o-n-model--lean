@@ -66,7 +66,7 @@ theorem phase_diagram (N : ℕ+) :
 
 | 题面 | 状态与入口 |
 | --- | --- |
-| `Cylinder.oscillator_spectrum` | 部分完成。已证低能量覆盖并接通投影与计数归约。[收尾记录](cylinder.md#接续入口)列出 `Assembly.of_bounds` 所需的径向方差、上端横向尾、频谱与连通四阶误差、两层联合极限。 |
+| `Cylinder.oscillator_spectrum` | [Result](../../../ONModel3D/StatisticalMechanics/Cylinder/Result.lean#L19) 已无条件证明。沿全部偶宽取极限，给出对允许的表示和动量一致的热迹、平移后窗口的确切重数、低能量覆盖与首个单态簇。[证明与核验](cylinder.md#收尾核验)对照冻结版本 `28ff4356`。 |
 | `Susceptibility.ShortArm.unique_of_summable` | 本批未开工。对 $\beta\notin\mathcal D_N$ 保留全体 Gibbs 态唯一性和任意确定外界的局部极限。 |
 | `Susceptibility.ShortArm.unique_in_field` | 本批未开工。对任意方向和 $h>0$，在原齐次场规格的所有 Gibbs 态中证明存在唯一性。 |
 | `ExternalField.Pole.transverse_pole` | 本批未开工。正逆温度紧区间及 $0<h\le1$ 上的首原子下界与有序紧区间的撤场平方根渐近共用同一选态族和衰减率。 |
