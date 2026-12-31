@@ -36,7 +36,7 @@ private theorem second_eq (L : ℕ+) (M : ℕ) [NeZero M] (j : Fin N) (β : ℝ)
   refine Finset.sum_congr rfl fun i _ => ?_
   field_simp
 
-private theorem wave_le (M : ℕ) [NeZero M] (k : Frequency) :
+theorem wave_le (M : ℕ) [NeZero M] (k : Frequency) :
     Shape.wave M k ≤ factor * height k ^ 2 := by
   rw [← Expansion.wave]
   have ht := Finset.sum_le_sum (s := Finset.univ) fun i _ =>
