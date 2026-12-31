@@ -33,8 +33,8 @@ structure Paid (N : Tuning κ) (K : ℝ) : Prop where
     F.fee (F.bridge i j n) ≤ K
   vacuum : ∀ i n, |F.puff n| * F.fee (F.vacantChain i n) ≤ K
   point : ∀ i c n, |F.puff n| * F.fee (F.pointChain N i c n) ≤
-    K * F.diagram.amp (F.sample N i c).1
-  probe : ∀ i a c, |F.ends.left a i| * F.fee (F.sample N i c).1 ≤ K
+    K * F.diagram.amp (Frame.rooted (F.sample N i c))
+  probe : ∀ i a c, |F.ends.left a i| * F.fee (Frame.rooted (F.sample N i c)) ≤ K
   outer : ∀ i a, |F.ends.left a i| ≤ K
   long : ∀ j, F.fee (F.gaugePair F.long j) ≤ K
   fine : ∀ j, F.fee (F.gaugePair N.finer j) ≤ K
@@ -85,10 +85,10 @@ theorem vacuum_fee (i : Fin F.ends.count) :
 theorem point_fee (hs : F.Soft N)
     (hε₂ : ε*(F.finer N.core).val ≤ (F.finer N.soft).val) (i : Fin F.ends.count) (c : Fin 2) :
     ∀ᶠ K : ℝ in atTop, ∀ n, |F.puff n| * F.fee (F.pointChain N i c n) ≤
-      K * F.diagram.amp (F.sample N i c).1 := by
+      K * F.diagram.amp (Frame.rooted (F.sample N i c)) := by
   let L := (F.ends.outer i).size + (1 + 1)
   filter_upwards [eventually_ge_atTop ((1 * ceiling F.cost ε L) /
-    F.diagram.amp (F.sample N i c).1)] with K hK n
+    F.diagram.amp (Frame.rooted (F.sample N i c)))] with K hK n
   exact ((h.span_pointChain hs hε₀ hε₁ hε₂ i c n).pay F.ratio_ge h.growth F.cost_pos hε hε₀
     (F.innerUnit N n).property (F.size_pointChain N i c n) (F.count_pointChain N i c n)
       zero_le_one (F.puff_le n)).trans ((div_le_iff₀ (F.diagram.pos _)).mp hK)
@@ -117,7 +117,7 @@ theorem paid [Fintype κ] (hs : F.Soft N) : ∀ᶠ K : ℝ in atTop, F.Paid N K 
     eventually_all.mpr (h.vacuum_fee he he₀ he₁),
     eventually_all.mpr fun i => eventually_all.mpr (h.point_fee he he₀ he₁ hs he₃ i),
     eventually_all.mpr fun i => eventually_all.mpr fun a => eventually_all.mpr fun c =>
-      eventually_ge_atTop (|F.ends.left a i| * F.fee (F.sample N i c).1),
+      eventually_ge_atTop (|F.ends.left a i| * F.fee (Frame.rooted (F.sample N i c))),
     eventually_all.mpr fun i => eventually_all.mpr fun a => eventually_ge_atTop |F.ends.left a i|,
     hpair F.long,hpair N.finer,hpair N.apart,hpair N.soft]
       with K hb hv hp hp' ho h₁ h₂ h₃ h₄ using ⟨hb,hv,hp,hp',ho,h₁,h₂,h₃,h₄⟩

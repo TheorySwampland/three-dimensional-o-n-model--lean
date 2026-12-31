@@ -43,7 +43,7 @@ theorem fixed_form (G : F.Quantity o ℕ) (hG : G.weight = Weight.one) (a : κ) 
   unfold fixed Frame.probe Symbol.sum
   dsimp only
   refine Finset.sum_congr rfl fun i _ => ?_
-  let σ := fun p : κ × Fin 2 => (F.sample N i p.2).1
+  let σ := fun p : κ × Fin 2 => (Frame.rooted (F.sample N i p.2))
   let m := fun p : κ × Fin 2 => F.ends.left p.1 i
   have ht : Weight.trim (F.diagram.pull σ .of_discrete) Weight.one m F.bound (a,c) = F.ends.left a i :=
     Weight.trim_one F.ratio.property F.cost_pos (σ := σ) .of_discrete (u := m) (p := (a,c))

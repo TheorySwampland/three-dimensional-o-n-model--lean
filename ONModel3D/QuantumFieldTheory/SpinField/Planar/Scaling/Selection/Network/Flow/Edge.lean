@@ -28,8 +28,8 @@ def shut (o : F.Tables) (k : Bool) (w : Fin F.ends.count) : F.Quantity o Hulled 
 /-- The terms of the response of one part whose template is moved. -/
 def sideTerm (k : Bool) (w : Fin F.ends.count) :
     Option (Option (Option (Fin (word F k w).size))) → F.Quantity o (Hulled × Fin r)
-  | none => F.scale (F.dense M.density M.density_weight N.fine (capped F k w) (measurable_capped k w)
-      (opposite F N k w) (measurableSet_opposite k w) (fun _ => 1) measurable_const fun _ => one_pos)
+  | none => F.scale (F.denseAt M.density M.density_weight N.fine (capped F k w) (measurable_capped k w)
+      (opposite F N k w) (measurableSet_opposite k w) (fun _ => 1) measurable_const (fun _ => one_pos) F.hulled)
       (F.hulledRow r) (fun _ => 1) measurable_const
   | some none => F.scale (((shut o k w).pull (Prod.fst : Hulled × Fin r → Hulled) measurable_fst).weigh
       (M.drift.pull Prod.snd measurable_snd) rfl) (F.hulledRow r)
