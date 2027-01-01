@@ -1,0 +1,79 @@
+module
+
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Joining.Packet.Signal.Recover
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Joining.Noise.Result
+
+/-! Use the same fixed columns for the reader convergence and the
+reconstruction of all field tests supported inside the annulus. -/
+
+@[expose] public section
+noncomputable section
+namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Joining.Packet
+
+open Critical MeasureTheory Reference Filter Stress
+open Letter.Packet.Field
+open Recovery.Letter.Restart.Symmetry (Group3)
+open Stress.Fixed.Construction.Mesh.Root.Block (width)
+open scoped Classical Topology
+
+
+namespace Restart
+
+open Letter.Packet.Sensor (Approaches step)
+open Equator.Rigid (normalizedLaw)
+open Uniqueness.Rank.Radial.Wall.Read (gain)
+open Recovery.Letter Recovery.Layer.Match
+open Meet.Restart (joint)
+open Meet.Restart.Tagged (reader)
+open UniqueCFT.Report (Law)
+
+variable {ν : ProbabilityMeasure (SpinConfiguration 2)} {S : LatticeFamily}
+    {p ψ : RealTest} {Q : FieldLaw 2} {c : Spacing} {Δ : ℝ}
+    {A : Type} [Fintype A] [MeasurableSpace A] [MeasurableSingletonClass A] [Nonempty A]
+    {q r n m : ℕ} {f : Piece.Row q r → RealTest} {R : Tag.Vector (Piece.Row q r) → Law A}
+    {e : Tag.Gain} {ε d ξ θ δ τ η γ t : ℝ} {g : ↥(box n) → RealTest}
+    {ρ : Group3 →* Equiv.Perm A} {h : Tag.Fits ν ε f R e d} {hψ : Stair.Interior ψ}
+    {D : (Tag.Slot (Piece.Row q r) ↥(box n) → ℝ) → Law (A × Tag.Bits)}
+    {hν : IsFreeBoundaryState NonGaussian.betaChi ν} {hS : IsRawField S}
+    {v : Model Q Δ m (A × Tag.Bits)}
+
+
+universe u
+
+open Recovery.Letter.Restart.Symmetry (bits)
+open Spherical.Cell (Arc Residue)
+open Lookup.Symmetry.Interval.Leg (Cell)
+
+variable [TopologicalSpace (A × Tag.Bits)] [DiscreteTopology (A × Tag.Bits)]
+    [BorelSpace (A × Tag.Bits)] {I : Type u} {l : Filter I} [l.NeBot] [l.IsCountablyGenerated]
+    {P : I → FieldLaw 2} {d₁ : I → ℝ} {q₁ : I → Letters (A × Tag.Bits)} {ζ a : ℝ}
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 1200000 in
+theorem restored (hp : p ≠ 0) (hQ : Q ∈ clusterLaws ν S p) (hc : (joint hν S p Q c).NeBot)
+    (hP : Lookup.Prepared hν hS p Q Δ c h hψ ρ ξ θ δ τ η γ t g D m)
+    (hw : Lookup.Witness hν S p c h ψ ξ τ g t D ρ v)
+    (hu : Cell (bits ρ) (rebase Q c (reader h ψ ξ)))
+    (hv : Valid.{u} Q Δ c ψ (bits ρ) (reader h ψ ξ)
+      (Lookup.channel ψ f g m ((width m:ℝ)^Δ) D) τ)
+    (ha : τ < a) (hr : Spherical.Cell.Recovery.{u} Q Δ (Packet.probe Q c ψ) e ξ ζ a)
+    (hm : Tendsto P l (𝓝 (normalizedLaw Q)))
+    (hA : Arc l Q Δ (Packet.probe Q c ψ) P d₁)
+    (hζ : Δ + ζ ≤ 1)
+    (hs : ∀ᶠ i in l, Noise.Probes (P i) (d₁ i) (Packet.probe Q c ψ))
+    (hL : ∀ᶠ i in l, ∃ H T, Realization v.K (rebase Q c (reader h ψ ξ)) H T (P i) (q₁ i)) :
+    let U := rebase Q c (reader h ψ ξ)
+    ∃ ε ∈ Set.Ioc τ a, ∃ κ > (0:ℝ), ∃ V : I → Reader (A × Tag.Bits),
+      Approx l P d₁ v.K U V ∧
+      (∀ᶠ i in l, Bundle (P i) (d₁ i) v.K (q₁ i) v.U.letter U (V i) v.a v.u κ ε) ∧
+      ∀ᶠ i in l, Division.Restores (P i) (fun n => Noise.fine (d₁ i) n (V i)) := by
+  intro U
+  obtain ⟨ε',hε',κ,hκ,V,hV,hB⟩ := recover hp hQ hc hP hw hu hv ha hr hm hA hL
+  refine ⟨ε',hε',κ,hκ,V,hV,hB.mono fun _ hi => hi.1,?_⟩
+  filter_upwards [hB,hs] with i hi hs'
+  exact Noise.restores hi.1.conformal hs' hi.2.1 hζ hi.2.2
+
+end Restart
+
+end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Joining.Packet
+end
