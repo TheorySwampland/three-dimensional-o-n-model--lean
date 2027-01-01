@@ -1,0 +1,78 @@
+module
+
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Joining.Precision.Trial.ChildFrame
+
+/-! Use the calibrated update only on the pulled-back exterior.
+This reduces each test of a complete word to the original one-step
+stationarity relation. -/
+
+@[expose] public section
+noncomputable section
+namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Joining.Precision.Chart.Child
+
+open Finset Network Network.Flow
+open Letter.Period.Magnetic (N)
+open Letter.Period.Magnetic.Placement (Layout)
+open Letter.Period.Magnetic.Packing (Grid gap_lower)
+open Letter.Period.Magnetic.Report (center site site_inj Grading mesh_pos center_gap)
+open Network.Flow.Slot (scale scale_lattice scale_le_one Mass)
+open Stress.Fixed.Construction.Mesh.Root.Block (width)
+open Recovery.Layer.Match.Stair (norm_point)
+open Recovery.Letter (Word)
+open scoped Classical
+
+variable {κ : Type} {F : Frame κ} {u v : ℝ} {n m : ℕ}
+    (ℓ : ℕ)
+local notation "r" => Subtype.val (scale F ℓ)
+
+open Letter.Period.Magnetic.Report (zone Step vacuum)
+open Letter.Period.Magnetic.Recovery
+open Acceleration.Support (Space)
+
+variable {A Θ : Type} [Fintype A] [Fintype Θ] {Δ σ : ℝ}
+    (S : Step F u Δ σ m A Θ) {K : Reference.Channel (width m) A}
+    (Y : A → Mass F u)
+variable (D : Grading F m) (hu : u < 1/2) (hp : 1 ≤ F.protect) (θ : Wide)
+    (e : Fin n ↪ Grid m)
+open Letter.Period.Magnetic.Initial (Separate Tested product_tested)
+open Letter.Period.Magnetic.Initial.Place (blank stack_mem)
+open Letter.Period.Magnetic.Recovery.Seed (separate_eq)
+open Acceleration.Support (point single toSingle Fiber)
+open Mark.Tree (nodes mem_nodes)
+variable {O : Space F ((scale F ℓ).val/2) (scale F ℓ).val {0} →L[ℝ] ℝ}
+open Acceleration.Menu (Signal Fits Size picked location)
+open Letter.Period.Magnetic.Report (colors colors_apply)
+open Letter.Period.Magnetic.Initial (projected)
+variable {p : Flow.Pattern} {j i b k : ℕ} (s : Signal A F u Δ σ)
+    {γ : ℝ} {h : Slot.Room F u θ γ}
+open Letter.Period.Magnetic.Initial.Place (Invariant act Substitute)
+open Letter.Period.Magnetic.Initial.Window (shrink)
+open Acceleration.Support (toSlot originEquiv slot)
+open Letter.Period.Magnetic.Recovery (Exterior)
+variable (o : F.Tables) (hi : Invariant F (Flow.value F.cost F.period_pos o θ.width))
+    (hv : (scale F ℓ).val/2 < 1/2) {W : Flow.Family}
+    (hw : Exterior F ((scale F ℓ).val/2) W)
+open Letter.Period.Magnetic.Placement (place)
+open Letter.Period.Magnetic.Initial.Place (restore)
+
+
+include hw in
+theorem private_test (ht : S.η = θ) (hc : Meet.Mixing.Interior K)
+    (hk : S.weights.Realizes K S.mark S.r) (hY : ∑ a, Y a = vacuum F u θ)
+    (hi : Invariant F (Flow.value F.cost F.period_pos o θ.width))
+    (he : ∀ w, Exterior F u w → ∀ a,
+      Slot.pairing S.protect S.region.small θ w o (F.slice o θ.width) (Y a) =
+        Slot.pairing S.protect S.region.small θ w o (F.slice o θ.width) (Full.update S K Y a))
+    (c : A) :
+    against ℓ S.protect θ o hv W (Precision.Seed.Shrink.push ℓ S.region.small S.protect θ (Y c)) =
+      against ℓ S.protect θ o hv W
+        (Lift.push (Meet.Terminal.rule hc 0)
+          (word ℓ S.grading S.region.small S.protect θ Y) c) := by
+  subst θ
+  have hz := consistent ℓ S.protect S.η o hi hv hw
+  rw [update ℓ S Y hc hk hY hz,back_test ℓ S.region.small S.protect S.η o hi hv hw,
+    back_test ℓ S.region.small S.protect S.η o hi hv hw]
+  exact he _ (back_exterior ℓ S.region.small hw) _
+
+end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Joining.Precision.Chart.Child
+end
