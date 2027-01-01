@@ -53,14 +53,14 @@ variable {z : Point 2} {v : Table.Map X.F.Tone}
 
 def read : W →L[ℝ] ℝ := (Coordinate.mass X X.base).comp Carrier.regular
 
-def center (M : Model F) (n : ℕ) : W →L[ℝ] W :=
+def subtractVacuum (M : Model F) (n : ℕ) : W →L[ℝ] W :=
   1 - (read X).smulRight (empty M X.F u η n)
 
 theorem center_apply (y : W) :
-    center X M n y = y - Coordinate.mass X X.base y.1.1 • empty M X.F u η n := rfl
+    subtractVacuum X M n y = y - Coordinate.mass X X.base y.1.1 • empty M X.F u η n := rfl
 
 theorem center_norm {c : ℝ} (hc : ‖empty M X.F u η n‖ ≤ c) (y : W) :
-    ‖center X M n y‖ ≤ (1+‖read X‖*c) * ‖y‖ := by
+    ‖subtractVacuum X M n y‖ ≤ (1+‖read X‖*c) * ‖y‖ := by
   have h₀ := (norm_nonneg _).trans hc
   change ‖y - read X y • empty M X.F u η n‖ ≤ _
   refine (norm_sub_le _ _).trans ?_
@@ -72,23 +72,23 @@ theorem centered_mem (ρ : Spacing) (S : low Q Δ p →L[ℝ] Mass X.F u)
     (P : Finset (Cell n) → N Graph →L[ℝ] low Q Δ p)
     {δ : ℝ} {i : Cell n} {y : Carrier.Common (Mass X.F u)}
     (hy : y ∈ compatible M X.m.a δ η ρ S P {i}) :
-    center X M n y ∈ compatible M X.m.a δ η ρ S P {i} :=
+    subtractVacuum X M n y ∈ compatible M X.m.a δ η ρ S P {i} :=
   (compatible M X.m.a δ η ρ S P {i}).sub_mem hy
     ((compatible M X.m.a δ η ρ S P {i}).smul_mem _ (empty_mem S P))
 
 theorem center_high (sp : Spectrum Q Δ) (hp : 0 ≤ p)
-    (y : W) (hy : X.m.Q y.1.1 = 0) : center X M n y = y := by
+    (y : W) (hy : X.m.Q y.1.1 = 0) : subtractVacuum X M n y = y := by
   rw [center_apply,← Coordinate.mass_eq X sp hp,hy,map_zero,zero_smul,sub_zero]
 
 theorem centered_high (sp : Spectrum Q Δ) (hp : 0 ≤ p)
     (h : Measured.Law X (N Graph) m v C z T) (y : W) (hy : X.m.Q y.1.1 = 0) :
-    ‖T (center X M n y)‖ ≤ C*(B^m)^(-d)*‖y‖ := by
+    ‖T (subtractVacuum X M n y)‖ ≤ C*(B^m)^(-d)*‖y‖ := by
   rw [center_high X sp hp y hy]
   exact h.high y hy
 
 theorem centered_bound (h : Measured.Law X (N Graph) m v C z T) (hd : 0 ≤ d)
     {c : ℝ} (hc : ‖empty M X.F u η n‖ ≤ c) (y : W) :
-    ‖T (center X M n y)‖ ≤ limitCost X C * (1+‖read X‖*c) * ‖y‖ := by
+    ‖T (subtractVacuum X M n y)‖ ≤ limitCost X C * (1+‖read X‖*c) * ‖y‖ := by
   rw [mul_assoc]
   exact (T.le_of_opNorm_le (uniform X h hd) _).trans (mul_le_mul_of_nonneg_left
     (center_norm X hc y) (by have := h.nonneg; unfold limitCost; positivity))
