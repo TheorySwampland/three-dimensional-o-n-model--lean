@@ -33,15 +33,23 @@ structure Parents (r : Registration (blocks F) (pieces F S) H T J)
     (up : Y → X) (Q : Gas Y) (U : I → Finset Y) : Prop where
   nonempty : ∀ i ∈ S, (U i).Nonempty
   contact : ∀ x y, Q.clash x y → H.clash (up x) (up y)
-  contains : ∀ j ∈ r.domain, ∀ i ∈ r.label j, ∀ y ∈ U i, up y ∈ r.site j
+  touches : ∀ j ∈ r.domain, ∀ i ∈ r.label j, ∀ y ∈ U i,
+    ∀ x, Q.clash x y → ∃ z ∈ r.site j, H.clash (up x) z
+
+theorem Parents.of_contains (hn : ∀ i ∈ S, (U i).Nonempty)
+    (hc : ∀ x y, Q.clash x y → H.clash (up x) (up y))
+    (ht : ∀ j ∈ r.domain, ∀ i ∈ r.label j, ∀ y ∈ U i, up y ∈ r.site j) :
+    Parents r up Q U :=
+  ⟨hn,hc,fun j hj i hi y hy x h => ⟨up y,ht j hj i hi y hy,hc x y h⟩⟩
 
 theorem Parents.live (h : Parents r up Q U) (j : J) (hj : j ∈ r.domain)
     (ha : H.Apart (parentsAt up P U V) (r.site j)) :
     r.label j ∈ pieces F (free (adjacent Q S U) (close Q S U P) S V) := by
   have hh := mem_filter.mp (r.inside j hj)
   have he (i : I) (hi : i ∈ r.label j) : Q.Apart (P ∪ V.biUnion U) (U i) :=
-    fun x hx y hy hc => ha _ (mem_image_of_mem up hx) _ (h.contains j hj i hi y hy)
-      (h.contact x y hc)
+    fun x hx y hy hc => by
+      obtain ⟨z,hz,he⟩ := h.touches j hj i hi y hy x hc
+      exact ha _ (mem_image_of_mem up hx) z hz he
   refine mem_filter.mpr ⟨mem_powerset.mpr ?_,hh.2⟩
   intro i hi
   refine mem_filter.mpr ⟨mem_powerset.mp hh.1 hi,?_,?_,?_⟩
