@@ -1,0 +1,79 @@
+module
+
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Relative.Period.Magnetic.Insertion.Tree.Route.Clear.Cut
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Relative.Period.Magnetic.Insertion.Tree.Route.Remote.Wall
+import Mathlib.Tactic.Linarith
+
+/-! Deleting the sphere and closing either half strictly decreases the number of remaining marks. The half containing the cleared ball is still an exterior. -/
+
+@[expose] public section
+noncomputable section
+namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Letter.Period.Magnetic.Insertion.Tree.Route.Clear
+
+open Finset Network Network.Flow
+open Network.Flow.Mark.Tree (nodes mem_nodes nodes_join)
+open Network.Flow.Room (Ratio Fragment triangle of_fit)
+open Network.Flow.Mark (Book)
+open QFTInfra.Foundation (Point radius)
+open scoped Classical
+
+variable {κ : Type} {F : Frame κ} {O Y : Flow.Family} {u : ℝ}
+    {g q : Flow.Sphere} {n : ℕ} {a : Fin O.1}
+
+
+open Network.Flow.Room (upper_template lower_template)
+
+variable (hc : Room.Cut F.protect F.ratio.val O g n a)
+
+include hc
+
+variable (ho : Room.ClearAt F O q) (hf : Fit F) (hp : Slot.Placement F (1/3))
+
+include ho hf hp
+
+theorem left (hh : hit q.1 g = true) (i : Fin F.ends.count) :
+    Room.ClearAt F (join (innerPart F.ratio.val g O) ((F.ends.outer i).at F.ends.unit g)) q := by
+  have ht := hc.proper_left ho.tuned hf hp i
+  have hs := surrounds hc ((hit_iff hc ho).mp hh)
+  refine ⟨ht.legal,ht.tuned,ho.power,fun j => ?_⟩
+  cases j using Fin.addCases with
+  | left j =>
+    obtain ⟨l,_,_,hl,_⟩ := hc.left j
+    simpa only [Room.Spared,join,Fin.append_left] using inherit_clear hc.ratio hl (ho.clear l)
+  | right j =>
+    simp only [join,Fin.append_right]
+    left
+    let z := ((F.ends.outer i).at F.ends.unit g).2 j
+    have hz : 7/4*g.2.val + F.protect*z.last F.ratio.val < radius (z.center-g.1) :=
+      (upper_template hf g i j).1
+    have hu := triangle z.center q.1 g.1
+    rw [radius_flip q.1 g.1] at hu
+    have hr : 0 < g.2.val := g.2.property
+    change q.2.val + F.protect*z.last F.ratio.val < radius (z.center-q.1)
+    linarith only [hu,hs,hr,hz]
+
+theorem right (hh : hit q.1 g = false) (i : Fin F.ends.count) :
+    Room.ClearAt F (join (outerPart F.ratio.val F.ratio.property g O)
+      ((F.ends.inner i).at F.ends.unit g)) q := by
+  have ht := hc.proper_right ho.tuned hf hp i
+  have hs := far hc ((ho.clear a).resolve_right
+    (fun h => Bool.false_ne_true (hh.symm.trans ((hit_iff hc ho).mpr h))))
+  refine ⟨ht.legal,ht.tuned,ho.power,fun j => ?_⟩
+  cases j using Fin.addCases with
+  | left j =>
+    obtain ⟨l,_,_,hl,_⟩ := hc.right j
+    simpa only [Room.Spared,join,Fin.append_left] using inherit_clear hc.ratio hl (ho.clear l)
+  | right j =>
+    simp only [join,Fin.append_right]
+    left
+    let z := ((F.ends.inner i).at F.ends.unit g).2 j
+    have hz : radius (z.center-g.1) + F.protect*z.last F.ratio.val < 3/4*g.2.val :=
+      lower_template hf g i j
+    have hu := triangle g.1 z.center q.1
+    rw [radius_flip g.1 z.center] at hu
+    have hr : 0 < g.2.val := g.2.property
+    change q.2.val + F.protect*z.last F.ratio.val < radius (z.center-q.1)
+    linarith only [hu,hs,hr,hz]
+
+end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Letter.Period.Magnetic.Insertion.Tree.Route.Clear
+end
