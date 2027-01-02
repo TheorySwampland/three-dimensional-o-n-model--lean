@@ -73,7 +73,7 @@ open Selection.Layer (displacement)
 open Selection.Path (origin)
 open Actual.Residual (unit_power unit_positive absorb_nat)
 
-variable {x : ℕ → X₀}
+variable {x : ℕ → Modes V}
 local notation "d" => displacement st.coordinates.detector (layers Z)
 
 theorem gap_price {a : ℕ → ℝ} (hw : PositiveScale l w) (ha : PositiveScale l a)
