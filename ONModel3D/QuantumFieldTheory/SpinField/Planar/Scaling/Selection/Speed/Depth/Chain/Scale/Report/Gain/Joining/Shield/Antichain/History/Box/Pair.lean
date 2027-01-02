@@ -1,0 +1,110 @@
+module
+
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Joining.Shield.Antichain.History.Box.Endpoint
+
+/-! Both readings are selected from the same physical sample. The lower reading has the required stationary limit while the upper reading is still the normalized finite board. -/
+
+@[expose] public section
+noncomputable section
+namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Joining.Shield.Frontier.Letter.Physical.TreeLaw.Stop.Box
+
+open Network Network.Flow Finset
+open UniqueCFT.Report (Law)
+open Recovery.Letter (Word)
+open Stress.Fixed.Construction.Mesh.Root.Block (index)
+open Letter.Period.Magnetic.Report (zone)
+open Letter.Period.Magnetic.Packing (Grid)
+open Acceleration.Support (Space)
+open Acceleration.Cluster (Scheme)
+open Calibration.Parent (Length Entries)
+open Precision.Circuit
+open Precision.Circuit.Roster (Words)
+open Precision.Partition (Objects)
+open Translation.Packet (packets empty_packet)
+open Turn.Draw (Marked)
+open scoped Classical
+attribute [local instance 2000] indexDecidable stopDecidable nodeDecidable
+
+variable {κ B : Type} {F : Frame κ} {u v r H δ : ℝ} {m a j N : ℕ}
+    {L : Experiment.Layout m} {A : Finset L.Index}
+    {U V Y : Finset Site}
+
+set_option maxHeartbeats 1200000
+
+open Filter
+open scoped Topology
+open Letter.Period.Magnetic
+open Letter.Period.Magnetic.Report (vacuum)
+open Stress.Fixed.Construction.Mesh.Root.Block (width)
+open Precision.Circuit.Exterior (Reading)
+open Precision.Circuit.Board (pressure)
+open Precision (Activity)
+variable [Fintype B] (g : Scheme F u r H δ m a)
+    (l : Length F u r δ) (η : Wide) (W : B → Slot.Mass F u)
+    (Q : ∀ X, Space F (r*(1/2+δ)) r X →L[ℝ] ℝ)
+    (d : ℕ → ℕ → Entries B F (r*(1/2+δ)) r)
+    (pad : B) (K : ℕ → Rules B m) (base : Word B m → Law B) (p : Law B)
+    (τ : ℝ) (D : ℕ → ℕ) (k M : ℕ) (q₁ K₀ : ℝ)
+local notation "C" => course g l η W Q d pad K base p τ D k M q₁ K₀
+local notation "R₀" => (((width m:ℝ)^M)⁻¹)
+
+variable {o : F.Tables} {K₃ q t : ℝ}
+    (hQ : ∀ X, Reading η o Placement.empty (Q X))
+    (hv : ∑ y, W y = vacuum F u η)
+    (hq : 1 ≤ q) (hw : Activity.size W ≤ K₃)
+    (ha : ∀ n i, i ≤ D n → Precision.Fast.On q (Precision.Circuit.labels H (boxes m (D n) k i))
+      (d n i) (t*(((width m:ℝ)^M)⁻¹)^i)) (ht : 0 ≤ t)
+    (hM : 0 < M) (hD : Tendsto D atTop atTop)
+
+open Calibration
+open Precision.Circuit.Transmit (Update)
+open Reference
+open Letter.Period.Magnetic.Recovery (reprice)
+variable {γ : ℝ} (h : Slot.Room F u η γ)
+    (b : Gap.Physical.Block F m u τ)
+    (hu : ∀ n j, j < D n → Update g l h b (d n j) (d n (j+1)) W pad
+      (K n j) base (boxes m (D n) k j) (boxes m (D n) k (j+1))
+      (Q (boxes m (D n) k j)) (Q (boxes m (D n) k (j+1))) (o := o))
+    (hm : 0 < m) (hb : 2 ≤ (width m:ℝ)) (hη : η.val ≤ 1/10) (hl : Placement.loss F η.val ≤ 1)
+variable [MeasurableSpace B] [MeasurableSingletonClass B]
+    {θ : Wide} {Y₀ : B → Slot.Mass F u} {o' : F.Tables} {x : Table.Map F.Tone}
+    {ν : Letters B} (hp : 0 < u) (hθ : η.val ≤ θ.val)
+    (hW : W = reprice (F := F) (le_refl u) hθ ∘ Y₀)
+    (hs : Flow.value F.cost F.period_pos o η.width =
+      Flow.value F.cost F.period_pos (F.put o' θ.width x) θ.width)
+    (hf : ∀ t : Letter.Pattern B, Letter.Period.Magnetic.Cylinder.read g.protect
+      g.small θ o' x (Letter.Period.Magnetic.Cylinder.alphabet g.protect hp
+        g.small θ Y₀ t) = Letter.frequency ν t)
+    (hν : ∀ S y, 0 < entries ν S y)
+    {S : Finset Site} {R : ℕ} (f : Words B S → ℝ)
+variable [Nonempty B] {T : ℕ → Translation.Tilt (Word B m)}
+    (he : ∀ᶠ n in atTop, (T n).zone = box (Experiment.reach m (D n) k))
+    (hn : ∀ᶠ n in atTop, n ≤ D n) (h₃ : 3 < M)
+    (hq₁ : 0 < q₁) (hK : 0 < K₀) {Z : ℝ}
+local notation "rad" => (fun n => Experiment.reach m (D n) k)
+local notation "tree" => (fun n => charts (T n) (rad n) n)
+
+include hQ hv hq hw ha ht hD hu hm hb hη hl hW hs hf he hn h₃ hq₁ hK in
+theorem pair (i : ℕ) (hr : S ⊆ box R) (hF : ∀ y, |f y| ≤ 1)
+    (hB : ∀ᶠ n in atTop, ∀ e : ∀ y ∈ S, (i,y) ∈ (tree n).nodes,
+      terminalBound g l η W Q d pad K base p τ D k M q₁ K₀ f (T:=T) Z n i e) :
+    ∃ z v : ℕ → ℝ, Tendsto z atTop (𝓝 ((Meet.Taylor.table ν hν S).mean f)) ∧
+      Tendsto v atTop (𝓝 0) ∧
+      ∀ᶠ n in atTop, ∀ e : ∀ y ∈ S, (i,y) ∈ (tree n).nodes,
+        ∃ G y, Carried (single e) H (C n).pieces (envelope m M q₁ K₀) (D n) Z G ∧
+          G i ∅ ((C n).source (box (rad n)) (central (K n) (single_node e) (testAt e f)) /
+            (C n).pressure) y ∧ |y-z n| ≤ v n := by
+  have hp₀ := pressure_limit g l η W Q d pad K base p τ D k M q₁ K₀ hQ hv hq hw ha ht
+    (Nat.zero_lt_of_lt h₃) hD
+  have hz := (tendsto_const_nhds (x := (Meet.Taylor.table ν hν S).mean f)).div hp₀ one_ne_zero
+  rw [div_one] at hz
+  refine ⟨_,_,hz,residual_limit g l η W Q d pad K base p τ D k M q₁ K₀ hQ hv hq hw
+    ha ht hD S R hb h₃,?_⟩
+  have ht₀ := vanishing g D M (Nat.zero_lt_of_lt h₃) hD t
+  filter_upwards [he,hn,hB,hD.eventually (eventually_gt_atTop i),
+    ht₀.eventually_le_const zero_lt_one] with n h₁ h₂ h₄ hi ht' e
+  exact endpoint g l η W Q d pad K base p τ D k M q₁ K₀ hQ hq hw ha ht h b hu
+    hm hb hη hl hp hθ hW hs hf hν f hq₁ hK hr hF n i h₂ h₁ hi ht' e (h₄ e)
+
+end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Joining.Shield.Frontier.Letter.Physical.TreeLaw.Stop.Box
+end
