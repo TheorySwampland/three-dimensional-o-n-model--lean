@@ -1,0 +1,37 @@
+module
+
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Joining.Fold.Density.Phase.Estimate
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Joining.Fold.Density.Phase.Column
+public import ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Chain.Scale.Report.Gain.Joining.Fold.Lag.Limit
+
+/-! One common depth works for every coefficient up to the chosen order and every signed insertion time in the retained half-window. -/
+
+@[expose] public section
+noncomputable section
+namespace QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Radial.Magnetic.Word.Fold.Density.Phase
+
+open Filter Finset Meet Network Selection.Path Selection.Path.Series
+open Meet.Resolvent (Sequence)
+open Flow.Mark (Book)
+open WordJet
+open scoped Classical Topology
+
+variable {X ι κ : Type} [Fintype κ] [MeasurableSpace κ] [DiscreteMeasurableSpace κ]
+    [Fintype ι] [MeasurableSpace ι] [DiscreteMeasurableSpace ι]
+    [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {F : Flow.Frame κ} {N : Flow.Tuning κ} {r : ℕ} {o : F.Tables} {V : Flow.Family → ℝ}
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+def Signed (l : Filter ℕ) (w : ℕ → ℝ) (b : Book κ) (B : F.Solvable ι N r o V)
+    (G : ℕ → ℕ → List Signal.Mark → X → X → Direction)
+    (R : Family ℕ X (Sequence (X × (E →L[ℝ] ℝ))))
+    (P : Family ℕ X (X →L[ℝ] (ι → ℝ))) : Prop :=
+  ∀ k M : ℕ, ∀ᶠ D in atTop, ∀ᶠ s in l,
+    let j := depth w D s
+    ∀ t : ℤ, 2*t.natAbs ≤ j → ∀ h : ℕ, (h:ℤ) = j+t →
+    ∀ x, ‖x‖ ≤ 1 → ∀ y, ‖y‖ ≤ 1 → ∀ q ≤ k,
+      Estimate B (fun c => Lag.Axis.observable b G s j (Lag.Axis.scale F 0 h) c x y q)
+        (column R P t s q (fun _ => x) y) (w s^M)
+
+end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Radial.Magnetic.Word.Fold.Density.Phase
+end
