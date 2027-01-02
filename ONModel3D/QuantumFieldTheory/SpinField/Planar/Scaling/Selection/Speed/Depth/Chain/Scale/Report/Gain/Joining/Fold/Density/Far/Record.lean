@@ -62,19 +62,19 @@ variable [Nonempty A]
     (hq : ∀ S x, 0 < entries q S x) (hz : ∀ S x, 0 < entries z S x)
 
 include t ht in
-theorem compare_record (H : Layers A) (a : Ready P (8*(m+1)) d k s δ D c C ρ)
+theorem compare_size (H : Layers A) {L : ℕ} (a : Ready P L d k s δ D c C ρ)
     (hb : Display (blockTable q hq m) J b hz c C)
     (hh : Homogeneous q) (hp : K.push q = z)
     (hk : 0 < k) (hd : 0 < δ) (hc' : 0 < c) (hC : 0 ≤ C)
     (hf : Decays q (input d k) δ D H)
-    (hs : s ≤ N) (hN : N ≤ 16*s) (hn : n ≤ N) (hr : n ≤ Actual.Update.Ring.start d s)
+    (hs : s ≤ N) (hN : combine N m ≤ combine (2*s) L) (hn : n ≤ N) (hr : n ≤ Actual.Update.Ring.start d s)
     (hg : Away m N s G)
     (hG : Moment (table q hq (box (combine N m))) (input d k) D G)
     (hF : Moment (table q hq (box n)) (input d k) 1 f) :
     Moment (table z hz (box N)) k (exp (-(ρ*s)))
       (row hc hq N d (energy H (combine N m) + G) (f ∘ extract (hn.trans (le_combine ..))) -
         row hc hq N d (energy H (combine N m)) (f ∘ extract (hn.trans (le_combine ..)))) := by
-  have hv := a.panel.lower (Actual.Ancestor.Marginal.Trim.clearance m hN)
+  have hv := a.panel.lower hN
   have h₀ := cover_start d s
   have hx : input d k = (P.reserve+1)*Fibre.order d k := by rw [input,a.exact]
   rw [hx] at hf hG hF
@@ -104,6 +104,32 @@ theorem compare_record (H : Layers A) (a : Ready P (8*(m+1)) d k s δ D c C ρ)
   let F := f ∘ extract (hn.trans (le_combine N m))
   exact congrArg₂ (· - ·) (Fibre.transport (Fibre.read t ht hq x) (E+G) F d).symm
     (Fibre.transport (Fibre.read t ht hq x) E F d).symm
+
+include t ht in
+theorem compare_record (H : Layers A) (a : Ready P (8*(m+1)) d k s δ D c C ρ)
+    (hb : Display (blockTable q hq m) J b hz c C)
+    (hh : Homogeneous q) (hp : K.push q = z)
+    (hk : 0 < k) (hd : 0 < δ) (hc' : 0 < c) (hC : 0 ≤ C)
+    (hf : Decays q (input d k) δ D H)
+    (hs : s ≤ N) (hN : N ≤ 16*s) (hn : n ≤ N) (hr : n ≤ Actual.Update.Ring.start d s)
+    (hg : Away m N s G)
+    (hG : Moment (table q hq (box (combine N m))) (input d k) D G)
+    (hF : Moment (table q hq (box n)) (input d k) 1 f) :
+    Moment (table z hz (box N)) k (exp (-(ρ*s)))
+      (row hc hq N d (energy H (combine N m) + G) (f ∘ extract (hn.trans (le_combine ..))) -
+        row hc hq N d (energy H (combine N m)) (f ∘ extract (hn.trans (le_combine ..)))) :=
+  compare_size t ht hq hz H a hb hh hp hk hd hc' hC hf hs
+    (Actual.Ancestor.Marginal.Trim.clearance m hN) hn hr hg hG hF
+
+theorem clearance (m b : ℕ) (h : N ≤ b*s) :
+    combine N m ≤ combine (2*s) (m+b*width m) := by
+  have hw : b*width m ≤ width (m+b*width m) := by
+    unfold width
+    omega
+  have h₁ := Nat.mul_le_mul_right (width m) h
+  rw [mul_comm b s,mul_assoc] at h₁
+  exact Nat.add_le_add (h₁.trans (Nat.mul_le_mul (by omega : s ≤ 2*s) hw))
+    (Nat.le_add_right ..)
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Radial.Magnetic.Word.Fold.Density.Far
 end
