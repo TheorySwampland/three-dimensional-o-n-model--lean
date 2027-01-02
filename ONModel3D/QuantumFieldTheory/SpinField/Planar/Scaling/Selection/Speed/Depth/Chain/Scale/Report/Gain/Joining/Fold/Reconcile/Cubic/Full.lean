@@ -54,7 +54,7 @@ variable {C} {n : ℕ} {Φ : Family V.K st.coordinates.detector φ sensor src (T
 
 open Magnetic.Word.Fold.Reconcile
 
-theorem Reading.whole [g.NeBot] :
+theorem Reading.cubic_window [g.NeBot] :
     Cubic.Retained g (actual w J) V.U.letter (C.words J v.R) := by
   refine v.cubic ?_ (Eventually.of_forall fun _ => le_rfl)
   obtain ⟨h₁,h₂,_⟩ := Meet.Weight.separation C.axis.speed v.window.common.nonneg v.window.common.room
