@@ -54,7 +54,7 @@ theorem round_apart (ha : Vanishing a) {x y : Point 2}
   rw [lattice_dist,← mul_add,mul_left_comm (10:ℝ)] at hk
   exact (mul_lt_mul_iff_right₀ (a k).property).mp hk
 
-theorem apart (ha : Vanishing a) {x : Fin m → Point 2} {r : Fin m → Spacing}
+theorem mesh_apart (ha : Vanishing a) {x : Fin m → Point 2} {r : Fin m → Spacing}
     (h : Pairwise fun i j => 30 * ((r i).val + (r j).val) < Critical.Interaction.radius (x i - x j)) :
     ∀ᶠ k in atTop, ApartAt (fun i => snap (a k) (x i)) (fun i => extent (a k) (r i)) := by
   have hi (i j : Fin m) :
