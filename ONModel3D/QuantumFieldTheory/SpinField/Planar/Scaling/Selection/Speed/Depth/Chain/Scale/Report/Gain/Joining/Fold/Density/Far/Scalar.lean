@@ -61,7 +61,7 @@ theorem delta_scale (N d : ℕ) (E B F : Word A (combine N m) → ℝ) (r t : �
     delta hc hq N d (r • E) (r • B) (t • F) = (r^d*t) • delta hc hq N d E B F := by
   rw [delta,← smul_add,row_scale,row_scale,← smul_sub,delta]
 
-theorem scalar {ν : ProbabilityMeasure (SpinConfiguration 2)}
+theorem scalar_wide (B₀ : ℕ) {ν : ProbabilityMeasure (SpinConfiguration 2)}
     (hν : IsFreeBoundaryState betaChi ν) (m d k : ℕ) (hk : 0 < k) (hd : 0 < δ) :
     ∃ ρ > (0:ℝ), ∀ᶠ s : ℕ in atTop,
       ∀ {A : Type} [Fintype A] [Nonempty A] [MeasurableSpace A] [MeasurableSingletonClass A]
@@ -69,12 +69,12 @@ theorem scalar {ν : ProbabilityMeasure (SpinConfiguration 2)}
         (hq : ∀ S x, 0 < entries q S x) (_hz : ∀ S x, 0 < entries z S x)
         {H : Layers A} {D E : ℝ},
         Step ν hc q z (display hν).choose → 0 < D → 0 < E → Decays q (input d k) δ D H →
-        ∀ {N n : ℕ}, s ≤ N → N ≤ 16*s → ∀ hn : n ≤ N, n ≤ Actual.Update.Ring.start d s →
+        ∀ {N n : ℕ}, s ≤ N → N ≤ B₀*s → ∀ hn : n ≤ N, n ≤ Actual.Update.Ring.start d s →
         ∀ {G : Word A (combine N m) → ℝ} {f : Word A n → ℝ}, Away m N s G →
         normAt q (input d k) G ≤ D → normAt q (input d k) f ≤ E →
         normAt z k (delta hc hq N d (energy H (combine N m)) G
           (f ∘ extract (hn.trans (le_combine ..)))) ≤ D^d*E*exp (-(ρ*s)) := by
-  obtain ⟨ρ,hρ,h⟩ := physical hν m d k hk hd 1
+  obtain ⟨ρ,hρ,h⟩ := physical_wide B₀ hν m d k hk hd 1
   refine ⟨ρ,hρ,?_⟩
   filter_upwards [h] with s hs A _ _ _ _ p q K hc hp hq H D E ht hD hE hH N n hl hN hn hr G f hg hG hf
   have hi := input_pos d hk
@@ -100,6 +100,21 @@ theorem scalar {ν : ProbabilityMeasure (SpinConfiguration 2)}
   rwa [← abs_of_pos (by positivity : 0 < D^d*E),← norm_scale q hk,← delta_scale,
     smul_inv_smul₀ hD.ne',smul_inv_smul₀ hD.ne',smul_inv_smul₀ hE.ne',
     abs_of_pos (by positivity : 0 < D^d*E)] at hv
+
+theorem scalar {ν : ProbabilityMeasure (SpinConfiguration 2)}
+    (hν : IsFreeBoundaryState betaChi ν) (m d k : ℕ) (hk : 0 < k) (hd : 0 < δ) :
+    ∃ ρ > (0:ℝ), ∀ᶠ s : ℕ in atTop,
+      ∀ {A : Type} [Fintype A] [Nonempty A] [MeasurableSpace A] [MeasurableSingletonClass A]
+        {q z : Letters A} {K : Channel (width m) A} (hc : Meet.Mixing.Interior K)
+        (hq : ∀ S x, 0 < entries q S x) (_hz : ∀ S x, 0 < entries z S x)
+        {H : Layers A} {D E : ℝ},
+        Step ν hc q z (display hν).choose → 0 < D → 0 < E → Decays q (input d k) δ D H →
+        ∀ {N n : ℕ}, s ≤ N → N ≤ 16*s → ∀ hn : n ≤ N, n ≤ Actual.Update.Ring.start d s →
+        ∀ {G : Word A (combine N m) → ℝ} {f : Word A n → ℝ}, Away m N s G →
+        normAt q (input d k) G ≤ D → normAt q (input d k) f ≤ E →
+        normAt z k (delta hc hq N d (energy H (combine N m)) G
+          (f ∘ extract (hn.trans (le_combine ..)))) ≤ D^d*E*exp (-(ρ*s)) :=
+  scalar_wide 16 hν m d k hk hd
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Radial.Magnetic.Word.Fold.Density.Far
 end

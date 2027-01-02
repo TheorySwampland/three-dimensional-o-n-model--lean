@@ -54,7 +54,7 @@ theorem price_pos (j : ℕ) : 0 < price j :=
 theorem order_two (j k : ℕ) : 2 ≤ order j k := le_max_left ..
 
 set_option maxHeartbeats 1200000 in
-theorem common {ν : ProbabilityMeasure (SpinConfiguration 2)}
+theorem common_wide (B₀ : ℕ) {ν : ProbabilityMeasure (SpinConfiguration 2)}
     (hν : IsFreeBoundaryState betaChi ν) (m j k : ℕ) (hk : 0 < k) (hd : 0 < δ) :
     ∃ ρ > (0:ℝ), ∀ᶠ s : ℕ in atTop,
     ∀ {A : Type} [Fintype A] [Nonempty A] [MeasurableSpace A] [MeasurableSingletonClass A]
@@ -62,12 +62,12 @@ theorem common {ν : ProbabilityMeasure (SpinConfiguration 2)}
       (hq : ∀ S x, 0 < entries q S x) (_hz : ∀ S x, 0 < entries z S x)
       {H : Layers A} {D E : ℝ},
       Step ν hc q z (display hν).choose → 1 ≤ D → 0 < E → Decays q (order j k) δ D H →
-      ∀ {N n : ℕ}, s ≤ N → N ≤ 16*s → ∀ hn : n ≤ N, margin j*n ≤ s →
+      ∀ {N n : ℕ}, s ≤ N → N ≤ B₀*s → ∀ hn : n ≤ N, margin j*n ≤ s →
       ∀ {G : Word A (combine N m) → ℝ} {f : Word A n → ℝ}, Away m N s G →
       normAt q (order j k) G ≤ D → normAt q (order j k) f ≤ E → ∀ d ≤ j,
       normAt z k (slot hc hq N d (energy H (combine N m)) G
         (f ∘ extract (hn.trans (le_combine ..)))) ≤ price j * (D^(j+1)*E*exp (-(ρ*s))) := by
-  choose ρ hρ h using fun d => single hν m d k hk hd
+  choose ρ hρ h using fun d => single_wide B₀ hν m d k hk hd
   obtain ⟨t,_,ht⟩ := exists_min_image (range (j+1)) ρ ⟨0,mem_range.mpr (Nat.zero_lt_succ _)⟩
   refine ⟨ρ t,hρ t,?_⟩
   filter_upwards [(eventually_all_finset (range (j+1))).mpr (fun d _ => h d)]
@@ -89,6 +89,21 @@ theorem common {ν : ProbabilityMeasure (SpinConfiguration 2)}
     (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hD (Nat.succ_le_succ hdj)) hE.le)
     (Real.exp_le_exp.mpr (neg_le_neg (mul_le_mul_of_nonneg_right (ht d hmem) (Nat.cast_nonneg _))))
     (Real.exp_pos _).le (by positivity)) (by positivity) (price_pos _).le)
+
+theorem common {ν : ProbabilityMeasure (SpinConfiguration 2)}
+    (hν : IsFreeBoundaryState betaChi ν) (m j k : ℕ) (hk : 0 < k) (hd : 0 < δ) :
+    ∃ ρ > (0:ℝ), ∀ᶠ s : ℕ in atTop,
+    ∀ {A : Type} [Fintype A] [Nonempty A] [MeasurableSpace A] [MeasurableSingletonClass A]
+      {q z : Letters A} {K : Channel (width m) A} (hc : Meet.Mixing.Interior K)
+      (hq : ∀ S x, 0 < entries q S x) (_hz : ∀ S x, 0 < entries z S x)
+      {H : Layers A} {D E : ℝ},
+      Step ν hc q z (display hν).choose → 1 ≤ D → 0 < E → Decays q (order j k) δ D H →
+      ∀ {N n : ℕ}, s ≤ N → N ≤ 16*s → ∀ hn : n ≤ N, margin j*n ≤ s →
+      ∀ {G : Word A (combine N m) → ℝ} {f : Word A n → ℝ}, Away m N s G →
+      normAt q (order j k) G ≤ D → normAt q (order j k) f ≤ E → ∀ d ≤ j,
+      normAt z k (slot hc hq N d (energy H (combine N m)) G
+        (f ∘ extract (hn.trans (le_combine ..)))) ≤ price j * (D^(j+1)*E*exp (-(ρ*s))) :=
+  common_wide 16 hν m j k hk hd
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Radial.Magnetic.Word.Fold.Density.Far
 end

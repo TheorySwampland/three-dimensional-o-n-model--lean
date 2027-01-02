@@ -53,7 +53,7 @@ theorem factor_nonneg (d : ℕ) : 0 ≤ factor d := by
   exact sum_nonneg fun _ _ => mul_nonneg (abs_nonneg _) (by positivity)
 
 set_option maxHeartbeats 1100000 in
-theorem single {ν : ProbabilityMeasure (SpinConfiguration 2)}
+theorem single_wide (B₀ : ℕ) {ν : ProbabilityMeasure (SpinConfiguration 2)}
     (hν : IsFreeBoundaryState betaChi ν) (m d k : ℕ) (hk : 0 < k) (hd : 0 < δ) :
     ∃ ρ > (0:ℝ), ∀ᶠ s : ℕ in atTop,
     ∀ {A : Type} [Fintype A] [Nonempty A] [MeasurableSpace A] [MeasurableSingletonClass A]
@@ -61,13 +61,13 @@ theorem single {ν : ProbabilityMeasure (SpinConfiguration 2)}
       (hq : ∀ S x, 0 < entries q S x) (_hz : ∀ S x, 0 < entries z S x)
       {H : Layers A} {D E : ℝ},
       Step ν hc q z (display hν).choose → 0 < D → 0 < E → Decays q (input (d+1) k) δ D H →
-      ∀ {N n : ℕ}, s ≤ N → N ≤ 16*s → ∀ hn : n ≤ N, n ≤ Actual.Update.Ring.start (d+1) s →
+      ∀ {N n : ℕ}, s ≤ N → N ≤ B₀*s → ∀ hn : n ≤ N, n ≤ Actual.Update.Ring.start (d+1) s →
       ∀ {G : Word A (combine N m) → ℝ} {f : Word A n → ℝ}, Away m N s G →
       normAt q (input (d+1) k) G ≤ D → normAt q (input (d+1) k) f ≤ E →
       normAt z k (slot hc hq N d (energy H (combine N m)) G
         (f ∘ extract (hn.trans (le_combine ..)))) ≤
           factor d * (D^(d+1)*E*exp (-(ρ*s))) := by
-  obtain ⟨ρ,hρ,h⟩ := scalar hν m (d+1) k hk hd
+  obtain ⟨ρ,hρ,h⟩ := scalar_wide B₀ hν m (d+1) k hk hd
   refine ⟨ρ,hρ,?_⟩
   filter_upwards [h] with s hs A _ _ _ _ p q K hi hp hq H D E ht hD hE hH N n hl hN hn hr G f hg hG hf
   rw [slot_eq,factor,sum_mul]
@@ -83,6 +83,22 @@ theorem single {ν : ProbabilityMeasure (SpinConfiguration 2)}
   refine (mul_le_mul_of_nonneg_left hh (abs_nonneg _)).trans_eq ?_
   rw [mul_pow]
   ring
+
+theorem single {ν : ProbabilityMeasure (SpinConfiguration 2)}
+    (hν : IsFreeBoundaryState betaChi ν) (m d k : ℕ) (hk : 0 < k) (hd : 0 < δ) :
+    ∃ ρ > (0:ℝ), ∀ᶠ s : ℕ in atTop,
+    ∀ {A : Type} [Fintype A] [Nonempty A] [MeasurableSpace A] [MeasurableSingletonClass A]
+      {q z : Letters A} {K : Channel (width m) A} (hc : Meet.Mixing.Interior K)
+      (hq : ∀ S x, 0 < entries q S x) (_hz : ∀ S x, 0 < entries z S x)
+      {H : Layers A} {D E : ℝ},
+      Step ν hc q z (display hν).choose → 0 < D → 0 < E → Decays q (input (d+1) k) δ D H →
+      ∀ {N n : ℕ}, s ≤ N → N ≤ 16*s → ∀ hn : n ≤ N, n ≤ Actual.Update.Ring.start (d+1) s →
+      ∀ {G : Word A (combine N m) → ℝ} {f : Word A n → ℝ}, Away m N s G →
+      normAt q (input (d+1) k) G ≤ D → normAt q (input (d+1) k) f ≤ E →
+      normAt z k (slot hc hq N d (energy H (combine N m)) G
+        (f ∘ extract (hn.trans (le_combine ..)))) ≤
+          factor d * (D^(d+1)*E*exp (-(ρ*s))) :=
+  single_wide 16 hν m d k hk hd
 
 end QFTModel.ONModel3D.QuantumFieldTheory.SpinField.Planar.Scaling.Selection.Speed.Depth.Radial.Magnetic.Word.Fold.Density.Far
 end
